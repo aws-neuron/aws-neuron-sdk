@@ -1,8 +1,12 @@
-# Input Snapshot Design
+---
+myst:
+  html_meta:
+    description: "Capturing NRT-boundary input tensors for off-chip replay"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-20"
+---
 
-<!-- meta: description: Capturing NRT-boundary input tensors for off-chip replay -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-20 -->
+# Input Snapshot Design
 
 ## Overview
 

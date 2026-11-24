@@ -1,8 +1,12 @@
-# KV Cache Quantization
+---
+myst:
+  html_meta:
+    description: "KV cache quantization design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: KV cache quantization design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# KV Cache Quantization
 
 ## Overview
 
@@ -121,7 +125,7 @@ The scales stored on the module are **reciprocals** of the checkpoint scales. vL
 val = 1.0 / checkpoint._get_slice(key)[:].to(dtype=torch.bfloat16, device=device)
 ```
 
-If the checkpoint does not contain `k_scale`/`v_scale` tensors, the scales default to `1.0` (i.e., `absmax`-free FP8, which is rarely accurate enough).
+If the checkpoint does not contain `k_scale`/`v_scale` tensors, the scales default to `1.0` (i.e., `absmax`-free FP8, which is rarely accurate enough). The loader then logs one warning with the number of missing scales. If the checkpoint has scales with a key name that the loader does not read, the warning names that key name.
 
 **Quantize on write.** Before writing new K/V into the cache, attention multiplies by the scale, clamps into the FP8 range, and casts:
 
@@ -173,4 +177,8 @@ Warmup-based calibration is **not** implemented. It would require executing the 
 
 - FP8 KV cache is integrated only for Llama3; other models (e.g., GPT-OSS) currently ignore `kv_cache_dtype`.
 - Scales must be provided by the checkpoint; there is no runtime / warmup scale calibration (`calculate_kv_scales` has no effect).
+- The loader reads one scale format only: a per-tensor bf16 tensor with shape `[1]`, at `model.layers.<i>.self_attn.k_scale` and `model.layers.<i>.self_attn.v_scale`. llm-compressor writes this format for a bf16 model. It writes the scale in the model dtype.
+  - A scale with a different dtype stops the model load on a Neuron device. An fp16 or fp32 model calibrated with llm-compressor gives such a scale.
+  - A 0-dim scale or a per-head scale also stops the model load.
+  - The loader does not read other key names, for example `self_attn.kv_scale` or `self_attn.k_proj.k_scale`. For these checkpoints, the scale is `1.0`.
 - FP8 is applied when reading/writing the KV cache only; the attention matmuls still run in BF16. FP8 attention (Q also quantized, matmuls in FP8) is not yet implemented.

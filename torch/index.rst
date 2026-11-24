@@ -11,7 +11,7 @@ TorchNeuron: Native PyTorch on AWS Neuron
 .. admonition:: Beta Release
    :class: note
 
-   TorchNeuron is in public beta for the Neuron 2.33 release. It is supported on Trainium 2 (trn2)
+   TorchNeuron is in public beta for the Neuron 2.34 release. It is supported on Trainium 2 (trn2)
    and Trainium 3 (trn3) instances. We welcome your feedback.
 
 TorchNeuron is an open-source native PyTorch backend for AWS Trainium. It integrates through
@@ -88,7 +88,7 @@ APIs, such as ``nki_op`` (see :doc:`/torch/guides/how-to-work-with-nki`).
       :bdg-primary:`how-to`
       ^^^
       How-to guides for ``torch.distributed`` on Neuron, working with NKI kernels from
-      ``torch-neuronx``, profiling memory usage, and ``torch.compile`` on Neuron.
+      TorchNeuron, profiling memory usage, and ``torch.compile`` on Neuron.
 
    .. grid-item-card::
       :link: inference-native-pytorch

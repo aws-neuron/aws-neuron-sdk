@@ -53,7 +53,7 @@ Production-ready deployment recipes for supported models on Trainium.
 :link: tutorials/index
 :link-type: doc
 
-End-to-end walkthrough for deploying Wan2.2-A14B on Trainium.
+End-to-end walkthroughs for deploying Wan2.2-A14B, MiniMax-H3, LingBot-World-V2 and FLUX.3 Action on Trainium.
 :::
 
 :::{grid-item-card} Model development
@@ -67,7 +67,7 @@ Model onboarding, accuracy evaluation and debugging, and Neuron kernel implement
 :link: design/index
 :link-type: doc
 
-Engine and model integration, and context parallelism for diffusion inference.
+Engine and model integration, context parallelism for diffusion inference, and AR-Diffusion.
 :::
 
 ::::

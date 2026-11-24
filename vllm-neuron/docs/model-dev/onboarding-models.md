@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Onboard a new model architecture to vLLM Neuron and make it available for online and offline serving on AWS Trainium and Inferentia."
+    keywords: "vLLM, Neuron, model onboarding, custom models, Trainium, Inferentia, tensor parallelism, KV cache"
+    date-modified: "2026-11-20"
+---
+
 # How to onboard a model to vLLM Neuron
 
-<!-- meta: description: Onboard a new model architecture to vLLM Neuron and
-make it available for online and offline serving on AWS Trainium and
-Inferentia. -->
-<!-- meta: keywords: vLLM, Neuron, model onboarding, custom models, Trainium,
-Inferentia, tensor parallelism, KV cache -->
-<!-- meta: date_updated: 2026-06-11 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: NDOC-186 -->
 
@@ -142,8 +144,8 @@ implementations. They handle common patterns efficiently on Neuron:
 
 | Component | Available utilities |
 | --- | --- |
-| Attention | `vllm_neuron.functional.qkv_proj`, `flash_attention`, `segmented_attention`, `attention_decode`, `o_proj`, `gen_attention_decode_mask` — NKI-backed operators with PyTorch CPU fallbacks for tracing |
-| MLP | `vllm_neuron.functional.mlp` — fused gate/up/down projection with NKI kernel |
+| Attention | `vllm_neuron.functional.qkv_proj`, `flash_attention`, `segmented_attention`, `attention_decode`, `o_proj`, `gen_attention_decode_mask` — NKI-backed operators with PyTorch CPU fallbacks for tracing. The fallbacks do not apply LoRA weights (see 1g) |
+| MLP | `vllm_neuron.functional.mlp` — fused gate/up/down projection with NKI kernel. LoRA needs the NKI kernel (see 1g) |
 | Embedding | `vllm_neuron.nn.VocabDimShardedEmbedding` — vocab-dimension-sharded embedding with built-in scatter for SP |
 | LM Head | `vllm_neuron.nn.ColumnParallelLinear` — column-parallel linear with optional output gathering |
 | Normalization | Standard `nn.Module` implementations (RMSNorm, LayerNorm) — no special Neuron module needed |
@@ -178,9 +180,9 @@ def forward(
     positions: torch.Tensor,             # [total_tokens] — position IDs (int32)
     attn_metadata: dict,                 # Per-layer attention metadata (see below)
     sampling_positions: torch.Tensor,    # [num_reqs] — indices into the token dim for LM head
-    sampling_params: torch.Tensor,       # [num_reqs, 3] — [top_k, top_p, temperature] (None if CPU sampling)
+    sampling_params: torch.Tensor,       # [num_reqs, 3] — [top_k, top_p, temperature] (None with CPU sampling or split sampling)
     spec_decode_metadata=None,           # SpecDecodeMetadata for rejection sampling
-    logit_mask: torch.Tensor,            # [num_logit_rows, vocab_size] — grammar/structured output mask
+    logit_mask: torch.Tensor | None,     # [num_logit_rows, vocab_size] — grammar/structured output mask (None with split sampling)
     rank: torch.Tensor,                  # scalar — TP rank
     inputs_embeds: torch.Tensor | None = None,   # [total_tokens, hidden_size] (prompt-embeds path)
     is_token_ids: torch.Tensor | None = None,    # [total_tokens] bool (prompt-embeds path)
@@ -229,6 +231,15 @@ What `forward()` returns depends on on-device sampling (ODS) configuration:
 | CPU sampling + Eagle3 | `(logits, aux_hidden_states)` |
 | On-device sampling | `(sampled_token_ids, gathered_logits)` |
 | On-device sampling + Eagle3 | `(sampled_token_ids, aux_hidden_states, gathered_logits)` |
+| Split sampling (structured outputs with async scheduling) | `self._split_sampling_output(logits, num_rows)`: `(logits, gathered_logits)`. `gathered_logits` is `None` when logprobs are off. |
+
+To serve structured outputs with async scheduling, the model inherits
+`SplitSamplingMixin`. When `self._split_sampling` is true, the forward returns
+`self._split_sampling_output(...)` after the lm_head. It gets
+`sampling_params=None` and `logit_mask=None`, so do not use them before the
+lm_head. Without the mixin, a server with structured outputs and async
+scheduling refuses to start. See
+[Enabling a Model](../design/vllm/structured-outputs-and-tool-calling.md#enabling-a-model).
 
 *Things to be aware of:*
 
@@ -242,7 +253,11 @@ What `forward()` returns depends on on-device sampling (ODS) configuration:
 - **The model owns KV cache writes.** The runner allocates cache blocks and binds
   them via `bind_kv_cache()`, but it's up to the model's attention implementation
   to actually write K/V into paged blocks using `slot_mapping`, `block_size`, and
-  computed block/position indices.
+  computed block/position indices. Write only the slots of the new tokens, for
+  example with `index_put_`. Do not copy a whole KV layer out and write it back.
+  With CPU KV offloading, a load can write the blocks of another request while
+  the graph runs, and such a write-back overwrites the load. See
+  [KV writes during a load](../design/vllm/cpu-kv-offloading.md#kv-writes-during-a-load).
 - **Forward signature is fixed at compile time.** `torch.compile` traces a static
   graph. All kwargs that appear in any call must always be present — you cannot
   conditionally accept different kwargs between calls.
@@ -723,6 +738,220 @@ architecture and feature status:
 | On-device sampling |        |       |
 ```
 
+#### 1g. (Optional) Add LoRA to a custom model
+
+Multi-LoRA serves many LoRA adapters on one base model in one batch. Each
+adapter in device memory has a slot, and slot 0 is the base model. Your model
+names the weights that get LoRA. The framework derives the rest from the
+weight loaders (1d), which the model already has, and from the vLLM attribute
+`packed_modules_mapping`. It adds the per-slot LoRA weights to the modules of
+these weights, and it loads PEFT adapters into them. Your kernels apply the
+LoRA weights. The Llama model (`vllm_neuron/model/llama3/model.py`) is the
+reference. To add LoRA to your model:
+
+1. Make the model class that the factory builds inherit `SupportsLoRA` from
+   `vllm.model_executor.models.interfaces`.
+2. Define `get_lora_layout()` on the class. It returns the names of the
+   weights whose kernels apply LoRA. A name matches each parameter with this
+   name or with this dotted suffix in `named_parameters()`. For example, the
+   Llama model returns `("qkv_proj_weight", "o_proj_weight",
+   "gate_proj_weight", "up_proj_weight", "down_proj_weight")`. Do not give a
+   weight that no kernel applies LoRA to. An adapter with weights for a weight
+   that is not in the list stops at the adapter load.
+3. Load each listed weight with a standard weight loader
+   (`sharding_weight_loader` or `fused_qkv_weight_loader`, with
+   `is_storage_transposed=True`, see 1d). The loader records its
+   tensor-parallel spec (`TensorParallelSpec`): `shard_dim=1` is
+   column-parallel, and `shard_dim=0` is row-parallel.
+   `fused_qkv_weight_loader` gives the q, k and v sizes on this rank and the
+   KV replicas. The adapter loader shards the LoRA weights with the same
+   loader. Thus the LoRA weights have the same shards and the same padding as
+   the base weight. A loader with a custom transform has no spec. Give the
+   spec in the loader:
+   `SafetensorsWeightLoader(transform=..., spec=TensorParallelSpec(...))`
+   (`vllm_neuron.utils.weight_loader`). The transform must only select,
+   transpose and pad the checkpoint rows. A loader that packs or quantizes the
+   values (for example an MX loader) cannot shard the LoRA weights, so such a
+   weight cannot get LoRA.
+4. Declare `packed_modules_mapping` on the class, as in vLLM. The weight
+   `<name>_weight` gets the PEFT projections `packed_modules_mapping[<name>]`,
+   or the one projection `<name>`. A weight with another attribute name, for
+   example `c_attn`, uses all of the name. A `weight` parameter (`nn.Linear`
+   style) uses the name of its module. Its PEFT keys then end with
+   `<parent module>.<projection>.lora_A.weight`. The projections are the
+   names in the adapter keys and in `--lora-target-modules`. Without
+   `--lora-target-modules`, every LoRA projection is a target. A target selects
+   all the projections of each `packed_modules_mapping` entry that has it, and
+   the key of the entry selects them too. Each weight with a selected
+   projection gets LoRA weights for all its projections. Thus a projection
+   name that two weights share selects both weights. This can be more than
+   vLLM on GPU selects. For Llama, the entry `"qkv_proj": ["q_proj", "k_proj",
+   "v_proj"]` gives the weight
+   `qkv_proj_weight` three projections that share one B. Give the projections
+   in the order of the parts of the loader. One projection for a weight with
+   several parts is a projection that the checkpoint fuses (see below). As in
+   vLLM, an entry with one name maps a name to itself. To rename a projection,
+   use `hf_to_vllm_mapper` (step 5).
+5. If the module paths or the module names of the model differ from the
+   Hugging Face names, declare `hf_to_vllm_mapper`
+   (`vllm.model_executor.models.utils.WeightsMapper`), as in vLLM. The adapter
+   loader renames the adapter keys with it.
+6. In the factory `_validate_config`, reject each configuration that your
+   LoRA kernels do not support. LoRA is enabled when
+   `get_current_vllm_config().lora_config` (`vllm.config`) is not `None`. Its
+   `lora_dtype` is the LoRA dtype that the user asks for with `--lora-dtype`
+   (`auto` is the model dtype). The framework makes the per-slot LoRA weights
+   in this dtype, and it does not check the dtype. Reject each LoRA dtype that
+   your kernels do not support. The NKI LoRA kernels of the
+   `vllm_neuron.functional` ops (step 8) do not take float32 LoRA weights with
+   bfloat16 activations. A LoRA matmul in torch, for example
+   `compute_lora_contribution_single_select`, needs the LoRA weights in the
+   dtype of the activations. Thus, use bfloat16 LoRA weights with a bfloat16
+   model. For example, the Llama factory rejects a quantized model, a model
+   that is not bfloat16, and a LoRA dtype that is not bfloat16.
+7. Accept an `adapter_ids` keyword argument in `forward()`. The runner passes
+   it only when LoRA is enabled. It is an int64 `[total_tokens]` tensor with
+   the adapter slot of each token. Each LoRA op of `vllm_neuron.functional`
+   needs it as int32 `[T, 1]`: give `adapter_ids.to(torch.int32).reshape(-1, 1)`.
+8. Give `adapter_ids` and the per-slot LoRA weights of each module to the
+   kernels, as `vllm_neuron/model/llama3/model.py` does. For each
+   projection, add `(x @ A[slot]) @ B[slot]` to the base output, with the B
+   columns of the projection. The loader multiplies B by the PEFT scaling, so
+   do not scale again. `apply_lora_to_model` adds no LoRA weights to a base
+   weight that is not a target, so read each LoRA weight with
+   `getattr(module, name, None)`. A prefill step holds one request, so all of
+   its tokens, padding included, use one slot. In a decode step, each padding
+   token uses slot 0. On each rank, the LoRA output of a row-parallel weight
+   is a partial sum. Add it to the base output before the all-reduce or the
+   reduce-scatter. The LoRA ops of `vllm_neuron.functional` (`qkv_proj`,
+   `mlp`, `attention_decode`) are the supported fast path. A model can also
+   apply LoRA in its own torch code. Then keep A and B in the dtype of the
+   activations. The LoRA ops have these requirements:
+   - They apply LoRA only in the NKI kernels. Their PyTorch fallback raises
+     `NotImplementedError` when it gets LoRA weights. Thus, in CPU mode, run
+     them with the NKI simulator (`NKI_SIMULATOR=1`).
+   - The QKV op takes one B weight for q, k and v (`lora_qkv_B`) and one A
+     weight for each of them (`lora_q_A`, `lora_k_A`, `lora_v_A`). Load q, k
+     and v into one weight with `fused_qkv_weight_loader`. For a projection
+     that the checkpoint fuses (see below), the model has one A weight. Give
+     this A weight to the op as each of the three A weights.
+   - The MLP op needs the gate and the up LoRA weights together. Put
+     `gate_proj` and `up_proj` in one `packed_modules_mapping` entry, so that
+     a target selects both.
+   - No op takes the LoRA weights of the prefill `o_proj`. For a projection
+     that no op covers, add the LoRA output with
+     `compute_lora_contribution_single_select` from
+     `vllm_neuron.vllm.lora.model`, as the Llama prefill `o_proj` does.
+   - With an FP8 KV cache, the decode attention output carries the V scale.
+     Thus divide the `o_proj` LoRA A by the V scale before you give it to
+     `attention_decode`, as `_decode_lora_o_A` in
+     `vllm_neuron/model/llama3/model.py` does. Without this, the decode
+     `o_proj` LoRA output is wrong, and no error occurs.
+
+The framework names the per-slot LoRA weights. Each projection `p` gets
+`lora_<p>_A`. A weight with one projection gets `lora_<p>_B`, and a weight
+with a shared B gets `lora_<name>_B`. A `_proj` suffix is removed. For Llama,
+this gives `lora_q_A`, `lora_k_A`, `lora_v_A`, `lora_qkv_B`, `lora_o_A`,
+`lora_o_B`, `lora_gate_A`, `lora_gate_B`, and so on. For example, Llama has
+these declarations:
+
+```python
+packed_modules_mapping = {
+    "qkv_proj": ["q_proj", "k_proj", "v_proj"],
+    "gate_up_proj": ["gate_proj", "up_proj"],
+}
+
+def get_lora_layout(self):
+    return ("qkv_proj_weight", "o_proj_weight", "gate_proj_weight",
+            "up_proj_weight", "down_proj_weight")
+
+# In LlamaMLP._setup_weight_loaders (1d), simplified:
+set_weight_loader(self.gate_proj_weight, sharding_weight_loader(
+    shard_dim=1, shard_size=inter_per_rank, num_shards=tp, is_storage_transposed=True))
+set_weight_loader(self.down_proj_weight, sharding_weight_loader(
+    shard_dim=0, shard_size=inter_per_rank, num_shards=tp, is_storage_transposed=True))
+```
+
+`apply_lora_to_model` adds `lora_gate_A` (`[num_slots, in_features,
+max_lora_rank]`) and `lora_gate_B` (`[num_slots, max_lora_rank,
+out_features]`) to the MLP module. `num_slots` is `max_loras + 1`. The
+dimensions are the logical dimensions of the base weight on this rank,
+padding included. The adapter loader reads the PEFT keys that end with
+`model.layers.<i>.mlp.gate_proj.lora_A.weight` and `...lora_B.weight`.
+
+The Hugging Face checkpoint can fuse a projection, for example the Phi-3
+`qkv_proj`. The adapter then has one A and one B for it, and the rows of its B
+are `[q | k | v]`. Load the fused checkpoint tensor with
+`fused_qkv_weight_loader`. It accepts one checkpoint tensor with the rows of
+q, k and v. It shards each part with its replicas. Map the weight to one
+projection, as vLLM Phi-3 does, for example
+`packed_modules_mapping = {"qkv_proj": ["qkv_proj"]}`. The adapter loader
+gives the adapter B to the same loader, so B gets the same shards.
+
+Each runner checks the declarations on the built model, before the weight
+load. Startup fails when one of these is true:
+
+- The model does not inherit `SupportsLoRA`, or it has no `get_lora_layout()`.
+- `get_lora_layout()` gives no names, or a name matches no parameter.
+- A listed weight has no loader or a loader without a spec, or the loader is
+  not for an `[in_features, out_features]` weight
+  (`is_storage_transposed=True`).
+- The parameter does not store the logical weight (for example a packed
+  weight), and the spec gives no `logical_shape`.
+- The projections that `packed_modules_mapping` gives a weight do not match
+  the parts of its loader, or only some projections of an entry are LoRA
+  projections.
+- Two weights of a module get the same A or B attribute name, or the module
+  already has the name.
+- The loader of a listed weight shards across a group other than the
+  tensor-parallel group (attention DP or MLP DP).
+- A `replicas` value does not divide the tensor-parallel size, or a
+  row-parallel weight has replicas.
+- The loader of a listed weight does not shard the LoRA weights as its spec
+  says. Each rank runs this self-test on rows that hold their own index. It
+  also stops a loader that changes the values, for example a packing or a
+  quantization, because the adapter loader uses the loader.
+- A listed weight is an expert weight. LoRA does not support expert weights,
+  because the adapter loader does not read expert LoRA weights. The spec of an
+  expert-parallel loader marks an expert weight (`experts`) when its inner
+  loader describes one expert. Another expert weight has no spec, or a shape
+  that is not `[in, out]`, so it also fails.
+- `--lora-target-modules` is empty, or it has a name that is not a LoRA
+  projection of the model.
+
+The checks cannot see three mistakes, and each gives wrong output with no
+error:
+
+- A listed weight that one kernel path does not apply LoRA to.
+- A and B attribute names that your kernels read with other names than the
+  derived names.
+- An order of the projections in `packed_modules_mapping` that is not the
+  order of the checkpoint tensors that `load_weights` gives the loader. For
+  example, a swap of `k_proj` and `v_proj` puts the V adapter weights in the K
+  columns.
+
+Keep the A and B names in one place in your model code, for example a
+tuple as `_LORA_PARAM_NAMES` in the Llama model. Test them against the derived
+names (`vllm_neuron.vllm.lora.model.lora_plan`) in a unit test of your model.
+
+An adapter can have weights for LoRA projections that are not LoRA target
+modules. As on vLLM, the loader does not use these weights. Unlike vLLM, it
+logs one warning that names the projections, and it stops the load of an
+adapter that has weights only for such projections. vLLM stops the load of an
+adapter with a weight for a module that the model does not have. The Neuron
+loader also stops the load of an adapter with a weight for a module path that
+has no LoRA weights. An example is `layers.99.q_proj` in a model with fewer
+layers.
+
+To test a custom model, load a PEFT adapter on CPU and compare the LoRA output
+with the PEFT output. Each runner applies the same limits to
+every model that serves LoRA, for example no speculative decoding and no
+decode context parallelism. See `validate_lora_config` in
+`vllm_neuron/vllm/lora/validation.py`.
+
+To serve the model with LoRA, see
+[Multi-LoRA](../guides/features-guide.md#multi-lora).
+
 ### 2. Register the model with vLLM
 
 Register your model directly with vLLM's `ModelRegistry` so vLLM discovers it at
@@ -836,7 +1065,9 @@ useful for:
 By default in CPU mode, the functional operators (`vllm_neuron.functional`) use
 their PyTorch fallback implementations. You can also enable the NKI CPU simulator
 by setting `NKI_SIMULATOR=1`, which runs the actual NKI kernel logic on CPU —
-useful for validating kernel correctness without hardware.
+useful for validating kernel correctness without hardware. With LoRA, set
+`NKI_SIMULATOR=1`: the PyTorch fallbacks do not apply LoRA weights, and they
+raise `NotImplementedError` (see 1g).
 
 #### Existing test patterns to follow
 

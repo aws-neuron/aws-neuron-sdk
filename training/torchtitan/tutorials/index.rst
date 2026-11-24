@@ -1,7 +1,7 @@
 .. meta::
-   :description: TorchTitan training tutorials on AWS Neuron. End-to-end walk-throughs for basic training, SimpleFSDP with Llama and DeepSeek, and GPT-OSS.
-   :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, tutorial, Llama, DeepSeek, GPT-OSS, FSDP, SimpleFSDP
-   :date-modified: 2026-10-08
+   :description: TorchTitan training tutorials on AWS Neuron. End-to-end walk-throughs for basic training, SimpleFSDP with Llama and DeepSeek, GPT-OSS, pipeline parallelism, MXFP8 with prequantized weights, MXFP8 kernel auto-tuning, and expert parallelism with Qwen3-235B.
+   :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, tutorial, Llama, DeepSeek, GPT-OSS, Qwen3, FSDP, SimpleFSDP, pipeline parallelism, MXFP8, TorchAO, auto-tuning, expert parallelism
+   :date-modified: 2026-11-24
 
 .. _torchtitan-neuron-tutorials:
 
@@ -45,6 +45,46 @@ AWS Trainium.
       ^^^
       End-to-end GPT-OSS training with TorchTitan on Trainium.
 
+   .. grid-item-card::
+      :link: /training/torchtitan/tutorials/tutorial-mxfp8-training
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **MXFP8 training with prequantized weights**
+      :bdg-primary:`tutorial`
+      ^^^
+      Qwen3 in MXFP8 with TorchAO Neuron on Trainium3.
+
+   .. grid-item-card::
+      :link: /training/torchtitan/tutorials/tutorial-mxfp8-autotuning
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **Auto-tune MXFP8 kernel configs**
+      :bdg-primary:`tutorial`
+      ^^^
+      Tune the MXFP8 matmul and MoE kernels for your run on Trainium3 with an agent skill, and train with the result.
+
+   .. grid-item-card::
+      :link: /training/torchtitan/tutorials/tutorial-pipeline-parallel-training
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **Pipeline-parallel training**
+      :bdg-primary:`tutorial`
+      ^^^
+      Split Llama 3 into pipeline stages across Trainium nodes.
+
+   .. grid-item-card::
+      :link: /training/torchtitan/tutorials/tutorial-expert-parallelism-training
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **Expert parallelism training**
+      :bdg-primary:`tutorial`
+      ^^^
+      Qwen3-235B with expert parallelism on a four-node Trn3 UltraServer.
+
 .. toctree::
    :maxdepth: 1
    :hidden:
@@ -52,3 +92,7 @@ AWS Trainium.
    Basic training <tutorial-basic-training>
    SimpleFSDP training with Llama and DeepSeek <tutorial-simple-fsdp-training>
    GPT-OSS training <tutorial-gpt-oss-training>
+   MXFP8 training with prequantized weights <tutorial-mxfp8-training>
+   Auto-tune MXFP8 kernel configs <tutorial-mxfp8-autotuning>
+   Pipeline-parallel training <tutorial-pipeline-parallel-training>
+   Expert parallelism training <tutorial-expert-parallelism-training>

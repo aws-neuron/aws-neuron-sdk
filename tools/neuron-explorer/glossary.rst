@@ -1,6 +1,6 @@
 .. meta::
     :description: Glossary of terms used in Neuron Explorer profiling, hardware, metrics, and UI.
-    :date-modified: 10/19/2026
+    :date-modified: 11/19/2026
 
 .. _neuron-explorer-glossary:
 
@@ -147,9 +147,23 @@ HFU (Hardware FLOPs Utilization)
    Ratio of *total hardware FLOPs* (including overhead) to peak. Always ≥ MFU.
    A gap between HFU and MFU indicates wasted compute (padding, transposes).
 
-MBU (Memory Bandwidth Utilization)
-   Ratio of actual HBM bandwidth used to theoretical peak. High MBU + low MFU
-   = memory-bound. Low MBU + high MFU = compute-bound.
+HBU (Hardware Bandwidth Utilization)
+   Ratio of *all* bytes the DMA engines move, including overhead such as
+   spill traffic, instruction fetches, and collective transfers, to the
+   available bandwidth. Reported against one HBM stack
+   (``hbm_hbu_estimated_percent``) and against the logical NeuronCore's DMA
+   engines (``dma_hbu_estimated_percent``). Always ≥ MBU. Before Neuron 2.34,
+   this metric was called MBU and was calculated differently. See
+   :ref:`neuron-explorer-summary-bandwidth-utilization`.
+
+MBU (Model Bandwidth Utilization)
+   Ratio of the bytes the *model needs* to the available bandwidth, leaving
+   out overhead such as spill saves and reloads. Reported against one HBM
+   stack (``hbm_mbu_estimated_percent``) and against the DMA engines
+   (``dma_mbu_estimated_percent``). A gap between HBU and MBU indicates
+   bandwidth spent on overhead. Before Neuron 2.34, MBU stood for Memory
+   Bandwidth Utilization; see HBU. For what each value leaves out and how to
+   compare them, see :ref:`neuron-explorer-summary-bandwidth-utilization`.
 
 mm_arithmetic_intensity
    Ratio of matrix multiplication FLOPs to total HBM transfer bytes.
@@ -230,19 +244,6 @@ first timestamp across the session). Total Device Runtime is an additive sum
 of individual ``nc_exec_running`` event durations. These two computations
 produce different results because they measure different things.
 
-Bandwidth and DMA metrics
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-useful_read_percent
-   Fraction of HBM reads that are "useful":
-   ``(hbm_read_bytes - hbm_reload_bytes) / hbm_read_bytes``.
-   Low values = data being reloaded redundantly from HBM.
-
-average_dma_size
-   Average DMA transfer size. Larger = better efficiency per byte.
-   Target ≥ 32768 bytes.
-
-
 .. _neuron-explorer-throttling-glossary:
 
 Throttling
@@ -302,20 +303,13 @@ throttled_flops
 Memory metrics
 ^^^^^^^^^^^^^^
 
-sbuf_reload_ratio
-   Fraction of SBUF access that is reloading previously-evicted data from
-   HBM. High values (>60%) = spilling.
-
-sbuf_save_ratio
-   Fraction of SBUF access that is saving (evicting) data to HBM to make
-   room.
-
 weight_queue_bytes
    Total bytes of weight data queued for loading. If much larger than
    ``weight_size_bytes``, weights are being redundantly reloaded.
 
-hbm_reload_bytes
-   Bytes reloaded from HBM that were previously evicted from SBUF.
+spill_reload_bytes
+   Bytes of spilled data reloaded from HBM back into SBUF. A tensor reloaded
+   several times counts once per reload.
 
 
 Profiling concepts
@@ -402,9 +396,8 @@ Hierarchy Viewer
 Source Code Viewer
    Bidirectional linking between hardware instructions and source code.
    Click an instruction → see the source line. Click a source line →
-   highlight all associated instructions. Requires ``XLA_IR_DEBUG=1`` and
-   ``XLA_HLO_DEBUG=1`` (for model code) or ``NKI_DEBUG_INFO=True`` (for NKI
-   kernels).
+   highlight all associated instructions. Linking to NKI kernel source
+   requires ``NKI_DEBUG_INFO=True``.
 
 Summary Viewer
    Single-page performance overview showing key metrics, FLOPs breakdown,
@@ -432,9 +425,9 @@ AI Recommendation Viewer
    symptoms, suggested optimizations, and expected speedup.
 
 Dependency Chain Viewer
-   Widget showing dependency relationships between system profile events.
-   Click a system event with a flow-id to see upstream (predecessors) and
-   downstream (successors) events with connecting arrows.
+   Widget showing the upstream and downstream dependencies of a clicked
+   instruction or system profile event. For instructions, it builds a chain
+   of dependencies one step at a time.
 
 Dependency highlighting
    Click an instruction to see predecessors (what it waited for) and
@@ -586,8 +579,8 @@ Spill
 
 Reload
    Loading previously-spilled data back from HBM into SBUF. Appears as
-   ``hbm_reload_bytes`` in metrics. High reload ratios indicate the working
-   set doesn't fit in on-chip memory.
+   ``spill_reload_bytes`` in the ``Summary`` table. A large share of reload
+   traffic indicates the working set doesn't fit in on-chip memory.
 
 
 System profile summary
@@ -604,8 +597,8 @@ HBM Memory Usage Chart
 
 Device Profiles Table
    Table listing all device profiles in a system profile. Columns include
-   Profile Name, LNC, Neuron Cores, Total Duration, Calls, MFU, HFU, MBU,
-   and CC Active. Rows are expandable for per-engine details.
+   Profile Name, LNC, Neuron Cores, Total Duration, Calls, Duration, MFU,
+   HFU, HBU, MBU, and CC Active. Rows are expandable for per-engine details.
 
 
 Additional hardware terms
@@ -625,7 +618,7 @@ fast weight load
 
 Profiler overhead
    Additional resource consumption from profiling itself.
-   ``ProfileMode.DEVICE`` reserves ~5 GB HBM on Trn2 for hardware
+   ``ProfileMode.DEVICE`` reserves ~5 GB HBM on Trn2 and Trn3 for hardware
    notifications. DGE notifications add DMA traffic. System profiling
    adds CPU overhead for event recording. Designed to be <2% for
    system-only profiles.

@@ -1,8 +1,12 @@
-# DCP (Decode Context Parallelism)
+---
+myst:
+  html_meta:
+    description: "Design of Decode Context Parallelism (DCP) for Neuron vLLM, which shards the KV cache along the sequence dimension across ranks to reduce per-rank memory for long-context inference. Covers the DCP prefill and decode modes, their process-group topologies, CP-aware slot mapping, LSE-corrected segmented attention, and disaggregated-inference (NIXL) KV transfer between prefill and decode."
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-08-13"
+---
 
-<!-- meta: description: Design of Decode Context Parallelism (DCP) for Neuron vLLM, which shards the KV cache along the sequence dimension across ranks to reduce per-rank memory for long-context inference. Covers the DCP prefill and decode modes, their process-group topologies, CP-aware slot mapping, LSE-corrected segmented attention, and disaggregated-inference (NIXL) KV transfer between prefill and decode. -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-08-13 -->
+# DCP (Decode Context Parallelism)
 
 ## Overview
 

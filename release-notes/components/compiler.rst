@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the Neuron Compiler component across all AWS Neuron SDK versions.
     :keywords: neuron compiler, neuronx-cc, release notes, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-10-21
 
 .. _compiler_rn:
 
@@ -14,6 +14,100 @@ The release notes for the Neuron Graph Compiler (``neuronx-cc``) Neuron componen
 
 .. note::
     For older Neuron Compiler (neuron-cc) release notes, see :doc:`the archived Neuron Compiler release notes </release-notes/archive/neuron-cc/neuron-cc>` and :doc:`Neuron Compiler operations release notes </release-notes/archive/neuron-cc/neuron-cc-ops/index>`.
+
+.. _compiler-2-34-0-rn:
+
+Neuron Compiler [2.29.16866.0] (Neuron 2.34.0 Release)
+------------------------------------------------------
+
+Date of Release: 11/30/2026
+
+Changes
+~~~~~~~
+
+* **64-bit integer flag defaults unchanged**: The defaults of ``--native-int64`` (``disabled``) and ``--implicit-integer-downcast`` (``all``) are unchanged in this release, so ``int64`` operations are still downcast to ``int32`` unless you set ``--native-int64=enabled``. This release includes additional correctness fixes for ``--native-int64=enabled``, including reductions, convolutions, gathers, scatters, all-gathers, selects, shifts, and integer-precision conversions.
+
+* **Run activation functions on the GPSIMD engine for higher accuracy**: The new ``--activation-funcs-on-gpsimd`` option moves the listed activation functions (``Silu``, ``Sqrt``, ``Rsqrt``, ``Sigmoid``, ``Exp``, ``Ln``, ``Ln1p``, ``Softplus``, or ``All``) from the Scalar Engine to the GPSIMD engine on ``trn2`` and ``trn3``. This improves numerical accuracy at the cost of higher latency. By default, activation functions continue to run on the Scalar Engine.
+
+* **FP32 matrix multiplications marked for highest precision are no longer auto-cast**: FP32 dot operations whose operands request ``precision=HIGHEST`` (for example, through ``jax.lax.Precision.HIGHEST``) now stay in FP32 when you compile with ``--auto-cast``. Previously, they were cast to the auto-cast type along with all other FP32 matrix multiplications. Default compilations (``--auto-cast=none``) are unchanged.
+
+* **Clearer errors for unsupported FP8 E4M3 usage**: A module that mixes the legacy ``float8_e4m3`` type with the OCP ``float8_e4m3fn`` type now fails with :doc:`NCC_EOCP001 </compiler/error-codes/EOCP001>`. A ``trn2`` module that returns ``float8_e4m3fn`` outputs now fails with :doc:`NCC_EVRF051 </compiler/error-codes/EVRF051>`. Previously, both cases compiled successfully but could produce incorrect FP8 values. On ``trn2``, you can restore the previous behavior for ``float8_e4m3fn`` outputs with ``--experimental-unsafe-fp8e4m3fn-as-fp8e4m3``, which stores them in the legacy ``float8_e4m3`` format. Values outside the legacy format's range and NaN are not preserved. The mixed-type error has no override. Use only one of the two types.
+
+Performance and Compile Time Improvements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* **Fewer activation table reloads**: The compiler no longer reloads an activation function table that is already loaded when execution enters a new block or loop, and it hoists the first table load out of loops. On a ``trn3`` microbenchmark that applies ``exp`` inside and around a dynamic loop, kernel latency improved by about 20%.
+
+* **Faster DMA transposes**: On ``trn2`` and ``trn3``, a single DMA instruction can now transpose up to 128 source partitions, instead of splitting the transpose into 16-row pieces. This improves SBUF-to-SBUF transposes that use runtime offsets.
+
+* **Less serialization between DMA transposes and collectives on trn2 and trn3**: DMA transposes are no longer ordered against every collective operation by default. Only collectives that write to the state buffer or access remote state buffer memory are still ordered against DMA transposes. This reduces serialization in models that overlap transposes with communication. NEFFs compiled this way require the Neuron Runtime included in this release or later.
+
+* **Faster gradients of matrix multiplications with broadcast operands**: When one operand of a matrix multiplication is a broadcast scalar, as in the gradient of ``sum(x @ w)``, the compiler now computes it as a reduction. This avoids generating millions of instructions and fixes ``NCC_EXTP003`` compilation failures on large shapes.
+
+* **Faster compilation for large models**: The compiler now compiles large models faster by removing compile-time bottlenecks in tensor partitioning, dead store elimination, dependency analysis, copy elimination, memory liveness analysis, and instruction scheduling. Dependency graph construction now runs in parallel, and pre-traced kernels are parsed only once. The largest improvements are for graphs with many instructions or heavily strided memory accesses.
+
+Bug Fixes
+~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Area
+     - Fix
+   * - Compilation error
+     - Fixed a state buffer capacity failure caused by an optimization that grouped more operands into one instruction than fit in on-chip memory (``NCC_IBIR229``)
+   * - Compilation error
+     - Fixed TopK failures for inputs with more than 128 rows, very wide rows (more than 16384 elements), or a large ``k``, as used in sparse attention (``NCC_IXCG839``)
+   * - Compilation error
+     - Fixed a compilation failure for MXFP8 matrix multiplications whose contraction dimension must be padded, such as a contraction size of 64 (``NCC_IMSA901``)
+   * - Compilation error
+     - Fixed a compilation failure when matrix multiplications in a custom kernel and compiler-generated matrix multiplications shared the same partial sum buffer memory (``NCC_ILMM003``)
+   * - Compilation error
+     - Fixed a linker failure for models that return zero-sized tensors, such as empty FSDP shards (``NCC_ILNK020``)
+   * - Compilation error
+     - Fixed ``--experimental-unsafe-fp8e4m3fn-as-fp8e4m3``, which :doc:`NCC_EVRF051 </compiler/error-codes/EVRF051>` recommends, being rejected as an unknown option. The option is now accepted and takes effect (``NCC_EARG002``)
+   * - Compilation error
+     - Improved the error report when a kernel's tensors do not fit in the state buffer. The compiler now prints the full memory allocation diagnostics before it fails (``NCC_EGCA111``)
+   * - Compilation error
+     - Fixed a crash when compiling a model for ``trn2`` that contains kernels using ``trn3``-only instructions. The compiler now reports the unsupported instruction
+   * - Compiler bug
+     - Fixed reductions that ignored a non-zero initial value or started from an incorrect identity value
+   * - Compiler bug
+     - Fixed several synchronization and ordering issues in generated code that could produce incorrect or non-deterministic results in matrix multiplications, collective operations, and gather and scatter operations
+   * - Compiler bug
+     - Fixed ``sin``, ``cos``, and ``tan`` losing accuracy for large inputs: results are now accurate to within 2e-6 for inputs up to ±1.3e5
+   * - Compiler bug
+     - Fixed bf16 and f16 division by a constant that was rewritten as multiplication by a rounded reciprocal, which lost precision
+   * - Compiler bug
+     - Fixed round-half-away-from-zero rounding that rounded values just below 0.5 up to 1 and turned ``-0`` into ``+0``
+   * - Compiler bug
+     - Fixed incorrect results from constant expressions: in some cases, unary operations on scalar constants were ignored and returned the scalar constant, and converting an integer constant to boolean did not treat every non-zero value as ``true``
+   * - Compiler bug
+     - Fixed negated floating-point comparisons, such as ``not (a < b)``, that returned incorrect results for NaN inputs
+   * - Compiler bug
+     - Fixed an FP32 reduction followed by a cast to bf16 that accumulated in reduced precision
+   * - Compiler bug
+     - Fixed loss of precision on int8/uint8 handling and integer reductions
+   * - Compiler bug
+     - Fixed wrong results from ``int64`` lower-triangular (``tril``) operations with ``--native-int64=enabled`` for large diagonal offsets
+   * - Compiler bug
+     - Fixed incorrect results from recomputing tensors that have an initial value, which affected partial rotary position embeddings built in the graph
+   * - Compiler bug
+     - Fixed an incorrect loop optimization of conditional stores, which caused NaN losses on some state-space models
+   * - Compiler bug
+     - Fixed several optimizations that could produce incorrect results for bitcasts, conditional stores, and in-place updates of model inputs
+   * - Compiler bug
+     - Fixed incorrect results for expressions that add slices of a tensor and then slice the result
+   * - Compiler bug
+     - Fixed missing outputs when a multi-output custom kernel produced all of a model's outputs
+
+* Other minor bug fixes and performance enhancements for ``trn1``, ``trn2``, and ``trn3`` platforms.
+
+Known Issues
+~~~~~~~~~~~~
+
+* **FP32 matrix multiplication can run at BF16 precision when one input is converted from BF16 inside the graph**: When one input of an FP32 matrix multiplication is a BF16 tensor that is converted to FP32 inside the compiled graph (for example, ``torch.mm(a.float(), b)`` under ``torch.compile`` with a BF16 ``a``), the compiler can run the multiplication with BF16 operands, even with ``--auto-cast=none``. The result then has BF16-level error, such as a relative error of about 1e-3 instead of about 1e-7. To avoid this, convert the BF16 input to FP32 before the compiled function, or multiply the converted input by a runtime FP32 tensor of ones. A fix is planned for a future release.
 
 .. _compiler-2-33-0-rn:
 

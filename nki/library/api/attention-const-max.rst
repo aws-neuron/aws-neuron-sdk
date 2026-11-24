@@ -19,7 +19,7 @@ The ``attention_const_max`` kernel computes ``softmax(Q @ K.T * softmax_scale - 
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `attention_const_max.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/attention/attention_const_max.py>`_
+**Source code for this kernel API can be found at**: `attention_const_max.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/attention/attention_const_max.py>`_
 
 attention_const_max
 ^^^^^^^^^^^^^^^^^^^

@@ -1,12 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Configure encoder-disaggregated (EPD) multimodal inference with vLLM Neuron using a simple 1E1PD example, scaling to xEyPD, and splitting prefill from decode (xEyPzD) on AWS Trainium."
+    keywords: "disaggregated encoder, EPD, 1E1PD, xEyPD, 1E1P1D, xEyPzD, vision encoder, prefill, decode, encoder cache, NIXL, EC connector, Qwen3-VL, vLLM, Neuron, Trainium"
+    date-modified: "2026-11-06"
+---
+
 # Tutorial: Configure disaggregated encoder inference with 1E1PD and xEyPD
 
-<!-- meta: description: Configure encoder-disaggregated (EPD) multimodal inference
-with vLLM Neuron using a simple 1E1PD example and scaling to xEyPD on AWS
-Trainium. -->
-<!-- meta: keywords: disaggregated encoder, EPD, 1E1PD, xEyPD, vision encoder,
-prefill, decode, encoder cache, NIXL, EC connector, Qwen3-VL, vLLM, Neuron,
-Trainium -->
-<!-- meta: date_updated: 2026-10-14 -->
 <!-- Content type: procedural-tutorial -->
 
 This topic guides you through configuring encoder-disaggregated inference (EPD)
@@ -46,14 +47,15 @@ router, an RDMA transport, and per-pool core-placement constraints. Reach for it
 when you have measured that one stage is the bottleneck.
 
 :::{note}
-EPD is a **two-way** disaggregation: it splits the vision **E**ncoder from the
-combined **P**refill+**D**ecode engine. It is distinct from
-[disaggregated inference (DI)](tutorial-di-1p1d-xpyd.md), which splits prefill
-from decode. vLLM Neuron does **not** currently support three-way (E + P + D)
-disaggregation — prefill and decode remain co-located in a single PD engine.
+EPD splits the vision **E**ncoder from the language model. Steps 1 to 5 run the
+language model in one combined **P**refill+**D**ecode engine: the two-way
+(E + PD) shape. [Disaggregated inference (DI)](tutorial-di-1p1d-xpyd.md) is a
+different setup: it splits prefill from decode and has no encoder pool.
+[Step 6](#step-6-split-prefill-from-decode-xeypzd) does both: it splits the PD
+engine into a P pool and a D pool, the three-way (E + P + D) shape.
 :::
 
-The architecture has three components:
+The two-way architecture of Steps 1 to 5 has three components:
 
 1. **Vision Encoder (VE) pool** — runs the vision tower only (launched with
    `--mm-encoder-only`), encodes each image/video into embeddings, and writes
@@ -69,6 +71,9 @@ The architecture has three components:
    This repository ships a minimal reference router; the VE/PD contract it
    implements is what any replacement has to reproduce (see
    [Router arguments](#router-arguments)).
+
+In the three-way shape of [Step 6](#step-6-split-prefill-from-decode-xeypzd), a
+P pool and a D pool take the place of the PD pool.
 
 :::{note}
 The two build-role switches are set differently. `--mm-encoder-only` is an
@@ -143,6 +148,9 @@ This tutorial assumes that you have experience in the following areas:
 
 - **Model access**: A multimodal model that vLLM Neuron supports. This tutorial
   uses [Qwen3-VL-32B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct).
+- **llm-d EPP and Envoy** (only for
+  [Run EPD with llm-d EPP](#run-epd-with-llm-d-epp)): see
+  [Install the EPP and Envoy](#install-the-epp-and-envoy).
 
 ## Prepare your environment
 
@@ -185,16 +193,6 @@ RDMA. Nothing fails at startup, so both engines come up healthy; the first
 multimodal request is where it breaks, because the READ of the VE's on-device
 encoder cache never completes and PD raises `ECLoadFailure`. Verify with
 `env | grep FI_EFA` in each engine's terminal before launching it.
-
-Turn off precompile cache in every VE and PD terminal:
-
-```bash
-export TORCH_CACHING_PRECOMPILE=0
-```
-
-On the native route, `libtorch-neuronx-lite` turns this cache on by default. For
-EPD, the time to first token is lower with the cache off. The reference launcher
-(`epd_common.py`) sets this value on each engine.
 
 First-time Neuron compilation of a 32B engine can take several minutes. If your
 servers time out during compilation, raise the compile timeout:
@@ -265,6 +263,9 @@ only fails later, during prefill warmup, when the TP group's `reduce_scatter`
 cannot be mapped onto the hardware collective — see
 [Common issues](#common-issues).
 
+The core IDs in this tutorial count LNC 2 logical NeuronCores, so each engine
+sets `"logical_nc_config": 2` in its `--additional-config`.
+
 :::{note}
 The `NEURON_VISIBLE_DEVICES` slices above (`0-7`, `8-11`) assume direct host
 execution and host-level NeuronCore numbering. With EKS and Kubernetes Dynamic
@@ -317,9 +318,10 @@ NEURON_VISIBLE_DEVICES=8,9,10,11 vllm serve "$MODEL" \
     --dtype bfloat16 \
     --limit-mm-per-prompt '{"image": 30}' \
     --no-enable-prefix-caching \
+    --enable-scale-out \
     --mm-encoder-only \
     --no-async-scheduling \
-    --additional-config '{"neuron_config": {"quantization": "bf16", "num_batched_tokens_buckets": [8192], "on_device_sampling_config": {"all_greedy": true}, "num_seqs_buckets": [1]}, "encoder_neuron_config": {"num_encoder_input_buckets": [30720], "encoder_attention_block_size": 1024, "dp_size": 4, "encoder_cache_num_blocks": 128}}' \
+    --additional-config '{"logical_nc_config": 2, "neuron_config": {"quantization": "bf16", "num_batched_tokens_buckets": [8192], "on_device_sampling_config": {"all_greedy": true}, "num_seqs_buckets": [1]}, "encoder_neuron_config": {"encoder_graph_shapes": [[1024, 32]], "dp_size": 4, "encoder_cache_block_size": 16, "encoder_cache_num_blocks": 2049}}' \
     --ec-transfer-config '{"ec_connector": "NeuronNixlECConnector", "ec_role": "ec_producer", "engine_id": "epd-ve-0", "ec_connector_extra_config": {"backends": ["LIBFABRIC"], "side_channel_host": "127.0.0.1", "side_channel_port": 14600}}'
 ```
 
@@ -336,17 +338,24 @@ Key parameters:
   throughput; shard the encoder weights instead (raise `tp_size`, which derives
   DP as `world_size / tp_size`) when single-image latency matters more — see
   [Vision parallelism](tutorial-qwen3-vl-32b.md#vision-parallelism-optional).
+- `encoder_neuron_config.encoder_cache_block_size: 16` and
+  `encoder_cache_num_blocks: 2049` — the layout of the on-device encoder cache.
+  See [Encoder cache block size](#encoder-cache-block-size) below.
 - `--ec-transfer-config` with `ec_role: "ec_producer"` — this engine produces
   embeddings. `engine_id` **must be unique per VE**; `side_channel_host` /
   `side_channel_port` is where PD engines fetch NIXL transfer metadata.
-- `num_encoder_input_buckets: [30720]` — the vision-token bucket, sized to the
-  example workload as
-  `num_images × (resolution / patch_size)²` = `30 × (512 / 16)²` = `30 × 1024` =
-  `30720`. Recompute it for your own images: `resolution` is the (square) input
-  edge length in pixels after preprocessing, `patch_size` is the vision tower's
-  patch edge (16 for Qwen3-VL), and `num_images` should match
-  `--limit-mm-per-prompt`. Non-square images use
-  `(width / patch_size) × (height / patch_size)` per image.
+- `encoder_graph_shapes: [[1024, 32]]` — one vision encoder graph of 32 blocks
+  of 1024 vision tokens, sized to the example workload. The block size must
+  hold the largest image: `(resolution / patch_size)²` = `(512 / 16)²` = `1024`.
+  The workload needs `num_images` blocks of 1024 (30 blocks, `30 × 1024` =
+  `30720` tokens). `num_blocks` counts the blocks of all vision DP ranks, so it
+  must be a multiple of `dp_size` (4). So 30 rounds up to 32, and the graph holds
+  `32 × 1024` = `32768` tokens. Recompute it for your own images: `resolution`
+  is the (square) input edge length in pixels after preprocessing, `patch_size`
+  is the vision tower's patch edge (16 for Qwen3-VL), and `num_images` should
+  match `--limit-mm-per-prompt`. Non-square images use
+  `(width / patch_size) × (height / patch_size)` per image. The PD sets the
+  same list.
 
 Wait for the server to print `Uvicorn running on http://127.0.0.1:18300`.
 
@@ -366,8 +375,9 @@ NEURON_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 vllm serve "$MODEL" \
     --dtype bfloat16 \
     --limit-mm-per-prompt '{"image": 30}' \
     --no-enable-prefix-caching \
+    --enable-scale-out \
     --mm-processor-cache-gb 0 \
-    --additional-config '{"neuron_config": {"quantization": "bf16", "num_batched_tokens_buckets": [8192], "on_device_sampling_config": {"all_greedy": true}}, "encoder_neuron_config": {"num_encoder_input_buckets": [30720], "encoder_attention_block_size": 1024, "dp_size": 1, "encoder_cache_num_blocks": 128}, "mm_language_model_only": true}' \
+    --additional-config '{"logical_nc_config": 2, "neuron_config": {"quantization": "bf16", "num_batched_tokens_buckets": [8192], "on_device_sampling_config": {"all_greedy": true}}, "encoder_neuron_config": {"encoder_graph_shapes": [[1024, 32]], "dp_size": 1, "encoder_cache_block_size": 16}, "mm_language_model_only": true}' \
     --ec-transfer-config '{"ec_connector": "NeuronNixlECConnector", "ec_role": "ec_consumer", "engine_id": "epd-pd-0", "ec_connector_extra_config": {"backends": ["LIBFABRIC"]}}'
 ```
 
@@ -385,8 +395,49 @@ Key parameters:
 - `ec_role: "ec_consumer"` — this engine consumes embeddings produced by the VE.
   A consumer does not need a side-channel port; it uses the locator handed to it
   by the router to reach the producing VE.
+- `encoder_cache_block_size: 16` — the same encoder cache block size as the VE.
+  The two pools must use the same value, because the PD reads the VE's cache
+  blocks directly. A mismatch fails at the first transfer handshake. The PD
+  does not set `encoder_cache_num_blocks`. It derives the count from
+  `--max-num-batched-tokens`, because it reads each image in the prefill step
+  that uses it.
 - `--mm-processor-cache-gb 0` — the multimodal processor cache is unused on PD
   because images never reach it (the VE encodes them).
+- `--enable-scale-out` — registers `/inference/v1/generate`, which the router
+  uses to drive both VE and PD. vLLM 0.30 and later do not expose it without
+  this flag (the VE command above passes it too).
+
+### Encoder cache block size
+
+The encoder cache stores the merged vision embeddings (one per 2x2 patch group)
+in fixed blocks of `encoder_cache_block_size` tokens. Each image fills whole
+blocks, so the block size must divide the merged-token count of every image you
+send. The server rejects a request whose image does not fit whole blocks.
+
+The merged-token count of an image is `(H / 32) × (W / 32)`, after the Qwen3-VL
+processor rounds each side to a multiple of 32. The two image sizes in this
+tutorial give:
+
+| Image | Merged tokens | Divided by 16 |
+|-------|---------------|---------------|
+| The sample photo, downscaled to 512×352 | 16 × 11 = 176 | 11 blocks |
+| A 512×512 image (the benchmark) | 16 × 16 = 256 | 16 blocks |
+
+A block size of 16 divides both counts. A larger block size puts each image in
+fewer blocks: one 512×512 image is 16 blocks at a block size of 16, and 256
+blocks at a block size of 1. The VE and the PD do a fixed amount of host-side
+work for each block. A block size of 1 is the default and accepts every image.
+Use the largest block size that divides the merged-token count of every image in
+your workload.
+
+`encoder_cache_num_blocks` counts blocks, not images. Set it on the VE only. The
+value 2049 holds 128 images of 512×512 (128 × 256 / 16 = 2048 blocks), plus one
+scratch block. A VE keeps each image until a PD reads it, so the VE needs more
+cache than one prefill step uses. This count also sets the number of images that
+the VE scheduler keeps. Without it, the VE derives its cache from
+`--max-num-batched-tokens` (8192 merged tokens, 32 images of 512×512), and at
+high concurrency it can drop images before a PD reads them. If you change the
+block size, change the block count to keep the same capacity.
 
 :::{note}
 Prefix caching is disabled (`--no-enable-prefix-caching`) on both pools because it
@@ -420,18 +471,24 @@ drives a PD engine from `--pd-endpoint` to generate the response.
 
 ### Router arguments
 
-That is the router's complete argument surface:
+These are the router's arguments for the two-way shape. The three-way shape
+replaces `--pd-endpoint` with `--prefill-endpoint` and `--decode-endpoint` (see
+[Router arguments for P and D pools](#router-arguments-for-p-and-d-pools)):
 
 | Argument | Default | Description |
 | ---- | ---- | ---- |
 | `--model` | required | HF model id or local path. Must be the same checkpoint the VE and PD engines were launched with — the router tokenizes and detokenizes with it. |
 | `--ve-endpoint` | required | `host:port` of a Vision Encoder engine. Repeat once per VE; media items are spread over the pool by rendezvous hashing. |
-| `--pd-endpoint` | required | `host:port` of a Prefill+Decode engine. Repeat once per PD; requests are assigned round-robin. |
+| `--pd-endpoint` | none | `host:port` of a Prefill+Decode engine. Repeat once per PD; requests are assigned round-robin. Required in the two-way shape. |
 | `--host` | `127.0.0.1` | Bind host for the router's own HTTP server. |
 | `--port` | `8000` | Bind port for the router's own HTTP server. |
 | `--ve-timeout-s` | `120.0` | Per-VE encode request timeout, in seconds. Raise it if a cold VE is still compiling vision buckets. |
 | `--pd-timeout-s` | `600.0` | Per-PD generate request timeout, in seconds. Must cover the full generation, not just time-to-first-token. |
 | `--quantization` | none | Neuron quantization of the checkpoint, for example `mxfp8`. Required for a quantized checkpoint. |
+| `--metrics-file` | none | JSONL file for the per-request phase records. Omit it to write nothing. |
+| `--placement-policy` | the reference policy | `package.module:factory` of a placement policy. See [Plug in a placement policy](#plug-in-a-placement-policy). |
+| `--placement-gateway` | none | `NAME=http://host:port` of a gateway that a policy may send calls through. Repeat once per gateway. See [Run EPD with llm-d EPP](#run-epd-with-llm-d-epp). |
+| `--decode-slots` | `0` (no limit) | Hold a PD call while this many are in flight. The two-way shape only. See [Run EPD with llm-d EPP](#run-epd-with-llm-d-epp). |
 
 :::{important}
 Pass `--quantization` whenever the checkpoint is quantized, even though the
@@ -450,8 +507,9 @@ The router (`server.py`) and the reusable single-node launcher (`epd_common.py`)
 are included in the vLLM Neuron repository under
 `examples/vllm_neuron/vllm/disaggregated_encoder/` as **reference examples**.
 They are deliberately minimal: both pools are a static list of endpoints, PD
-selection is plain round-robin, and there is no retry, failover, backpressure, or
-autoscaling. For production deployments, consider an orchestrator for routing,
+selection is plain round-robin unless a placement policy picks, and there is no
+retry, failover, or autoscaling. The only backpressure is the optional
+`--decode-slots` gate. For production deployments, consider an orchestrator for routing,
 health checking, and autoscaling.
 
 If you bring your own router, it still has to reproduce the same contract with
@@ -492,11 +550,11 @@ it completes end-to-end. The router speaks the OpenAI chat-completions protocol,
 so any OpenAI client works against it.
 
 The one thing to get right is image size. Both pools above set
-`encoder_attention_block_size: 1024`, which bounds a single image to 1024 patches
-— at Qwen3-VL's patch size of 16, a 512×512 budget. An oversized image is
-rejected in the encoder, so the script below downscales before sending and
-inlines the result as base64 rather than depending on the server being able to
-reach an external URL:
+`encoder_graph_shapes: [[1024, 32]]`. Its block size of 1024 bounds a single
+image to 1024 patches — at Qwen3-VL's patch size of 16, a 512×512 budget. An
+oversized image is rejected in the encoder, so the script below downscales
+before sending and inlines the result as base64 rather than depending on the
+server being able to reach an external URL:
 
 ```python
 import base64
@@ -512,11 +570,16 @@ IMAGE_URL = (
     "vision_model_images/cherry_blossom.jpg"
 )
 
-# encoder_attention_block_size=1024 bounds one image to 1024 patches; at
-# Qwen3-VL's patch size of 16 that is a 512x512 budget.
+# The block size 1024 of encoder_graph_shapes bounds one image to 1024 patches;
+# at Qwen3-VL's patch size of 16 that is a 512x512 budget.
 PATCH_SIZE = 16
 MAX_PATCHES = 1024
 MAX_EDGE = PATCH_SIZE * int(MAX_PATCHES**0.5)   # 512
+# The processor rounds each side to a multiple of 32 (a 2x2 patch group), and
+# each group is one merged token. The encoder cache stores the merged tokens in
+# blocks of encoder_cache_block_size.
+FACTOR = 2 * PATCH_SIZE
+CACHE_BLOCK_SIZE = 16
 
 req = urllib.request.Request(IMAGE_URL, headers={"User-Agent": "vllm-neuron-epd"})
 with urllib.request.urlopen(req, timeout=60) as resp:
@@ -525,9 +588,18 @@ with urllib.request.urlopen(req, timeout=60) as resp:
 image = image.convert("RGB")
 print(f"source image: {image.width}x{image.height}")
 image.thumbnail((MAX_EDGE, MAX_EDGE), Image.LANCZOS)   # preserves aspect ratio
-patches = (image.width // PATCH_SIZE) * (image.height // PATCH_SIZE)
-print(f"resized to:   {image.width}x{image.height} ({patches} patches)")
+# Round each side to a multiple of 32 here, so the counts below match the server.
+width = max(FACTOR, round(image.width / FACTOR) * FACTOR)
+height = max(FACTOR, round(image.height / FACTOR) * FACTOR)
+image = image.resize((width, height), Image.LANCZOS)
+patches = (width // PATCH_SIZE) * (height // PATCH_SIZE)
+merged_tokens = patches // 4
+print(f"resized to:   {width}x{height} ({patches} patches, {merged_tokens} merged tokens)")
 assert patches <= MAX_PATCHES, f"{patches} patches exceeds block size {MAX_PATCHES}"
+assert merged_tokens % CACHE_BLOCK_SIZE == 0, (
+    f"{merged_tokens} merged tokens do not fill whole cache blocks of "
+    f"{CACHE_BLOCK_SIZE}"
+)
 
 buf = io.BytesIO()
 image.save(buf, format="JPEG", quality=90)
@@ -561,19 +633,22 @@ needed):
 python3 validate_epd.py
 ```
 
-The source image is 1770×1180, so it is downscaled to 512×341 (672 patches)
-before the request goes out:
+The source image is 1770×1180. The script downscales it to 512×341, then rounds
+each side to a multiple of 32, as the processor does: 512×352, which is 704
+patches and 176 merged tokens. Then the request goes out:
 
 ```text
 source image: 1770x1180
-resized to:   512x341 (672 patches)
+resized to:   512x352 (704 patches, 176 merged tokens)
 The image shows a tall tower ... with cherry blossoms in the foreground ...
 ```
 
 :::{tip}
-To use a larger image at full resolution instead of downscaling, raise
-`encoder_attention_block_size` on **both** the VE and PD so the block covers your
-largest input. It must match across the two pools.
+To use a larger image at full resolution instead of downscaling, raise the
+block size in `encoder_graph_shapes` on **both** the VE and PD so the block
+covers your largest input. The list must match across the two pools. To keep
+the small block for small images, add a graph with the larger block instead,
+for example `[[1024, 32], [8192, 4]]`, with the same list on both pools.
 :::
 
 A generated description of the image confirms:
@@ -647,11 +722,16 @@ topo = EPDTopology.build(
     model="Qwen/Qwen3-VL-32B-Instruct",
     num_ve=2, ve_dp=4,      # 2 vision encoders, DP=4 each
     num_pd=7, pd_tp=8,      # 7 prefill+decode engines, TP=8 each
+    ve_logical_nc_config=2, pd_logical_nc_config=2,  # LNC 2 for each engine
     max_model_len=8192,
     max_num_seqs=8,
     encoder_seq_len=30720,   # num_images × (resolution/patch_size)² = 30 × (512/16)²
     num_images=30,
     quantization="bf16",
+    # Same cache block size as the commands above. The launcher derives the VE
+    # encoder_cache_num_blocks from it (2049 blocks, 128 images of 512x512).
+    # Each PD derives its count from --max-num-batched-tokens.
+    encoder_neuron_config={"encoder_cache_block_size": 16},
 )
 
 with run_epd_single_node(topo, artifacts_dir="/tmp/epd") as stack:
@@ -677,7 +757,8 @@ from dataclasses import replace
 VE_STARTS = [0, 4]
 PD_STARTS = [8, 24, 32, 40, 48, 56]
 
-topo = EPDTopology.build(..., num_pd=len(PD_STARTS), pd_tp=8, ...)
+topo = EPDTopology.build(..., num_pd=len(PD_STARTS), pd_tp=8,
+                         ve_logical_nc_config=2, pd_logical_nc_config=2, ...)
 topo = replace(
     topo,
     ve=[replace(e, device_slice=range(s, s + e.tp))
@@ -711,6 +792,610 @@ EFA connectivity and security-group rules between instances (see the
 [DI tutorial's multi-node section](tutorial-di-1p1d-xpyd.md#step-5-scale-to-xpyd-multi-node)).
 :::
 
+## Step 6: Split prefill from decode (xEyPzD)
+
+In this step, you will split the PD pool into a prefill pool (P) and a decode
+pool (D). The VE pool does not change. The request goes from a VE to a P, and
+then to a D (VE → P → D).
+
+### When to use xEyPzD
+
+A PD engine runs prefill and decode on the same cores. During a long multimodal
+prefill on a PD engine, the other requests on that engine do not decode. In
+xEyPzD, a P engine runs only prefill, and a D engine runs only decode. The time
+per output token then does not change with the prefill load.
+
+Use xEyPzD when you measure that prefill on the PD pool increases the time per
+output token above your target. Start with xEyPD in other cases, because it has
+fewer engines and no KV transfer.
+
+### Request flow
+
+1. The router preprocesses the request and sends each media item to a VE, as in
+   xEyPD.
+2. After the VE gather, the router picks a P engine: round-robin, unless the
+   placement policy picks it with `select_prefill`. It sends the request to that
+   P with `max_tokens=1` and no streaming.
+3. The P engine reads the embeddings from the VE and runs prefill. It keeps the
+   KV cache of the prompt and returns `kv_transfer_params` that identify the KV
+   cache.
+4. After the P returns, the router picks a D engine. The placement policy makes
+   this pick with `select_pd` (round-robin by default, see
+   [Plug in a placement policy](#plug-in-a-placement-policy)). The router sends
+   the request with the `kv_transfer_params` of the P.
+5. The D engine reads the KV cache from the P with a NIXL RDMA READ
+   (`NeuronNixlConnector` over LIBFABRIC). Then it generates the output tokens,
+   and the router returns them to the client.
+
+The D engine does not read embeddings. The KV cache from the P holds the full
+prompt. The router sends only the M-RoPE inputs (`image_grid_thw`) to the D.
+
+### Rules
+
+- **VE pool.** Give one or more `--ve-endpoint`. Each P engine is language-model
+  only and reads the embeddings from a VE.
+- **TP degree.** Use the same TP degree on P and on D. The validated shapes use
+  TP=8.
+- **Model runner.** P and D run on Neuron Model Runner V2. On Model Runner V1, a
+  multimodal D stops at its first request. vLLM Neuron selects V2 for a P or D
+  only with these roles, and with `VLLM_USE_V2_MODEL_RUNNER` unset:
+  - P: `"mm_language_model_only": true`, `kv_role` `kv_producer` (not
+    `kv_both`), and `ec_role` `ec_consumer`.
+  - D: `"mm_language_model_only": true`, `kv_role` `kv_consumer`, and no
+    `--ec-transfer-config`.
+
+  With other roles the engine starts on V1 and logs `Neuron Model Runner V2
+  does not yet support multimodal model with KV transfer; using V1.` Check that
+  the log of each P and D has `Using the standalone V2 Neuron model runner.`
+- **P request body.** Send each P the `/inference/v1/generate` body that a PD
+  gets in xEyPD (prompt token ids, `features`, EC locators), with
+  `max_tokens=1`, `min_tokens=0`, and no `stream` or `stream_options`, so a P
+  engine does not decode. Merge the P handoff keys into
+  `sampling_params.extra_args.kv_transfer_params`, next to the `ec_locator`:
+  `do_remote_decode: true`, `do_remote_prefill: false`, and `remote_engine_id`,
+  `remote_block_ids`, `remote_host`, `remote_port` set to `null`. Do not send
+  them in the top-level `kv_transfer_params` field, as a DI proxy does: generate
+  serving replaces `extra_args.kv_transfer_params` with that field, the
+  `ec_locator` is lost, and the P fails with `ECLoadFailure`.
+- **D request body.** Send each D the same prompt token ids and `features` (the
+  LM-only kwargs, for M-RoPE) with the client's sampling and stream flags. Put
+  the `kv_transfer_params` that the P returned into
+  `sampling_params.extra_args.kv_transfer_params`, without the `ec_locator`: a D
+  reads no embeddings. Treat a P response without `kv_transfer_params` as a
+  failed request. The router returns HTTP 502 for a non-streaming request, and an
+  in-band error frame with code 502 followed by `data: [DONE]` for a streaming
+  one.
+- **Sampling parameters.** The router rejects a request with `n` other than 1,
+  or with `prompt_logprobs`, with HTTP 400. With prompt logprobs, a D engine does
+  not load the KV cache and runs the multimodal prefill itself, but it has no
+  vision tower, so its engine stops. With `n` above 1, the P returns the KV cache
+  of one sequence only.
+- **Prefix caching.** Keep `--no-enable-prefix-caching` on each engine. Prefix
+  caching is not validated with xEyPzD.
+- **KV load failure.** Keep the upstream `kv_load_failure_policy` default
+  (`fail`) on each D engine. A D engine cannot recompute a prompt, because it has
+  no vision tower and no embeddings.
+- **EFA variables.** Export `FI_EFA_ENABLE_SHM_TRANSFER=0` and
+  `FI_EFA_USE_DEVICE_RDMA=1` in each engine terminal. The KV transfer and the
+  embedding transfer both use LIBFABRIC.
+- **KV side channel.** Give each P and D engine its own
+  `VLLM_NIXL_SIDE_CHANNEL_PORT`, and set `VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1`.
+  The default port is the same on each engine, so two engines on one node use
+  the same port.
+- **No fixed KV `engine_id`.** Do not set `engine_id` in `--kv-transfer-config`.
+  vLLM gives each engine a new id at each start. With a fixed id, a D engine
+  uses the old handshake after a P restart. Its requests then stop until the
+  router timeout.
+- **Core alignment.** Start each slice at a multiple of its TP degree, as in
+  xEyPD.
+- **VE cache.** A VE keeps each item until a P reads it. Set
+  `encoder_cache_num_blocks` on each VE for the worst case, in which each request
+  in flight is encoded, no P read any of them yet, and all of their items are on
+  one VE: `C × blocks_per_request + 1`, for C requests in flight. The last block
+  is the scratch block. `blocks_per_request` is the merged-token count of one
+  request divided by `encoder_cache_block_size` (see
+  [Encoder cache block size](#encoder-cache-block-size)), so it depends on the
+  block size. For 30 images of 512×512 (256 merged tokens each), it is
+  30 × 256 / 16 = 480 at the block size of 16 that the VE of this tutorial uses,
+  and 30 at a block size of 256, which the EPD perf tests use. So C=32 needs
+  15361 blocks at a block size of 16, or 961 blocks at 256. Both hold the same
+  245,760 merged tokens, about 9.4 GiB on each VE rank for Qwen3-VL-32B. If the
+  VE frees an item before a P reads it, the P logs
+  `EC receipt validation failed`, and the P engine stops with `ECLoadFailure`.
+- **D batch.** Set `--max-num-seqs` on each D to `ceil(C / num_d)`. The router
+  gives the D engines the requests round-robin, so each D has about C / num_d of
+  the C requests in flight, and this batch runs them all at once. The count on
+  one D can drift above its share when requests end at different times. With
+  this batch, the extra requests wait in the D queue. With a larger batch, that D
+  runs them in its batch, which can slow each of its steps: on Trn3 with MXFP8, a
+  D step above 8 running sequences is about 3.4x slower. That slowdown was
+  measured on Trn3. On trn2 with BF16, the 2E·4P3D runs at C=32 use a D batch of
+  11.
+
+:::{note}
+The router sends no abort. If a request stops after its P returns and before
+the D reads the KV cache, for example at a client disconnect or a D error, the P
+keeps the KV cache until its lease ends (30 s by default). Then the P frees it
+and logs the lease expiry.
+:::
+
+### Example: 1E1P1D on one instance
+
+This example serves up to 4 requests in flight (C = 4), each with 30 images of
+512×512. The VE cache and the D batch below are sized for C = 4 by the rules
+above. Keep the client at 4 requests in flight or fewer, for example with
+`vllm bench serve --max-concurrency 4`.
+
+The layout is:
+
+| Component | Role | Cores | HTTP port | KV side channel | EC side channel |
+|-----------|------|-------|-----------|-----------------|-----------------|
+| P-0 | prefill (TP=8), KV producer, EC consumer | `0-7` | `18100` | `5600` | — |
+| D-0 | decode (TP=8), KV consumer | `8-15` | `18101` | `5700` | — |
+| VE-0 | encoder (TP=4, DP=4), EC producer | `16-19` | `18300` | — | `14600` |
+| Router | OpenAI front end | — | `18800` | — | — |
+
+Each listener binds `127.0.0.1`. Run each command in its own terminal. Do
+"Prepare your environment" in each terminal first.
+
+Launch the P engine. It is language-model only, an EC consumer, and a KV
+producer:
+
+```bash
+NEURON_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 \
+VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1 \
+VLLM_NIXL_SIDE_CHANNEL_PORT=5600 \
+vllm serve "$MODEL" \
+    --tensor-parallel-size 8 \
+    --host 127.0.0.1 \
+    --port 18100 \
+    --max-model-len 8192 \
+    --max-num-batched-tokens 8192 \
+    --max-num-seqs 1 \
+    --dtype bfloat16 \
+    --limit-mm-per-prompt '{"image": 30}' \
+    --no-enable-prefix-caching \
+    --enable-scale-out \
+    --mm-processor-cache-gb 0 \
+    --additional-config '{"logical_nc_config": 2, "neuron_config": {"quantization": "bf16", "num_batched_tokens_buckets": [8192], "on_device_sampling_config": {"all_greedy": true}}, "encoder_neuron_config": {"num_encoder_input_buckets": [30720], "encoder_attention_block_size": 1024, "dp_size": 1, "encoder_cache_block_size": 16}, "mm_language_model_only": true}' \
+    --ec-transfer-config '{"ec_connector": "NeuronNixlECConnector", "ec_role": "ec_consumer", "engine_id": "epd-p-0", "ec_connector_extra_config": {"backends": ["LIBFABRIC"]}}' \
+    --kv-transfer-config '{"kv_connector": "NeuronNixlConnector", "kv_role": "kv_producer", "kv_buffer_device": "cuda", "kv_connector_extra_config": {"backends": ["LIBFABRIC"]}}'
+```
+
+The P engine runs one request at a time (`--max-num-seqs 1`). It does not
+decode, so a larger batch only makes each prefill wait longer.
+
+Launch the D engine. It is language-model only and a KV consumer. It has no
+`--ec-transfer-config`:
+
+```bash
+NEURON_VISIBLE_DEVICES=8,9,10,11,12,13,14,15 \
+VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1 \
+VLLM_NIXL_SIDE_CHANNEL_PORT=5700 \
+vllm serve "$MODEL" \
+    --tensor-parallel-size 8 \
+    --host 127.0.0.1 \
+    --port 18101 \
+    --max-model-len 8192 \
+    --max-num-batched-tokens 8192 \
+    --max-num-seqs 4 \
+    --dtype bfloat16 \
+    --limit-mm-per-prompt '{"image": 30}' \
+    --no-enable-prefix-caching \
+    --enable-scale-out \
+    --mm-processor-cache-gb 0 \
+    --additional-config '{"logical_nc_config": 2, "neuron_config": {"quantization": "bf16", "num_batched_tokens_buckets": [8192], "on_device_sampling_config": {"all_greedy": true}}, "encoder_neuron_config": {"num_encoder_input_buckets": [30720], "encoder_attention_block_size": 1024, "dp_size": 1, "encoder_cache_block_size": 16}, "mm_language_model_only": true}' \
+    --kv-transfer-config '{"kv_connector": "NeuronNixlConnector", "kv_role": "kv_consumer", "kv_buffer_device": "cuda", "kv_connector_extra_config": {"backends": ["LIBFABRIC"]}}'
+```
+
+The D batch is `ceil(C / num_d)` = 4 (`--max-num-seqs 4`).
+
+Launch the VE engine with the command of
+[Step 1](#step-1-launch-the-vision-encoder-ve), on cores `16-19`
+(`NEURON_VISIBLE_DEVICES=16,17,18,19`). The VE does not use the KV side channel,
+so it needs no `VLLM_NIXL_SIDE_CHANNEL_*` variable. Its cache of 2049 blocks
+covers C = 4: at `encoder_cache_block_size` 16, one 512×512 image is
+256 / 16 = 16 blocks, so a request of 30 images is 480 blocks, and
+`C × 480 + 1` = 1921 blocks fit in 2049. For more requests in flight, set
+`encoder_cache_num_blocks` on the VE to `C × 480 + 1` and `--max-num-seqs` on
+the D to `C`. With a smaller cache, the VE can free an item before the P reads
+it. The P then logs `EC receipt validation failed`, and the P engine stops with
+`ECLoadFailure`.
+
+When each engine prints `Uvicorn running`, start the router with the P and D
+pools:
+
+```bash
+python3 examples/vllm_neuron/vllm/disaggregated_encoder/server.py \
+    --model "$MODEL" \
+    --host 127.0.0.1 \
+    --port 18800 \
+    --ve-timeout-s 600 \
+    --pd-timeout-s 600 \
+    --ve-endpoint 127.0.0.1:18300 \
+    --prefill-endpoint 127.0.0.1:18100 \
+    --decode-endpoint 127.0.0.1:18101
+```
+
+Check that the router sees the pools:
+
+```bash
+curl -s http://localhost:18800/healthcheck
+# {"status":"ok","ve_instances":1,"pd_instances":1}
+```
+
+In this shape, `pd_instances` is the number of D engines. Then run
+`validate_epd.py` from [Step 4](#step-4-validate-the-1e1pd-deployment). The
+router port is the same, so the script does not change.
+
+With `--metrics-file`, each phase record of a 3-way request holds `p_ms` (the P
+round trip) and `d_first_token_ms` in place of `pd_first_token_ms`. As with
+`pd_first_token_ms`, the router sets `d_first_token_ms` for a streaming request
+only. `validate_epd.py` sends a non-streaming request, so its record has
+`d_first_token_ms: null`.
+
+### Router arguments for P and D pools
+
+| Argument | Default | Description |
+| ---- | ---- | ---- |
+| `--prefill-endpoint` | none | `host:port` of a P engine. Repeat once per P. Use it with `--decode-endpoint`, in place of `--pd-endpoint`. |
+| `--decode-endpoint` | none | `host:port` of a D engine. Repeat once per D. |
+| `--pd-timeout-s` | `600` | In the 3-way shape, the timeout of one P request and of one D request, in seconds. It must cover the full generation. |
+
+The router raises at startup unless it gets `--pd-endpoint` only, or
+`--prefill-endpoint` and `--decode-endpoint` together.
+
+### Scale to 2E·4P3D
+
+A **2E·4P3D** topology fills a `trn2.48xlarge`: 2 × VE(TP=4) = 8 cores, plus
+4 × P(TP=8) = 32 cores, plus 3 × D(TP=8) = 24 cores, for 64 cores total.
+
+| Pool | Engines | TP | Cores | HTTP ports | KV side channel | EC side channel |
+|------|---------|----|-------|------------|-----------------|-----------------|
+| VE | 2 | 4 (DP=4) | `0-3`, `4-7` | `18300`, `18301` | — | `14600`, `14604` |
+| P | 4 | 8 | `8-15`, `16-23`, `24-31`, `32-39` | `18100`–`18103` | `5600`, `5700`, `5800`, `5900` | — |
+| D | 3 | 8 | `40-47`, `48-55`, `56-63` | `18104`–`18106` | `6000`, `6100`, `6200` | — |
+| Router | — | — | — | `18800` | — | — |
+
+Each VE rank listens on its EC side-channel port plus its rank, so VE-0 uses
+`14600`–`14603`. Launch each engine like the 1E1P1D commands, with the values of
+the table. Give each P its own `engine_id` (`epd-p-0` to `epd-p-3`). Set the VE
+cache and the D batch for the concurrency, as in the rules above. With the block
+size of 16 of the 1E1P1D commands, C=32 needs `encoder_cache_num_blocks` of
+32 × 480 + 1 = 15361 on each VE, and `--max-num-seqs 11` on each D
+(`ceil(32 / 3)`). Then give the router each endpoint:
+
+```bash
+python3 examples/vllm_neuron/vllm/disaggregated_encoder/server.py \
+    --model "$MODEL" \
+    --host 127.0.0.1 \
+    --port 18800 \
+    --ve-timeout-s 600 \
+    --pd-timeout-s 600 \
+    --ve-endpoint 127.0.0.1:18300 --ve-endpoint 127.0.0.1:18301 \
+    --prefill-endpoint 127.0.0.1:18100 --prefill-endpoint 127.0.0.1:18101 \
+    --prefill-endpoint 127.0.0.1:18102 --prefill-endpoint 127.0.0.1:18103 \
+    --decode-endpoint 127.0.0.1:18104 --decode-endpoint 127.0.0.1:18105 \
+    --decode-endpoint 127.0.0.1:18106
+```
+
+The reference launcher builds the same stack. Set `num_p` and `num_d` in place
+of `num_pd`. In this shape, `max_num_seqs` is the D batch, and each P runs one
+sequence. For C=32, 30 images of 512×512 and a block size of 256:
+
+```python
+from examples.vllm_neuron.vllm.disaggregated_encoder.epd_common import (
+    EPDTopology,
+    run_epd_single_node,
+)
+
+topo = EPDTopology.build(
+    model="Qwen/Qwen3-VL-32B-Instruct",   # or a local checkpoint directory
+    num_ve=2, ve_dp=4,      # 2 vision encoders, DP=4 each
+    num_p=4, num_d=3,       # 4 prefill and 3 decode engines, TP=8 each
+    ve_logical_nc_config=2, pd_logical_nc_config=2,  # LNC 2 for each engine
+    max_model_len=8192,
+    max_num_seqs=11,        # the D batch: ceil(32 / 3)
+    encoder_seq_len=30720,
+    num_images=30,
+    encoder_neuron_config={"encoder_cache_block_size": 256},
+    # 32 requests of 30 blocks on one VE, plus the scratch block.
+    ve_encoder_neuron_config={"encoder_cache_num_blocks": 961},
+)
+
+with run_epd_single_node(topo, artifacts_dir="/tmp/epd") as stack:
+    print(stack.base_url)   # http://127.0.0.1:18800 — send requests here
+```
+
+A block size of 256 accepts only images whose merged-token count is a multiple
+of 256, such as 512×512 (256 merged tokens). The server rejects the 512×352
+sample image of `validate_epd.py` (176 merged tokens) on this stack. To run the
+script against it, set `CACHE_BLOCK_SIZE = 256` and replace the `thumbnail` call
+with `image = image.resize((MAX_EDGE, MAX_EDGE), Image.LANCZOS)`. Or launch the
+VEs with a block size of 16 and 15361 blocks.
+
+`build()` raises when a slice of the 3-way shape does not start at a multiple
+of its TP degree, for example for 1E1P1D with a TP=4 VE at core 0, which puts
+the TP=8 P at core 4. Set `base_device=4` in that case.
+
+## Plug in a placement policy
+
+The router separates **mechanism** from **policy**. The router keeps the
+mechanism: HTTP, the `/encode` POSTs (one for the non-video items of each VE,
+and one for each video item, with a `/v{k}` request-id suffix), the EC
+locators, the PD request body, and the stream. A **placement policy** decides
+which VE encodes each distinct media item, and which PD (in the 3-way shape,
+which D) serves the request. In the 3-way shape, it may also pick the P. A
+policy answers with ids only. It gets no endpoint or transport handle, so it
+cannot move data. Without `--placement-policy`, the router uses its reference
+policy: rendezvous hashing on each item's `mm_hash` for VEs, and round-robin
+for PDs, Ds and Ps.
+
+A policy is any object with these three methods (see
+`vllm_neuron/vllm/disaggregated_encoder/placement.py`):
+
+| Method | Returns | Reference policy |
+| ---- | ---- | ---- |
+| `place_encode(items, ctx)` | `{Target(ve_id): [mm_hash, ...]}` | Rendezvous hashing of each `mm_hash` over `ctx.ve_ids` |
+| `select_pd(ctx)` | `Target(pd_id)` | Round-robin over `ctx.pd_ids`, one cursor for the streaming and non-streaming paths. In the 3-way shape, `ctx.pd_ids` are the D ids and the answer is the D |
+| `select_prefill(ctx)` | `None`, or `Target(p_id)` in the 3-way shape | `None`: the router walks the P pool round-robin |
+
+`items` holds one `PlacementItem` per distinct `mm_hash` in the request, with
+its `modality`, its `num_tokens` and its `video`: for a shard of a long video
+that the router split (`video_sharding`), the `mm_hash` of the first shard of
+that video, and `None` for other items. `ctx` is a `PlacementContext` with the
+`request_id`, the live `ve_ids` and `pd_ids` in registration order, the
+request's `mm_hashes` in prompt order, and the live `p_ids` of the 3-way shape
+(empty in the 2-way shape). In the 3-way shape, `pd_ids` holds the D ids.
+
+The router asks `place_encode` before any VE call, and `select_pd` and
+`select_prefill` after the VEs have encoded the items, just before the PD call.
+In the 2-way shape, `select_prefill` must return `None`. In the 3-way shape,
+the router asks `select_prefill` just before the P call, and `select_pd`
+(a D id) after P returns.
+It checks each answer before the call that the answer governs. A rejected
+answer, or a method that raises, fails the request with error type
+`placement_error` (code 500): HTTP 500 for a non-streaming request, and an
+in-band error frame followed by `data: [DONE]` for a streaming one. The
+`placement.py` module docstring lists the rules, and the router log holds the
+reason for each rejection.
+
+The methods run synchronously in the router's event loop on every request, so
+keep them cheap and never block in them. Each request's phase record
+(`--metrics-file`) holds the time spent in `place_encode` as `place_encode_ms`.
+
+For an example, see `OneEncoderPolicy` in
+`examples/vllm_neuron/vllm/disaggregated_encoder/placement_policy.py`. It sends
+every item to the first VE and picks the PD by hashing the request's first media
+item. Do not use it with `video_sharding`: it puts all the shards of a long video
+on one VE (29 shards, so 29 concurrent POSTs, for a 1-hour video). That VE must
+hold all the shards in its encoder cache, and `--ve-timeout-s` (default 120 s)
+applies to each POST.
+
+Name the policy with `--placement-policy package.module:factory`. The module
+must be importable, and the router calls the factory once with no arguments, so
+a class works. From the repository root:
+
+```bash
+PYTHONPATH=$PWD:$PYTHONPATH \
+python3 examples/vllm_neuron/vllm/disaggregated_encoder/server.py \
+    --model "$MODEL" \
+    --port 18800 \
+    --ve-endpoint 127.0.0.1:18300 \
+    --ve-endpoint 127.0.0.1:18301 \
+    --pd-endpoint 127.0.0.1:18100 \
+    --pd-endpoint 127.0.0.1:18101 \
+    --placement-policy examples.vllm_neuron.vllm.disaggregated_encoder.placement_policy:OneEncoderPolicy
+```
+
+A policy that cannot be imported, or that lacks one of the three methods, stops
+the router before it serves a request.
+
+:::{note}
+The single-node EPD perf tests size each VE's encoder cache for the even spread
+that rendezvous hashing gives (`concurrency × items per request / VE count`).
+A policy that concentrates items on fewer VEs can overflow one VE's cache.
+:::
+
+## Run EPD with llm-d EPP
+
+Instead of placing calls itself, the router can hand every placement to
+[llm-d](https://github.com/llm-d/llm-d-router)'s Endpoint Picker (EPP). The
+router sends each `/inference/v1/generate` call to a local Envoy and tags it
+with an `x-llm-d-epp-profile` header, as llm-d's Coordinator does. Envoy asks
+the EPP over `ext_proc` which engine serves the call, and forwards the call
+there. Only placement changes: the VE still returns its own EC locator, and P
+still returns the KV handoff for D, so the request bodies and the NIXL pulls
+are the same as with the reference policy.
+
+```text
+client → router ──(encode)──────► Envoy ──► VE picked by the EPP
+                ├─(prefill, 3-way)─► Envoy ──► P picked by the EPP
+                └─(decode)──────► Envoy ──► PD (or D) picked by the EPP
+                                    │
+                                    └─ ext_proc ─► EPP (file discovery, no Kubernetes)
+```
+
+| Profile | Candidates (`llm-d.ai/role`) | Scorers (weight) |
+| ---- | ---- | ---- |
+| `encode` | the VEs (`encode`) | `mm-embeddings-cache-scorer` (3), `header-label-affinity-scorer` on the placement hint (1.2), `active-request-scorer` (1) |
+| `decode` | the PDs, or the Ds of the 3-way shape (`decode`) | `active-request-scorer` (1), `token-load-scorer` (1) |
+| `prefill` | the Ps of the 3-way shape (`prefill`) | `active-request-scorer` (1), `token-load-scorer` (1) |
+
+The EPP scrapes no engine `/metrics`: every score comes from its own count of
+in-flight calls, and `mm-embeddings-cache-scorer` keeps its own model of each
+VE's encoder cache (an LRU of the items it sent there, sized in merged tokens).
+
+The policy, `EppPolicy` in
+`examples/vllm_neuron/vllm/disaggregated_encoder/llmd_epp_policy.py`, splits a
+request's items in prompt order into one contiguous chunk per VE (fewer when
+the request has fewer items than there are VEs) and sends one encode call per
+chunk. Each chunk carries a VE's router id as its placement hint
+(`x-vllm-neuron-epd-hint`), and the launcher labels each engine with its router
+id. Chunk `k` hints VE `(r + k) mod n`, where `r` advances by one per request,
+so a request with fewer chunks than VEs leaves a different VE out each time.
+The hint outweighs load (at most 1). A cache hit scores 3 times the share of
+the chunk that a VE holds, so a VE that holds the whole chunk wins it even from
+an idle VE that the hint names (3 > 1.2 + 1). So each request with at least as
+many items as VEs keeps one chunk on each VE, as with rendezvous hashing: both
+VE queues then hold the same requests in the same order, and a request's chunks
+finish together. Without the hint, the EPP put both chunks of 21–24% of the requests
+on the less loaded VE, and every request's gather slowed down. A one-item
+request (a video) is one chunk with no hint, placed by load and cache.
+
+### Install the EPP and Envoy
+
+The gateway runs two stock x86_64 Linux binaries: the EPP of llm-d-router
+v1.0.0 and Envoy 1.40.2. By default, the launcher runs `/usr/local/bin/epp` and
+`/usr/local/bin/envoy`; if both exist, skip this step.
+
+Before the engines start, the launcher checks both versions: the build stamp
+that `epp --help` logs, and `envoy --version`. It refuses any other version,
+and an EPP built without llm-d's release ldflags, whose build stamp is empty.
+
+Envoy is a release binary:
+
+```bash
+mkdir -p ~/llmd-bin
+curl -fsSL -o ~/llmd-bin/envoy \
+    https://github.com/envoyproxy/envoy/releases/download/v1.40.2/envoy-1.40.2-linux-x86_64
+echo "1d64506e25c1844f146162ddb2ece7010fa4e784faddb40a079021491f1f03cc  $HOME/llmd-bin/envoy" \
+    | sha256sum -c -
+chmod +x ~/llmd-bin/envoy
+~/llmd-bin/envoy --version   # .../1.40.2/Clean/RELEASE/BoringSSL
+```
+
+The EPP is the statically linked `/app/epp` of llm-d-router's v1.0.0
+linux/amd64 release image. With Docker, copy it out of the image:
+
+```bash
+EPP_IMAGE=ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0@sha256:8c6b24302ed21a1c4aa6ba2306187236519a8fdc92282998b33e65c6a446c516
+id=$(docker create "$EPP_IMAGE") && docker cp "$id:/app/epp" ~/llmd-bin/epp && docker rm "$id"
+```
+
+Without Docker (for example, inside a container), download the image layer
+that holds `/app/epp`. The image is public:
+
+```bash
+IMG=llm-d/llm-d-router-endpoint-picker
+LAYER=sha256:4d7213119ef32ce421109a79434f2868463122f84a04e8e7ce831c0b121516af
+TOKEN=$(curl -fsSL "https://ghcr.io/token?scope=repository:$IMG:pull" \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin)["token"])')
+curl -fsSL -H "Authorization: Bearer $TOKEN" "https://ghcr.io/v2/$IMG/blobs/$LAYER" \
+    | tar -xz -C ~/llmd-bin --strip-components=1 app/epp
+```
+
+Either way, the file is the same:
+
+```bash
+echo "b3744c05d56f234ce694e06df19d4bae26a448e1d1ef8b8717e5e23b119b87ae  $HOME/llmd-bin/epp" \
+    | sha256sum -c -
+~/llmd-bin/epp --help 2>&1 | grep -o '"build-ref":"[^"]*"'   # "build-ref":"v1.0.0"
+```
+
+To run binaries from somewhere other than `/usr/local/bin`, pass their paths
+in `LLMD_EPP_BIN` and `LLMD_ENVOY_BIN`. Set them before you start the stack:
+
+```bash
+export LLMD_EPP_BIN=$HOME/llmd-bin/epp
+export LLMD_ENVOY_BIN=$HOME/llmd-bin/envoy
+```
+
+If a binary is missing or not executable, the launcher stops before it starts
+the engines, and names the path it looked for.
+
+### Run it
+
+Launch a stack as in [Step 5](#launch-a-whole-stack-programmatically) or
+[Step 6](#scale-to-2e4p3d), with `placement="epp"`:
+
+```python
+from examples.vllm_neuron.vllm.disaggregated_encoder.epd_common import (
+    EPDTopology,
+    run_epd_single_node,
+)
+
+topo = EPDTopology.build(
+    ...,               # the 2E7PD arguments of Step 5, or the 2E·4P3D ones of Step 6
+    ve_logical_nc_config=2, pd_logical_nc_config=2,
+    placement="epp",
+)
+
+with run_epd_single_node(topo, artifacts_dir="/tmp/epd-epp") as stack:
+    print(stack.base_url)   # http://127.0.0.1:18800
+    input("The stack is up. Press Enter to stop it.\n")
+```
+
+The launcher writes the endpoints file and both configs from the topology. It
+starts the EPP and Envoy after the engines and before the router, passes
+`--placement-gateway` and `--placement-policy` to the router, and stops the
+gateway with the stack. Envoy listens on `127.0.0.1:18900`, with its admin port
+on `18901`. The EPP has no bind flag, so its listeners (`18902`–`18904`) bind
+every interface. Keep these ports closed to other hosts, for example with the
+instance's security group or a host firewall: they have no TLS or
+authentication, and a host that reaches them can skew the EPP's load counts and
+its model of the VE caches.
+
+From another terminal, send the request of
+[Step 4](#step-4-validate-the-1e1pd-deployment). Then check that every call
+went through the gateway (Envoy writes its access log to the file once a
+second):
+
+```bash
+python3 - <<'EOF'
+import collections, json
+log = "/tmp/epd-epp/llmd/envoy_access.jsonl"
+rows = [json.loads(line) for line in open(log)]
+for key, n in sorted(collections.Counter(
+        (r["profile"], r["upstream"], r["code"]) for r in rows).items()):
+    print(*key, n)
+EOF
+# decode 127.0.0.1:18104 200 1
+# encode 127.0.0.1:18300 200 1
+```
+
+Expect encode calls on VE ports, decode calls on PD (or D) ports, prefill calls
+on P ports in the 3-way shape, and only code 200. With 2E·4P3D, for example,
+encode calls land on `18300`–`18301`, prefill calls on `18100`–`18103`, and
+decode calls on `18104`–`18106`.
+
+A gateway call also carries the router's `--model` name in its body, because
+the EPP rejects a body without one, and an `x-request-id` equal to the body's
+`request_id`. Everything goes to `llmd/` under the run's artifacts directory:
+`endpoints.json`, `epp_config.json`, `envoy.json`, `epp.log`, `envoy.log`, and
+`envoy_access.jsonl`, one line per call with its profile, request id, the
+engine that served it and the time the gateway added.
+
+In the 2-way shape, the launcher also passes `--decode-slots`: the PDs' count
+times their `--max-num-seqs`. The router then holds a PD call while that many
+are in flight, and sends it when one finishes. When more requests arrive than
+the PDs have slots, the EPP could otherwise only pick among full PDs, and a
+request might wait behind one that frees its slot late; with the gate, the pick
+always finds a free PD. The record's `decode_wait_ms` holds the wait, inside
+`pd_first_token_ms`. The 3-way shape has no such gate, and the router rejects
+`--decode-slots` with P engines: the wait would come after P, and P keeps a
+request's KV cache only for its `kv_lease_duration` (30 s by default) unless a
+D renews it. A D renews it once the request is in that D's queue.
+
+If a run is killed before it stops the gateway, the EPP and Envoy keep their
+ports. The next run then stops before it starts the gateway, with
+`The gateway ports [...] already accept connections`. Stop them as in
+[Clean up](#clean-up).
+
+### When the gateway fails
+
+Nothing falls back to the reference policy. If Envoy is unreachable, or if the
+EPP is down or finds no engine (Envoy then answers 500, 503 or 429), the call
+fails, and the request fails with error type `upstream_error` (code 502), as
+for any engine failure. A call without the profile header gets a 404 from Envoy
+and never reaches an engine.
+
+:::{note}
+The EPP models each VE's encoder cache from the calls it routed; it does not
+read the VE's cache. After a VE restarts, the EPP still believes the VE holds
+its old items until they age out of its LRU, so the first repeats miss.
+:::
+
 ## Confirmation
 
 You have a working EPD deployment that:
@@ -723,6 +1408,8 @@ You have a working EPD deployment that:
   request to a PD round-robin, through an OpenAI-compatible router.
 - Supports asymmetric scaling (different numbers of VE and PD engines, and
   different DP/TP per pool).
+- In the three-way shape of Step 6, runs prefill on a P pool and decode on a D
+  pool, and moves the KV cache from P to D with `NeuronNixlConnector`.
 
 ## Common issues
 
@@ -818,12 +1505,12 @@ You have a working EPD deployment that:
      its own shell, and because nothing complains until the first request. If the
      PD log shows `EC wait_for_load timed out after ...`, the READ was issued and
      never landed, which points here.
-  2. **An oversized image.** One image exceeding `encoder_attention_block_size`
-     patches (1024 in this tutorial, a 512×512 budget at patch size 16) fails to
-     encode on the VE, so there is nothing for PD to read. Check the VE's log for
-     the encode error, then downscale the image (see
-     [Step 4](#step-4-validate-the-1e1pd-deployment)) or raise
-     `encoder_attention_block_size` on **both** pools.
+  2. **An oversized image.** One image exceeding the largest block size of
+     `encoder_graph_shapes` (1024 patches in this tutorial, a 512×512 budget at
+     patch size 16) fails to encode on the VE, so there is nothing for PD to
+     read. Check the VE's log for the encode error, then downscale the image (see
+     [Step 4](#step-4-validate-the-1e1pd-deployment)) or add a graph with a
+     larger block to `encoder_graph_shapes` on **both** pools.
   3. **A VE↔PD `(model_id, dtype)` mismatch.** The NIXL handshake rejects a PD
      pool pointed at a VE serving a different model or dtype, before any bytes
      move — look for a `ValueError` naming `model_id` or `dtype` in the log. Launch
@@ -875,6 +1562,10 @@ Stop all processes:
 ```bash
 pkill -f "vllm serve"
 pkill -f "disaggregated_encoder/server.py"
+# The llm-d gateway, if a run was killed before it stopped it. The patterns
+# match only an EPP and an Envoy that the launcher started.
+pkill -f "llmd/epp_config.json"
+pkill -f "llmd/envoy.json"
 ```
 
 If you launched EC2 instances specifically for this tutorial, terminate them to

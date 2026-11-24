@@ -19,7 +19,7 @@ The ``mla_decode_qkv`` kernel computes the DeepSeek-V3.2 MLA query and key/value
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mla_decode_qkv.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseek_v32/mla_decode_qkv/mla_decode_qkv.py>`_
+**Source code for this kernel API can be found at**: `mla_decode_qkv.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseek_v32/mla_decode_qkv/mla_decode_qkv.py>`_
 
 mla_decode_qkv
 ^^^^^^^^^^^^^^

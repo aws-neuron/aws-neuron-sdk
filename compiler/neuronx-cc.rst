@@ -1,16 +1,17 @@
 .. meta::
-   :description: NeuronX Compiler (neuronx-cc) documentation for Trn1, Trn1n, Inf2, and Trn2 — overview, CLI reference, developer guides, how-tos, and FAQ.
-   :date-modified: 2026-07-30
+   :description: Neuron Compiler (neuronx-cc) documentation for Trn2, Trn3, Trn1, and Inf2. Overview, CLI reference, how-tos, and FAQ.
+   :keywords: neuronx-cc, Neuron Compiler, NEFF, CLI reference, Trn2, Trn3, AWS Neuron
+   :date-modified: 2026-11-16
 
 .. _neuronx-cc-index:
 
-================================
-NeuronX Compiler for Trn* & Inf2
-================================
+============================
+Neuron Compiler (neuronx-cc)
+============================
 
-The NeuronX Compiler (``neuronx-cc``) is the XLA-based Neuron Graph Compiler for
-NeuronCores v2 to v4 (Trn1, Trn1n, Inf2, and Trn2). Use the guides below to learn what it
-does, look up its command line, and work through common compilation tasks.
+The Neuron Compiler (``neuronx-cc``) is the Neuron Graph Compiler for NeuronCore-v2
+through NeuronCore-v4: Trn2, Trn3, Trn1, Trn1n, and Inf2. Use these pages to learn what it
+does, look up its command line, and do common compilation tasks.
 
 Get started
 -----------
@@ -45,13 +46,6 @@ How-to guides
       Compile an XLA HLO graph into a NEFF file with ``neuronx-cc``, the artifact the
       Neuron Runtime loads to run your model.
 
-   .. grid-item-card:: How to use convolution kernels in UNet models
-      :link: /compiler/neuronx-cc/how-to-convolution-in-unet
-      :link-type: doc
-
-      Modify UNet training models to use custom convolution kernels with NKI, to
-      avoid out-of-memory errors on convolution-heavy models.
-
 Guides and reference
 --------------------
 
@@ -62,8 +56,8 @@ Guides and reference
       :link: /compiler/neuronx-cc/faq
       :link-type: doc
 
-      Common questions about compiling to NEFF, ``neuron-cc`` vs. ``neuronx-cc``,
-      supported operators, precision, and recompilation.
+      Common questions about compiling to NEFF, supported operators, precision, and
+      recompilation.
 
 .. toctree::
     :maxdepth: 1
@@ -71,5 +65,4 @@ Guides and reference
 
     API Reference Guide </compiler/neuronx-cc/api-reference-guide/index>
     How-to: Generate a NEFF file </compiler/neuronx-cc/how-to-generate-neff>
-    How-to: Convolution </compiler/neuronx-cc/how-to-convolution-in-unet>
     FAQ </compiler/neuronx-cc/faq>

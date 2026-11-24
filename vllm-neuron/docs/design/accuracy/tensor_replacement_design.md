@@ -1,8 +1,12 @@
-# Tensor Replacement — Design
+---
+myst:
+  html_meta:
+    description: "Tensor replacement design for accuracy debugging"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Tensor replacement design for accuracy debugging -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# Tensor Replacement — Design
 
 ## Purpose
 

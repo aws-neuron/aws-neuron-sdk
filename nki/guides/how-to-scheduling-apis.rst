@@ -179,3 +179,57 @@ The ``no_reorder`` block instructs the compiler to insert dependency edges betwe
        return tuple(outs)
 
 Notice that even though the ``loop_body`` function is not syntactically under a ``no_reorder`` block, it will be evaluated as a no-reorder block because the function is called from under a ``no_reorder`` block.
+
+
+References to compiled loop iterations
+--------------------------------------
+
+Use ``nisa.instruction()`` to reference an instruction without retaining its
+returned handle. The reference works with ``depends_on()``, ``schedule_after()``,
+``schedule_before()``, and ``with_schedule()``.
+
+Fixed names in a fully unrolled compiled loop gain an index suffix automatically::
+
+    def body(i):
+        tile = nl.ndarray((128, 32), src.dtype, buffer=nl.sbuf, name="tile")
+        nisa.dma_copy(dst=tile, src=src, name="load")
+
+    nl.fori_loop(0, 4, body, unroll=True)
+    nisa.instruction("load_3").schedule_before(nisa.instruction("load_0"))
+
+This produces ``load_0`` through ``load_3`` and ``tile_0`` through ``tile_3``.
+Suffixes use actual loop index values: ``nl.fori_loop(2, 6, body, step=2,
+unroll=True)`` produces ``load_2`` and ``load_4``. Nested loops append indices
+from outermost to innermost, for example ``load_2_5``. Names outside unrolled
+loops remain unchanged.
+
+Pass the indices separately to select these names::
+
+    nisa.instruction("load", iterations=[3])     # load_3
+    nisa.instruction("load", iterations=[2, 5])  # load_2_5
+
+``iterations`` accepts a list or tuple of actual loop index values, ordered
+outermost to innermost. Inside a compiled loop, the list can contain loop
+variables such as ``[i, j]``. It suffixes only ``name``; ``input_name`` and
+``output_name`` still take complete tensor names.
+
+In fully unrolled loops, explicit formatted names such as ``f"load_{i}"``
+retain the supplied format without an extra suffix.
+
+The compiler resolves these references after unrolling and before allocation.
+A rolled runtime loop has one instruction body, so its individual runtime
+iterations cannot be selected by name. Formatted debug names compile, but
+runtime values become symbolic labels such as ``runtime_0``, ignoring numeric
+format specifiers. These labels are compiler-generated and may change; use a
+fixed name or an instruction handle to schedule the rolled body.
+
+For compile-time values, decimal and hexadecimal integer formatting, including
+zero padding such as ``f"load_{i:03d}"``, is supported. Space padding such as
+``f"load_{i:3d}"`` is not supported.
+
+To select an instruction through a tensor's debug name, use
+``nisa.instruction(input_name="tile_3")`` for a reader or
+``nisa.instruction(output_name="tile_3")`` for a writer. Supply ``name=`` as well
+to narrow the selection. Names match exactly, and all supplied selectors must
+identify one instruction. Missing or ambiguous matches are compilation errors.
+The existing block-boundary and data-dependency checks still apply.

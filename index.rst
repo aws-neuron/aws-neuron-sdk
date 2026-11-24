@@ -1,6 +1,6 @@
 .. meta::
    :description: AWS Neuron SDK enables high-performance deep learning and generative AI on AWS Inferentia and Trainium instances. Get started with native PyTorch, vLLM, NKI kernels, and AI-driven optimization with Neuron Explorer.
-   :date-modified: 2026-11-11
+   :date-modified: 2026-11-24
 
 .. _neuron_home:
 
@@ -12,13 +12,13 @@ AWS Neuron Documentation
 .. grid:: 1
    :gutter: 2
 
-   .. grid-item-card:: :octicon:`tag;1em;sd-text-primary` Current release: Neuron 2.33.1
-      :link: /release-notes/2.33.1
+   .. grid-item-card:: :octicon:`tag;1em;sd-text-primary` Current release: Neuron 2.34.0
+      :link: /release-notes/2.34.0
       :link-type: doc
       :class-card: sd-border-2
       :class-title: sd-fs-6
 
-      **Released November 11, 2026**. Select this card for the details!
+      **Released November 30, 2026**. Select this card for the details!
 
 ----
 
@@ -27,7 +27,7 @@ Train and deploy models on Neuron
 
 Neuron now supports native PyTorch on Trn2 and Trn3 platforms with TorchNeuron. Run your existing PyTorch code in eager mode or with ``torch.compile``, and change the device from ``cuda`` to ``neuron``. TorchNeuron is currently in Beta.
 
-.. grid:: 1
+.. grid:: 1 1 2 2
    :gutter: 3
 
    .. grid-item-card:: :octicon:`flame;1em;sd-text-primary` TorchNeuron: Native PyTorch on Trainium (Beta)
@@ -37,6 +37,13 @@ Neuron now supports native PyTorch on Trn2 and Trn3 platforms with TorchNeuron. 
       :class-title: sd-fs-5
 
       Use standard PyTorch APIs on Trainium: eager mode, ``torch.compile`` with ``backend="neuron"``, and the FSDP, DTensor, DDP, and Tensor Parallelism distributed APIs. Most PyTorch workflows run with few or no changes.
+
+   .. grid-item-card:: :octicon:`zap;1em;sd-text-primary` SGLang-Neuron (Public Preview)
+      :link: sglang-neuron-home
+      :link-type: ref
+      :class-card: sd-border-1
+
+      Serve LLMs on Trn3 and diffusion models on Trn2 with SGLang and the SGLang-Neuron plug-in container image.
 
 .. grid:: 1 1 2 2
    :gutter: 3
@@ -174,6 +181,8 @@ The Neuron SDK includes these major components.
      - vLLM plugin for LLM serving with OpenAI-compatible APIs and continuous batching. Use it to serve open-source LLMs in production.
    * - :octicon:`device-camera-video;1em;sd-text-primary` :doc:`vLLM Omni Neuron </vllm-omni-neuron/docs/index>`
      - vLLM plugin for diffusion and multimodal generation models. Use it to serve image and video generation models on Trn2 and Trn3.
+   * - :octicon:`server;1em;sd-text-primary` :doc:`SGLang-Neuron </sglang-neuron/index>`
+     - SGLang plug-in for LLM serving on Trn3 and diffusion models on Trn2, run from the SGLang-Neuron container image (Public Preview). Use it if your serving stack uses SGLang.
    * - :octicon:`beaker;1em;sd-text-primary` :doc:`JAX NeuronX </jax/index>`
      - JAX integration for Neuron (Beta). Use it to run JAX training and inference code on Trainium.
    * - :octicon:`code;1em;sd-text-primary` :doc:`Neuron Kernel Interface (NKI) </nki/index>`
@@ -243,6 +252,7 @@ Learn more
 
    Training on Neuron </training>
    TorchTitan Neuron </training/torchtitan/index>
+   TorchAO Neuron </training/torchao-neuron/index>
 
 .. toctree::
    :maxdepth: 1
@@ -253,6 +263,7 @@ Learn more
    Native PyTorch inference </inference-native-pytorch>
    vLLM Neuron </vllm-neuron/docs/index>
    vLLM Omni Neuron </vllm-omni-neuron/docs/index>
+   SGLang-Neuron </sglang-neuron/index>
 
 .. toctree::
    :maxdepth: 1

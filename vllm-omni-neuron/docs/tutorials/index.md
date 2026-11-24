@@ -1,6 +1,6 @@
 # Tutorials
 
-End-to-end guided walkthroughs for video generation on AWS Trainium.
+End-to-end guided walkthroughs for video generation and robot policies on AWS Trainium.
 
 ::::{grid} 1 1 2 2
 :gutter: 3
@@ -12,6 +12,27 @@ End-to-end guided walkthroughs for video generation on AWS Trainium.
 End-to-end walkthrough for Wan2.2 A14B video generation on Trainium.
 :::
 
+:::{grid-item-card} Deploy MiniMax-H3
+:link: tutorial-minimax-h3
+:link-type: doc
+
+End-to-end walkthrough for MiniMax-H3 video and soundtrack generation on Trainium.
+:::
+
+:::{grid-item-card} Deploy LingBot-World-V2
+:link: tutorial-lingbot-world-v2
+:link-type: doc
+
+End-to-end walkthrough for real-time camera-controlled video streaming with LingBot-World-V2 on Trainium.
+:::
+
+:::{grid-item-card} Deploy FLUX.3 Action
+:link: tutorial-flux3-action
+:link-type: doc
+
+End-to-end walkthrough for serving the FLUX.3 Action robot policy over the OpenPI WebSocket on Trainium.
+:::
+
 ::::
 
 :::{toctree}
@@ -19,4 +40,7 @@ End-to-end walkthrough for Wan2.2 A14B video generation on Trainium.
 :hidden:
 
 Deploy Wan2.2-A14B <tutorial-wan22-14b>
+Deploy MiniMax-H3 <tutorial-minimax-h3>
+Deploy LingBot-World-V2 <tutorial-lingbot-world-v2>
+Deploy FLUX.3 Action <tutorial-flux3-action>
 :::

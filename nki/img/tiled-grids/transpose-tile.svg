@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 480" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Transpose one tile</title>
+  <desc id="diagram-description">A selected source tile at coordinate zero two is transposed and written to output coordinate two zero.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1050" height="480"/>
+  <text x="35" y="45" class="heading">Transpose one tile</text>
+  <text x="35" y="80" class="code">output_tiles[j, i] = dma_transpose(source_tiles[i, j])</text>
+  <rect x="65" y="155" width="130" height="85" class="tile-muted"/>
+  <text x="130" y="201.5" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="195" y="155" width="130" height="85" class="tile-muted"/>
+  <text x="260" y="201.5" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="325" y="155" width="130" height="85" class="tile-selected"/>
+  <text x="390" y="201.5" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="65" y="240" width="130" height="85" class="tile-muted"/>
+  <text x="130" y="286.5" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="195" y="240" width="130" height="85" class="tile-muted"/>
+  <text x="260" y="286.5" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="325" y="240" width="130" height="85" class="tile-muted"/>
+  <text x="390" y="286.5" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="260" y="350" class="small" text-anchor="middle">source_tiles (2, 3)</text>
+  <line x1="500" y1="240" x2="650" y2="240" class="arrow" marker-end="url(#arrow)"/>
+  <text x="575" y="215" class="small" text-anchor="middle">transpose tile data</text>
+  <rect x="725" y="135" width="120" height="70" class="tile-muted"/>
+  <text x="785" y="174" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="845" y="135" width="120" height="70" class="tile-muted"/>
+  <text x="905" y="174" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="725" y="205" width="120" height="70" class="tile-muted"/>
+  <text x="785" y="244" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="845" y="205" width="120" height="70" class="tile-muted"/>
+  <text x="905" y="244" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="725" y="275" width="120" height="70" class="tile-selected"/>
+  <text x="785" y="314" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="845" y="275" width="120" height="70" class="tile-muted"/>
+  <text x="905" y="314" class="code-small" text-anchor="middle">(2,1)</text>
+  <text x="845" y="375" class="small" text-anchor="middle">output_tiles (3, 2)</text>
+</svg>

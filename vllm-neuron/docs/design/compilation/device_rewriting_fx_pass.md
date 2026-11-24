@@ -1,8 +1,12 @@
-# FX Device Rewriting for XLA Compilation
+---
+myst:
+  html_meta:
+    description: "FX device rewriting pass for XLA compilation"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: FX device rewriting pass for XLA compilation -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# FX Device Rewriting for XLA Compilation
 
 > This pass runs as part of the [FX passes stage](index.md) of the compilation pipeline. It rewrites hardcoded CPU device references so the graph compiles correctly on XLA/Neuron devices.
 

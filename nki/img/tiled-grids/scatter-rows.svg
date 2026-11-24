@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Scatter tile rows</title>
+  <desc id="diagram-description">Packed source rows are written to runtime-selected output rows.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1040" height="560"/>
+  <text x="35" y="45" class="heading">Scatter tile rows</text>
+  <text x="35" y="78" class="code">output_tiles[index_sbuf, j] &lt;- source_tiles[i, j]</text>
+  <rect x="85" y="135" width="250" height="58" class="tile-selected"/>
+  <text x="210" y="171" class="code-small" text-anchor="middle">row 0</text>
+  <rect x="85" y="193" width="250" height="58" class="tile-muted"/>
+  <text x="210" y="229" class="code-small" text-anchor="middle">row 1</text>
+  <rect x="85" y="251" width="250" height="58" class="tile-muted"/>
+  <text x="210" y="287" class="code-small" text-anchor="middle">row 2</text>
+  <rect x="85" y="309" width="250" height="58" class="tile-selected"/>
+  <text x="210" y="345" class="code-small" text-anchor="middle">row 3</text>
+  <rect x="85" y="367" width="250" height="58" class="tile-selected"/>
+  <text x="210" y="403" class="code-small" text-anchor="middle">row 4</text>
+  <rect x="700" y="135" width="250" height="58" class="tile-selected"/>
+  <text x="825" y="171" class="code-small" text-anchor="middle">destination row 3</text>
+  <line x1="700" y1="164" x2="343" y2="338" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="700" y="193" width="250" height="58" class="tile-selected"/>
+  <text x="825" y="229" class="code-small" text-anchor="middle">destination row 0</text>
+  <line x1="700" y1="222" x2="343" y2="164" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="700" y="251" width="250" height="58" class="tile-selected"/>
+  <text x="825" y="287" class="code-small" text-anchor="middle">destination row 4</text>
+  <line x1="700" y1="280" x2="343" y2="396" class="arrow" marker-end="url(#arrow)"/>
+  <text x="520" y="495" class="code" text-anchor="middle">index_sbuf = [3, 0, 4]</text>
+</svg>

@@ -1,6 +1,6 @@
 .. meta::
     :description: Troubleshooting guide, FAQ, and error code reference for Neuron Explorer.
-    :date-modified: 10/26/2026
+    :date-modified: 11/19/2026
 
 .. _neuron-explorer-troubleshooting:
 
@@ -194,6 +194,8 @@ No output / empty profiles
        in the same session to ensure matching UUIDs.
 
 
+.. _neuron-explorer-troubleshooting-missing-data:
+
 Missing data in profiles
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -214,9 +216,9 @@ Missing data in profiles
        source files, folders, or a ``.tar.gz`` of them in the **Source Code**
        section.
    * - Device Trace events missing source code information
-     - Debug info not captured. Set ``XLA_IR_DEBUG=1`` and ``XLA_HLO_DEBUG=1``
-       (for model code) or ``NKI_DEBUG_INFO=True`` (for NKI kernels) **before
-       recompilation**. Existing cached NEFFs won't have debug info.
+     - Debug info not captured. For NKI kernels, set
+       ``NKI_DEBUG_INFO=True`` **before recompilation**. Existing cached
+       NEFFs won't have debug info.
    * - NKI source location points to non-existent files
      - Source paths in debug info are absolute from the compilation host.
        If viewing on a different machine, paths won't resolve. Upload
@@ -276,6 +278,8 @@ Missing data in profiles
           to ``jax.profiler.trace``?
 
 
+.. _neuron-explorer-troubleshooting-performance:
+
 Performance issues
 ^^^^^^^^^^^^^^^^^^
 
@@ -315,6 +319,8 @@ Performance issues
        to locate when it occurs. See
        :ref:`neuron-explorer-understanding-throttling`.
 
+
+.. _neuron-explorer-troubleshooting-timing:
 
 Timing and measurement issues
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -393,6 +399,8 @@ Capture and setup
    visibility, use environment-variable capture with
    ``NEURON_RT_INSPECT_DEVICE_PROFILE=session`` and collect per-rank output.
 
+.. _neuron-explorer-troubleshooting-profiler-overhead:
+
 **How much profiler overhead is there?**
    - System-only: <2% CPU overhead
    - Device profiling: reserves ~5 GB HBM on Trn2/Trn3 for notification buffers.
@@ -402,8 +410,8 @@ Capture and setup
    - DGE notifications: adds DMA traffic proportional to transfer count
 
 **Why do I need to recompile after setting debug environment variables?**
-   ``NKI_DEBUG_INFO``, ``XLA_IR_DEBUG``, and ``XLA_HLO_DEBUG`` affect what
-   metadata the compiler embeds in NEFFs, and ``NEURON_FRAMEWORK_DEBUG``
+   ``NKI_DEBUG_INFO`` affects what metadata the compiler embeds in NEFFs,
+   and ``NEURON_FRAMEWORK_DEBUG``
    only writes the NEFF out when a compilation actually runs.
    Previously-cached NEFFs don't have this metadata. Delete the compiler
    cache or set a new ``neff_cache_dir`` to force recompilation.
@@ -452,6 +460,8 @@ Viewing and analysis
    most execution is compiler-generated — writing NKI kernels for those
    operations could improve performance.
 
+.. _neuron-explorer-troubleshooting-small-dma:
+
 **What does the amber "Small DMA transfers" band on the timeline mean?**
    Neuron Explorer automatically flags regions dominated by very small,
    persistent hardware-dynamic (DGE) DMA transfers, which are inefficient and can
@@ -459,6 +469,8 @@ Viewing and analysis
 
    **Fix:** Batch or vectorize the transfers so each DMA moves more
    data. See :ref:`neuron-explorer-small-dma-warning`.
+
+   For a step-by-step investigation, see :doc:`how-to-reduce-inefficient-dma-transfers`.
 
 **Why does the FLOPs chart show throttling, and how do I interpret it?**
    Throttling is the hardware limiting Tensor Engine utilization to stay
@@ -505,5 +517,5 @@ Compatibility
    (version support follows the Neuron SDK release).
 
 **Does Neuron Explorer work on Inf1?**
-   No. Neuron Explorer is not supported on Inf1. It supports Inf2, Trn1,
-   Trn2, and Trn3 instances.
+   No. Neuron Explorer is not supported on Inf1. It supports Trn3, Trn2,
+   Trn1, and Inf2 instances.

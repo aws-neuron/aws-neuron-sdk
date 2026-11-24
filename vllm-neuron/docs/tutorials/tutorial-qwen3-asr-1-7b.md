@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Deploy Qwen3-ASR-1.7B for online and offline speech transcription with vLLM Neuron on AWS Trainium2."
+    keywords: "vLLM, Neuron, Qwen3-ASR, Qwen3-ASR-1.7B, ASR, speech recognition, audio transcription, online serving, offline inference, Trn2, Trainium"
+    date-modified: "2026-10-23"
+---
+
 # Tutorial: Deploy Qwen3-ASR-1.7B with vLLM Neuron
 
-<!-- meta: description: Deploy Qwen3-ASR-1.7B for online and offline speech
-transcription with vLLM Neuron on AWS Trainium2. -->
-<!-- meta: keywords: vLLM, Neuron, Qwen3-ASR, Qwen3-ASR-1.7B, ASR, speech
-recognition, audio transcription, online serving, offline inference, Trn2,
-Trainium -->
-<!-- meta: date_updated: 2026-10-01 -->
 <!-- Content type: procedural-tutorial -->
 
 This tutorial guides you through deploying
@@ -103,22 +105,71 @@ The text decoder and audio encoder use separate Neuron configuration objects:
         }
     },
     "encoder_neuron_config": {
-        "num_encoder_input_buckets": [4],
-        "encoder_attention_block_size": 128,
+        "encoder_graph_shapes": [[128, 8]],
         "dp_size": 8
     }
 }
 ```
 
-The transcription endpoint splits audio longer than 30 seconds into chunks of
-30 seconds or less. At batch size 1, one 30-second chunk fits the `[4]` encoder
-bucket. Increase the bucket when one encoder batch contains multiple chunks.
-The direct offline interface does not split audio. Its input must fit the
-largest configured bucket. See
-{ref}`audio encoder sizing <audio-encoder-sizing>`
+`encoder_graph_shapes` lists the audio encoder graphs as
+`[block_size, num_blocks]` pairs. Qwen3-ASR takes one block size. A block of
+128 holds one inference window. The transcription endpoint splits audio longer
+than 30 seconds into chunks of 30 seconds or less. At batch size 1, one
+30-second chunk needs 4 blocks. `num_blocks` counts the blocks of all 8 encoder
+DP ranks (`dp_size` 8), and the encoder pads it to a multiple of 8, so the
+`[128, 8]` graph holds up to 8 blocks. Add a graph with more blocks when one
+encoder batch contains multiple chunks. The direct offline interface
+does not split audio. Its input must fit the largest configured graph. See
+[audio encoder sizing](../guides/reference-configuration.md#multimodal-encoder-options-encoder_neuron_config)
 for the calculation. See the
 [configuration reference](../guides/reference-configuration.md) for all decoder,
 sampling, and encoder settings.
+
+### Set the encoder cache block size
+
+The audio encoder writes each clip to an on-device encoder cache. The prefill
+step reads the clip from this cache. `encoder_cache_block_size` in
+`encoder_neuron_config` sets the number of audio tokens in one cache block.
+Each clip uses its own fully packed cache blocks, so the block size must divide
+the audio token count of every clip.
+
+Keep the default value of `1`. It divides every clip length, so the server
+accepts audio of any length. The tutorial configuration uses the default.
+
+The block size does not change the serving performance. The encoder writes the
+cache, and the prefill step reads it, with one index for each token embedding,
+whatever the block size. A latency benchmark at TP1 to TP8 shows the same TTFT, ITL, and
+throughput at `1` and at `13`.
+
+You can set `13` when every clip has a token count that is a multiple of 13.
+Each 1-second chunk of audio gives 13 tokens, so one block then holds one
+chunk. This value uses 13 times fewer cache blocks, but each block is 13 times
+larger, so the cache uses the same memory. Use it only for a workload with
+fixed-length clips:
+
+- A clip of `F` mel frames (100 frames for each second) has
+  `(F // 100) * 13` tokens, plus 1 to 13 tokens for the leftover frames.
+- The token count is a multiple of 13 only when the leftover is 0 frames or
+  97 to 99 frames. For example, a 29.99-second clip has 390 tokens, and a
+  7.58-second clip has 99 tokens.
+- The transcription endpoint splits long audio into chunks of 30 seconds or
+  less, but the last chunk can have any length. Keep the default for general
+  transcription traffic.
+
+```json
+"encoder_neuron_config": {
+    "encoder_graph_shapes": [[128, 8]],
+    "encoder_cache_block_size": 13,
+    "dp_size": 8
+}
+```
+
+The value must be `1` or `13`, because it must divide the 13-token chunk. The
+server rejects a request whose clip token count is not a multiple of the value.
+Only that request fails. The server continues to serve other requests.
+
+The server derives the number of cache blocks from
+`--max-num-batched-tokens`. You do not need to set `encoder_cache_num_blocks`.
 
 :::{note}
 The upstream Qwen3-ASR vLLM backend uses greedy decoding by default. The
@@ -153,8 +204,7 @@ vllm serve Qwen/Qwen3-ASR-1.7B \
             "on_device_sampling_config": {"all_greedy": true}
         },
         "encoder_neuron_config": {
-            "num_encoder_input_buckets": [4],
-            "encoder_attention_block_size": 128,
+            "encoder_graph_shapes": [[128, 8]],
             "dp_size": 8
         }
     }'
@@ -218,8 +268,7 @@ llm = LLM(
             "on_device_sampling_config": {"all_greedy": True},
         },
         "encoder_neuron_config": {
-            "num_encoder_input_buckets": [4],
-            "encoder_attention_block_size": 128,
+            "encoder_graph_shapes": [[128, 8]],
             "dp_size": 8,
         },
     },
@@ -270,10 +319,18 @@ The offline deployment is ready when the script prints the audio transcript.
 
 ### Offline inference rejects a long audio file
 
-The audio needs more blocks than the largest encoder input bucket. Add a larger
-value to `num_encoder_input_buckets`. See
-{ref}`audio encoder sizing <audio-encoder-sizing>`
+The audio needs more blocks than the largest encoder graph. Add a graph with
+more blocks to `encoder_graph_shapes`, for example `[[128, 8], [128, 16]]`. See
+[audio encoder sizing](../guides/reference-configuration.md#multimodal-encoder-options-encoder_neuron_config)
 for sizing instructions.
+
+### The server rejects a request because of the encoder cache block size
+
+The error message states that an audio clip has a number of audio tokens that
+is not a multiple of `encoder_cache_block_size`. Remove
+`encoder_cache_block_size` from `encoder_neuron_config` to use the default
+value of `1`, or send clips whose token count is a multiple of the value. See
+[Set the encoder cache block size](#set-the-encoder-cache-block-size).
 
 ### The server does not use the requested temperature
 
@@ -288,7 +345,7 @@ while the first compilation completes.
 ## Next steps
 
 - [Configuration reference](../guides/reference-configuration.md) — Configure
-  decoder and encoder buckets.
+  decoder buckets and encoder graphs.
 - [Features guide](../guides/features-guide.md) — Review vLLM Neuron features.
 - [Offline serving quickstart](../getting-started/quickstart-offline-serving.md)
   — Review the general offline flow.

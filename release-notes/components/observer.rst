@@ -1,14 +1,14 @@
 .. meta::
     :description: release notes for Neuron Observer across all AWS Neuron SDK versions.
     :keywords: neuron observer, observability, metrics, monitoring, telemetry, cluster health, nobs, release notes, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-11-13
 
 .. _observer_rn:
 
 Component Release Notes for Neuron Observer
 ============================================
 
-**Latest version (in 2.33.0)**: Neuron Observer 0.2.0 (Public Beta)
+**Latest version (in 2.34.0)**: Neuron Observer 0.3.0 (Public Beta)
 
 The release notes for **Neuron Observer**, a low-overhead observability tool for AWS
 Trainium clusters. Read these notes for the changes, improvements, and bug fixes in each
@@ -20,6 +20,20 @@ AWS Neuron SDK release.
    supported on Trainium 2 (trn2) and Trainium 3 (trn3) instances. APIs, metric
    names, and installation steps can change before general availability. During the
    beta, ``neuron-monitor`` remains fully supported and no migration is required.
+
+----
+
+.. _observer-2-34-0-rn:
+
+Neuron Observer (Neuron 2.34.0 Release)
+---------------------------------------
+
+Date of Release: 11/30/2026
+
+What's in this release
+~~~~~~~~~~~~~~~~~~~~~~
+
+**Neuron Observer: Recommended Actions**: Neuron Observer now provides actionable recommendations for detected device health issues, including recovery actions (monitor, update software, reset, or terminate) and investigative steps. These recommendations are available through the Observer API and CLI, so you can troubleshoot device failures and find the right recovery path faster. For the response fields and action values, see :ref:`device diagnosis <neuron-observer-api-device-diagnosis>` in the :ref:`Observer API reference <neuron-observer-api-reference>`. To validate a recovery, see :ref:`neuron-observer-health-check`.
 
 ----
 

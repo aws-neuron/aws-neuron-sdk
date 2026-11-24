@@ -19,7 +19,7 @@ The ``build_packed_routing`` kernel builds stable, destination-major source indi
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `build_packed_routing.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/collectives/a2av_train/build_packed_routing.py>`_
+**Source code for this kernel API can be found at**: `build_packed_routing.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/collectives/a2av_train/build_packed_routing.py>`_
 
 build_packed_routing
 ^^^^^^^^^^^^^^^^^^^^

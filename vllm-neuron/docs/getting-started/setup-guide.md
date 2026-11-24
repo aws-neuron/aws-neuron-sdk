@@ -1,10 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Install and configure the vLLM Neuron plugin on AWS Trainium or Inferentia instances so you can serve LLMs with vLLM Neuron."
+    keywords: "vLLM, Neuron, setup, install, vLLM Neuron plugin, Trainium, Inferentia, DLAMI"
+    date-modified: "2026-07-23"
+---
+
 # How to set up vLLM Neuron
 
-<!-- meta: description: Install and configure the vLLM Neuron plugin on AWS
-Trainium or Inferentia instances so you can serve LLMs with vLLM Neuron. -->
-<!-- meta: keywords: vLLM, Neuron, setup, install, vLLM Neuron plugin,
-Trainium, Inferentia, DLAMI -->
-<!-- meta: date_updated: 2026-07-23 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: NDOC-179 -->
 
@@ -28,8 +31,7 @@ For migration guidance from NxD Inference to vLLM Neuron, see
 - **Instance**: A supported Trainium EC2 instance (for example,
   `trn2.48xlarge`).
 - **Neuron SDK version**: Neuron 2.31 or later.
-- **Python**: Python 3.11 or later. The Neuron 2.33 DLAMI and the vLLM Inference
-  DLC ship Python 3.14 on Ubuntu 26.04.
+- **Python**: Python 3.11 or later.
 - **Hugging Face access (optional)**: An accepted model license and a Hugging
   Face token if you plan to pull gated models such as Llama.
 
@@ -58,18 +60,13 @@ includes vLLM Neuron.
 
 Launch an instance with the DLAMI by following the
 [Neuron DLAMI setup instructions](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/dlami.html).
-After you connect, activate the vLLM virtual environment:
+After you connect, activate the vLLM virtual environment. Replace `<version>`
+with the version in the directory name on your DLAMI. For the exact name, see
+[Neuron DLAMI virtual environments](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/dlami.html#neuron-dlami-multifw-venvs).
 
 ```bash
-source /opt/aws_neuronx_venv_pytorch_inference_vllm_*/bin/activate
+source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
 ```
-
-:::{note}
-The `*` wildcard avoids a pinned vLLM version, because the directory name embeds
-one that changes between DLAMI releases. It assumes exactly one such environment.
-Run `ls -d /opt/aws_neuronx_venv*` to list the available environments. If
-there are several, activate the one you want by its full path.
-:::
 
 ### Option C: Use a container
 
@@ -304,11 +301,10 @@ runtime, and model compilation are all working. Stop the server with `Ctrl+C`.
 ### Plugin fails to load the Neuron platform
 
 - **Possible solution**: Confirm you activated the correct virtual environment.
-  Then confirm the vLLM version embedded in the `pip show vllm-neuron` version
-  string matches your installed `vllm` version. The plugin pins an exact vLLM
-  version; for Neuron 2.33 the plugin version string begins with `0.29.0`. If you
-  installed vLLM separately before the plugin, reinstall the plugin to realign
-  them.
+  Then run `pip show vllm-neuron` and `pip show vllm`. The first three parts of
+  the plugin version must match the vLLM version, because each plugin release
+  pins one exact vLLM version. If they differ, reinstall the plugin so that it
+  installs the vLLM version it needs.
 
 ### `neuron-ls` shows no devices
 

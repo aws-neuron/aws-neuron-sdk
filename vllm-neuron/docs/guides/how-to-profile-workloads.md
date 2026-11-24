@@ -1,8 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "Capture NRT device and system profiles on a live vLLM Neuron serving instance using the built-in profiler interface."
+    date-modified: "2026-06-09"
+---
+
 # How to profile vLLM Neuron workloads
 
-<!-- meta: description: Capture NRT device and system profiles on a live
-vLLM Neuron serving instance using the built-in profiler interface. -->
-<!-- meta: date_updated: 2026-06-09 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: No Jira ticket found -->
 

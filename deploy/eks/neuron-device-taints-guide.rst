@@ -218,8 +218,6 @@ With ``tolerationSeconds`` set, the pod gets that many seconds after a taint lan
 
    The grace period lets a pod shut down gracefully. Whether it can also checkpoint depends on the fault: after a data-integrity fault such as an uncorrectable memory error, the device state may be unreliable, so a checkpoint taken at that point may not be trustworthy.
 
-.. TODO(author): Confirm from testing when SIGTERM is sent relative to the ``tolerationSeconds`` timer, the default ``tolerationSeconds`` value, and the detection-to-eviction latency to expect.
-
 Confirm your work
 -----------------
 

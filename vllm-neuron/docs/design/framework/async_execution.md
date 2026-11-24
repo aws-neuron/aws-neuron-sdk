@@ -1,8 +1,12 @@
-# Asynchronous Execution Framework Capability
+---
+myst:
+  html_meta:
+    description: "Asynchronous execution double buffering framework"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Asynchronous execution double buffering framework -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# Asynchronous Execution Framework Capability
 
 ## Overview
 

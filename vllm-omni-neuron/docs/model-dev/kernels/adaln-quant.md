@@ -1,16 +1,13 @@
-# Kernel reference: `adaln_quant_kernel` fused adaptive-LayerNorm + modulation + FP8 quant
+---
+myst:
+  html_meta:
+    description: "Reference implementation of fused adaptive LayerNorm on Trainium: one launch that fuses a gated residual add, a (Layer|RMS|no-)norm along the hidden dimension, a per-hidden affine/AdaLN modulation, and an optional per-row FP8 quantization that emits the packed H+4 layout the ROW_MX projection consumes — why each piece is fused, how the modulation vectors are broadcast once instead of per tile, and what to reconsider when adapting the pattern."
+    keywords: "NKI, adaptive layer norm, AdaLN, LayerNorm, RMSNorm, modulation, scale shift, FP8, row quantization, ROW_MX, two-pass variance, gated residual, fused kernel, broadcast matmul, Wan2.2, DiT, diffusion, Trainium, trn3"
+    content_type: "kernel-reference"
+    date-modified: "2026-09-15"
+---
 
-<!-- meta: description: Reference implementation of fused adaptive LayerNorm on
-Trainium: one launch that fuses a gated residual add, a (Layer|RMS|no-)norm along
-the hidden dimension, a per-hidden affine/AdaLN modulation, and an optional per-row FP8
-quantization that emits the packed H+4 layout the ROW_MX projection consumes — why
-each piece is fused, how the modulation vectors are broadcast once instead of per
-tile, and what to reconsider when adapting the pattern. -->
-<!-- meta: keywords: NKI, adaptive layer norm, AdaLN, LayerNorm, RMSNorm, modulation,
-scale shift, FP8, row quantization, ROW_MX, two-pass variance, gated residual,
-fused kernel, broadcast matmul, Wan2.2, DiT, diffusion, Trainium, trn3 -->
-<!-- meta: content_type: kernel-reference -->
-<!-- meta: date_updated: 2026-09-15 -->
+# Kernel reference: `adaln_quant_kernel` fused adaptive-LayerNorm + modulation + FP8 quant
 
 This topic documents `adaln_quant_kernel`, the fused adaptive-LayerNorm kernel the Wan2.2 DiT runs
 before every attention, FFN, and output projection. It is a reference implementation of one idea:
@@ -68,7 +65,7 @@ next projection is FP8) quantize the activation and pack its dequant scale. Per 
 ```text
   x    = residual + gate * hidden       # fused gated residual add (identity when residual=None)
   xhat = LayerNorm(x) | RMSNorm(x) | x  # norm along the hidden dim
-  y    = xhat * mul + add               # per-hidden modulation (mul=1+scale, add=shift for AdaLN)
+  y    = xhat * mul + add               # per-hidden or per-row modulation (mul=1+scale, add=shift for AdaLN)
   out  = Quantize(y)                    # NONE -> y (input dtype); ROW -> per-row FP8 + H+4 scale tail
 ```
 
@@ -107,6 +104,9 @@ the modulation, and the row quantization all run along the free axis with no tra
 
 `mul`, `add`, and `gate` are per-hidden vectors shared across every row, so the only PE work —
 broadcasting them across the partition axis — is loop-invariant and hoisted out of the token loop.
+They may instead hold one row per token (`[OD, H]`), for models that modulate each token
+separately; those skip the broadcast, and each token tile loads its own rows, sharded on the token
+axis under LNC like `residual`.
 
 The kernel is reached from `adaln_modulate` in
 [`adaln_kernels.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/quantization/adaln_kernels.py), which the
@@ -154,8 +154,11 @@ test is sensitive to. The two-pass formula avoids the large-minus-large subtract
 `bn_stats` / `bn_aggr` primitives (which chunk the row, emit per-chunk partial statistics, then fold
 them into `[mean, var]`), but the point is the mean-first algorithm, not those specific ops. RMSNorm
 needs no mean, so it skips all of this: one fp32 sum-of-squares into a per-token scalar, then
-`rsqrt(sum_sq / H + eps)`. `NO_NORM` skips normalization entirely and feeds the (post-residual)
-input straight into the modulation.
+`rsqrt(sum_sq / H + eps)`. When `mul` is given without a residual, RMSNorm also takes the modulation's multiply: the
+Vector engine computes `x * mul` while the Scalar engine reduces `x²`, then one full-row
+`(x * mul) · rsqrt(...)` pass applies both, so `x * mul` is rounded before the per-token scale.
+LayerNorm keeps its order, since its statistics already run on the Vector engine. `NO_NORM` skips
+normalization entirely and feeds the (post-residual) input straight into the modulation.
 
 ### 2) Fused quantization option
 
@@ -215,10 +218,11 @@ The gate product accumulates in fp32 and rounds to bf16 only at the add's store:
 > The product accumulates in fp32 and rounds to bf16 only at the add's store, so an fp32 gate
 > matches the pre-fusion framework gated add (`attn_out.bf16 * gate.fp32` in fp32).
 
-This is why the bridge hands `gate` over in fp32 while `mul` / `add` come over in the compute dtype:
-the gate is the one modulation vector whose rounding order is observable against the pre-fusion
-result. `gate = None` is a plain (un-gated) add. The un-normalized `t` is returned as `residual_out`
-and is **never** quantized — it is the value the next block adds onto.
+This is why the bridge hands a shared or per-batch `gate` over in fp32 while `mul` / `add` come
+over in the compute dtype (a per-row gate keeps its own dtype; the kernel accumulates the product in
+fp32 either way): the gate is the one modulation vector whose rounding order is observable against
+the pre-fusion result. `gate = None` is a plain (un-gated) add. The un-normalized `t` is returned as
+`residual_out` and is **never** quantized — it is the value the next block adds onto.
 
 ### Best practices
 
@@ -275,27 +279,28 @@ if mul_sbuf != None:
 # ... add likewise; gate broadcast into an fp32 tile with a gate-dtype ones stationary
 ```
 
-`mul` / `add` broadcast in the compute dtype (lossless from the exact ones-matmul PSUM); `gate`
-broadcasts into an fp32 tile so the gated add keeps fp32 accumulation. `nc_matmul` requires
-same-dtype operands, so the gate broadcast uses its own gate-dtype ones stationary rather than the
-shared compute-dtype ones.
+`mul` / `add` broadcast in the compute dtype (lossless from the exact ones-matmul PSUM); a shared or
+per-batch `gate` broadcasts into an fp32 tile so the gated add keeps fp32 accumulation. `nc_matmul`
+requires same-dtype operands, so the gate broadcast uses its own gate-dtype ones stationary rather
+than the shared compute-dtype ones.
 
 ### Per-token-tile loop: fuse, normalize, modulate, quantize, store
 
 ```python
 for outer_tile_num in range(tile_info.outer_tile_count):
     _load_input_tensor_tile(...)                       # HBM -> SBUF, ragged last tile handled
+    _load_rows_tile(...)                               # per-row mul / add / gate only: this tile's rows
     if residual_hbm != None:
         _fuse_gated_residual_tile(...)                 # t = residual + gate * hidden, in place
         nisa.dma_copy(residual_out_hbm, in_tile_sbuf)  # store carried residual before norm
     if kargs.needs_normalization():
-        _normalize_tile(...)                           # LayerNorm (two-pass, fp32 stats) or RMSNorm
-    _modulate_tile(...)                                # x = x * bc_mul + bc_add, plain tensor_tensor
+        _normalize_tile(...)                           # LayerNorm (two-pass, fp32 stats) or RMSNorm (takes * mul)
+    _modulate_tile(...)                                # x = x * mul + add, plain tensor_tensor
     if is_row:
         _row_quantize_tile(...)                        # per-row amax -> FP8 + fp32 dequant scale
         _store_tile(...)                               # writes H FP8 + 4-byte scale tail
     else:
-        _store_tile(...)                               # copy to output dtype and DMA out
+        _store_tile(...)                               # tile is already in the output dtype; DMA out
 ```
 
 The norm writes into a tile that aliases the input, so it takes its own fp32 reduction scratch
@@ -326,7 +331,7 @@ Implementation section above describes the kernel.
 adaln_modulate(
     hidden, mul=None, add=None, *,
     eps, norm_type="layer_norm", quant="none", ocp=True,
-    residual=None, gate=None,
+    residual=None, gate=None, row_indices=None,
 )
 ```
 
@@ -335,7 +340,7 @@ Fused `Quantize(Norm(residual + gate * hidden) * mul + add)` with an unfused fal
 | Argument | Type/shape | Description |
 | -------- | ---------- | ----------- |
 | `hidden` | `[B, S, H]` or `[T, H]` | Input. When `residual` is given, the sub-layer output being gated and added. |
-| `mul` | `[B, 1, H]`, `[H]`, `[1, H]`, or `None` | Multiplicative modulation: AdaLN `1 + scale` (per-batch) or affine `gamma` (shared). |
+| `mul` | `[B, 1, H]`, `[H]`, `[1, H]`, `[B, S, H]` / `[S, H]`, or `None` | Multiplicative modulation: AdaLN `1 + scale` (per-batch or per-row) or affine `gamma` (shared). |
 | `add` | same as `mul` | Additive modulation: AdaLN `shift` or affine `beta`. |
 | `eps` | float | Norm epsilon. |
 | `norm_type` | `"layer_norm"` / `"rms_norm"` / `"none"` | Normalization along the hidden dim. |
@@ -343,18 +348,20 @@ Fused `Quantize(Norm(residual + gate * hidden) * mul + add)` with an unfused fal
 | `ocp` | bool | FP8 range: `True` -> e4m3fn (448), `False` -> e4m3 (240). |
 | `residual` | `[..., H]` or `None` | Residual added to `gate * hidden` before the norm; enables the two-output fused-add form. |
 | `gate` | same layout as `mul`, or `None` | Multiplier on `hidden` before the residual add (`None` = plain add). Requires `residual`. |
+| `row_indices` | `[S]` or `None` | Table row per token. A multi-row `mul` / `add` / `gate` is then a `[T, H]` table of distinct rows that each token tile gathers from inside the kernel (an indirect DMA), instead of reading an `[S, H]` `index_select` expansion; a `[1, H]` input stays a shared vector. Default `None`. |
 
 Returns the modulated activation when `residual` is `None`, else `(residual_out, modulated)` where
 `residual_out` is the bf16 carried residual. The bridge loops over the batch dimension because the
-kernel processes one modulation "batch" at a time (AdaLN `scale` / `shift` differ per batch element,
-but `mul` / `add` are per-hidden vectors shared across a batch's rows).
+kernel processes one modulation "batch" at a time (AdaLN `scale` / `shift` differ per batch element;
+within a batch, `mul` / `add` are per-hidden vectors shared across its rows, or one row per token).
 
 ## Adapting this kernel
 
 - **Confirm your norm sites really share one shape.** The payoff here comes from three sites
   (`norm1` / `norm2` / `norm3`) reducing to `Norm(x) * mul + add` with a per-hidden `mul` / `add`.
-  If your model's modulation is not a per-hidden affine — e.g. it depends on the token — the
-  loop-invariant broadcast no longer holds and the hoist is invalid.
+  If your model's modulation depends on the token, pass it per row (`[S, H]`): the kernel then
+  loads each tile's rows from HBM instead of reusing one broadcast, up to three extra `[S, H]`
+  reads per launch.
 - **Keep the reduction fp32, whatever the tile dtype.** Port the two-pass (mean-first) LayerNorm,
   not the one-pass variance, or you will introduce a mean-dependent error that a single-tile test
   may not catch but an end-to-end accuracy run will.

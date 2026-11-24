@@ -1,8 +1,12 @@
-# Tensor Compare Design
+---
+myst:
+  html_meta:
+    description: "Tensor compare design for accuracy validation"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Tensor compare design for accuracy validation -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# Tensor Compare Design
 
 ## Overview
 

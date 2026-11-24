@@ -1,8 +1,12 @@
-# Scheduler Design
+---
+myst:
+  html_meta:
+    description: "Neuron scheduler design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Neuron scheduler design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Scheduler Design
 
 ## Overview
 

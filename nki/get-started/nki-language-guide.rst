@@ -349,7 +349,7 @@ When one of the higher-level view primitives does not express the layout you nee
    u = t.ap(pattern=[(1024, 128), (2, 512)])
    assert u.shape == (128, 512)
 
-For SBUF and PSUM tensors, the partition stride (the first ``[stride, count]`` pair) must be equal to the storage's free-dim element count so that every partition performs the same access in parallel. HBM tensors have no partition dimension and accept any pattern. When having already a tensor whose layout is the starting point, :meth:`NkiTensor.get_pattern` returns a pattern that can be mutated and passed to ``.ap()``:
+For SBUF and PSUM tensors, the partition stride (the first ``[stride, count]`` pair) must be equal to the storage's free-dim element count so that every partition performs the same access in parallel. For an SBUF operand of :func:`nki.isa.dma_copy` and the ``src`` of :func:`nki.isa.dma_transpose` with HWDGE, the ``partition_axes`` argument of :meth:`NkiTensor.ap` lets several leading pairs form the partition, and the smallest of their strides must be this count. HBM tensors have no partition dimension and accept any pattern. When having already a tensor whose layout is the starting point, :meth:`NkiTensor.get_pattern` returns a pattern that can be mutated and passed to ``.ap()``:
 
 .. code-block:: python
 
@@ -533,65 +533,50 @@ The most basic compiled loop is a counted loop with static bounds, written with 
 
    nl.fori_loop(0, 10, body)
 
-The loop above will lower to a loop on the Trainium device. The loop will execute its body (process_tensor) 10 times and then continue. The loop index ``i`` is a runtime value, not a Python ``int``. With ``int`` bounds its type is ``NkiScalar``; with a ``VirtualRegister`` bound its type is ``VirtualRegister``. These values can be used to index tensors and passed to nki.isa APIs. We can also use registers to create compiled loops with dynamic bounds.
+The loop above will lower to a loop on the Trainium device. The loop will execute its body (process_tensor) 10 times and then continue. The loop index ``i`` is a runtime ``NkiScalar``, not a Python ``int``. It can be used to index tensors and passed to nki.isa APIs. We can also use a scalar loaded at run time to create compiled loops with dynamic bounds.
 
 .. code-block:: python
 
-   count = nki.isa.register_alloc(0)
-   nisa.register_load(count, count_tensor)
+   # count_tensor is an internal 1x1 nl.int32 tile in SBUF or HBM
+   count = nisa.scalar_load(count_tensor)
    nl.fori_loop(0, count, body)
 
-The loop above uses a register value as the upper bound. This register is allocated with the ``register_alloc`` function, and then its value is populated from a tensor using ``register_load``. The loop will then execute ``count`` times.
+The loop above uses a runtime value as the upper bound. ``nisa.scalar_load`` reads the value from a 1x1 tensor and returns it as an ``NkiScalar``. The loop will then execute ``count`` times.
 
-There are four register APIs that can be used to create, and load and store values to and from registers. Each register is 32-bit and supports multiple data types: ``u8``, ``u16``, ``u32``, ``i8``, ``i16``, ``i32``, and ``fp32`` (or a pair of registers for ``u64``/``i64``). Signed integers are supported, so negative values (e.g., ``count=-5``) are valid. The register APIs return and operate on ``VirtualRegister`` objects.
-
-A ``VirtualRegister`` represents a scalar value stored in a hardware register on the Trainium device. Unlike compile-time integer values, a ``VirtualRegister`` holds a value that exists at runtime. You can use a ``VirtualRegister`` as a loop bound for ``nl.fori_loop``, as a condition for ``nl.while_loop``, or as a ``scalar_offset`` in a tensor access pattern for dynamic indexing.
+An ``NkiScalar`` is a scalar value that exists only at run time, held in a hardware register on the Trainium device. Its dtype is ``nl.int32``, ``nl.uint32``, or ``nl.int64``, taken from the tensor it was loaded from. It supports arithmetic and comparisons, and ``nisa.scalar_store`` writes it back to a 1x1 tensor. You can use an ``nl.int32`` ``NkiScalar`` as a loop bound for ``nl.fori_loop``, as a condition for ``nl.while_loop``, or as a ``scalar_offset`` in a tensor access pattern for dynamic indexing. See :ref:`nki-scalar` for the full rules.
 
 .. note::
 
    The induction variable of a ``nl.fori_loop`` loop is passed to the body by value. Writing to it has no effect on the loop; the loop controls iteration through its ``lower``, ``upper``, and ``step`` arguments.
 
-.. code-block:: python
+.. note::
 
-   # allocate a new register with initial value (32-bit integer)
-   def register_alloc(x: int) -> VirtualRegister: ...
+   ``nisa.register_alloc``, ``nisa.register_move``, ``nisa.register_load``, ``nisa.register_store``, and ``VirtualRegister`` are deprecated. Use ``nisa.scalar_load``, ``nisa.scalar_store``, and ``NkiScalar`` instead.
 
-   # store a constant integer into a register
-   def register_move(dst: VirtualRegister, imm: int): ...
-
-   # load a value from an SBUF tensor into a register
-   # the source tensor must be a 1x1 SBUF tile
-   def register_load(dst: VirtualRegister, src: tensor): ...
-
-   # store the value of a register into an SBUF tensor
-   def register_store(dst: tensor, src: VirtualRegister): ...
-
-Using the APIs above, we can also create compiled while loops with ``nl.while_loop``. It takes an initial condition register and a body function. The body receives the current condition register and returns the condition register for the next iteration. The loop runs while that register is non-zero, and the compiler does not unroll it.
+We can also create compiled while loops with ``nl.while_loop``. It takes an initial condition and a body function. The body receives the current condition and returns the condition for the next iteration. The loop runs while the condition is non-zero, and the compiler does not unroll it.
 
 .. code-block:: python
 
    # suppose cond is an SBUF tensor, perhaps declared as
    cond = nl.ndarray((1, 1), buffer=nl.sbuf, dtype=nl.int32)
-
-   # allocate a register with initial value 1
-   reg = nisa.register_alloc(1)
+   nisa.memset(dst=cond, value=1)
 
    def body(r):
       # perform a calculation that updates cond
       nisa.dma_copy(dst=cond, ...)
 
-      # update register used in while-loop condition
-      nisa.register_load(r, cond)
-      return r
+      # return the condition for the next iteration
+      return nisa.scalar_load(cond)
 
-   nl.while_loop(reg, body)
+   # load the initial condition at run time
+   nl.while_loop(nisa.scalar_load(cond), body)
 
-The code above uses a 1x1 SBUF tensor called cond to store the condition. We update this tensor in the body of the loop and then use register_load to update the register. When the register holds the value 0 the loop will terminate. See :ref:`nki-loops` for the full rules for compiled loops.
+The code above uses a 1x1 SBUF tensor called cond to store the condition. The initial condition is loaded from cond with ``scalar_load``, so the loop checks it at run time before the first iteration. We update this tensor in the body of the loop and then load it again to produce the next condition. When the condition is 0 the loop will terminate. See :ref:`nki-control-flow` for the full rules for compiled loops.
 
 Class Support
 --------------
 
-NKI supports user-defined classes. Because specialization traces the kernel code with Python, classes used in a kernel follow Python rules: classes can inherit from other user-defined classes and call ``super()``. With ``NKI_COMPILER_FRONTEND=custom``, the NKI meta-programming language of earlier releases applies instead, and classes cannot inherit from other user-defined classes. A simple NKI class can be declared similar to a Python data class:
+NKI supports user-defined classes. Because specialization traces the kernel code with Python, classes used in a kernel follow Python rules: classes can inherit from other user-defined classes and call ``super()``. A simple NKI class can be declared similar to a Python data class:
 
 .. code-block:: python
 

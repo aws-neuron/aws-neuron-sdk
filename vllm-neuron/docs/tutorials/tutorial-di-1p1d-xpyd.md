@@ -1,10 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Configure disaggregated inference with vLLM Neuron using simple 1P1D and xPyD examples on AWS Trainium and Inferentia."
+    keywords: "disaggregated inference, 1P1D, xPyD, prefill, decode, KV cache, NIXL, vLLM, Neuron, Trainium, Inferentia"
+    date-modified: "2026-08-12"
+---
+
 # Tutorial: Configure disaggregated inference with 1P1D and xPyD
 
-<!-- meta: description: Configure disaggregated inference with vLLM Neuron
-using simple 1P1D and xPyD examples on AWS Trainium and Inferentia. -->
-<!-- meta: keywords: disaggregated inference, 1P1D, xPyD, prefill, decode,
-KV cache, NIXL, vLLM, Neuron, Trainium, Inferentia -->
-<!-- meta: date_updated: 2026-08-12 -->
 <!-- Content type: procedural-tutorial -->
 <!-- Jira: NDOC-188 -->
 
@@ -207,6 +210,7 @@ NEURON_VISIBLE_DEVICES=32-63 VLLM_NIXL_SIDE_CHANNEL_PORT=5659 vllm serve "$MODEL
     --hf-overrides '{"quantization_config": {}}' \
     --kv-transfer-config '{"kv_connector": "NeuronNixlConnector", "kv_role": "kv_consumer", "kv_buffer_device": "cuda", "kv_connector_extra_config": {"backends": ["LIBFABRIC"]}}' \
     --additional-config '{
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "mxfp4",
             "embedding_dp_size": 4,
@@ -387,6 +391,7 @@ NEURON_VISIBLE_DEVICES=0-63 VLLM_NIXL_SIDE_CHANNEL_PORT=5659 vllm serve "$MODEL"
     --hf-overrides '{"quantization_config": {}}' \
     --kv-transfer-config '{"kv_connector": "NeuronNixlConnector", "kv_role": "kv_consumer", "kv_buffer_device": "cuda", "kv_connector_extra_config": {"backends": ["LIBFABRIC"]}}' \
     --additional-config '{
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "mxfp4",
             "embedding_dp_size": 8,

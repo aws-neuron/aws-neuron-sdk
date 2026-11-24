@@ -19,7 +19,7 @@ The ``avg_pooling_3d_backward`` kernel computes the backward pass of 3D average 
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `avg_pooling_3d_backward.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/pooling/avg_pooling_3d_backward.py>`_
+**Source code for this kernel API can be found at**: `avg_pooling_3d_backward.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/pooling/avg_pooling_3d_backward.py>`_
 
 avg_pooling_3d_backward
 ^^^^^^^^^^^^^^^^^^^^^^^

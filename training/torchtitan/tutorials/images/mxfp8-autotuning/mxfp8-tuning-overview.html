@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MXFP8 kernel config tuning: the workflow</title>
+<style>
+  body{margin:0;background:#fff;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2328}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px}
+  svg{width:100%;height:auto;display:block}
+  svg text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+</style>
+</head>
+<body><div class="wrap">
+<svg viewBox="0 0 1240 890" role="img" aria-label="MXFP8 kernel config tuning workflow">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/>
+    </marker>
+    <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a15c00"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="890" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="20" y="34" font-size="24" font-weight="700">MXFP8 kernel config tuning: training config in, faster training out</text>
+  <text x="20" y="58" font-size="14" fill="#59636e">No kernel or model code changes. Example numbers: Qwen3-4B, TP4 × FSDP16, SAC, 1x32 + pre-quantized weights, one Trn3 instance.</text>
+
+  <!-- ================= top row: 6 boxes, w=176, gap=28 ================= -->
+  <!-- INPUT -->
+  <rect x="20" y="86" width="176" height="150" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="34" y="111" font-size="12" font-weight="700" fill="#59636e">INPUT</text>
+  <text x="34" y="135" font-size="16" font-weight="600">Training config</text>
+  <text x="34" y="159" font-size="13" fill="#59636e">The user's torchtitan</text>
+  <text x="34" y="176" font-size="13" fill="#59636e">command, unchanged:</text>
+  <text x="34" y="193" font-size="13" fill="#59636e">model, parallelism,</text>
+  <text x="34" y="210" font-size="13" fill="#59636e">batch, MXFP8 recipe</text>
+  <line x1="198" y1="161" x2="221" y2="161" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- STEP 1 -->
+  <rect x="224" y="86" width="176" height="150" rx="10" fill="#fdf1e0" stroke="#a15c00" stroke-width="1.5"/>
+  <text x="238" y="111" font-size="12" font-weight="700" fill="#a15c00">STEP 1 · CAPTURE</text>
+  <text x="238" y="135" font-size="16" font-weight="600">Run 2–3 steps</text>
+  <text x="238" y="159" font-size="13" fill="#59636e">Record every MXFP8</text>
+  <text x="238" y="176" font-size="13" fill="#59636e">kernel call's shape</text>
+  <text x="238" y="200" font-size="13">Found: 8 call sites,</text>
+  <text x="238" y="217" font-size="13">12 kernel shapes</text>
+  <line x1="402" y1="161" x2="425" y2="161" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- STEP 2 -->
+  <rect x="428" y="86" width="176" height="150" rx="10" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="2"/>
+  <text x="442" y="111" font-size="12" font-weight="700" fill="#2f6fb3">STEP 2 · TUNE KERNELS</text>
+  <text x="442" y="135" font-size="16" font-weight="600">Standalone search</text>
+  <text x="442" y="159" font-size="13" fill="#59636e">Replay each call alone,</text>
+  <text x="442" y="176" font-size="13" fill="#59636e">time many configs on</text>
+  <text x="442" y="193" font-size="13" fill="#59636e">the device</text>
+  <text x="442" y="217" font-size="13">1,590 runs in ~32 min</text>
+  <line x1="606" y1="161" x2="629" y2="161" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- OUTPUT -->
+  <rect x="632" y="86" width="176" height="150" rx="10" fill="#f1eafa" stroke="#7a4bb3" stroke-width="1.5"/>
+  <text x="646" y="111" font-size="12" font-weight="700" fill="#7a4bb3">OUTPUT</text>
+  <text x="646" y="135" font-size="16" font-weight="600">tuned.json</text>
+  <text x="646" y="159" font-size="13" fill="#59636e">Best config per</text>
+  <text x="646" y="176" font-size="13" fill="#59636e">kernel shape</text>
+  <text x="646" y="200" font-size="13">Predicted saving:</text>
+  <text x="646" y="217" font-size="13" font-weight="600">65 ms per step</text>
+  <line x1="810" y1="161" x2="833" y2="161" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- STEP 3 -->
+  <rect x="836" y="86" width="176" height="150" rx="10" fill="#e6f4ee" stroke="#2e7d5b" stroke-width="2"/>
+  <text x="850" y="111" font-size="12" font-weight="700" fill="#2e7d5b">STEP 3 · VERIFY E2E</text>
+  <text x="850" y="135" font-size="16" font-weight="600">Train with it</text>
+  <text x="850" y="159" font-size="13" fill="#59636e">A/B: base, tuned, base</text>
+  <text x="850" y="176" font-size="13" fill="#59636e">Loss matches baseline</text>
+  <text x="850" y="200" font-size="13">0.802 to 0.741 s/step</text>
+  <text x="850" y="218" font-size="14" font-weight="700" fill="#2e7d5b">1.08× faster</text>
+  <line x1="1014" y1="161" x2="1037" y2="161" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- return arrow: in-graph pick goes back to a step-time A/B -->
+  <path d="M1112,85 C1112,62 940,62 940,82" fill="none" stroke="#a15c00" stroke-width="2" marker-end="url(#aro)"/>
+  <rect x="966" y="56" width="120" height="14" fill="#ffffff"/>
+  <text x="1026" y="67" font-size="11" font-weight="600" text-anchor="middle" fill="#a15c00">A/B the in-graph pick</text>
+  <!-- STEP 4 -->
+  <rect x="1040" y="86" width="176" height="150" rx="10" fill="#fdf1e0" stroke="#a15c00" stroke-width="2"/>
+  <text x="1054" y="111" font-size="12" font-weight="700" fill="#a15c00">STEP 4 · IN-GRAPH</text>
+  <text x="1054" y="135" font-size="16" font-weight="600">Refine in training</text>
+  <text x="1054" y="159" font-size="13" fill="#59636e">Re-rank the top configs</text>
+  <text x="1054" y="176" font-size="13" fill="#59636e">by real step time</text>
+  <text x="1054" y="200" font-size="13">Qwen3-4B: tied Step 3,</text>
+  <text x="1054" y="217" font-size="13">so Step 3's JSON ships</text>
+
+  <!-- connectors to the detail panels -->
+  <line x1="516" y1="238" x2="516" y2="264" stroke="#2f6fb3" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M1128,238 L1128,252 L1232,252 L1232,612 L1222,612" fill="none" stroke="#a15c00" stroke-width="2" stroke-dasharray="4 3"/>
+
+  <!-- ================= Inside Step 2 ================= -->
+  <rect x="20" y="266" width="1200" height="300" rx="12" fill="#ffffff" stroke="#2f6fb3" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="40" y="294" font-size="15" font-weight="700" fill="#2f6fb3">Inside Step 2: how each kernel shape is tuned (standalone)</text>
+
+  <rect x="40" y="314" width="190" height="120" rx="8" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="54" y="338" font-size="13" font-weight="700">1. Baseline</text>
+  <text x="54" y="360" font-size="13" fill="#59636e">Kernel's default</text>
+  <text x="54" y="377" font-size="13" fill="#59636e">config, 3 reps</text>
+  <text x="54" y="418" font-size="13">The bar to beat</text>
+  <line x1="232" y1="374" x2="258" y2="374" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="262" y="314" width="210" height="120" rx="8" fill="#e8f0fa" stroke="#2f6fb3"/>
+  <text x="276" y="338" font-size="13" font-weight="700">2. Broad sweep</text>
+  <text x="276" y="360" font-size="13" fill="#59636e">~24 tilings per shape</text>
+  <text x="276" y="377" font-size="13" fill="#59636e">× spill on / off, from the</text>
+  <text x="276" y="394" font-size="13" fill="#59636e">kernel's own candidates</text>
+  <text x="276" y="418" font-size="13">Most of the gain</text>
+  <line x1="474" y1="374" x2="500" y2="374" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="504" y="314" width="250" height="120" rx="8" fill="#e8f0fa" stroke="#2f6fb3"/>
+  <text x="518" y="338" font-size="13" font-weight="700">3. Refine around the best</text>
+  <text x="518" y="360" font-size="13" fill="#59636e">One-knob moves around the</text>
+  <text x="518" y="377" font-size="13" fill="#59636e">top 3; pair dX/dW for fused</text>
+  <text x="518" y="394" font-size="13" fill="#59636e">backward; try ratio knobs</text>
+  <text x="518" y="418" font-size="13">2–3 rounds, stop at &lt; 1% gain</text>
+  <path d="M700,314 C700,294 560,294 560,312" fill="none" stroke="#2f6fb3" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="712" y="306" font-size="11" fill="#2f6fb3">repeat</text>
+  <line x1="756" y1="374" x2="782" y2="374" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="786" y="314" width="200" height="120" rx="8" fill="#e6f4ee" stroke="#2e7d5b"/>
+  <text x="800" y="338" font-size="13" font-weight="700">4. Finals</text>
+  <text x="800" y="360" font-size="13" fill="#59636e">Top 4 + baseline per</text>
+  <text x="800" y="377" font-size="13" fill="#59636e">shape, 3+ interleaved</text>
+  <text x="800" y="394" font-size="13" fill="#59636e">reps, pick by median</text>
+  <text x="800" y="418" font-size="13">Winner per shape</text>
+  <line x1="988" y1="374" x2="1014" y2="374" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="1018" y="314" width="182" height="120" rx="8" fill="#f1eafa" stroke="#7a4bb3"/>
+  <text x="1032" y="338" font-size="13" font-weight="700">5. Write JSON</text>
+  <text x="1032" y="360" font-size="13" fill="#59636e">Keep wins of 1%+,</text>
+  <text x="1032" y="377" font-size="13" fill="#59636e">weight by calls/step,</text>
+  <text x="1032" y="394" font-size="13" fill="#59636e">predict ms saved</text>
+  <text x="1032" y="418" font-size="13">tuned.json</text>
+
+  <rect x="40" y="450" width="560" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="54" y="472" font-size="13" font-weight="700">Knobs swept (per kernel shape)</text>
+  <text x="54" y="494" font-size="13">• Tile size: <tspan font-family="ui-monospace,Menlo,monospace" font-size="12">tile_k, tile_n</tspan></text>
+  <text x="54" y="512" font-size="13">• Block size: <tspan font-family="ui-monospace,Menlo,monospace" font-size="12">TILES_IN_BLOCK_M / N / K</tspan> (data kept on chip)</text>
+  <text x="54" y="530" font-size="13">• Load split: <tspan font-family="ui-monospace,Menlo,monospace" font-size="12">TILES_IN_LOAD_M / N</tspan> · <tspan font-family="ui-monospace,Menlo,monospace" font-size="12">spill_reload</tspan> · copy/swizzle ratios</text>
+  <text x="54" y="546" font-size="11" fill="#59636e">Illegal configs are filtered first; compile failures and wrong outputs are dropped.</text>
+
+  <rect x="616" y="450" width="584" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="630" y="472" font-size="13" font-weight="700">How each config is measured</text>
+  <text x="630" y="494" font-size="13">1. Compile it on one NeuronCore, using the exact captured call</text>
+  <text x="630" y="512" font-size="13">2. Check output vs an fp32 reference (wrong output = rejected)</text>
+  <text x="630" y="530" font-size="13">3. Time on the device with the profiler (neuron-explorer), warm runs only</text>
+  <text x="630" y="546" font-size="11" fill="#59636e">On-device kernel time, not wall clock: it matches what the kernel costs inside training.</text>
+
+  <!-- ================= Inside Step 4 ================= -->
+  <rect x="20" y="584" width="1200" height="156" rx="12" fill="#ffffff" stroke="#a15c00" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="40" y="612" font-size="15" font-weight="700" fill="#a15c00">Inside Step 4: in-graph refinement (after Step 3, using the real training step)</text>
+  <text x="40" y="633" font-size="12.5" fill="#59636e">Why: inside training, kernels share DMA queues and read inputs from the previous op, so standalone timings can mis-rank close configs.</text>
+  <text x="40" y="650" font-size="12.5" fill="#59636e">When: the model has fused backward kernels, or Step 3 showed less than ~half the predicted saving. Skipped if Step 3 showed 90% or more.</text>
+
+  <rect x="40" y="662" width="262" height="64" rx="8" fill="#fdf1e0" stroke="#a15c00"/>
+  <text x="54" y="684" font-size="13" font-weight="700">1. Profile candidates</text>
+  <text x="54" y="702" font-size="12.5" fill="#59636e">Baseline, top 3 variants and the</text>
+  <text x="54" y="718" font-size="12.5" fill="#59636e">Step 3 JSON: 1 profiled step each</text>
+  <line x1="304" y1="694" x2="330" y2="694" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="334" y="662" width="282" height="64" rx="8" fill="#fdf1e0" stroke="#a15c00"/>
+  <text x="348" y="684" font-size="13" font-weight="700">2. Score each kernel in the graph</text>
+  <text x="348" y="702" font-size="12.5" fill="#59636e">Per-kernel time measured inside</text>
+  <text x="348" y="718" font-size="12.5" fill="#59636e">the real training step</text>
+  <line x1="618" y1="694" x2="644" y2="694" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="648" y="662" width="250" height="64" rx="8" fill="#fdf1e0" stroke="#a15c00"/>
+  <text x="662" y="684" font-size="13" font-weight="700">3. Pick per kernel shape</text>
+  <text x="662" y="702" font-size="12.5" fill="#59636e">Fastest in the graph, only if</text>
+  <text x="662" y="718" font-size="12.5" fill="#59636e">beyond the profile noise</text>
+  <line x1="900" y1="694" x2="926" y2="694" stroke="#59636e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="930" y="662" width="270" height="64" rx="8" fill="#e6f4ee" stroke="#2e7d5b"/>
+  <text x="944" y="684" font-size="13" font-weight="700">4. Training step decides</text>
+  <text x="944" y="702" font-size="12.5" fill="#59636e">Step-time A/B: Step 3 JSON vs</text>
+  <text x="944" y="718" font-size="12.5" fill="#59636e">in-graph pick; ship the fastest</text>
+
+  <!-- ================= Result ================= -->
+  <rect x="20" y="758" width="1200" height="112" rx="12" fill="#e6f4ee" stroke="#2e7d5b" stroke-width="2"/>
+  <text x="40" y="786" font-size="15" font-weight="700" fill="#2e7d5b">Result: the same training command + one override</text>
+  <rect x="40" y="798" width="560" height="34" rx="6" fill="#ffffff" stroke="#2e7d5b"/>
+  <text x="54" y="820" font-size="13" font-family="ui-monospace,Menlo,monospace">./run_train.sh … --mxfp8_matmul_configs tuned.json</text>
+  <text x="40" y="854" font-size="12" fill="#59636e">(MoE experts: the converter's tuning_path=tuned.ntt.json)</text>
+  <text x="616" y="814" font-size="13">Verified: every tuned kernel used · loss steps 1–3 match baseline</text>
+  <text x="616" y="836" font-size="13">· faster than both bracketing baselines by more than the noise</text>
+  <text x="616" y="858" font-size="11.5" font-weight="600">Measured vs untuned: Qwen3-14B 1.16× · Qwen3-30B-A3B 1.09× · Qwen3-4B 1.08× · GPT-OSS-20B 1.29×</text>
+</svg>
+</div></body></html>

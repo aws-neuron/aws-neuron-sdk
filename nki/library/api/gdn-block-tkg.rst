@@ -19,7 +19,7 @@ The ``gdn_block_tkg`` kernel fuses a full Qwen3.5 gated delta-net (GDN) decode l
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `gdn_block_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/gdn/gdn_block_tkg.py>`_
+**Source code for this kernel API can be found at**: `gdn_block_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/gdn/gdn_block_tkg.py>`_
 
 gdn_block_tkg
 ^^^^^^^^^^^^^

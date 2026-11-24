@@ -1,6 +1,6 @@
 .. meta::
    :description: Packages, libraries, and artifacts (with versions) shipped in previous AWS Neuron 2.x SDK releases for Trainium and Inferentia instances.
-   :date-modified: 2026-11-11
+   :date-modified: 2026-11-30
    :keywords: AWS Neuron, previous releases, release artifacts, packages, versions, Trainium, Inferentia
 
 .. _pre-release-content:
@@ -15,9 +15,88 @@ Previous release artifacts (Neuron 2.x)
 
 This page contains component and library package versions for prior releases.
 
-* **Current release**: :doc:`Neuron 2.33.1 </release-notes/2.33.1>`
-* **Previous release**: :doc:`Neuron 2.33.0 </release-notes/2.33.0>`
+* **Current release**: :doc:`Neuron 2.34.0 </release-notes/2.34.0>`
+* **Previous release**: :doc:`Neuron 2.33.1 </release-notes/prev/2.33.1>`
 
+.. _neuron-2.33.1-artifacts:
+
+Neuron 2.33.1 (11/10/2026)
+---------------------------
+
+Trn1 packages
+^^^^^^^^^^^^^
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=packages --instance=trn1 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Trn1 supported Python versions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=pyversions --instance=trn1 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Trn2 packages
+^^^^^^^^^^^^^
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=packages --instance=trn2 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Trn2 supported Python versions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=pyversions --instance=trn2 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Trn3 packages
+^^^^^^^^^^^^^
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=packages --instance=trn3 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Trn3 supported Python versions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=pyversions --instance=trn3 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Inf2 packages
+^^^^^^^^^^^^^
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=packages --instance=inf2 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Inf2 supported Python versions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. program-output:: python3 src/helperscripts/n2-helper.py --list=pyversions --instance=inf2 --file=src/helperscripts/n2-manifest.json --neuron-version=2.33.1
+
+Supported NumPy versions
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Neuron currently supports NumPy versions 2.X. Neuron continues to support NumPy versions >= 1.21.6, as well.
+
+Supported vLLM versions
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Neuron currently supports vLLM version 0.29.0. Both vLLM Neuron (``vllm-neuron`` 0.29.0.1.2.0) and vLLM Omni Neuron (``vllm-omni-neuron`` 0.29.0.0.2.0) are built on vLLM 0.29.0.
+
+Supported Hugging Face Transformers versions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
++----------------------------------+----------------------------------+
+| Package                          | Supported Hugging Face           |
+|                                  | Transformers versions            |
++==================================+==================================+
+| torch-neuronx                    | >= 4.52                          |
++----------------------------------+----------------------------------+
+| vllm                             | >= 4.56.0, < 5                   |
++----------------------------------+----------------------------------+
+
+Supported Protobuf versions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
++----------------------------------+----------------------------------+
+| Package                          | Supported Protobuf versions      |
++==================================+==================================+
+| neuronx-cc                       | > 3                              |
++----------------------------------+----------------------------------+
+| torch-neuronx                    | >= 3.20                          |
++----------------------------------+----------------------------------+
+| jax-neuronx                      | >= 3.20                          |
++----------------------------------+----------------------------------+
 
 .. _neuron-2.33.0-artifacts:
 
@@ -98,7 +177,6 @@ Supported Protobuf versions
 +----------------------------------+----------------------------------+
 | jax-neuronx                      | >= 3.20                          |
 +----------------------------------+----------------------------------+
-
 
 .. _neuron-2.32.0-artifacts:
 

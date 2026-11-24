@@ -1,6 +1,6 @@
 .. meta::
     :description: DeepSeek MLA QKV projection (MX), emitting absorbed latents.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.mla.deepseek
 
@@ -19,12 +19,12 @@ The ``mla_qkv_cte_kernel`` kernel performs DeepSeek MLA QKV projection (MX), emi
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mla_qkv_cte.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/mla/deepseek/mla_qkv_cte.py>`_
+**Source code for this kernel API can be found at**: `mla_qkv_cte.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/mla/deepseek/mla_qkv_cte.py>`_
 
 mla_qkv_cte_kernel
 ^^^^^^^^^^^^^^^^^^
 
-.. py:function:: mla_qkv_cte_kernel(x_hbm_mx: nl.NkiTensor, wqkv_a_hbm: nl.NkiTensor, wqkv_a_scale_hbm: nl.NkiTensor, wq_b_hbm: nl.NkiTensor, wq_b_scale_hbm: nl.NkiTensor, q_norm_gamma_hbm: nl.NkiTensor, kv_norm_gamma_hbm: nl.NkiTensor, wuk_hbm: nl.NkiTensor, cos_cache_hbm: nl.NkiTensor, sin_cache_hbm: nl.NkiTensor, n_heads: int, qk_nope_head_dim: int, qk_rope_head_dim: int, kv_lora_rank: int, qk_lora_rank: int, norm_eps: float = 1e-06, compact_scales: bool = True, precision: MlaPrecision = MlaPrecision.MX) -> Tuple[nl.NkiTensor, ...]
+.. py:function:: mla_qkv_cte_kernel(x_hbm_mx: nl.NkiTensor, wqkv_a_hbm: nl.NkiTensor, wqkv_a_scale_hbm: nl.NkiTensor, wq_b_hbm: nl.NkiTensor, wq_b_scale_hbm: nl.NkiTensor, q_norm_gamma_hbm: nl.NkiTensor, kv_norm_gamma_hbm: nl.NkiTensor, wuk_hbm: nl.NkiTensor, cos_cache_hbm: nl.NkiTensor, sin_cache_hbm: nl.NkiTensor, n_heads: int, qk_nope_head_dim: int, qk_rope_head_dim: int, kv_lora_rank: int, qk_lora_rank: int, norm_eps: float=1e-06, compact_scales: bool=True, precision: MlaPrecision=MlaPrecision.MX, kv_cache_hbm: nl.NkiTensor=None, slot_mapping_hbm: nl.NkiTensor=None, kv_cache_fp8_dtype=nl.float8_e4m3) -> Tuple[nl.NkiTensor, ...]
 
    DeepSeek MLA QKV projection (MX), emitting absorbed latents.
 
@@ -64,6 +64,12 @@ mla_qkv_cte_kernel
    :type compact_scales: ``bool``
    :param precision: ``MX`` (default) or ``BF16``. BF16 takes unquantized bf16 activations and weights in natural column order and issues plain ``nisa.nc_matmul``: no 4-packing, no MLA output-column swizzle, no scale broadcast, no ``quantize_mx``, no un-swizzle. It also lifts the MX path's ``qk_nope_head_dim == 128`` restriction (the absorption contraction is tiled at 128 rows, so GLM's 192 runs as 128 + 64) and relaxes the LoRA-rank multiple from 512 to 128. Pass ``None`` for both scale tensors.
    :type precision: ``MlaPrecision``
+   :param kv_cache_hbm: optional MUTABLE paged KV cache, ONE fused bf16 tensor whose leading dims flatten to the slot count and whose most-minor dim is ``_kv_row_bf16_width(kv_lora_rank, qk_rope_head_dim)`` (328 at DeepSeek/GLM dims, i.e. 656 B). Each row is one token: the fp8 latent bitcast 2-per-bf16, then the bf16 per-token dequantization scale, then bf16 ``k_pe``, then padding. One row, so the consumer's gather is a single ``dma_copy`` per token -- see :func:`_store_paged_kv`. BF16 precision only, and requires ``slot_mapping_hbm``.
+   :type kv_cache_hbm: ``nl.NkiTensor``
+   :param slot_mapping_hbm: optional ``[B, S]`` (or flat ``[B * S]``) int32 cache slot per token, in the same flat token order the contiguous outputs use. Entries out of the cache's slot range (-1 for padding) are skipped. Quantization is ON THE FLY and takes no scale input: the store derives one scale per token from that token's own latent and writes it into the row's scale region (see :func:`_quantize_c_kv_per_token`).
+   :type slot_mapping_hbm: ``nl.NkiTensor``
+   :param kv_cache_fp8_dtype: fp8 format for the latent span, ``nl.float8_e4m3`` (legacy, max 240, the default) or the OCP ``nl.float8_e4m3fn`` (max 448, NeuronCore-v4). Only the max differs; per-token scaling consumes the range either way.
+   :type kv_cache_fp8_dtype: ``nl.DType``
    :return: ``[B, S, n_heads, kv_lora_rank]`` bf16, per-head absorbed Q latent.
    :return: ``[B, S, n_heads, qk_rope_head_dim]`` bf16, per-head RoPE queries.
    :return: ``[B, S, kv_lora_rank]`` bf16, shared latent KV (RMSNorm(kv) * gamma).

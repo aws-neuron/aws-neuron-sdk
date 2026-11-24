@@ -19,7 +19,7 @@ The ``mla_attention_block_gather_decode`` kernel computes one DeepSeek-V3.2 MLA 
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mla_attention_block_gather_decode.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseek_v32/mla_attention_block_gather_decode/mla_attention_block_gather_decode.py>`_
+**Source code for this kernel API can be found at**: `mla_attention_block_gather_decode.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseek_v32/mla_attention_block_gather_decode/mla_attention_block_gather_decode.py>`_
 
 mla_attention_block_gather_decode
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,6 +1,6 @@
 .. meta::
     :description: QKV kernel performs Query-Key-Value projection with optional normalization and RoPE fusion.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.core.qkv
 
@@ -31,12 +31,12 @@ The ``QKV`` kernel is a critical component in transformer architectures, respons
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `qkv.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/core/qkv/qkv.py>`_
+**Source code for this kernel API can be found at**: `qkv.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/core/qkv/qkv.py>`_
 
 qkv
 ^^^
 
-.. py:function:: qkv(input: nl.ndarray, fused_qkv_weights: nl.ndarray, output_layout: QKVOutputLayout = QKVOutputLayout.BSD, bias: Optional[nl.ndarray] = None, quantization_type: QuantizationType = QuantizationType.NONE, qkv_w_scale: Optional[nl.ndarray] = None, qkv_in_scale: Optional[nl.ndarray] = None, fused_residual_add: Optional[bool] = False, mlp_prev: Optional[nl.ndarray] = None, attention_prev: Optional[nl.ndarray] = None, fused_norm_type: NormType = NormType.NO_NORM, gamma_norm_weights: Optional[nl.ndarray] = None, layer_norm_bias: Optional[nl.ndarray] = None, norm_eps: float = 1e-06, hidden_actual: Optional[int] = None, fused_rope: Optional[bool] = False, cos_cache: Optional[nl.ndarray] = None, sin_cache: Optional[nl.ndarray] = None, k_cos_cache: Optional[nl.ndarray] = None, k_sin_cache: Optional[nl.ndarray] = None, d_head: Optional[int] = None, num_q_heads: Optional[int] = None, num_kv_heads: Optional[int] = None, k_cache: Optional[nl.ndarray] = None, v_cache: Optional[nl.ndarray] = None, k_scale: Optional[nl.ndarray] = None, v_scale: Optional[nl.ndarray] = None, fp8_max: Optional[float] = None, fp8_min: Optional[float] = None, kv_dtype: Optional[type] = None, use_block_kv: bool = False, transpose_k_cache: bool = False, fp8_packed: bool = False, block_size: Optional[int] = None, slot_mapping: Optional[nl.ndarray] = None, store_output_in_sbuf: bool = False, sbm: Optional[SbufManager] = None, use_auto_allocation: bool = False, load_input_with_DMA_transpose: bool = True, is_h_dim_4h_transposed: bool = False, weight_layout: QKVWeightLayout = QKVWeightLayout.CONTIGUOUS, transposed_in: bool = False, qk_norm_pre_rope: Optional[QKNormConfig] = None, qk_norm_post_rope: Optional[QKNormConfig] = None, qk_norm_pre_rope_q_gamma: Optional[nl.ndarray] = None, qk_norm_pre_rope_k_gamma: Optional[nl.ndarray] = None, qk_norm_post_rope_q_gamma: Optional[nl.ndarray] = None, qk_norm_post_rope_k_gamma: Optional[nl.ndarray] = None, qk_norm_pre_rope_q_beta: Optional[nl.ndarray] = None, qk_norm_pre_rope_k_beta: Optional[nl.ndarray] = None, qk_norm_post_rope_q_beta: Optional[nl.ndarray] = None, qk_norm_post_rope_k_beta: Optional[nl.ndarray] = None, strided_input_config: Optional[StridedInputConfig] = None, output_hbm: Optional[nl.ndarray] = None, dtype_mode: DtypeMode = DtypeMode.NON_OCP, q_squared_sum_out: Optional[nl.ndarray] = None, k_squared_sum_out: Optional[nl.ndarray] = None, v_squared_sum_out: Optional[nl.ndarray] = None) -> nl.ndarray
+.. py:function:: qkv(input: nl.NkiTensor, fused_qkv_weights: nl.NkiTensor, output_layout: QKVOutputLayout=QKVOutputLayout.BSD, bias: nl.NkiTensor | None=None, quantization_type: QuantizationType=QuantizationType.NONE, qkv_w_scale: nl.NkiTensor | None=None, qkv_in_scale: nl.NkiTensor | None=None, fused_residual_add: bool | None=False, mlp_prev: nl.NkiTensor | None=None, attention_prev: nl.NkiTensor | None=None, fused_norm_type: NormType=NormType.NO_NORM, gamma_norm_weights: nl.NkiTensor | None=None, layer_norm_bias: nl.NkiTensor | None=None, norm_eps: float=1e-06, hidden_actual: int | None=None, fused_rope: bool | None=False, cos_cache: nl.NkiTensor | None=None, sin_cache: nl.NkiTensor | None=None, k_cos_cache: nl.NkiTensor | None=None, k_sin_cache: nl.NkiTensor | None=None, d_head: int | None=None, num_q_heads: int | None=None, num_kv_heads: int | None=None, k_cache: nl.NkiTensor | None=None, v_cache: nl.NkiTensor | None=None, k_scale: nl.NkiTensor | None=None, v_scale: nl.NkiTensor | None=None, fp8_max: float | None=None, fp8_min: float | None=None, kv_dtype: nl.DType | None=None, use_block_kv: bool=False, transpose_k_cache: bool=False, fp8_packed: bool=False, block_size: int | None=None, slot_mapping: nl.NkiTensor | None=None, store_output_in_sbuf: bool=False, sbm: SbufManager | None=None, use_auto_allocation: bool=False, load_input_with_DMA_transpose: bool=True, is_h_dim_4h_transposed: bool=False, weight_layout: QKVWeightLayout=QKVWeightLayout.CONTIGUOUS, transposed_in: bool=False, qk_norm_pre_rope: QKNormConfig | None=None, qk_norm_post_rope: QKNormConfig | None=None, qk_norm_pre_rope_q_gamma: nl.NkiTensor | None=None, qk_norm_pre_rope_k_gamma: nl.NkiTensor | None=None, qk_norm_post_rope_q_gamma: nl.NkiTensor | None=None, qk_norm_post_rope_k_gamma: nl.NkiTensor | None=None, qk_norm_pre_rope_q_beta: nl.NkiTensor | None=None, qk_norm_pre_rope_k_beta: nl.NkiTensor | None=None, qk_norm_post_rope_q_beta: nl.NkiTensor | None=None, qk_norm_post_rope_k_beta: nl.NkiTensor | None=None, strided_input_config: StridedInputConfig | None=None, output_hbm: nl.NkiTensor | None=None, dtype_mode: DtypeMode=DtypeMode.NON_OCP, q_squared_sum_out: nl.NkiTensor | None=None, k_squared_sum_out: nl.NkiTensor | None=None, v_squared_sum_out: nl.NkiTensor | None=None, lora_q_A: nl.NkiTensor | None=None, lora_k_A: nl.NkiTensor | None=None, lora_v_A: nl.NkiTensor | None=None, lora_qkv_B: nl.NkiTensor | None=None, adapter_ids: nl.NkiTensor | None=None, head_split_kv_cache: bool=False) -> nl.NkiTensor
 
    QKV (Query, Key, Value) projection kernel with multiple optional fused operations.
     
@@ -156,6 +156,18 @@ qkv
 
    :param v_squared_sum_out: Optional pre-allocated output receiving the per-token sum of squares of the V projection.
    :type output_hbm: ``nl.ndarray``, optional
+   :param lora_q_A: LoRA A for the Q projection, shape [num_slots, H, rank]. By convention slot 0 holds zeros for no adapter (not enforced).
+   :type lora_q_A: ``nl.NkiTensor``
+   :param lora_k_A: LoRA A for the K projection, shape [num_slots, H, rank]. Defaults to lora_q_A when omitted.
+   :type lora_k_A: ``nl.NkiTensor``
+   :param lora_v_A: LoRA A for the V projection, shape [num_slots, H, rank]. Defaults to lora_q_A when omitted.
+   :type lora_v_A: ``nl.NkiTensor``
+   :param lora_qkv_B: Fused LoRA B for Q/K/V, shape [num_slots, rank, fused_qkv_dim]. Required when lora_q_A is provided, QKV then adds the adapter delta X @ {q,k,v}_A[a] @ qkv_B[a] (two low-rank matmuls, never the merged A@B), where X is the normalized input. On the qkv_cte path all tokens use adapter_ids[0] (a prefill batch is one request); on the qkv_tkg path each token uses its own adapter. See qkv_cte and qkv_tkg for the configurations each path supports with LoRA.
+   :type lora_qkv_B: ``nl.NkiTensor``
+   :param adapter_ids: Adapter slot id per token, shape [tokens, 1] (qkv_tkg requires tokens == B*S), int32 expected. qkv_cte reads only adapter_ids[0]. The id selects the slot index.
+   :type adapter_ids: ``nl.NkiTensor``
+   :param head_split_kv_cache: Store the block K and V caches head-major as [num_blocks, num_kv_heads, block_size, d_head] instead of [num_blocks, block_size, kv_dim]. qkv_cte only. Requires use_block_kv; mutually exclusive with fp8_packed and transpose_k_cache.
+   :type head_split_kv_cache: ``bool``
    :return: QKV projection output tensor with shape determined by output_layout.
    :rtype: ``nl.ndarray``
 

@@ -116,8 +116,69 @@ AWS Neuron supports the following Logical NeuronCore configurations:
         | ``-lnc`` = 1
         |
 
-        
-        
+.. _lnc-logical-to-physical-mapping:
 
+==============================================================
+How logical NeuronCore IDs map to physical NeuronCores
+==============================================================
 
- 
+The NeuronCore IDs you pass in ``NEURON_RT_VISIBLE_CORES`` are logical NeuronCore IDs.
+The Neuron driver assigns each logical NeuronCore to physical NeuronCores on the same
+Neuron device, but not in sequential order. On Trn2 and Trn3, the order is fixed by the
+device topology. On Trn2, for example, it gives equal distances between NeuronCores for
+2D and 3D parallel layouts.
+On Trn1 and Inf2, logical and physical NeuronCore IDs are the same.
+
+For example, on the first Neuron device of a Trn2 instance:
+
+.. tab-set::
+
+    .. tab-item:: LNC = 2
+
+        .. list-table::
+           :header-rows: 1
+
+           * - ``NEURON_RT_VISIBLE_CORES``
+             - 0
+             - 1
+             - 2
+             - 3
+           * - Physical NeuronCores
+             - 4, 5
+             - 6, 7
+             - 2, 3
+             - 0, 1
+           * - NeuronCore shown in ``neuron-top``
+             - NC2
+             - NC3
+             - NC1
+             - NC0
+
+    .. tab-item:: LNC = 1
+
+        .. list-table::
+           :header-rows: 1
+
+           * - ``NEURON_RT_VISIBLE_CORES``
+             - 0
+             - 1
+             - 2
+             - 3
+             - 4
+             - 5
+             - 6
+             - 7
+           * - Physical NeuronCore
+             - 4
+             - 5
+             - 6
+             - 7
+             - 2
+             - 3
+             - 0
+             - 1
+
+Other Neuron devices and instance types use different orders. Don't hardcode this
+mapping in scripts or tools. A logical NeuronCore always stays on the same Neuron device,
+so you can match logical and physical NeuronCores by device, but use the IDs that
+``neuron-ls`` reports when you set ``NEURON_RT_VISIBLE_CORES``.

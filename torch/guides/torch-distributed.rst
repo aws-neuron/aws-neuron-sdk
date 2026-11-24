@@ -384,10 +384,7 @@ launch and the independent compute. The final CPU copy above is for inspection.
 
 The HostCC path supports all-reduce, all-gather, and reduce-scatter. Equal-split
 all-to-all raises an error on that path rather than automatically falling
-back to the default stream. On Trn2 and Trn3, torch-neuronx automatically
-enables the required ``NKI_DMA_TRANSPOSE_AS_PE_TRANSPOSE=true`` safety setting.
-This limits kernels to seven PSUM banks and can reduce compute performance.
-Explicitly setting it to ``false`` while HostCC is enabled is rejected.
+back to the default stream.
 
 Warm up compilation, then compare steady-state step time with HostCC disabled
 and enabled in separate processes. Use a Neuron profile to confirm that

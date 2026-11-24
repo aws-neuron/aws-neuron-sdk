@@ -1,7 +1,7 @@
 .. meta::
     :description: Index of Neuron SDK component release notes with latest versions
     :keywords: neuron, release notes, components, versions, aws neuron sdk
-    :date-modified: 11/12/2026
+    :date-modified: 2026-11-17
 
 Neuron Component Release Notes
 ===============================
@@ -17,62 +17,62 @@ This page provides an index of all Neuron SDK component release notes. Each comp
      - Updated in Neuron Version
      - Latest Component Version
    * - :doc:`TorchNeuron (Beta) </release-notes/components/torchneuron>`
-     - **2.33.0**
-     - 2.14.3.0 and 2.13.3.0
+     - **2.34.0**
+     - 2.14.3.1 and 2.13.3.1
    * - :doc:`TorchTitan Neuron (Beta) </release-notes/components/torchtitan-neuron>`
-     - **2.33.0**
-     - 0.2.2+neuron.1
-   * - :doc:`PyTorch NeuronX </release-notes/components/pytorch>`
-     - **2.33.0**
-     - 2.9.0.2.15.32035
+     - **2.34.0**
+     - 0.2.2+neuron.2
+   * - :doc:`TorchAO Neuron (Beta) </release-notes/components/torchao-neuron>`
+     - **2.34.0**
+     - 0.18.0+neuron.1
    * - :doc:`JAX NeuronX </release-notes/components/jax>`
-     - **2.33.1**
-     - 0.10.0.1.0.15472 (supports JAX 0.7.0 to 0.10.0)
-   * - :doc:`vLLM Neuron (Beta) </release-notes/components/vllm-neuron>`
-     - **2.33.0**
-     - 0.29.0.1.2.0
+     - **2.34.0**
+     - 0.11.2.1.0.15910 (supports JAX 0.10.0 to 0.11.2)
+   * - :doc:`vLLM Neuron </release-notes/components/vllm-neuron>`
+     - **2.34.0**
+     - 0.32.0.1.3.0
    * - :doc:`vLLM Omni Neuron (Beta) </release-notes/components/vllm-omni-neuron>`
-     - **2.33.0**
-     - 0.29.0.0.2.0
+     - **2.34.0**
+     - 0.32.0.0.3.0
    * - :doc:`Neuron Kernel Interface </release-notes/components/nki>` 
-     - **2.33.0**
-     - 0.7.0
+     - **2.34.0**
+     - 0.8.0
    * - :doc:`NKI Library </release-notes/components/nki-lib>`
-     - **2.33.0**
-     - 2.33.0
+     - **2.34.0**
+     - 2.34.0
    * - :doc:`Neuron Compiler </release-notes/components/compiler>`
-     - **2.33.0**
-     - 2.28.7631.0
+     - **2.34.0**
+     - 2.29.16866.0
    * - :doc:`Neuron Runtime Library </release-notes/components/runtime>`
-     - **2.33.1**
-     - 2.35.33.0
+     - **2.34.0**
+     - 2.36.8.0
    * - :doc:`Neuron Driver </release-notes/components/runtime>`
-     - **2.33.1**
-     - 2.31.8.0
+     - **2.34.0**
+     - 2.32.6.0
    * - :doc:`Neuron Collectives </release-notes/components/runtime>`
-     - **2.33.1**
-     - 2.35.49.0
+     - **2.34.0**
+     - 2.36.0.0
    * - :doc:`nrtpy (Beta) </release-notes/components/runtime>`
-     - **2.33.1**
-     - 2.35.33
+     - **2.34.0**
+     - 2.36.8
    * - :doc:`Neuron Developer Tools </release-notes/components/dev-tools>`
-     - **2.33.0**
-     - 2.33.38.0
+     - **2.34.0**
+     - 2.34.29.0
    * - :doc:`Neuron Observer (Beta) </release-notes/components/observer>`
-     - **2.33.0**
-     - 0.2.0
+     - **2.34.0**
+     - 0.3.0
    * - :doc:`SGLang-Neuron (Public Preview) </release-notes/components/sglang-plugin>`
      - **2.33.0**
      - 0.1.0
    * - :doc:`Neuron Agentic Development </release-notes/components/agentic-development>`
-     - **2.33.0**
-     - 1.4
+     - **2.34.0**
+     - 1.5
    * - :doc:`Neuron DLAMI </release-notes/components/dlamis>`
-     - **2.33.1**
-     - 2.33.1
+     - **2.34.0**
+     - 2.34.0
    * - :doc:`Neuron Containers </release-notes/components/containers>`
-     - **2.33.1**
-     - 2.33.1
+     - **2.34.0**
+     - 2.34.0
 
 * For older components and features that have not been updated recently or are out of support, see :doc:`../archive/index`.
 
@@ -82,7 +82,7 @@ This page provides an index of all Neuron SDK component release notes. Each comp
 
    TorchNeuron <torchneuron>
    TorchTitan Neuron <torchtitan-neuron>
-   PyTorch NeuronX <pytorch>
+   TorchAO Neuron <torchao-neuron>
    JAX NeuronX <jax>
    vLLM Neuron <vllm-neuron>
    vLLM Omni Neuron <vllm-omni-neuron>

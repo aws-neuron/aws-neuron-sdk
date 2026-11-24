@@ -1,12 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "The high-performance GPT-OSS 120B implementation for 8K/1K serving on Trn3, and how to run its disaggregated-inference configuration: six prefill replicas, one TP8 DP16 EP128 decode server with the decode megakernel, a proxy, and the benchmark client."
+    keywords: "vLLM, Neuron, gpt-oss-120b, megakernel, LNC1, disaggregated inference, 6P1D, 8K/1K, benchmark, MXFP4, Trn3, Trainium"
+    date-modified: "2026-10-09"
+---
+
 # High-performance GPT-OSS 120B implementation for 8K/1K serving on Trn3
 
-<!-- meta: description: The high-performance GPT-OSS 120B implementation for
-8K/1K serving on Trn3, and how to run its disaggregated-inference
-configuration: six prefill replicas, one TP8 DP16 EP128 decode server with the
-decode megakernel, a proxy, and the benchmark client. -->
-<!-- meta: keywords: vLLM, Neuron, gpt-oss-120b, megakernel, LNC1, disaggregated
-inference, 6P1D, 8K/1K, benchmark, MXFP4, Trn3, Trainium -->
-<!-- meta: date_updated: 2026-10-09 -->
 <!-- Content type: procedural-tutorial -->
 
 Starting with Neuron SDK 2.33, vLLM Neuron has a high-performance
@@ -59,7 +60,7 @@ The decode server differs from the GPT-OSS DI deployment in the
 | Part | What it does |
 | --- | --- |
 | LNC=1 decode | `NEURON_LOGICAL_NC_CONFIG=1` gives one logical NeuronCore for each physical core. The decode server runs 128 ranks, with one expert on each rank (EP128). |
-| Decode megakernel | One NKI kernel runs all decoder layers of a decode step. vLLM Neuron selects it automatically for an MXFP4 decode server at LNC=1 on Trn3. No flag turns it on. |
+| Decode megakernel | One NKI kernel, the `c128_trn3_gen1` megakernel, runs all decoder layers of a decode step. vLLM Neuron selects it automatically when the decode server meets all of its requirements. This tutorial meets them. To turn the megakernel off, set `"gk_decode": false` in `neuron_config`. |
 | Packed FP8 KV cache | `--kv-cache-dtype fp8` with `fp8_packed_kv` on both roles, and a block size of 128. |
 | Fused token embedding | The megakernel builds the token embedding (`embedding_dp_size: 1` and `VLLM_NEURON_MEGA_FUSE_EMBED=1`). |
 | Fused sampling tail | The final RMSNorm, the lm_head, the top-k and the sampler run in one chunked kernel, with one 128-rank all-to-all (`gpt_oss_tail_hops: [128]`) and one row gather (`VLLM_NEURON_TAIL_FLAT_ROW_GATHER=1`). |

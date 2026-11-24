@@ -1,7 +1,7 @@
 .. meta::
    :description: Get started with Neuron Agentic Development. Install the package, set up your environment, and run your first agent on Trainium.
    :keywords: Neuron Agentic Development, getting started, install, setup, Claude Code, Kiro, Trainium
-   :date-modified: 2026-05-11
+   :date-modified: 2026-11-17
 
 .. _neuron-agentic-development-getting-started:
 
@@ -25,7 +25,7 @@ Prerequisites
      - Needed for
    * - 1
      - Trainium instance
-     - ``trn1`` or ``trn2`` EC2 instance (AL2023 DLAMI recommended)
+     - ``trn2`` or ``trn3`` EC2 instance (AL2023 DLAMI recommended)
      - Compiling, profiling, model porting
    * - 2
      - Neuron SDK
@@ -33,7 +33,7 @@ Prerequisites
      - All on device skills
    * - 3
      - Python venv with Neuron packages
-     - ``neuronx-cc``, ``torch-neuronx``, ``neuron-explorer``
+     - ``neuronx-cc``, ``torch-neuronx``, ``vllm-neuron``, ``neuron-explorer``
      - Compilation, profiling, analysis
    * - 4
      - Claude Code or Kiro
@@ -67,11 +67,14 @@ Verify Neuron devices are visible.
 Step 2. Activate your Python environment
 ------------------------------------------
 
-The DLAMI comes with a pre installed virtual environment.
+The DLAMI comes with pre installed virtual environments. Activate the vLLM Neuron
+environment, which the model porting, equivalence, and profiling skills use. The pattern
+below matches that environment whatever its version. For the exact name, see
+:ref:`neuron-dlami-multifw-venvs`.
 
 .. code-block:: bash
 
-   source ~/opt/aws_neuronx_venv_pytorch_2_9/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
 
 Step 3. Install Neuron Agentic Development
 -------------------------------------------
@@ -143,8 +146,8 @@ Example prompts
    * - Profile a kernel
      - "Profile my kernel and show me the metrics"
      - Yes
-   * - Port a model to Neuron
-     - "Port ArceeForCausalLM to NxD Inference" (with parameters)
+   * - Port a model to vLLM Neuron
+     - "Port the model yi from 01-ai/Yi-6B-Chat to vLLM Neuron"
      - Yes
 
 Next steps

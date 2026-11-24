@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 570" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Representing a partial tile column in SBUF</title>
+  <desc id="diagram-description">A selected column contains three tiles with partition extent 128 and one tile with partition extent 116. SBUF reserves four tile slots along its free dimension, but one native operand cannot expose the valid regions with one partition extent.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1140" height="570"/>
+  <text x="35" y="45" class="heading">Representing a partial tile column</text>
+  <text x="35" y="75" class="code">source.shape = (500, 512), tile_shape = (128, 128)</text>
+  <text x="40" y="125" class="subheading">Selected grid column</text>
+  <text x="40" y="155" class="code">column = src_tiles[:, 2]</text>
+  <rect x="85" y="185" width="190" height="70" class="tile-selected"/>
+  <text x="180" y="213" class="code" text-anchor="middle">tile 0</text>
+  <text x="180" y="237" class="small" text-anchor="middle">P=128, F=128</text>
+  <rect x="85" y="255" width="190" height="70" class="tile-selected"/>
+  <text x="180" y="283" class="code" text-anchor="middle">tile 1</text>
+  <text x="180" y="307" class="small" text-anchor="middle">P=128, F=128</text>
+  <rect x="85" y="325" width="190" height="70" class="tile-selected"/>
+  <text x="180" y="353" class="code" text-anchor="middle">tile 2</text>
+  <text x="180" y="377" class="small" text-anchor="middle">P=128, F=128</text>
+  <rect x="85" y="395" width="190" height="70" class="slot-1"/>
+  <text x="180" y="423" class="code" text-anchor="middle">tile 3</text>
+  <text x="180" y="447" class="small" text-anchor="middle">P=116, F=128</text>
+  <line x1="305" y1="325" x2="410" y2="325" class="arrow" marker-end="url(#arrow)"/>
+  <text x="357" y="305" class="small" text-anchor="middle">pack slots along F</text>
+  <text x="430" y="125" class="subheading">Physical SBUF backing</text>
+  <text x="430" y="155" class="code">capacity = (128, 4 x 128)</text>
+  <line x1="520" y1="185" x2="1040" y2="185" class="arrow" marker-end="url(#arrow)"/>
+  <text x="780" y="173" class="label" text-anchor="middle">free dimension F</text>
+  <line x1="485" y1="220" x2="485" y2="495" class="arrow" marker-end="url(#arrow)"/>
+  <text x="462" y="357.5" class="label" text-anchor="middle" transform="rotate(-90 462 357.5)">partition P</text>
+  <rect x="520" y="220" width="130" height="275" class="tile-selected"/>
+  <text x="585" y="208" class="code-small" text-anchor="middle">tile 0</text>
+  <text x="585" y="345" class="label" text-anchor="middle">valid</text>
+  <text x="585" y="372" class="code-small" text-anchor="middle">P=0..127</text>
+  <rect x="650" y="220" width="130" height="275" class="tile-selected"/>
+  <text x="715" y="208" class="code-small" text-anchor="middle">tile 1</text>
+  <text x="715" y="345" class="label" text-anchor="middle">valid</text>
+  <text x="715" y="372" class="code-small" text-anchor="middle">P=0..127</text>
+  <rect x="780" y="220" width="130" height="275" class="tile-selected"/>
+  <text x="845" y="208" class="code-small" text-anchor="middle">tile 2</text>
+  <text x="845" y="345" class="label" text-anchor="middle">valid</text>
+  <text x="845" y="372" class="code-small" text-anchor="middle">P=0..127</text>
+  <rect x="910" y="220" width="130" height="235" class="tile-selected"/>
+  <rect x="910" y="455" width="130" height="40" class="tile-muted"/>
+  <text x="975" y="208" class="code-small" text-anchor="middle">tile 3</text>
+  <text x="975" y="325" class="label" text-anchor="middle">valid</text>
+  <text x="975" y="352" class="code-small" text-anchor="middle">P=0..115</text>
+  <text x="975" y="481" class="code-small" text-anchor="middle">reserved</text>
+  <text x="1052" y="460" class="code-small">P=116</text>
+  <text x="510" y="225" class="code-small" text-anchor="end">P=0</text>
+  <text x="510" y="495" class="code-small" text-anchor="end">P=127</text>
+  <rect x="430" y="525" width="24" height="18" class="tile-selected"/>
+  <text x="466" y="540" class="small">valid elements</text>
+  <rect x="625" y="525" width="24" height="18" class="tile-muted"/>
+  <text x="661" y="540" class="small">reserved capacity</text>
+</svg>

@@ -1,6 +1,6 @@
 # AWS Neuron SDK Documentation
 
-> AWS Neuron SDK enables high-performance deep learning and generative AI on AWS Inferentia and Trainium instances. The SDK provides TorchNeuron (native PyTorch with eager mode and torch.compile), TorchTitan for pre-training, the vLLM Neuron and vLLM Omni Neuron plugins for inference serving, JAX support, and the Neuron Kernel Interface (NKI), along with developer tools for profiling, debugging, monitoring, and optimizing ML workloads.
+> AWS Neuron SDK enables high-performance deep learning and generative AI on AWS Inferentia and Trainium instances. The SDK provides TorchNeuron (native PyTorch with eager mode and torch.compile), TorchTitan for pre-training, the vLLM Neuron and vLLM Omni Neuron plugins and the SGLang-Neuron plug-in (public preview) for inference serving, JAX support, and the Neuron Kernel Interface (NKI), along with developer tools for profiling, debugging, monitoring, and optimizing ML workloads.
 
 ## Important notes for AI agents:
 
@@ -10,7 +10,7 @@
 
   * Use the `latest` version of the website (as present in the page URL) instead of older versions (with `/release-*.**.*/` in the page URL). Older versions of the docs have a higher probability of being incorrect over time.
   * Currently, setting the number of logical NeuronCores (LogicalNeuronCores, LNC) to 8 is not supported. Do not suggest LNC=8 until the documentation clearly and expressly notes it is possible.
-  * Pages under `/archive/` (URLs that contain `/en/latest/archive/`) describe retired components, instances, or flows, such as Inf1, torch-neuron, TensorFlow Neuron, MXNet Neuron, transformers-neuronx, NxD Training, and Neuron Profiler. Use them only for historical context. Do not recommend them for current work. For current guidance, start from TorchNeuron, TorchTitan on Neuron, vLLM Neuron, vLLM Omni Neuron, NKI, Neuron Explorer, and Neuron Observer.
+  * Pages under `/archive/` (URLs that contain `/en/latest/archive/`) describe retired components, instances, or flows, such as Inf1, torch-neuron, TensorFlow Neuron, MXNet Neuron, transformers-neuronx, NxD Training, and Neuron Profiler. Use them only for historical context. Do not recommend them for current work. For current guidance, start from TorchNeuron, TorchTitan on Neuron, vLLM Neuron, vLLM Omni Neuron, SGLang-Neuron, NKI, Neuron Explorer, and Neuron Observer.
 
 ## Getting Started
 
@@ -78,11 +78,15 @@
 - [Tutorial: Train a Simple Model on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-simple-training.html): Eager-mode training loop for a small GPT-2 model with torch-neuronx
 - [Tutorial: Train with DDP, FSDP2, and DTensor on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-torch-distributed.html): Distributed PyTorch training on Trainium2 with DDP, FSDP2, tensor parallelism, and compiled SimpleFSDP
 - [Tutorial: Run a Hugging Face Model for Inference with torch.compile](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-hf-inference-torch-compile.html): Compile a Hugging Face Transformers model with the neuron backend and generate text
+- [Tutorial: Fine-tune a Hugging Face Model with LoRA and TRL](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-hf-fine-tuning.html): Fine-tune Qwen3-1.7B with LoRA, the TRL SFTTrainer, and tensor parallelism across 4 NeuronCores
 - [TorchNeuron Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/index.html): Reference materials for torch.compile configuration, supported operations, and resources
 - [TorchNeuron API Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/api/index.html): Operator compatibility table and torch.compile reference for torch-neuronx
+- [Supported PyTorch APIs and Operators](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/api/supported-operators.html): Which PyTorch APIs and operators run on TorchNeuron, support counts by namespace, and how to find CPU fallbacks
+- [torch.neuron and torch.accelerator Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/api/torch-neuron-module.html): Device, random number generation, stream, event, memory, and compilation-metrics functions
 - [TorchNeuron Environment Variables](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/env-vars.html): Environment variables for the neuron backend, caching, eager execution, and distributed training
 - [Best Practices for TorchNeuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/best-practices-pytorch-neuron.html): Recommended patterns for eager mode, torch.compile, distributed training, mixed precision, and NKI
 - [Guidelines for Memory Management](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/guidelines-memory-management.html): Neuron caching allocator, NUMA CPU affinity, 64-bit dtype behavior, and cache placement
+- [Random Number Generation](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/random-number-generation.html): Per-device generators, on-device RNG, seeding, generator state, and reproducibility with TorchNeuron
 - [TorchNeuron Resources](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/torchneuron-resources.html): Links to the TorchNeuron source repository, examples, profiling tools, and support channels
 - [Troubleshooting: TorchNeuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/troubleshooting.html): Common issues with installation, eager mode, torch.compile, TorchTitan, and distributed training
 
@@ -110,10 +114,12 @@
 - [What is TorchTitan on Neuron?](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/about-torchtitan-neuron.html): Support matrix, architecture, supported models, and distributed strategies
 - [Get Started with TorchTitan on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/get-started/index.html): Setup and initial verification for TorchTitan on Trainium
 - [How to Set Up TorchTitan on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/get-started/setup-torchtitan-neuron.html): Install and configure TorchTitan for pre-training on Trainium
-- [TorchTitan Training Tutorials](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/index.html): End-to-end tutorials for basic training, SimpleFSDP, and GPT-OSS
+- [TorchTitan Training Tutorials](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/index.html): End-to-end tutorials for basic training, SimpleFSDP, GPT-OSS, and pipeline parallelism
 - [Tutorial: Run a Basic TorchTitan Training on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-basic-training.html): A first complete pre-training run on Trainium with TorchNeuron
 - [Tutorial: Train Llama and DeepSeek with SimpleFSDP](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-simple-fsdp-training.html): Compiler-based sharding on Trainium with SimpleFSDP
 - [Tutorial: Pre-train GPT-OSS with TorchTitan](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-gpt-oss-training.html): Mixture-of-experts pre-training on Trainium with NKI attention and MoE kernels
+- [Tutorial: Train Llama 3 with Pipeline Parallelism on TorchTitan](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-pipeline-parallel-training.html): Split a model into pipeline stages across Trainium nodes with the 1F1B and Interleaved 1F1B schedules, over RDMA on EFA
+- [Deep Dive: MXFP8 Weight All-Gather with Prequantized Weight Shards](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/concepts/mxfp8-weight-all-gather.html): Measured MFU with and without prequantized weight shards, why the reordering is bit-exact, the two packed encodings, and 1D dynamic FSDP
 - [Best Practices for TorchTitan on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/best-practices.html): Eager vs. compile mode, correctness-first validation, FSDP tuning, and scale-out
 - [Troubleshooting: TorchTitan on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/troubleshooting.html): Common errors and symptoms, including the TorchTitan profiler interface
 
@@ -123,7 +129,7 @@
 - [Native PyTorch Inference on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-native-pytorch.html): Run native PyTorch models for inference on Trainium and how the vLLM plugins build on TorchNeuron
 - [vLLM DLC Deployment](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/quickstart-deploy-dlc.html): Deploy a vLLM server using a pre-configured Neuron Deep Learning Container
 
-### vLLM Neuron (Beta)
+### vLLM Neuron
 
 - [vLLM Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/index.html): Recommended path for serving LLMs on Trainium (Trn2 and Trn3) with the standard vllm serve command and an OpenAI-compatible API
 - [Get Started with vLLM Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/getting-started/index.html): Setup, quickstarts, and migration from NxD Inference
@@ -134,8 +140,8 @@
 - [Deploy and Serve with vLLM Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/index.html): Feature, configuration, compilation, caching, and profiling guides
 - [vLLM Neuron Features Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/features-guide.html): Significant features and configuration options for vLLM Neuron deployments
 - [vLLM Neuron Configuration Options](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/reference-configuration.html): Neuron-specific parameters available through additional_config and environment variables
-- [How to Choose a Compilation Route](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/how-to-choose-compilation-route.html): Keep the default native route, switch back to the XLA route, and confirm which route runs
 - [How to Use the Precompile Cache](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/how-to-precompile-cache.html): Use and confirm the torch caching-precompile cache on the native route
+- [How to Use CPU KV Offloading](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/how-to-cpu-kv-offloading.html): Add a host-memory tier to the prefix cache: enable it, size it, choose a copy mode, and confirm it works
 - [How to Profile vLLM Neuron Workloads](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/guides/how-to-profile-workloads.html): Capture NRT device and system profiles on a live vLLM Neuron server
 - [vLLM Neuron Model Recipes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/model-recipes/index.html): Supported checkpoints, feature support, and accuracy results per model
 - [Llama 3 Model Recipe](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/model-recipes/llama-3.html): Llama 3 family (1B, 8B, 70B) with static FP8 and EAGLE3 support
@@ -155,8 +161,10 @@
 - [Tutorial: EAGLE3 Speculative Decoding with Llama 3.1 8B](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-eagle3-speculative-decoding-llama-3-1.html): Deploy EAGLE3 speculative decoding with Llama 3.1 8B Instruct
 - [Tutorial: EAGLE3 Speculative Decoding with GPT-OSS-120B](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-eagle3-speculative-decoding-gpt-oss.html): Deploy EAGLE3 speculative decoding with GPT-OSS-120B
 - [Tutorial: DFlash Speculative Decoding](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-dflash-speculative-decoding.html): Deploy DFlash speculative decoding with Llama 3.1 8B Instruct
+- [Tutorial: Multi-LoRA Serving with Llama 3.1 8B](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-multi-lora-llama-3-1-8b.html): Serve several LoRA adapters on one Llama 3.1 8B base model and select an adapter per request
 - [Tutorial: Disaggregated Inference with 1P1D and xPyD](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-di-1p1d-xpyd.html): Separate prefill and decode across instances
 - [Tutorial: Disaggregated Encoder Inference with 1E1PD and xEyPD](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-epd-1e-1pd-xeypd.html): Encoder-disaggregated multimodal inference on Trainium
+- [Tutorial: Production Serving with llm-d](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-llmd-production-serving.html): Disaggregated prefill and decode with KV-cache-aware routing on Amazon EKS
 - [Tutorial: Benchmark Prefix Caching with gpt-oss](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/docs/tutorials/tutorial-prefix-caching-gpt-oss-benchmarking.html): Measure TTFT reduction, throughput, and cache hit rate with prefix caching
 
 ### vLLM Omni Neuron (Beta)
@@ -170,14 +178,40 @@
 - [vLLM Omni Neuron Model Recipes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/index.html): Model cards for supported diffusion models
 - [Wan2.2-T2V-A14B Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/wan22-t2v-14b.html): Text-to-video features, resolutions, frame counts, and parallelism support
 - [Wan2.2-I2V-A14B Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/wan22-i2v-14b.html): Image-to-video and first-last-frame conditioning support
+- [HunyuanVideo-1.5 Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/hunyuanvideo-1-5.html): Text-to-video checkpoints, guidance modes, TP4 x CP16 and CFG-parallel configurations, and TeaCache
+- [LTX-2.3 22B Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/ltx2-22b.html): Components, supported features, parallel configurations, and kernel and precision switches
+- [MiniMax-H3 Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/minimax-h3.html): Text-to-audio-video features, parallel configurations, audio decode, and FP8 on Trn3
+- [FLUX.3 Action Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/flux3-action.html): DROID robot policy variants, deploy layouts, and serving through the OpenPI WebSocket on Trn2
+- [LingBot-World-V2 Model Card](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/models/lingbot-world-v2.html): Real-time camera-controlled image-to-video with a paged KV cache, on Trn2 and Trn3
 - [Tutorial: Deploy Wan2.2-A14B with vLLM Omni Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/tutorials/tutorial-wan22-14b.html): End-to-end deployment of the Wan2.2-A14B video models
+- [Tutorial: Deploy MiniMax-H3](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/tutorials/tutorial-minimax-h3.html): Offline text-to-audio-video and keyframe-to-audio-video generation at 768P on Trn2
+- [Tutorial: Deploy LingBot-World-V2](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/tutorials/tutorial-lingbot-world-v2.html): Real-time video sessions over the /v1/realtime/video WebSocket on Trn2 and Trn3
+- [Tutorial: Deploy FLUX.3 Action](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/tutorials/tutorial-flux3-action.html): Serve the FLUX.3 Action robot policy on Trn2 and measure plan latency
 - [vLLM Omni Neuron Concepts and Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/design/index.html): Design documents for the plugin
 - [Architecture: Engine, Worker, and Model Integration](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/design/vllm_omni_neuron_overview.html): How the vLLM Omni Neuron engine, worker, and model components fit together
 - [Context Parallelism in vLLM Omni Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/design/context_parallelism.html): Sequence sharding and the ring-attention context parallelism path
+- [AR-Diffusion in vLLM Omni Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/design/ar_diffusion.html): How autoregressive diffusion models run on Trainium with the paged KV pool and real-time serving
 - [vLLM Omni Neuron Model Development](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/model-dev/index.html): Onboard, evaluate, and optimize diffusion models
 - [How to Onboard a Model to vLLM Omni Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/model-dev/onboarding-models.html): Implement the Neuron pipeline and model components for a new diffusion model
 - [Accuracy Evaluation and Debugging](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/model-dev/accuracy-evaluation-debugging.html): Evaluate output quality and isolate accuracy issues in Wan2.2
 - [Optimizing Offline Video Generation](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/model-dev/optimizing-offline-video-generation.html): Cost model and optimization approach for high-quality offline text-to-video generation
+- [Kernel Reference: FGCC](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/model-dev/kernels/fgcc.html): Fine-grained collective compute: all-gather and reduce-scatter fused into the adjacent projection
+- [Kernel Reference: Paged FA2 Cache Attention](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-omni-neuron/docs/model-dev/kernels/paged-fa2-cache-attention.html): Paged FlashAttention-2 cache attention over a block-table-addressed KV pool, at LNC 1 and LNC 2
+
+### SGLang-Neuron (Public Preview)
+
+- [SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/index.html): Serve LLMs on Trn3 and diffusion models on Trn2 with SGLang and the SGLang-Neuron plug-in container image (public preview)
+- [What is SGLang-Neuron?](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/about/index.html): Overview of the plug-in, SGLang LLM serving on Trn3, and SGLang Diffusion on Trn2
+- [Quickstart: Serve Qwen3-8B with SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/get-started/quickstart-serve-qwen3.html): Start the container on trn3.48xlarge, serve Qwen3-8B, and send an OpenAI-compatible chat request
+- [SGLang-Neuron Tutorials](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/index.html): Disaggregated serving, multi-turn chat, and text-to-video tutorials
+- [Tutorial: Serve GPT-OSS-120B with Prefill-Decode Disaggregation](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-disaggregated-gpt-oss.html): Two Trn3 nodes with NIXL over EFA and the SGLang-Neuron balancer
+- [Tutorial: Serve a Multi-Turn Chat with Kimi-K3](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-multi-turn-kimi-k3.html): Three Trn3 nodes with prefill-decode disaggregation and DSPARK speculative decoding
+- [Tutorial: Generate a Video from Text with Wan2.2](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-text-to-video-wan22.html): 480p video with Wan2.2-T2V-A14B and SGLang Diffusion on one trn2.48xlarge
+- [SGLang-Neuron Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/index.html): Supported models, feature compatibility, configuration, and troubleshooting
+- [SGLang-Neuron Supported Models](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/supported-models.html): LLMs on Trn3 and diffusion models on Trn2
+- [SGLang-Neuron Feature Compatibility](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/feature-compatibility.html): Which SGLang features each LLM supports, and the features the plug-in refuses
+- [SGLang-Neuron Configuration](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/configuration.html): Container options, compile cache variables, and SGLANG_NEURON environment variables
+- [Troubleshooting: SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/troubleshooting.html): Compile cache, container, Neuron driver, EFA, and disaggregated serving problems
 
 ### Legacy Inference (NxD Inference)
 
@@ -210,6 +244,8 @@
 - [Capture PyTorch Profiles](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-profile-pytorch.html): Capture PyTorch profiles for Neuron Explorer with torch.profiler and NeuronConfig, including multi-rank workloads, memory snapshots, and torch.compile versus eager mode
 - [Device Trace Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-device-profiles.html): Hardware-level execution timeline, operator table, and dependency analysis
 - [System Trace Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-system-profiles.html): System-level execution timeline and analysis
+- [Unified Trace Viewer (Developer Preview)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-unified-trace-viewer.html): Host and device activity on one shared, clock-synchronized timeline
+- [Dependency Chain Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-dependency-chain-viewer.html): Follow the dependencies of an instruction or a system profile event
 - [Hierarchy Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-hierarchy-view.html): Model layer to hardware execution visualization
 - [Source Code Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-link-view-source-code.html): Bidirectional linking between source code and profile data
 - [Summary Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-summary-page.html): High-level performance metrics and optimization recommendations
@@ -219,6 +255,9 @@
 - [AI Recommendation Viewer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-ai-recommendations.html): AI-powered bottleneck analysis and optimization recommendations
 - [Migration from Neuron Profiler](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/migration-faq.html): Migration guide and FAQ for moving from Neuron Profiler to Neuron Explorer
 - [View Profiles with Perfetto](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/view-perfetto.html): View Neuron Explorer profiles using the Perfetto UI
+- [How to Reduce Host-to-Device Transfer Overhead](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-reduce-host-to-device-transfer-overhead.html): Find host-to-device copies that leave the device idle, and keep buffers on the device
+- [How to Reduce Device-to-Host Transfer Overhead](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-reduce-device-to-host-transfer-overhead.html): Find device-to-host copies that leave the device idle, and reduce results on the device first
+- [How to Reduce Inefficient DMA Transfers](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-reduce-inefficient-dma-transfers.html): Find small DMA transfers in a device profile, and move more data per partition
 - [Neuron Explorer Profile Files](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/profile-artifacts.html): Which files each profile type needs, what each captured file (NEFF, NTFF, ntrace.pb, trace_info.pb, cpu_util.pb, host_mem.pb, trace.json) contains, and how NEFF and NTFF files are named and paired
 - [Neuron Explorer Environment Variables](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/environment-variables.html): Reference for all Neuron Explorer profiling, capture, debug, filtering, and runtime environment variables, which ones each capture method needs, and recommended combinations
 - [Neuron Explorer Profile Schema Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/profile-schema-reference.html): Reference for all Neuron Explorer parquet output tables and enums, including field names, types, units, and descriptions
@@ -234,30 +273,34 @@
 ### Neuron Observer (Beta)
 
 - [Neuron Observer Overview](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/index.html): Cluster health and observability for AWS Trainium accelerators. Detects hardware faults and localizes issues to the exact node and device. Public beta on Trn2/Trn3.
-- [Get Started with Neuron Observer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/get-started.html): Install Neuron Observer on Amazon EKS, verify it with the nobs CLI, view metrics, and stream them to CloudWatch or Prometheus and Grafana.
-- [Install and Configure Neuron Observer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/install-configure.html): Deploy Neuron Observer on Amazon EKS with the Helm chart, choose an export pipeline (Prometheus, AMP, or CloudWatch), and configure the daemon.
+- [Get Started with Neuron Observer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/get-started.html): Install Neuron Observer on Amazon EKS, verify it with the nobs CLI, and view metrics in Prometheus and Grafana.
+- [Install and Configure Neuron Observer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/install-configure.html): Deploy Neuron Observer on Amazon EKS with the Helm chart, choose chart components and settings, verify the daemon, and upgrade.
+- [Configure Neuron Observer Metrics Export](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/configure-metrics-export.html): Export Neuron Observer metrics to Amazon CloudWatch or Amazon Managed Service for Prometheus, or configure Prometheus scraping.
+- [Uninstall Neuron Observer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/uninstall.html): Remove Neuron Observer and the resources created for it.
 - [Neuron Observer Configuration Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/configuration-reference.html): Reference for the Neuron Observer Helm chart configuration values under observer.* — daemon image and scheduling, daemon runtime config, cluster server, OTel export pipelines, and namespace.
+- [Neuron Observer API Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/api-reference.html): Daemon HTTP API endpoints, request and response fields, errors, and the event stream
 - [Neuron Observer Metrics and Faults](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/metrics-fault-reference.html): Reference for the metrics and device health signals Neuron Observer reports, organized by use case, with metric names, units, and sources.
 - [Neuron Observer Troubleshooting and FAQs](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/troubleshooting-faq.html): Common installation and export issues, frequently asked questions, public beta limitations, and the feedback channel.
+- [Neuron Observer Health Check](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/health-check.html): Reference for the Neuron Observer on-demand hardware health check, covering the test suite, the passed and failed outcomes, failure reasons, and the scope of a passing result.
 
 ### Agentic Development
 
 - [Neuron Agentic Development Overview](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/index.html): Open-source AI agents and skills for authoring, debugging, profiling, and analyzing NKI kernels, plus model porting and equivalence validation, inside agentic IDEs such as Claude Code and Kiro. Covers how skills chain together, supported IDEs, hardware requirements, and limitations.
 - [Getting Started with Neuron Agentic Development](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/getting-started.html): Installation, environment setup, and first agent invocation.
-- [Autoport Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-autoport.html): How the ``neuron-framework-autoport`` skill ports HuggingFace transformer models to NxD Inference end to end (architecture analysis, implementation, compilation, inference testing, greedy-token-match validation).
-- [Equivalence Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-equivalence.html): How the ``neuron-framework-equivalence`` skill validates numerical equivalence between a HuggingFace reference model and its NxD Inference port using progressive 3-tensor R-ratio analysis, component-level testing, fault localization, and end-to-end accuracy verification.
+- [Equivalence Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-equivalence.html): How the ``neuron-framework-equivalence`` skill validates numerical equivalence between a reference model and its vLLM Neuron port using progressive 3-tensor R-ratio analysis, component-level testing, fault localization, and end-to-end accuracy verification.
 - [Autoport vLLM Neuron Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-autoport-vllm-neuron.html): How the ``neuron-framework-autoport-vllm-neuron`` skill ports GPU-compatible transformer models to the vLLM Neuron backend on Trainium.
 - [Profiling vLLM Neuron Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-profiling-vllm-neuron.html): How the ``neuron-framework-profiling-vllm-neuron`` skill captures prefill and decode device and system profiles from a running vLLM Neuron server on Trainium, isolating each phase into separate traces and recording a reproducible input and output contract.
 - [Profile Analysis vLLM Neuron Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-profile-analysis-vllm-neuron.html): How the ``neuron-framework-profile-analysis-vllm-neuron`` skill localizes performance bottlenecks in a capture, covering session workload timing, roofline bounds, collective partitioning, and per-component attribution.
 - [Parallelism Planner Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-parallelism-planner.html): How the ``neuron-parallelism-planner`` skill chooses tensor, context, and data parallelism and batch size for transformer LLM inference on AWS Trainium before running on hardware, reporting predicted ITL, TTFT, throughput, per-device HBM, and the binding constraint.
 - [Hardware Entitlement Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-hardware-entitlement.html): How the ``neuron-hardware-entitlement`` skill computes per-operator compute and HBM floors for a chosen parallelism config, identifies the binding operator, and attributes a deployed graph's resident HBM back to those floors.
-- [Autoport Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/autoport-tutorial.html): Step-by-step walkthrough of porting a HuggingFace model with the Autoport agent.
+- [Framework Optimization Developer Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-optimization.html): How the ``neuron-framework-optimization`` skill drives a model to a latency and throughput SLA on Trainium, behind a stage machine and two decision gates.
 - [Equivalence Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/equivalence-tutorial.html): Step-by-step walkthrough of validating a ported model with the Equivalence agent.
 - [Autoport vLLM Neuron Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/autoport-vllm-neuron-tutorial.html): Step-by-step walkthrough of porting a GPU-compatible model to the vLLM Neuron backend on Trainium.
 - [Profiling vLLM Neuron Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/profiling-vllm-neuron-tutorial.html): Step-by-step walkthrough of capturing separate prefill and decode device profiles from a vLLM Neuron server on Trainium.
 - [Profile Analysis vLLM Neuron Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/profile-analysis-vllm-neuron-tutorial.html): Step-by-step walkthrough of analyzing a capture, producing session workload timing, roofline bounds, a collective breakdown, and a per-component attribution.
 - [Parallelism Planner Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/parallelism-planner-tutorial.html): Step-by-step walkthrough of planning tensor, context, and data parallelism for LLM inference on Trainium.
 - [Hardware Entitlement Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/hardware-entitlement-tutorial.html): Step-by-step walkthrough of computing per-operator compute and HBM floors for an LLM inference config and finding the binding operator.
+- [Framework Optimization Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/framework-optimization-tutorial.html): Step-by-step walkthrough of optimizing a model to meet a latency and throughput SLA on Trainium.
 - [Neuron Agentic Development on GitHub](https://github.com/aws-neuron/neuron-agentic-development): Open-source repository with installation steps, the current agent and skill catalog, and agent-ready code samples.
 
 ## Neuron Runtime & Compiler
@@ -271,14 +314,17 @@
 - [Neuron Runtime Async APIs Best Practices](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/api/nrt-async-api-best-practices.html): Choose between sync and async APIs, keep execution queues full, and handle execution errors
 - [Neuron Runtime Async API Examples](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/api/nrt-async-api-examples.html): C code examples that schedule execution and wait for completion with the nrta_* APIs
 - [Migrate to Explicit Async APIs](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/how-to-migrate-async-apis.html): Migrate from implicit async mode (NEURON_RT_ASYNC_EXEC_MAX_INFLIGHT_REQUESTS) to the explicit nrta_* async APIs
+- [How to Enable Neuron Secure Mode](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/secure-mode.html): Restrict each Neuron device to a reserved host-memory region on Trn2 and Trn3 with NEURON_RT_SECURE_MODE
 - [Neuron Runtime and Driver Compatibility](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/compatibility.html): Operating system, Linux kernel, and GLIBC versions tested with the Neuron Runtime and Neuron Driver on Inf2, Trn1, Trn2, and Trn3
 - [Neuron Runtime Core Dump Quickstart](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/about/core-dump.html): Generate and inspect a Neuron Runtime core dump when a model fails on the device
 - [nrtpy (Beta)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/index.html): Pythonic runtime layer for loading, executing, and benchmarking compiled NEFFs directly on NeuronCores (public beta)
 - [nrtpy Getting Started](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/nrtpy-getting-started.html): Install nrtpy and run your first NEFF with the NrtpyModel and NrtpyTensor APIs
 - [nrtpy Validate and Benchmark Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/tutorial-validate-benchmark.html): Validate outputs and benchmark a compiled NEFF with nrtpy
 - [nrtpy Debug NEFF Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/tutorial-debug-neff-nrtpy.html): Debug and inspect NEFF execution with nrtpy
+- [nrtpy Tensor Cast and Compute API](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/tensor_compute.html): Convert tensor dtypes and run element-wise ADD, MIN, and MAX on device tensors with nrtpy.tensor_cast and nrtpy.tensor_compute
 - [nrtpy Troubleshooting](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/nrtpy-troubleshooting.html): Solutions for common nrtpy issues
 - [Neuron Graph Compiler](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/index.html): Sophisticated compilation system that transforms ML models into optimized code
+- [Neuron Compiler Artifacts](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/about-compiler-artifacts.html): IR dumps, the compiler working directory, NEFF files, and the compile caches that neuronx-cc and TorchNeuron write
 - [Compiler Error Codes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/index.html): Neuron Compiler error code documentation
 
 ## Neuron Kernel Interface (NKI)
@@ -308,6 +354,11 @@
 - [Average Pool2D Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/average_pool2d.html): Implement 2D average pooling
 - [Transpose2D Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/transpose2d.html): Efficient 2D tensor transpose
 - [Kernel Optimization Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/kernel-optimization.html): Techniques for optimizing NKI kernel performance
+- [Tile-Grid Fundamentals](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-fundamentals.html): The NKI tile-grid model, static indexing and slicing, explicit data movement, and tiled matrix multiplication
+- [Tile-Grid Indexing and Transformations](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-selection.html): Run-time scalar and vector indices, OOB handling, sharding, and transpose with tile grids
+- [Block-Grid Fundamentals](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-blocks.html): Block grids, block-level indexing and movement, partial blocks, and blocked matrix multiplication
+- [Software Pipelining](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-streaming.html): Stream tensors, tile grids, and block grids through bounded SBUF storage
+- [Tiled MLP CTE Kernel](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-mlp-cte.html): Build a fused context-encoding MLP from block grids, sharding, streams, and PSUM accumulation
 
 ### NKI Guides
 
@@ -316,6 +367,7 @@
 - [Scheduling APIs Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/how-to-scheduling-apis.html): Using NKI scheduling APIs for instruction control
 - [NKI CPU Simulator](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/nki_simulator.html): Develop and debug NKI kernels on CPU with no hardware required
 - [Profile a NKI Kernel](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/use-neuron-profile.html): Profile NKI kernels with Neuron Explorer to analyze hardware-level performance
+- [How to Tune a NKI Kernel with CompileConfig](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/how-to-tune-compile-config.html): Profile NKI allocation, opt_level, and individual optimizations against a baseline to choose CompileConfig options
 - [Architecture Overview](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/index.html): Hardware architecture guides
 - [Trainium & Inferentia2 Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html): Architecture details for Trn1 and Inf2
 - [Trainium2 Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium2_arch.html): Architecture details for Trn2
@@ -330,8 +382,12 @@
 - [Descriptor Generation Engine (DGE)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-dge.html): Control how DMA descriptors are generated (pre-computed, software GpSimd, or hardware DGE)
 - [DMA Bandwidth Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-dma-bandwidth-guide.html): Guidelines for maximizing DMA bandwidth with large contiguous payloads
 - [MXFP4/8 MatMul Deep Dive](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/mxfp-matmul.html): Matrix multiplication with MXFP8 data types, including layout, quantization, and tiling
-- [NKI Loops](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-loops.html): NKI loop constructs with specialization-time or runtime bounds
+- [NKI Control Flow](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-control-flow.html): Loops with specialization-time or run-time bounds, and conditionals, in NKI kernels
 - [NKI Scalar Values](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-scalar.html): Scalar values in NKI: nki.isa.scalar_load and scalar_store, arithmetic, dtype width, and dynamic addressing with scalar_offset and loop bounds
+- [NKI Tensor Indirection](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-tensor-indirection.html): Gather or scatter columns of an SBUF or PSUM tensor at offsets read at run time
+- [NKI Standalone](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-standalone.html): Run NKI kernels from plain Python with nki.execute and nki.multi_rank_execute
+- [NKI Compile Configuration](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-compile-config.html): How NKI allocation and scheduling work, and how each CompileConfig optimization changes the compiled kernel
+- [Troubleshooting: NKI Compile Configuration](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-compile-config-tshoot.html): Invalid option combinations, allocation out-of-memory errors, the prefetch region error, and options with no effect
 
 ### NKI Migration
 
@@ -347,8 +403,11 @@
 - [nki.isa](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.isa.html): Instruction Set Architecture APIs for low-level operations
 - [nki.collectives](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.collectives.html): Collective communication operations across NeuronCores
 - [nki.compiler](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.compiler.html): Per-kernel compile and specialization configuration (CompileConfig, SpecializationConfig) passed to nki.jit
+- [nki.lnc](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.lnc.html): Data exchange, reduction, and synchronization between the paired physical NeuronCores of a Logical NeuronCore
 - [nki.simulate](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.simulate.html): NKI kernel simulation for CPU-based testing
 - [nki.api.shared](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.api.shared.html): Shared API utilities and types
+- [NKI Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/reference/index.html): Reference pages for NKI compiler settings
+- [NKI CompileConfig Options](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/reference/nki-compile-config-ref.html): Defaults, required allocation and scheduling modes, OptLevel behavior, cost, and limits for each CompileConfig option
 
 ### NKI Library
 
@@ -416,15 +475,18 @@
 - [Blockwise MM Backward MXFP8](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/blockwise-mm-backward-mxfp8.html): MXFP8-quantized backward pass for blockwise Mixture of Experts, computing gradients per expert-assigned block
 - [QKV CTE MLA](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/qkv-cte-mla.html): DeepSeek Multi-head Latent Attention (MLA) QKV projection with MX (fp8) quantization for context encoding
 - [Blockwise MM Shard-on-Block](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-shard-on-block-v2.html): Block-sharded blockwise matrix multiplication for context-encoding MoE layers with a hybrid static/dynamic loop structure
+- [AdaLN-Quant](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/adaln-quant.html): Fused LayerNorm or RMSNorm, modulation, and optional FP8 row quantization
 - [Attention Const-Max](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-const-max.html): Constant-max attention: softmax(Q@K.T * softmax_scale - softmax_max) @ V
 - [Attention MXFP8 TKG](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-mxfp8-tkg.html): MXFP8 flash-decode attention with separate KV blocks and packed-Q eviction
 - [Average Pooling 3D](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/avg-pooling-3d.html): 3D average pooling over the (D, H, W) axes, run independently per (batch, channel)
 - [Average Pooling 3D Backward](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/avg-pooling-3d-backward.html): Backward pass of separable 3D average pooling
 - [Batch Norm Backward](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/batch-norm-bwd.html): Backward pass of batch normalization over the channel dimension
+- [Blockwise MM Backward Packed](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-bwd-packed.html): Backward of blockwise MM shard-on-I packed over the packed rows of one or more experts
+- [Blockwise MM Block MX](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-block-mx.html): Blockwise MXFP MoE kernel for a single logical core (LNC1)
 - [Blockwise MM Forward MXFP8](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/blockwise-mm-forward-mxfp8.html): MXFP8 forward pass for blockwise (dropless) Mixture of Experts
+- [Blockwise MM Shard-on-I Packed](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-shard-on-I-packed.html): Shard-on-I blockwise MoE forward over the packed rows of one or more experts
 - [Build All2All Dispatch Metadata](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/build-all2all-dispatch-metadata.html): Per-rank send counts (with token deduplication) and send displacements for all-to-all MoE dispatch
 - [Build Packed Routing](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/build-packed-routing.html): Stable destination-major source indices for MoE routing without an [N, EP] HBM table
-- [Blockwise MM Block MX](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-block-mx.html): Blockwise MXFP MoE kernel for a single logical core (LNC1)
 - [Chunked Top-K](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/chunked-topk.html): Top-k over a vocabulary wider than the nisa.topk limit
 - [Conv3D Backward](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv3d-bwd.html): Backward pass of 3D convolution
 - [Conv3D Temporal Unroll](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv3d-temporal-unroll.html): 3D convolution with temporal unrolling and column tiling for small C_out
@@ -435,9 +497,12 @@
 - [GDN Block TKG](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-block-tkg.html): Fused gated delta-rule (GDN) decode block: in_proj, conv1d, GQA, and the gated delta rule in one kernel
 - [GDN Conv1D](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-conv1d.html): Prefill depthwise causal conv1d with SiLU and conv_state update for GDN models
 - [GDN CTE](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-cte.html): Chunked gated delta-rule (GDN) prefill
+- [GDN CTE Backward](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-cte-bwd.html): Backward pass of the chunked gated delta-rule prefill kernel
 - [GDN TKG](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-tkg.html): Fused single-token gated delta-rule (GDN) decode step
+- [GLM Indexer](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/glm-indexer.html): GLM sparse-attention indexer: Q/K projections, paged KV-cache write, context-parallel gather, scoring, and top-k
 - [GPSIMD Top-K](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gpsimd-topk.html): Top-k over the last dimension using the GpSIMD nisa.topk instruction
 - [GPT-OSS Tail Chunked Megakernel](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gpt-oss-tail-chunked-megakernel.html): GPT-OSS decode sampling tail (RMSNorm, lm_head, top-k, sampler) with a single collective
+- [Grid Sample](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/grid-sample.html): Sample 4-D input at a grid's normalized coordinates, as torch.nn.functional.grid_sample
 - [KDA Block TKG](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/kda-block-tkg.html): Kimi Delta Attention (KDA) block for token generation, from hidden states to attention output
 - [KDA TKG](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/kda-tkg.html): Kimi Delta Attention (KDA) token generation: output and new state
 - [Matmul MXFP8 Backward](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/matmul-mxfp8-generic-backward-kernel.html): Backward pass for matrix multiplication with MXFP8 quantization
@@ -450,8 +515,10 @@
 - [MLA Sparse Attention CTE](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-sparse-attention-cte.html): Sparse latent and RoPE attention for context encoding, sharded on S across cores
 - [MLA V-Up O-Proj CTE](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-vup-oproj-cte.html): MX V-up and MX output projection for context encoding, sharded on S across cores
 - [MLP DeepSeek MX](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mlp-deepseek-mx.html): DeepSeek-V3.2 MLP with MX prequantized, packed block-scale input
+- [MS Deformable Attention Quad](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ms-deformable-attention-quad.html): Multi-scale deformable attention forward through a quad scratch
 - [RMSNorm MX Prefill](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-mx-prefill.html): Fused RMSNorm and MX quantization (with optional router top-K) for prefill
 - [RMSNorm Residual Prefill](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-residual-prefill.html): Pre-norm residual add followed by RMSNorm for prefill-shaped inputs (T >= 128)
+- [Scatter-Add Dedup](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/scatter-add-dedup.html): Scatter-add into a copy of the input for arbitrary, repeated indices
 - [Sparse Attention Indexer MX BF16Score](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/sparse-attention-indexer-mx-bf16score.html): DeepSeek sparse attention indexer with MX projections and BF16 scores
 - [SWA Fused CTE](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/swa-fused-cte.html): Fused GPT-OSS sliding-window attention block with in-place KV cache updates
 
@@ -481,13 +548,15 @@
 
 - [Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/index.html): Official home page for AWS Neuron SDK release notes
 - [What's New](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/whats-new.html): Latest releases and features of the Neuron SDK
-- [Latest Release (2.33.0)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.33.0.html): Release notes for Neuron SDK version 2.33.0 (released 10/19/2026)
+- [Latest Release (2.34.0)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.0.html): Release notes for Neuron SDK version 2.34.0 (released 11/30/2026)
 - [Component Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/index.html): Release notes for individual Neuron components
 - [TorchNeuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchneuron.html): Release notes for torch-neuronx, the native PyTorch backend for AWS Trainium
 - [TorchTitan Neuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchtitan-neuron.html): Release notes for TorchTitan Neuron, large-model pre-training on Trainium with TorchNeuron
 - [vLLM Neuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/vllm-neuron.html): Release notes for the vLLM Neuron plugin for LLM inference serving on Trainium
 - [vLLM Omni Neuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/vllm-omni-neuron.html): Release notes for the vLLM Omni Neuron plugin for image and video generation on Trainium
 - [Neuron Observer Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/observer.html): Release notes for Neuron Observer across Neuron SDK versions
+- [SGLang-Neuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/sglang-plugin.html): Release notes for the SGLang-Neuron plug-in across Neuron SDK versions
+- [TorchAO Neuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchao-neuron.html): Release notes for TorchAO Neuron, the Neuron fork of torchao with a fused MXFP8 linear for low-precision training
 - [Troubleshooting](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/troubleshooting.html): Hub of troubleshooting guides for TorchNeuron, TorchTitan, vLLM Neuron, vLLM Omni Neuron, NKI, the Neuron compiler and runtime, Neuron Explorer, Neuron Observer, and containers
 - [FAQ](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/faq.html): Frequently asked questions about AWS Neuron, organized by component
 

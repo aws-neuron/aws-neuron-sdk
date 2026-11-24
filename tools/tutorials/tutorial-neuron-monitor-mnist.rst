@@ -10,6 +10,10 @@ Track System Resource Utilization during Training with neuron-monitor using PyTo
 This tutorial explains how to monitor resource utilization using **neuron-monitor**, **Prometheus** and **Grafana** while running a multi-layer
 perceptron MNIST model on Trainium using PyTorch Neuron.
 
+.. note::
+   This tutorial uses an older PyTorch/XLA training example. For the current status of PyTorch/XLA
+   training, see :ref:`announce-no-support-pytorch-xla-training`.
+
 Multi-layer Perceptron MNIST Model
 ----------------------------------
 

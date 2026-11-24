@@ -2,6 +2,7 @@
 
 .. meta::
    :description: AWS Neuron SDK Graph Compiler error code documentation for error ENKI003.
+   :date-modified: 2026-11-16
 
 NCC_ENKI003
 ===========
@@ -13,7 +14,7 @@ This error occurs when a custom NKI (Neuron Kernel Interface) kernel in your mod
 How LNC and NKI kernels interact
 --------------------------------
 
-A Logical Neuron Core (LNC) is a software abstraction that groups one or more physical NeuronCores together. The number of Logical Neuron Cores a graph is compiled for is controlled by the ``NEURON_LOGICAL_NC_CONFIG`` environment variable, or by the ``--lnc`` flag when calling ``neuronx-cc`` directly.
+A Logical Neuron Core (LNC) is a software abstraction that groups one or more physical NeuronCores together. The number of Logical Neuron Cores a graph is compiled for is controlled by the ``NEURON_LOGICAL_NC_CONFIG`` environment variable, or by the ``--logical-nc-config`` option (short form ``--lnc``) when calling ``neuronx-cc`` directly.
 
 When your model uses a custom NKI kernel, the framework (PyTorch or JAX) traces the kernel for a specific number of NeuronCores. A kernel traced for two NeuronCores contains two separate pieces of work, each computing a different part of the kernel's output (for example, one half each). A kernel traced for a single NeuronCore computes its whole output on its own. For the kernel to produce a complete, correct result, the number of NeuronCores it was traced for must equal the LNC the graph is compiled for.
 
@@ -38,9 +39,9 @@ Resolution
 
 Bring the kernel's NeuronCore count and the compiled LNC into agreement. The error message reports both values: ``<num_funcs>`` is the number of NeuronCores the kernel was traced for, and ``<lnc_count>`` is the LNC the graph is being compiled for. Choose one of the following:
 
-1. **Re-trace the kernel for the LNC the graph is compiled for.** Set the LNC used at trace time to match the compile target — for example, ``export NEURON_LOGICAL_NC_CONFIG=<lnc_count>`` (or pass ``--lnc <lnc_count>`` when calling ``neuronx-cc`` directly) — then re-trace the kernel so it is built for ``<lnc_count>`` NeuronCores. If you hit this error on the eager execution path, the compile target is always LNC=1, so trace the kernel for a single NeuronCore.
+1. **Re-trace the kernel for the LNC the graph is compiled for.** Set the LNC used at trace time to match the compile target — for example, ``export NEURON_LOGICAL_NC_CONFIG=<lnc_count>`` (or pass ``--logical-nc-config <lnc_count>`` when calling ``neuronx-cc`` directly) — then re-trace the kernel so it is built for ``<lnc_count>`` NeuronCores. If you hit this error on the eager execution path, the compile target is always LNC=1, so trace the kernel for a single NeuronCore.
 
-2. **Compile the graph for the LNC the kernel was traced for.** Set ``NEURON_LOGICAL_NC_CONFIG=<num_funcs>`` (or ``--lnc <num_funcs>``) so the graph is compiled for the same number of NeuronCores the kernel already carries.
+2. **Compile the graph for the LNC the kernel was traced for.** Set ``NEURON_LOGICAL_NC_CONFIG=<num_funcs>`` (or ``--logical-nc-config <num_funcs>``) so the graph is compiled for the same number of NeuronCores the kernel already carries.
 
 .. code-block:: bash
 

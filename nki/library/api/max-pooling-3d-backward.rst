@@ -17,7 +17,7 @@ The ``max_pooling_3d_backward`` kernel computes the backward pass of 3D max pool
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `max_pooling_3d_backward.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/pooling/max_pooling_3d_backward.py>`_
+**Source code for this kernel API can be found at**: `max_pooling_3d_backward.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/pooling/max_pooling_3d_backward.py>`_
 
 max_pooling_3d_backward
 ^^^^^^^^^^^^^^^^^^^^^^^

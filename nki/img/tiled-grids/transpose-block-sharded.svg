@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Transpose an interleaved block selection</title>
+  <desc id="diagram-description">Rows owned by NeuronCore zero are selected from an interleaved source, grouped into a vertical two by one block, transposed through SBUF, and written as a horizontal one by two block.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1100" height="620"/>
+  <text x="35" y="45" class="heading">Transpose an interleaved block selection</text>
+  <text x="35" y="80" class="code">owned_rows = interleaved_indices(...); block_shape = (2, 1)</text>
+  <rect x="45" y="150" width="185" height="55" fill="#bce3ee" stroke="#7b8794" stroke-width="1"/>
+  <text x="137" y="184" class="code-small" text-anchor="middle">row 0 / NC0</text>
+  <rect x="45" y="205" width="185" height="55" fill="#f8d9a0" stroke="#7b8794" stroke-width="1"/>
+  <text x="137" y="239" class="code-small" text-anchor="middle">row 1 / NC1</text>
+  <rect x="45" y="260" width="185" height="55" fill="#bce3ee" stroke="#7b8794" stroke-width="1"/>
+  <text x="137" y="294" class="code-small" text-anchor="middle">row 2 / NC0</text>
+  <rect x="45" y="315" width="185" height="55" fill="#f8d9a0" stroke="#7b8794" stroke-width="1"/>
+  <text x="137" y="349" class="code-small" text-anchor="middle">row 3 / NC1</text>
+  <rect x="45" y="370" width="185" height="55" fill="#bce3ee" stroke="#7b8794" stroke-width="1"/>
+  <text x="137" y="404" class="code-small" text-anchor="middle">row 4 / NC0</text>
+  <rect x="45" y="425" width="185" height="55" fill="#f8d9a0" stroke="#7b8794" stroke-width="1"/>
+  <text x="137" y="459" class="code-small" text-anchor="middle">row 5 / NC1</text>
+  <text x="137" y="520" class="small" text-anchor="middle">physical source rows</text>
+  <line x1="255" y1="315" x2="340" y2="315" class="arrow" marker-end="url(#arrow)"/>
+  <text x="298" y="290" class="small" text-anchor="middle">select rows 0, 2</text>
+  <rect x="370" y="205" width="185" height="115" fill="#bce3ee" stroke="#34495e" stroke-width="3"/>
+  <text x="462" y="270" class="code-small" text-anchor="middle">tile row 0</text>
+  <rect x="370" y="320" width="185" height="115" fill="#bce3ee" stroke="#34495e" stroke-width="3"/>
+  <text x="462" y="385" class="code-small" text-anchor="middle">tile row 2</text>
+  <rect x="370" y="205" width="185" height="230" fill="none" stroke="#34495e" stroke-width="4"/>
+  <text x="462" y="475" class="small" text-anchor="middle">vertical 2 x 1 block</text>
+  <line x1="580" y1="320" x2="680" y2="320" class="arrow" marker-end="url(#arrow)"/>
+  <text x="630" y="292" class="small" text-anchor="middle">transpose each tile</text>
+  <rect x="710" y="245" width="135" height="150" class="slot-0" rx="4"/>
+  <text x="777" y="307" class="subheading" text-anchor="middle">SBUF</text>
+  <text x="777" y="342" class="code-small" text-anchor="middle">slot j % 2</text>
+  <line x1="870" y1="320" x2="925" y2="320" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="950" y="270" width="70" height="100" class="tile-selected"/>
+  <text x="985" y="328" class="code-small" text-anchor="middle">row 0</text>
+  <rect x="1020" y="270" width="70" height="100" class="tile-selected"/>
+  <text x="1055" y="328" class="code-small" text-anchor="middle">row 2</text>
+  <rect x="950" y="270" width="140" height="100" fill="none" stroke="#34495e" stroke-width="4"/>
+  <text x="1020" y="410" class="small" text-anchor="middle">horizontal 1 x 2 block</text>
+</svg>

@@ -28,3 +28,16 @@ Install and configure PyTorch for use with AWS Neuron on Trainium and Inferentia
         :class-header: sd-bg-primary sd-text-white
 
         Legacy setup guide for PyTorch Neuron on Inf1 instances. This package has been archived.
+
+.. toctree::
+    :maxdepth: 1
+    :hidden:
+    :caption: Archived torch-neuronx setup pages
+
+    Install PyTorch NeuronX </archive/frameworks/torch/torch-neuronx/setup/pytorch-install>
+    Install with support for C++11 ABI </archive/frameworks/torch/torch-neuronx/setup/pytorch-neuronx-install-cxx11>
+    Update on Ubuntu 22.04 </archive/frameworks/torch/torch-neuronx/setup/pytorch-update-u22>
+    Update on Ubuntu 20.04 </archive/frameworks/torch/torch-neuronx/setup/pytorch-update-u20>
+    Update on the Ubuntu 20.04 PyTorch DLAMI </archive/frameworks/torch/torch-neuronx/setup/pytorch-update-u20-dlami>
+    Update on Amazon Linux 2 </archive/frameworks/torch/torch-neuronx/setup/pytorch-update-al2>
+    Update on the Amazon Linux 2 PyTorch DLAMI </archive/frameworks/torch/torch-neuronx/setup/pytorch-update-al2-dlami>

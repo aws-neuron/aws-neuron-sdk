@@ -1,7 +1,7 @@
 .. meta::
-   :description: Use the Neuron Framework Equivalence skill to validate functional and numerical equivalence between a HuggingFace reference model and a NxD Inference ported implementation on AWS Trainium.
-   :keywords: equivalence, model validation, NxD Inference, vLLM, vLLM Neuron, NeuronX, Trainium, R-ratio, tensor comparison, accuracy, porting verification
-   :date-modified: 2026-08-13
+   :description: Use the Neuron Framework Equivalence skill to validate functional and numerical equivalence between a HuggingFace reference model and its vLLM Neuron port on AWS Trainium. Includes a legacy section for NxD Inference ports.
+   :keywords: equivalence, model validation, NxD Inference, vLLM, vLLM Neuron, NeuronX, Trainium, R-ratio, tensor comparison, accuracy, porting verification, version pin, logical NeuronCore config
+   :date-modified: 2026-11-13
 
 .. _neuron-framework-equivalence:
 
@@ -9,38 +9,47 @@ Deep dive: Validate model ports with the Equivalence skill
 ==========================================================
 
 **Why read this guide?** This guide is intended for ML engineers who need to verify
-that a ported NxD Inference model produces numerically correct output compared to its
-HuggingFace reference. It explains the Equivalence skill — an AI agent-driven workflow
+that a model ported to vLLM Neuron produces numerically correct output compared to its
+HuggingFace reference. It explains the Equivalence skill, an AI agent-driven workflow
 that progressively validates a model port through eight stages of structural analysis,
 component-level testing, fault localization, debugging, and end-to-end accuracy verification.
 
 **How to use this guide:** If you are porting a model from scratch, start with the
-:ref:`Autoport skill <neuron-framework-autoport>` first. Use this guide after you have a
-completed port and need to verify its correctness. Skip to the
+:ref:`Autoport vLLM Neuron skill <neuron-framework-autoport-vllm-neuron>` first. Use this
+guide after you have a completed port and need to verify its correctness. Skip to the
 :ref:`workflow stages <equiv-workflow>` if you already understand the environment setup
-and R-ratio methodology.
+and R-ratio methodology, and read :ref:`equiv-vllm-neuron` for the parts of the
+machinery that are specific to a vLLM Neuron target.
 
 This topic explores the Equivalence skill in depth, covering structural scaffolding,
 the 3-tensor R-ratio method, component-level testing, fault localization, patching,
 end-to-end comparison, and downstream evaluation. You need experience with PyTorch
-model development, the NxD Inference library structure, and basic numerical analysis
+model development, the vLLM Neuron model layout, and basic numerical analysis
 to fully understand this content.
+
+.. note::
+   The skill also validates NxD Inference ports through its NxD Inference adapter, and the
+   stage walkthroughs below show that adapter's commands and class names. NxD Inference is
+   a legacy target: Neuron 2.33.0 is the last release that supports it on Trn2 and Trn3
+   (:ref:`announce-eos-nxdi-nxd-core-inference`). See :ref:`equiv-legacy-nxdi` for the
+   NxD Inference specifics.
 
 Prerequisites
 -------------
 
 Before you start, you must be familiar with the following:
 
-- **NxD Inference library overview:** How to build and deploy models
-  using NxD Inference. See :doc:`../index`.
+- **vLLM Neuron overview:** How vLLM Neuron serves models on Trainium and how a model
+  is laid out in the vLLM Neuron registry. See :doc:`/vllm-neuron/docs/index` and
+  :doc:`/vllm-neuron/docs/model-dev/onboarding-models`.
 - **PyTorch model architecture:** Transformer building blocks (attention, MLP,
   embeddings) and how HuggingFace models are structured.
-- **Neuron compilation model:** How ``torch-neuronx`` traces Python code into
-  HLO and compiles it to NEFF for NeuronCores. See :ref:`nxdi-feature-guide`.
+- **Neuron compilation model:** How vLLM Neuron compiles a model for NeuronCores through
+  native PyTorch on Trainium. See :doc:`/torch/index`.
 - **Tensor parallelism concepts:** How models are sharded across NeuronCores.
-  See :doc:`/inference-legacy/nxd-inference/app-notes/parallelism`.
-- **Model porting workflow:** How models are ported to NxD Inference.
-  See :ref:`neuron-framework-autoport`.
+  See the parallelism section of :doc:`/vllm-neuron/docs/guides/features-guide`.
+- **Model porting workflow:** How models are ported to vLLM Neuron.
+  See :ref:`neuron-framework-autoport-vllm-neuron`.
 
 Overview
 --------
@@ -52,7 +61,7 @@ through progressive stages of testing, localization, and debugging.
 
 The skill is designed for workflows where a model has been migrated between:
 
-- **Frameworks:** HuggingFace to NxD Inference
+- **Frameworks:** HuggingFace to vLLM Neuron (or to NxD Inference, legacy)
 - **Hardware targets:** CPU to Neuron (Trainium)
 - **Precision regimes:** FP32 to BF16, FP32 to MXFP4/INT8
 - **Execution modes:** single TP degree to multi-TP degree sharding
@@ -119,8 +128,10 @@ The workflow has eight stages:
 Hardware and software requirements
 -----------------------------------
 
-* **Instance type:** ``trn1.32xlarge`` (32 NeuronCores, 16 GB per core) or equivalent
-  Trainium instance. CPU-mode testing (Stages 0, 2, 3, 4) can run on any instance.
+* **Instance type:** ``trn2.48xlarge`` for a vLLM Neuron target. CPU-mode testing
+  (Stages 0, 2, 3, 4) can run on any instance. The legacy NxD Inference path was
+  written for ``trn1.32xlarge`` (32 NeuronCores, 16 GB per core); see
+  :ref:`equiv-legacy-nxdi`.
 * **Neuron SDK:** Version 2.28+ with the following system packages installed:
 
   - ``aws-neuronx-dkms``
@@ -129,14 +140,19 @@ Hardware and software requirements
   - ``aws-neuronx-tools``
 
 * **Python:** 3.10 or later.
-* **Neuron SDK Python packages:**
+* **Python packages:**
 
-  - ``neuronx-distributed-inference`` (0.8.x)
-  - ``neuronx-distributed`` (0.17.x)
+  - ``vllm-neuron`` (the ``vllm_neuron`` or ``private_vllm_neuron`` package) for a vLLM
+    Neuron target. For the legacy NxD Inference target, ``neuronx-distributed-inference``
+    (0.8.x) and ``neuronx-distributed`` (0.17.x) instead.
   - ``transformers`` (4.57+)
   - ``torch`` (2.x+)
   - ``numpy``
   - ``matplotlib``
+
+* **vLLM Neuron targets only:** ``vllm`` (0.32.0) and the ``vllm-neuron`` plugin (0.32.0
+  line). Both pins are enforced automatically — see
+  :ref:`Validate a vLLM Neuron port <equiv-vllm-neuron>`.
 
 * **Model weights:** Downloaded from HuggingFace Hub or available locally.
 * **Compiled model:** A compiled (NEFF) version of the target model for device-mode
@@ -174,13 +190,17 @@ Before the agent begins the workflow, it collects these required parameters from
    * - ``TARGET_MODELING_FILE``
      - Path to the target port's modeling Python file.
    * - ``TARGET_INNER_CLASS``
-     - Inner model class name (extends ``NeuronBaseModel``).
+     - Inner model class name (for the NxD Inference adapter, the class that extends
+       ``NeuronBaseModel``).
    * - ``TARGET_CAUSAL_CLASS``
      - ``ForCausalLM`` wrapper class name.
    * - ``TARGET_CONFIG_CLASS``
-     - ``InferenceConfig`` class name.
+     - Model config class name. For a vLLM Neuron target, point it at the model's
+       ``config.py``; see :ref:`equiv-vllm-neuron`. For the NxD Inference adapter, the
+       ``InferenceConfig`` subclass.
    * - ``VENV``
-     - Path to Python virtual environment with torch and neuronx packages.
+     - Path to the Python virtual environment with torch and the target stack's
+       packages.
    * - ``EXP_DIR``
      - Experiment output directory for all artifacts.
 
@@ -309,6 +329,13 @@ Workflow
 
 The skill follows a strict 8-stage sequential workflow. Stages must not be skipped,
 reordered, or parallelized.
+
+.. note::
+   The commands, class names, and environment variables in the stage walkthroughs below
+   are those of the skill's NxD Inference adapter. For a vLLM Neuron target the same
+   stages run through the vLLM Neuron adapter, which changes the weight layout, the
+   forward signature, the test template, the environment variables, and the comparison
+   metrics. :ref:`equiv-vllm-neuron` lists every difference.
 
 .. _equiv-stage0:
 
@@ -786,11 +813,10 @@ port, the skill delegates the actual three-way tensor comparison and the failure
 diagnostics to vLLM Neuron's own ``accuracy`` and ``accuracy_debugger`` modules rather than
 the bundled Frobenius-norm R-ratio.
 
-The integration points that touch the target model — distributed init, model construction,
-weight loading, the forward signature, device inference, and the comparison metrics — are
+The integration points that touch the target model (distributed init, model construction,
+weight loading, the forward signature, device inference, and the comparison metrics) are
 isolated behind a *stack adapter*. This section covers what differs when your target port
-imports from ``vllm_neuron`` instead of ``neuronx_distributed_inference``. If you are
-validating an NxD Inference port, you can skip it — the defaults already apply to you.
+imports from ``vllm_neuron`` instead of ``neuronx_distributed_inference``.
 
 Select the vLLM Neuron stack
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -804,12 +830,12 @@ The skill supports two target stacks today:
    * - Stack
      - Adapter
      - Target imports
-   * - NxD Inference (default)
-     - ``scripts/adapters/nxdi.py``
-     - ``from neuronx_distributed_inference.*``
    * - vLLM Neuron
      - ``scripts/adapters/vllm_neuron.py``
      - ``from vllm_neuron.*``
+   * - NxD Inference (skill default; legacy)
+     - ``scripts/adapters/nxdi.py``
+     - ``from neuronx_distributed_inference.*``
 
 The skill auto-detects the stack by reading the imports in your ``TARGET_MODELING_FILE``.
 If the modeling file imports from ``vllm_neuron``, the vLLM Neuron adapter is selected
@@ -827,6 +853,26 @@ automatically. To select it explicitly, set ``target_stack`` in the experiment c
    vLLM Neuron uses a separate config module. Point ``config_class`` at the ``config.py``
    that defines the model config, not at the modeling file, and the adapter loads it with
    ``ConfigClass.from_configs(hf_config)`` rather than ``from_pretrained()``.
+
+The adapter is pinned to **vLLM 0.32.0** and the **vLLM Neuron plugin 0.32.0** line — two
+independently versioned packages, pinned separately as ``PINNED_VLLM_VERSION`` and
+``PINNED_VLLM_NEURON_VERSION`` in ``scripts/adapters/vllm_neuron.py`` and matched on the
+``major.minor`` line. Selecting the stack also changes three behaviors you will see in the
+output:
+
+* **The version check is automatic.** The skill runs ``check_environment()`` as soon as it
+  constructs the adapter. If ``vllm_neuron`` is not importable, or either package is off
+  the 0.32 line, the run exits immediately with an actionable message instead of failing
+  mid-stage with a cryptic ``AssertionError: Current vLLM config is not set.``
+* **Prefix caching is off for the smoke test.** vLLM Neuron 0.32 enables automatic prefix
+  caching by default, but it requires segmented prefill that the Stage 1 smoke context
+  (256 tokens) cannot satisfy, and a greedy comparison must not depend on cache state. The
+  adapter therefore passes ``enable_prefix_caching=False`` unless you ask for it with
+  ``enable_prefix_caching=True``.
+* **Tensor capture uses** ``ModelCapture``. Intermediate-tensor capture goes through
+  ``vllm_neuron.accuracy.tensor_capture.ModelCapture``, which writes to a ``capture_dir``
+  and accepts optional ``dp_rank``, ``tp_rank``, ``capture_filter``, and ``subdirectory``
+  options. The adapter creates a temporary ``capture_dir`` when you do not supply one.
 
 Weight differences
 ^^^^^^^^^^^^^^^^^^
@@ -962,10 +1008,21 @@ CPU-mode and device-mode testing require different environment variables for vLL
        off the device
    * - Expert-parallel (EP) models
      - Add ``NXDI_SWITCH_CC=1``
+   * - LNC=2 targets
+     - Add ``NEURON_LOGICAL_NC_CONFIG=2`` — see the admonition below
 
 The adapter sets these itself, so you normally do not export them by hand. It also points
 ``NEURON_COMPILE_CACHE_URL`` at ``${COMPILED_MODEL_PATH}/neuron/compile_cache`` when that
 directory exists, so the device stages reuse pre-compiled NEFFs instead of recompiling.
+
+.. important::
+   **Set one logical NeuronCore config, everywhere.** vLLM Neuron 0.32 reads
+   ``NEURON_LOGICAL_NC_CONFIG`` both for the NKI launch grids (the QKV kernel launches on
+   ``get_logical_nc_config()``) and for the compiler's ``--logical-nc-config``. Left unset it
+   now defaults to **1**, where vLLM Neuron 0.29 defaulted to 2, so an LNC=2 target must
+   export ``NEURON_LOGICAL_NC_CONFIG=2`` explicitly before the device stages. Keep every LNC
+   option in ``NEURON_CC_FLAGS`` and in ``neuron_config.compiler_args`` equal to it, including
+   at TP=1: a kernel compiled at one LNC and launched at another fails with ``NCC_ENKI003``.
 
 .. warning::
    On ``trn2.48xlarge``, **TP=1 can cause a SIGSEGV with no diagnostic output** for models
@@ -1042,6 +1099,35 @@ the ``accuracy_debugger`` module in
 `vLLM Neuron <https://github.com/vllm-project/vllm-neuron>`_. See the
 ``vllm-neuron-adaptation.md`` and ``adapter-contract.md`` references in the
 :ref:`knowledge base <equiv-knowledge-base>` for the full per-stack detail.
+
+.. _equiv-legacy-nxdi:
+
+Legacy: validate an NxD Inference port
+--------------------------------------
+
+.. note::
+   NxD Inference is a legacy target. Neuron 2.33.0 is the last release that supports the
+   NxD Inference library on Trn2 and Trn3 (:ref:`announce-eos-nxdi-nxd-core-inference`).
+   On Inf2 and Trn1, NxD Inference remains in maintenance mode at Neuron SDK 2.31. Use this
+   section only for an existing NxD Inference port; port new models with
+   :ref:`neuron-framework-autoport-vllm-neuron`.
+
+The NxD Inference adapter (``scripts/adapters/nxdi.py``) is the skill's default, so the
+stage walkthroughs in :ref:`equiv-workflow` already show its commands. The points that are
+specific to an NxD Inference target are:
+
+- **Hardware and packages.** The path was written for ``trn1.32xlarge`` (32 NeuronCores,
+  16 GB per core) with ``neuronx-distributed-inference`` 0.8.x and ``neuronx-distributed``
+  0.17.x. CPU-mode stages run with ``NXD_CPU_MODE=1`` and TP=1.
+- **Inputs.** ``TARGET_INNER_CLASS`` is the class that extends ``NeuronBaseModel`` and
+  ``TARGET_CONFIG_CLASS`` is the ``InferenceConfig`` subclass; the adapter loads the config
+  with ``from_pretrained()``.
+- **Compiled model.** ``COMPILED_MODEL_PATH`` points at NEFF artifacts produced by the
+  NxD Inference compile flow.
+- **Comparison metrics.** The adapter computes the Frobenius-norm R-ratio described in
+  :ref:`equiv-concepts`, rather than delegating to ``vllm_neuron.accuracy``.
+- **Porting.** The matching porting skill is the archived
+  :doc:`/archive/neuron-agentic-development/neuron-framework-autoport`.
 
 .. _equiv-file-organization:
 
@@ -1348,14 +1434,6 @@ Multi-stack support
 - ``vllm-neuron-adaptation.md`` — vLLM Neuron weight transpositions, forward signature, TP
   detection, KV cache shapes, and BC / σ-ratio metrics.
 
-Multi-stack support
-^^^^^^^^^^^^^^^^^^^
-
-- ``adapter-contract.md`` — the five-method adapter interface for adding a serving stack,
-  plus the optional diagnostic methods.
-- ``vllm-neuron-adaptation.md`` — vLLM Neuron weight transpositions, forward signature, TP
-  detection, KV cache shapes, and BC / σ-ratio metrics.
-
 Case studies
 ^^^^^^^^^^^^
 
@@ -1373,11 +1451,10 @@ Visual references
 Related resources
 -----------------
 
-- :ref:`neuron-framework-autoport` — AI agent-driven model porting workflow.
-- :ref:`nxdi-feature-guide` — NxD Inference features configuration reference.
-- :ref:`nxdi-onboarding-models` — integrating custom models into NxD Inference.
-- :ref:`nxdi-parallelism-user-guide` — tensor and sequence parallelism techniques.
-- :ref:`moe-inference-deep-dive` — MoE architecture support in NxD Inference.
-- :ref:`nxdi-vllm-user-guide-v1` — deploying models with vLLM on Neuron.
-- `NxD Inference source code <https://github.com/aws-neuron/neuronx-distributed-inference>`_ — reference model implementations.
+- :ref:`neuron-framework-autoport-vllm-neuron`: AI agent-driven model porting to vLLM Neuron.
+- :doc:`/vllm-neuron/docs/model-dev/onboarding-models`: the vLLM Neuron model layout that the adapter loads.
+- :doc:`/vllm-neuron/docs/model-dev/accuracy-debugging-guide`: the vLLM Neuron accuracy tooling that the adapter delegates to.
+- :doc:`/vllm-neuron/docs/guides/features-guide`: tensor, data, and expert parallelism in vLLM Neuron.
+- :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving`: deploying a validated model with vLLM Neuron.
+- :doc:`/archive/neuron-agentic-development/neuron-framework-autoport`: the archived NxD Inference Autoport skill (legacy).
 - `Neuron Agentic Development <https://github.com/aws-neuron/neuron-agentic-development>`_ — the Equivalence skill source and knowledge base.

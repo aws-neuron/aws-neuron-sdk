@@ -14,7 +14,7 @@ to the tool implementations.
 
 | Topic | What it explains |
 | --- | --- |
-| [Accuracy debugger design](accuracy_debugging_design.md) | Accuracy debugger design and report explanation |
+| [Accuracy debugging design](accuracy_debugging_design.md) | Accuracy debugger design and report explanation |
 | [Dataset evaluation](dataset_eval_design.md) | How task-level lm_eval dataset runners work |
 | [Logit validation](logit_validation_design.md) | How teacher-forced logit comparison works |
 | [KV cache analysis](kv_cache_analysis_design.md) | How KV cache extraction and comparison works |

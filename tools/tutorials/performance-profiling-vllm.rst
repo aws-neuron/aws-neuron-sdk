@@ -1,6 +1,6 @@
 .. meta::
     :description: Learn how to use Neuron Explorer to capture and analyze system-level and device-level profiles for vLLM inference workloads on AWS Trainium
-    :date-modified: 07/30/2026
+    :date-modified: 11/09/2026
 
 Profiling a vLLM Inference Workload on AWS Trainium
 ==========================================================================
@@ -56,12 +56,10 @@ In this step, you will launch a vLLM server with the Neuron profiler enabled. Th
 .. note::
    The ``"profiler": "cuda"`` value in the command below is a vLLM abstraction that mounts the HTTP profiler endpoints. On Neuron, it triggers the Neuron Runtime profiler under the hood — no CUDA is involved.
 
-First, set the following environment variables to enable debug symbols in the compiled graphs:
+First, set the following environment variable to enable debug symbols in the compiled graphs:
 
 .. code-block:: bash
 
-    export XLA_IR_DEBUG=1
-    export XLA_HLO_DEBUG=1
     export NEURON_FRAMEWORK_DEBUG=1
 
 Then start the server using the truncated 4-layer model from Step 1:
@@ -204,4 +202,5 @@ Next steps
 
 * For advanced profiling options (iteration control, disaggregated inference profiling), see :doc:`/vllm-neuron/docs/guides/how-to-profile-workloads`.
 * Learn more about the :doc:`System Timeline </tools/neuron-explorer/overview-system-profiles>` and :doc:`Device Timeline </tools/neuron-explorer/overview-device-profiles>` views in Neuron Explorer.
+* To run this workflow from an agentic coding environment such as Claude Code or Kiro, use the Neuron Agentic Development skills: :ref:`capture prefill and decode profiles <profiling-vllm-neuron-tutorial>`, then :ref:`analyze the profile <profile-analysis-vllm-neuron-tutorial>`.
 * Try profiling your own model to analyze its workload. Identify performance gaps, apply optimizations, and profile again to measure the improvements.

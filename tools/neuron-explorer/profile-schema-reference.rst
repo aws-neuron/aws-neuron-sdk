@@ -18,7 +18,7 @@ every table and field in that output to assist in interpreting all the profile d
 The profile schema is defined as an OpenAPI document that is embedded in the
 ``neuron-explorer`` binary. The :ref:`Schema Reference <profile-schema-reference-tables>`
 section below is generated directly from that definition, so it matches exactly
-what ``neuron-explorer view --show-profile-schema`` prints. This page reflects schema version ``12.0.1`` released in version **2.33.0** of the Neuron SDK.
+what ``neuron-explorer view --show-profile-schema`` prints. This page reflects schema version ``25.0.0`` released in version **2.34.0** of the Neuron SDK.
 
 Getting the schema for your installed version
 ---------------------------------------------
@@ -36,10 +36,15 @@ binary and can be accessed without any profile.
 
 If you have a profile, you can find out which schema version a profile was produced with
 by reading the ``profile_schema_version`` field of the :ref:`Metadata <profile-schema-metadata>`
-table. The version uses ``MAJOR.MINOR.PATCH`` semantics: ``MAJOR`` is an
-incompatible change (a table or field removed/renamed, or a type change),
-``MINOR`` is a compatible addition (a new table or field), and ``PATCH`` is a
-metadata-only change (such as an improved description).
+table. The version has the form ``MAJOR.MINOR.PATCH``, and only ``MAJOR`` changes: it
+increases when a table or field is removed or renamed, a field changes type or becomes
+optional, an enum value is removed, or a field keeps its name and type but holds a different
+quantity. Adding a table, field, or enum value does not change the version. To find the exact
+differences between two schema versions, diff the output of
+``neuron-explorer view --show-profile-schema`` from each version, or compare the contents of
+the :ref:`SchemaFields <profile-schema-schemafields>` table of a profile from each version.
+Versions up to 12.5.0 also bumped ``MINOR`` for additions and ``PATCH`` for
+metadata changes such as an improved description.
 
 Profile output format
 ----------------------
@@ -74,8 +79,8 @@ read its rows:
      - Each is a directed edge between rows in timeline tables (e.g. an instruction and the DMA it triggered).
      - ``Flow``
    * - Hierarchical aggregation
-     - Each is a node in the compiler IR hierarchy (Framework → HLO → tensorizer → backend → Instruction), with rolled-up statistics.
-     - ``FrameworkInstruction``, ``HloInstruction``, ``PenguinInstruction``, ``BirInstruction``, ``FrameworkNode``
+     - Each is a node in the compiler IR hierarchy (Framework → HLO → Instruction), with rolled-up statistics.
+     - ``FrameworkInstruction``, ``HloInstruction``, ``FrameworkNode``
    * - Aggregated summary
      - Each is a summary metric computed across the whole profile (or by some key).
      - ``Summary``, ``OpcodeSummary``, ``ThrottleSummary``, ``HbmUsageSummaryByType``
@@ -84,7 +89,7 @@ read its rows:
      - ``TensorInfo``, ``DmaQueuesInfo``, ``CcStream``, ``StackFrame``, ``KernelInstructions``
    * - Profile metadata
      - Each describes a piece of profile metadata.
-     - ``Metadata``, ``NeffHeader``, ``SystemProfileMetadata``, ``ExecutionInfo``
+     - ``Metadata``, ``Architecture``, ``NeffHeader``, ``SystemProfileMetadata``, ``ExecutionInfo``
    * - Diagnostics
      - Each is a warning emitted during ingestion. Worth checking first, rows here can indicate a data-quality problem.
      - ``Warning``
@@ -135,9 +140,10 @@ And the **Required** indicates whether the field is always present.
 
 **Tables**
 
+* :ref:`ActivationTable <profile-schema-activationtable>`
 * :ref:`ActiveTime <profile-schema-activetime>`
+* :ref:`Architecture <profile-schema-architecture>`
 * :ref:`AssemblyInstruction <profile-schema-assemblyinstruction>`
-* :ref:`BirInstruction <profile-schema-birinstruction>`
 * :ref:`CcInstruction <profile-schema-ccinstruction>`
 * :ref:`CcOp <profile-schema-ccop>`
 * :ref:`CcStream <profile-schema-ccstream>`
@@ -166,7 +172,6 @@ And the **Required** indicates whether the field is always present.
 * :ref:`HostMemUsage <profile-schema-hostmemusage>`
 * :ref:`Instruction <profile-schema-instruction>`
 * :ref:`KernelInstructions <profile-schema-kernelinstructions>`
-* :ref:`KernelIterationVariables <profile-schema-kerneliterationvariables>`
 * :ref:`KernelStackFrames <profile-schema-kernelstackframes>`
 * :ref:`MemoryBandwidthPoint <profile-schema-memorybandwidthpoint>`
 * :ref:`MemoryBandwidthResponse <profile-schema-memorybandwidthresponse>`
@@ -176,7 +181,6 @@ And the **Required** indicates whether the field is always present.
 * :ref:`NkiKernelCallSites <profile-schema-nkikernelcallsites>`
 * :ref:`OpcodeSummary <profile-schema-opcodesummary>`
 * :ref:`PendingDma <profile-schema-pendingdma>`
-* :ref:`PenguinInstruction <profile-schema-penguininstruction>`
 * :ref:`PsumUsage <profile-schema-psumusage>`
 * :ref:`SbufAllocation <profile-schema-sbufallocation>`
 * :ref:`SbufUsage <profile-schema-sbufusage>`
@@ -192,26 +196,60 @@ And the **Required** indicates whether the field is always present.
 * :ref:`SystemProfileEvents <profile-schema-systemprofileevents>`
 * :ref:`SystemProfileHbmUsage <profile-schema-systemprofilehbmusage>`
 * :ref:`SystemProfileMetadata <profile-schema-systemprofilemetadata>`
+* :ref:`TensorEngineWork <profile-schema-tensorenginework>`
 * :ref:`TensorInfo <profile-schema-tensorinfo>`
 * :ref:`Throttle <profile-schema-throttle>`
 * :ref:`ThrottleSummary <profile-schema-throttlesummary>`
 * :ref:`TimelineAnnotation <profile-schema-timelineannotation>`
+* :ref:`VectorEngineWork <profile-schema-vectorenginework>`
 * :ref:`Warning <profile-schema-warning>`
 
 **Enums**
 
 * :ref:`CaptureType <profile-schema-capturetype>`
+* :ref:`ContributionType <profile-schema-contributiontype>`
 * :ref:`DataType <profile-schema-datatype>`
 * :ref:`DependencyType <profile-schema-dependencytype>`
+* :ref:`DgeEventType <profile-schema-dgeeventtype>`
+* :ref:`DmaMemoryType <profile-schema-dmamemorytype>`
 * :ref:`DmaQueueType <profile-schema-dmaqueuetype>`
 * :ref:`ErrorType <profile-schema-errortype>`
 * :ref:`ExecutionUnit <profile-schema-executionunit>`
 * :ref:`MemoryBandwidthDirection <profile-schema-memorybandwidthdirection>`
+* :ref:`OperandAddressMode <profile-schema-operandaddressmode>`
+* :ref:`OperandMemory <profile-schema-operandmemory>`
 * :ref:`PerformanceMode <profile-schema-performancemode>`
 * :ref:`SpillType <profile-schema-spilltype>`
 
 Tables
 ------
+
+.. _profile-schema-activationtable:
+
+ActivationTable
+~~~~~~~~~~~~~~~
+
+Activation tables (activation function sets) the compiler can use for the profiled NEFF's target, as listed in the NEFF, whether or not the NEFF loads them. Each row is one distinct table with the activation functions it implements. Instructions reference the tables they load through the Instruction table's activation_table column.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 16 10 8 44
+
+   * - Field
+     - Type
+     - Unit
+     - Required
+     - Description
+   * - ``name``
+     - string
+     - 
+     - Yes
+     - Name of the activation table, as listed in the NEFF. Example: ``exp_and_others``.
+   * - ``activation_functions``
+     - array of string
+     - 
+     - No
+     - Names of the activation functions the table implements, in the order the NEFF lists them. Empty when the NEFF does not describe the table's functions. Example: ``["exp", "identity", "relu"]``.
 
 .. _profile-schema-activetime:
 
@@ -255,6 +293,98 @@ A timeline of when engines are active. Engines are considered active when it is 
      - Yes
      - The duration of the active time period.
 
+.. _profile-schema-architecture:
+
+Architecture
+~~~~~~~~~~~~
+
+Architecture constants of the NeuronCore on which this profile was captured, such as engine clock frequencies, channel counts, and memory bandwidths. Contains a single row. The Metadata table carries most of the same values for backward compatibility; prefer this table.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 16 10 8 44
+
+   * - Field
+     - Type
+     - Unit
+     - Required
+     - Description
+   * - ``neuroncore_version``
+     - string
+     - 
+     - Yes
+     - The NeuronCore architecture version of the hardware on which this profile was captured, for example v2 for trn1 and inf2, or v3 for trn2. Independent of the Logical NeuronCore configuration. Example: ``v3``.
+   * - ``ticks_per_nanosec``
+     - integer (int64)
+     - 
+     - Yes
+     - The number of ticks per nanosecond that the profile captures. Used to convert internal profile timestamps to nanoseconds.
+   * - ``neuroncore_clock_freq``
+     - number (float)
+     - gigahertz
+     - Yes
+     - The clock frequency of the NeuronCore.
+   * - ``tensor_engine_num_rows``
+     - integer (int64)
+     - 
+     - Yes
+     - The number of rows in the systolic array of the Tensor Engine.
+   * - ``tensor_engine_num_cols``
+     - integer (int64)
+     - 
+     - Yes
+     - The number of columns in the systolic array of the Tensor Engine.
+   * - ``tensor_engine_clock_freq``
+     - number (float)
+     - gigahertz
+     - Yes
+     - The clock frequency of the Tensor Engine.
+   * - ``vector_engine_clock_freq``
+     - number (float)
+     - gigahertz
+     - Yes
+     - The clock frequency of the Vector Engine.
+   * - ``vector_engine_num_channels``
+     - integer (int64)
+     - 
+     - Yes
+     - The number of channels in the Vector Engine.
+   * - ``scalar_engine_clock_freq``
+     - number (float)
+     - gigahertz
+     - Yes
+     - The clock frequency of the Scalar Engine.
+   * - ``scalar_engine_num_channels``
+     - integer (int64)
+     - 
+     - Yes
+     - The number of channels in the Scalar Engine.
+   * - ``gpsimd_engine_clock_freq``
+     - number (float)
+     - gigahertz
+     - Yes
+     - The clock frequency of the GpSimd Engine.
+   * - ``gpsimd_engine_num_channels``
+     - integer (int64)
+     - 
+     - Yes
+     - The number of channels in the GpSimd Engine.
+   * - ``num_dma_engines_per_neuroncore``
+     - integer (int32)
+     - 
+     - Yes
+     - Number of DMA engines per physical NeuronCore.
+   * - ``dma_ddr_bandwidth``
+     - number (float)
+     - bytes_per_second
+     - Yes
+     - Maximum DMA DDR bandwidth available to a single physical NeuronCore on the system on which the profile was captured. A logical NeuronCore of num_physical_cores physical NeuronCores (Metadata table) has dma_ddr_bandwidth \* num_physical_cores, which the Summary's dma_hbu_estimated_percent and dma_mbu_estimated_percent divide by.
+   * - ``hbm_ddr_bandwidth``
+     - number (float)
+     - bytes_per_second
+     - Yes
+     - Maximum HBM bandwidth on the system on which the profile was captured. This is for a single HBM stack, whatever the LNC size, and is what the Summary's hbm_hbu_estimated_percent and hbm_mbu_estimated_percent divide by.
+
 .. _profile-schema-assemblyinstruction:
 
 AssemblyInstruction
@@ -291,118 +421,6 @@ Assembly instructions from the NEFF. These are lower level instructions than bac
      - 
      - Yes
      - The compiler program counter is this instruction index on the given engine. The "compiler_pc" and the runtime "pc" can be different because the compiler can have instructions that are unrolled at runtime. Or the compiler can have a collective communication operation that is fulfilled by multiple runtime instructions.
-
-.. _profile-schema-birinstruction:
-
-BirInstruction
-~~~~~~~~~~~~~~
-
-Backend-level instruction information for displaying hierarchy graph. Parent level is tensorizer level, child level is instruction level.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 16 10 8 44
-
-   * - Field
-     - Type
-     - Unit
-     - Required
-     - Description
-   * - ``id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for corresponding assembly level instruction.
-   * - ``raw_bir_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for backend-level instruction.
-   * - ``raw_penguin_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for tensorizer-level instruction.
-   * - ``raw_hlo_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for hlo level instruction.
-   * - ``raw_framework_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for framework level instruction.
-   * - ``bir_name``
-     - string
-     - 
-     - Yes
-     - Backend-level instruction name. Example: ``I-1347-2_sg0000``.
-   * - ``modular_flow_invocation_idx``
-     - integer (int64)
-     - 
-     - Yes
-     - Integer for identifying which call is the current instruction. 0 represent first time calling the function, 1 represent second time calling the function. Example: ``1``.
-   * - ``pcore_idx``
-     - integer (int64)
-     - 
-     - No
-     - Index of the physical NeuronCore within a Logical NeuronCore (LNC). A Logical NeuronCore is a group of physical NeuronCores. For LNC2 this field can have a value of either 0 or 1.
-   * - ``start_ts``
-     - integer (int64)
-     - nanoseconds
-     - Yes
-     - Minimum start time among all of the corresponding instruction timestamps. Unit is nanoseconds.
-   * - ``end_ts``
-     - integer (int64)
-     - nanoseconds
-     - Yes
-     - Maximum end time among all of the corresponding instruction timestamps. Unit is nanoseconds.
-   * - ``time_intervals``
-     - string
-     - 
-     - Yes
-     - A list of timestamp intervals after merging all corresponding instruction timestamps from the lower hierarchy level. Each interval is represented as [start, end]. Example: ``[[1, 10], [20, 50]]``.
-   * - ``element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[1024, 2048, 512]``.
-   * - ``transpose_element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of transpose elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[256, 512, 128]``.
-   * - ``hbm_transfer_size_per_interval``
-     - array of integer (int64)
-     - bytes
-     - Yes
-     - Array where each item corresponds to the total number of HBM bytes transferred by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[16384, 32768, 8192]``.
-   * - ``hbm_read_bytes``
-     - integer (int64)
-     - bytes
-     - Yes
-     - Total number of bytes read from HBM by all grouped instructions in this backend-level instruction.
-   * - ``hbm_write_bytes``
-     - integer (int64)
-     - bytes
-     - Yes
-     - Total number of bytes written to HBM by all grouped instructions in this backend-level instruction.
-   * - ``sbuf_read_bytes``
-     - integer (int64)
-     - bytes
-     - No
-     - Total number of bytes read from SBUF by all grouped instructions in this backend-level instruction.
-   * - ``sbuf_write_bytes``
-     - integer (int64)
-     - bytes
-     - No
-     - Total number of bytes written to SBUF by all grouped instructions in this backend-level instruction.
-   * - ``load_weight_bytes``
-     - integer (int64)
-     - bytes
-     - No
-     - Total number of bytes loaded by LDWEIGHTS instructions in this backend-level instruction.
 
 .. _profile-schema-ccinstruction:
 
@@ -541,17 +559,22 @@ Collective Commmunication (CC) operations that are executed by the collective en
      - integer (int64)
      - bytes
      - No
-     - The input size in bytes of the collective operation.
+     - The input size in bytes of the collective operation. For a variable-size collective (AllToAllV or AllGatherV) this is the size of its input buffer, which it need not fill; sent_size is the data it actually sent.
    * - ``output_size``
      - integer (int64)
      - bytes
      - No
-     - The output size in bytes of the collective operation.
+     - The output size in bytes of the collective operation. For a variable-size collective (AllToAllV or AllGatherV) this is the size of its output buffer, which it need not fill. The bytes it received are not recorded and can differ from sent_size.
+   * - ``sent_size``
+     - integer (int64)
+     - bytes
+     - No
+     - Bytes of this rank's own data a variable-size collective (AllToAllV or AllGatherV) sent, including its copy to itself. Bytes received are not recorded and can differ. Absent when the collectives firmware does not report it.
    * - ``algorithm_bandwidth``
      - number (float)
      - bytes_per_second
      - No
-     - The algorithm bandwidth of the collective operation. Calculated as (max(input_size, output_size) / duration)).
+     - The algorithm bandwidth of the collective operation. Calculated as (sent_size / duration) when sent_size is present, otherwise (max(input_size, output_size) / duration). With sent_size it is the bandwidth of the data this rank sent, so a rank that sends little but receives a lot shows a low bandwidth.
    * - ``bus_bandwidth``
      - number (float)
      - bytes_per_second
@@ -582,6 +605,26 @@ Collective Commmunication (CC) operations that are executed by the collective en
      - 
      - No
      - For explicit permute collectives, the directed source-to-target rank routing as a list of [source_rank, target_rank] pairs (e.g., "[[0, 1], [1, 0]]" means rank 0 sends to rank 1 and rank 1 sends to rank 0). Permute collectives set this instead of replica_group because they route between specific ranks rather than communicating over a symmetric group. Example: ``[[0, 1], [1, 0]]``.
+   * - ``input_variable``
+     - string
+     - 
+     - No
+     - Name of the NEFF variable this collective read, from the src0 operand of the PSEUDO_TRIGGER_COLLECTIVE_2 instruction that triggered it. A fine-grained collective with several outputs, which the NEFF issues as a chain of PSEUDO_TRIGGER_COLLECTIVE_2 instructions, one per output, lists the variable of each, comma-separated, each once; a permute-reduce lists both of its inputs. If an NKI kernel allocated the tensor with name="a2av_src", the variable name contains a2av_src, as in inst__I-4-0:a2av_src_sg0000. For a collective on state-buffer memory the name is SB, the whole state buffer (SB{N} for another core's), and for a coalesced collective it is the variable group CCGrp<N>. Absent for a barrier, for a collective executed outside the NEFF, and for a collective triggered by PSEUDO_TRIGGER_COLLECTIVE. Example: ``inst__I-4-0:a2av_src_sg0000``.
+   * - ``output_variable``
+     - string
+     - 
+     - No
+     - Name of the NEFF variable this collective wrote, from the dst operand of the PSEUDO_EXTENSION after its PSEUDO_TRIGGER_COLLECTIVE_2 instruction, and comma-separated for a chain as for input_variable. It can be SB, SB{N} or CCGrp<N> as for input_variable, and is absent in the same cases. Example: ``inst__I-4-0:a2av_dst_sg0000``.
+   * - ``input_shape``
+     - string
+     - 
+     - No
+     - Shape of input_variable as the compiler recorded it in the NEFF, comma-separated in the same order when input_variable names several. A buffer allocated by an NKI kernel reads [partitions, elements per partition], so (6, 512) reads [6 512] and (8, 128, 64) reads [8 8192]. The compiler flattens the buffers of a collective outside an NKI kernel, so an operand declared (8, 512) reads [4096 1]. Absent when the NEFF records no shape for one of them, or when the shapes do not together cover exactly the input_size bytes the collective read. Example: ``[6 512]``.
+   * - ``output_shape``
+     - string
+     - 
+     - No
+     - Shape of output_variable, found the same way as input_shape. Absent when the NEFF records no shape for one of them, or when the shapes do not together cover exactly the output_size bytes the collective wrote. Example: ``[6 512]``.
 
 .. _profile-schema-ccstream:
 
@@ -793,10 +836,10 @@ Host CPU utilization time-series metrics. Each row represents a CPU utilization 
      - Yes
      - Identifier for the instance on which this CPU utilization was measured. Example: ``i-0b1ea78ca2865fd32``.
    * - ``ultraserver_id``
-     - integer (int64)
+     - string
      - 
      - No
-     - Unique UltraServer ID if this measurement was captured on an UltraServer instance.
+     - Unique UltraServer ID if this measurement was captured on an UltraServer instance. A uint64 written as a decimal string, because ids of 2^63 or more do not fit in an int64. Example: ``18446744073709551615``.
    * - ``ultraserver_instance_index``
      - integer (int64)
      - 
@@ -998,6 +1041,21 @@ A DMA packet represents a NeuronCore DMA transfer or a host-device DMA transfer,
      - 
      - No
      - Set when this DMA packet is part of a compiler spill or reload, to 'save' (State Buffer -> HBM temp) or 'reload' (HBM temp -> State Buffer). Inherited from the packet's DMA, derived from source and dest. Allowed values: ``save``, ``reload``.
+   * - ``contribution_type``
+     - string (:ref:`ContributionType <profile-schema-contributiontype>`)
+     - 
+     - No
+     - What this packet's HBM bytes count toward. It is 'spill' when spill_type is set, and another type than 'model' only when all the HBM bytes of the packet's NEFF DMA block or DGE instruction are of that type, because a packet is matched to its block, not to one of the block's descriptors. Null on host-device DMA packets. Summing packets by contribution_type can differ from the matching Summary fields, because a packet is labeled by its whole block or DGE instruction, and DGE packets in a profile captured without DGE notifications have no memory types. Allowed values: ``model``, ``spill``, ``remote_temp_buffer``, ``repeated_load``, ``instruction_fetch``, ``collectives_dma``.
+   * - ``source_memory_type``
+     - string (:ref:`DmaMemoryType <profile-schema-dmamemorytype>`)
+     - 
+     - No
+     - The memory this packet reads, taken from the first descriptor of its NEFF DMA block or from its DGE instruction; HBM for instruction fetch, and for a collective packet the State Buffer when its collective's trigger names a State Buffer input, else HBM. Null when the packet could not be matched to its instruction, for example a DGE packet in a profile captured without DGE notifications, and on 4-byte semaphore writes. Allowed values: ``hbm``, ``sbuf``, ``host``.
+   * - ``dest_memory_type``
+     - string (:ref:`DmaMemoryType <profile-schema-dmamemorytype>`)
+     - 
+     - No
+     - The memory this packet writes, taken from the first descriptor of its NEFF DMA block or from its DGE instruction; for a collective packet the State Buffer when its collective's trigger names a State Buffer output, else HBM. Null when the packet could not be matched to its instruction, for example a DGE packet in a profile captured without DGE notifications, and on 4-byte semaphore writes. Allowed values: ``hbm``, ``sbuf``, ``host``.
    * - ``queue_name``
      - string
      - 
@@ -1018,11 +1076,11 @@ A DMA packet represents a NeuronCore DMA transfer or a host-device DMA transfer,
      - 
      - No
      - Hardware-assigned sequence number of this packet within its DMA queue, taken from the DMA engine's start notification. Present only when the hardware reports one.
-   * - ``seq_id``
-     - integer (int64)
+   * - ``sequencer``
+     - string
      - 
      - No
-     - Identifier of the sequencer that issued this DMA, taken from the DMA engine's start notification. Present only when the hardware reports one.
+     - Timeline track of the engine whose sequencer issued this DMA, taken from the DMA engine's start notification, or UNKNOWN_SEQUENCER_<id> when no track shows the reported sequencer id. Present only when the notification reports a sequencer id. Example: ``GpSimd``.
 
 .. _profile-schema-dmapacketaggregated:
 
@@ -1110,6 +1168,11 @@ Each row in this table represents an aggregation of a set DMA packets which toge
      - bytes
      - Yes
      - Size in bytes of data transferred during this operation.
+   * - ``dma_descriptor_fetch_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Bytes the DMA engines read from HBM to fetch this NEFF DMA block's descriptors for this run: 16 bytes per descriptor the NTFF counts for the block. It is an estimate from those counts, as the trace has no packets for descriptor reads. Null on DGE transfers and when the NTFF has no count for the block.
    * - ``throughput``
      - number (float)
      - bytes_per_second
@@ -1230,6 +1293,16 @@ Each row in this table represents an aggregation of a set DMA packets which toge
      - 
      - No
      - End timestamp of the instruction that triggered this DMA. This DMA had a dependency on that instruction.
+   * - ``engine_count``
+     - integer (int32)
+     - 
+     - No
+     - Number of DMA engines that carried a packet of this transfer. Each engine increments the transfer's semaphore once when its share completes.
+   * - ``first_engine_end_ts``
+     - integer (int64)
+     - nanoseconds
+     - No
+     - Timestamp when the first of this transfer's DMA engines finished its last packet.
 
 .. _profile-schema-dmaqueuesinfo:
 
@@ -1449,7 +1522,7 @@ Information about hardware generated error events such as Out Of Bounds (OOB) or
      - string
      - 
      - Yes
-     - Short description of the error condition. Example: ``["EMBD OOB", "PDMAC OOB", "DMA2D OOB", "DMAI OOB", "Debug", "Tensor Completion"]``.
+     - Short description of the error condition. Example: ``["EMBD OOB", "PDMAC OOB", "DMA2D OOB", "DMAI OOB", "Debug", "Tensor Completion", "Debug Tensor Read", "DMA2D Transpose OOB", "DMAI Transpose OOB"]``.
    * - ``error_type_id``
      - integer (int32)
      - 
@@ -1527,6 +1600,16 @@ Per-execution information for profiles with one or more executions. Each row cor
      - 
      - No
      - Number of rows written to the profile database for this execution.
+   * - ``caller_names``
+     - array of string
+     - 
+     - No
+     - Names of the host events enclosing the framework call that launched this execution, outermost first, such as PyTorch module calls and user annotations from the framework trace. Null when the profile has no framework trace, no enclosing events were found, or the execution could not be matched to its launch. Example: ``["nn.Module: Model_0", "nn.Module: Block_2"]``.
+   * - ``caller_ids``
+     - array of string
+     - 
+     - No
+     - Framework trace event ids of the entries in caller_names, in the same order. Executions launched from the same call of an enclosing event share its id. Example: ``["4611686018427388914", "4611686018429783043"]``.
 
 .. _profile-schema-flow:
 
@@ -1568,7 +1651,7 @@ Storing dependency information for rows in different or same table (such as betw
      - string (:ref:`DependencyType <profile-schema-dependencytype>`)
      - 
      - No
-     - Kind of dependency edge from the input row to the output row. Absent when the kind is unknown. Allowed values: ``ORDERED``, ``ANTI_DEPENDENCE``, ``OUTPUT_DEPENDENCE``, ``FLOW_DEPENDENCE``, ``trigger``, ``completion``, ``DGE_TRIGGER``, ``SAME_PSUM_BANK``, ``INVALID``.
+     - Kind of dependency edge from the input row to the output row. Absent when the kind is unknown. Allowed values: ``ORDERED``, ``ANTI_DEPENDENCE``, ``OUTPUT_DEPENDENCE``, ``FLOW_DEPENDENCE``, ``trigger``, ``completion``, ``DGE_TRIGGER``, ``SAME_PSUM_BANK``, ``SBUF_READ_PORT_CONTENTION``, ``SBUF_WRITE_PORT_CONTENTION``, ``SEMAPHORE_SIGNAL``, ``SEMAPHORE_WAIT``, ``INVALID``.
    * - ``gap_time``
      - integer (int64)
      - nanoseconds
@@ -1595,17 +1678,7 @@ Framework level instruction information. Instruction in this table has same form
      - integer (int64)
      - 
      - Yes
-     - Unique identifier for corresponding assembly level instruction.
-   * - ``raw_bir_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for backend-level instruction.
-   * - ``raw_penguin_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for tensorizer-level instruction.
+     - Smallest Instruction.id among the instructions grouped into this row.
    * - ``raw_hlo_id``
      - integer (int64)
      - 
@@ -1641,16 +1714,6 @@ Framework level instruction information. Instruction in this table has same form
      - 
      - No
      - A list of timestamp intervals after merging all corresponding instruction timestamps from the lower hierarchy level. Each interval is represented as [start, end]. Example: ``[[1, 10], [20, 50]]``.
-   * - ``element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[1024, 2048, 512]``.
-   * - ``transpose_element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of transpose elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[256, 512, 128]``.
    * - ``hbm_transfer_size_per_interval``
      - array of integer (int64)
      - bytes
@@ -1763,16 +1826,6 @@ Framework hierarchy node information for displaying hierarchical structure of fr
      - 
      - Yes
      - A list of timestamp intervals after merging all corresponding instruction timestamps from the lower hierarchy level. Each interval is represented as [start, end] Example: ``[[1000, 2000], [3000, 4000]]``.
-   * - ``element_count_per_interval``
-     - string
-     - 
-     - No
-     - Comma separated list where each item corresponds to the total number of elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[1024, 2048, 512]``.
-   * - ``transpose_element_count_per_interval``
-     - string
-     - 
-     - No
-     - Comma separated list where each item corresponds to the total number of transpose elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[256, 512, 128]``.
    * - ``hbm_transfer_size_per_interval``
      - string
      - bytes
@@ -1780,29 +1833,29 @@ Framework hierarchy node information for displaying hierarchical structure of fr
      - Comma separated list where each item corresponds to the total number of HBM bytes transferred by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[16384, 32768, 8192]``.
    * - ``hfu``
      - number (float)
-     - fraction (0-1)
+     - fraction
      - No
-     - Hardware FLOPs Utilization (HFU) percentage calculated once for a single operator, as (total element counts including transposes / (TENSOR_NUM_ROWS \* TENSOR_NUM_COLS \* total duration in cycles)). Range: 0 to 1.
+     - Hardware FLOPs Utilization (HFU) calculated once for a single operator, as adjusted FLOPs including transposes / (tensor_engine_max_ops_per_sec \* num_physical_cores \* (end_ts - start_ts)). Adjusted FLOPs are BF16-equivalent, as in the Summary's adjusted_hardware_flops, and the denominator is the operator's full time envelope rather than the Tensor Engine's active time. Computed the same way as the Summary's hfu_estimated_percent. Like hfu_estimated_percent, it can exceed 1.0.
    * - ``mfu``
      - number (float)
      - fraction (0-1)
      - No
-     - Model FLOPs Utilization (MFU) percentage calculated once for a single operator, as (total element counts excluding transposes / (TENSOR_NUM_ROWS \* TENSOR_NUM_COLS \* total duration in cycles)). Range: 0 to 1.
+     - Model FLOPs Utilization (MFU) calculated once for a single operator, as adjusted FLOPs excluding transposes / (tensor_engine_max_ops_per_sec \* num_physical_cores \* (end_ts - start_ts)). Adjusted FLOPs are BF16-equivalent, as in the Summary's adjusted_hardware_flops minus adjusted_transpose_flops, and the denominator is the operator's full time envelope rather than the Tensor Engine's active time. Computed the same way as the Summary's mfu_inst_estimated_percent. Range: 0 to 1.
    * - ``hfu_per_interval``
      - string
      - 
      - No
-     - Comma separated array of per-interval Hardware FLOPs Utilization (HFU) percentages corresponding to the time intervals in time_intervals field. Example: ``[23.5, 45.2, 67.8]``.
+     - Comma separated array of per-interval Hardware FLOPs Utilization (HFU) values corresponding to the time intervals in time_intervals field, each computed like hfu over its interval's duration. Like hfu, a value can exceed 1.0. Example: ``[23.5, 45.2, 67.8]``.
    * - ``mfu_per_interval``
      - string
      - 
      - No
-     - Comma separated array of per-interval Model FLOPs Utilization (MFU) percentages corresponding to the time intervals in time_intervals field. Example: ``[20.1, 42.3, 65.4]``.
+     - Comma separated array of per-interval Model FLOPs Utilization (MFU) values corresponding to the time intervals in time_intervals field, each computed like mfu over its interval's duration. Example: ``[20.1, 42.3, 65.4]``.
    * - ``mbu_per_interval``
      - string
      - 
      - No
-     - Comma separated array of per-interval Memory Bandwidth Utilization (MBU) percentages corresponding to the time intervals in time_intervals field. Example: ``[15.2, 30.4, 45.6]``.
+     - Comma separated array of per-interval Model Bandwidth Utilization (MBU) values corresponding to the time intervals in time_intervals field, each the interval's HBM bytes less compiler spill traffic (spill saves and reloads), clamped at 0, over its interval's duration, as a share of hbm_ddr_bandwidth (Architecture table). It leaves out spill traffic only, unlike the Summary's hbm_mbu_estimated_percent. hbm_transfer_size_per_interval holds the interval's HBM bytes with spill traffic included. Example: ``[15.2, 30.4, 45.6]``.
    * - ``hbm_read_bytes``
      - integer (int64)
      - bytes
@@ -2075,17 +2128,7 @@ HLO level instruction information for displaying hierarchy graph. Parent level i
      - integer (int64)
      - 
      - Yes
-     - Unique identifier for corresponding assembly level instruction.
-   * - ``raw_bir_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for backend-level instruction.
-   * - ``raw_penguin_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for tensorizer-level instruction.
+     - Smallest Instruction.id among the instructions grouped into this row.
    * - ``raw_hlo_id``
      - integer (int64)
      - 
@@ -2121,16 +2164,6 @@ HLO level instruction information for displaying hierarchy graph. Parent level i
      - 
      - Yes
      - A list of timestamp intervals after merging all corresponding instruction timestamps from the lower hierarchy level. Each interval is represented as [start, end]. Example: ``[[1, 10], [20, 50]]``.
-   * - ``element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[1024, 2048, 512]``.
-   * - ``transpose_element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of transpose elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[256, 512, 128]``.
    * - ``hbm_transfer_size_per_interval``
      - array of integer (int64)
      - bytes
@@ -2231,10 +2264,10 @@ Host memory utilization time-series metrics. Each row represents a memory usage 
      - Yes
      - Identifier for the instance on which this memory utilization was measured. Example: ``i-0b1ea78ca2865fd32``.
    * - ``ultraserver_id``
-     - integer (int64)
+     - string
      - 
      - No
-     - Unique UltraServer ID if this measurement was captured on an UltraServer instance.
+     - Unique UltraServer ID if this measurement was captured on an UltraServer instance. A uint64 written as a decimal string, because ids of 2^63 or more do not fit in an int64. Example: ``18446744073709551615``.
    * - ``ultraserver_instance_index``
      - integer (int64)
      - 
@@ -2297,6 +2330,16 @@ Instructions executed on NeuronCore compute engines.
      - 
      - No
      - Logical partition used by timeline quantization. Instructions with different values are sampled independently within the same track, physical NeuronCore, and time bucket. Synthetic DGE phase spans use 1 so they do not compete with normal instructions; null is treated as 0. This field does not control UI row placement.
+   * - ``dge_event_type``
+     - string (:ref:`DgeEventType <profile-schema-dgeeventtype>`)
+     - 
+     - No
+     - The DGE notification this row represents. Null for ordinary instruction rows. Allowed values: ``DgeCmdSent``. Example: ``DgeCmdSent``.
+   * - ``dge_id``
+     - integer (int64)
+     - 
+     - No
+     - Command ID from the DGE notification, present when the issuing sequencer enables command IDs (dge_uid_enable). Null otherwise and for ordinary instruction rows.
    * - ``pcore_idx``
      - integer (int64)
      - 
@@ -2316,7 +2359,7 @@ Instructions executed on NeuronCore compute engines.
      - string
      - 
      - Yes
-     - Input operands for the instruction. Example: ``src0=bfloat16@0x2003000[1,1,1][1024,1,1] dst=bfloat16@0x3ef20[1,1,1][1024,1,1]``.
+     - Input operands for the instruction. For a DMA side whose access pattern comes from a DGE shape register, the register's shape is added at the end, steps then element counts, for example "src_shape=[4096,0,0,0][128,4,1,1]", or "dst_shape=unresolved" when it is not known. Example: ``src0=bfloat16@0x2003000[1,1,1][1024,1,1] dst=bfloat16@0x3ef20[1,1,1][1024,1,1]``.
    * - ``symbolic_operands``
      - string
      - 
@@ -2352,36 +2395,11 @@ Instructions executed on NeuronCore compute engines.
      - 
      - No
      - Slot of this compact control sub-instruction within the instruction at "compiler_pc". A compact control instruction packs several small control sub-instructions into one instruction word, and each sub-instruction executes as its own instruction with its own timing. Null for an instruction that is not a compact control sub-instruction. Example: ``12``.
-   * - ``penguin_id``
-     - string
-     - 
-     - No
-     - Tensorizer-level compiler ID containing both raw ID and context information. Example: ``sg0000:83``.
-   * - ``raw_penguin_id``
-     - integer (int64)
-     - 
-     - No
-     - Raw internal tensorizer-level compiler identifier.
-   * - ``bir_id``
-     - string
-     - 
-     - No
-     - Backend-level instruction identifier. Example: ``sg0000:218805``.
-   * - ``raw_bir_id``
-     - integer (int64)
-     - 
-     - No
-     - Unprocessed backend-level instruction ID containing both raw ID and context information. This is a 64-bit integer stored as a string. Bits 63:48 encode the subgraph ID. Bits 47:32 encode the function ID. Bits 31:0 encode the instruction ID within the function.
-   * - ``bir_instruction_name``
-     - string
-     - 
-     - No
-     - Name of the backend-level instruction, taken from the compiler debug info. Example: ``I-83-1_sg0001``.
    * - ``kernel_instruction_name``
      - string
      - 
      - No
-     - Unique kernel instruction identifier formatted as ``bir_instruction_name:parent_tensorizer_id``, where parent_tensorizer_id is the parent tensorizer-level instruction ID for this instruction. Corresponds to the ``kernel_instruction_name`` field in the KernelInstructions table. Example: ``inst.42:67``.
+     - Unique kernel instruction identifier formatted as ``<instruction name>:<parent tensorizer-level instruction ID>``. Corresponds to the ``kernel_instruction_name`` field in the KernelInstructions table. Example: ``inst.42:67``.
    * - ``nki_call_site_id``
      - integer (int64)
      - 
@@ -2437,11 +2455,6 @@ Instructions executed on NeuronCore compute engines.
      - 
      - No
      - Neuron Kernel Interface (NKI) source code location that generated this instruction. This is a list of strings because an instruction can map back to multiple source locations due to compiler optimizations such as operator fusion. Example: ``file.py:42``.
-   * - ``bir_debug_info_source_location``
-     - string
-     - 
-     - No
-     - Source code location recorded in compiler debug info. This field can reference various source file types including NKI files, non-NKI Python files, and C++ files. Example: ``file.py:42``.
    * - ``dma_trigger_start_ts``
      - integer (int64)
      - 
@@ -2457,6 +2470,11 @@ Instructions executed on NeuronCore compute engines.
      - nanoseconds
      - No
      - The amount of time delay between the end timestamp of the trigger compute engine instruction to the start timestamp of the DMA that was triggered.
+   * - ``dma_block_desc``
+     - string
+     - 
+     - No
+     - The compiler's description of the DMA block that this instruction triggered, as a JSON object copied from the NEFF. It lists the block's queue, semaphore, and descriptors, including each descriptor's source and destination tensors, data types, offsets, sizes, steps, and transpose settings. Null for instructions that do not trigger a DMA block. Example: ``{"#comment":"I-3_inst__I-2011-0-block-1","desc":[{"from":"convert.84","from_dtype":"float32","to":"SB","to_dtype":"float32","transpose_op":"WZXY"}],"id":371,"queue":"qSPSpillReload0","semaphore":93}``.
    * - ``instruction_chain``
      - string
      - 
@@ -2466,22 +2484,22 @@ Instructions executed on NeuronCore compute engines.
      - integer (int64)
      - 
      - No
-     - Number of bytes read from HBM by this instruction.
+     - Number of bytes read from HBM by this instruction. Null for a DMA side whose DGE shape register is unresolved (see "operands").
    * - ``hbm_write_bytes``
      - integer (int64)
      - 
      - No
-     - Number of bytes written to HBM by this instruction.
+     - Number of bytes written to HBM by this instruction. Null for a DMA side whose DGE shape register is unresolved (see "operands").
    * - ``sbuf_read_bytes``
      - integer (int64)
      - 
      - No
-     - Number of bytes read from SBUF by this instruction.
+     - Number of bytes read from SBUF by this instruction. Null for a DMA side whose DGE shape register is unresolved (see "operands").
    * - ``sbuf_write_bytes``
      - integer (int64)
      - 
      - No
-     - Number of bytes written to SBUF by this instruction.
+     - Number of bytes written to SBUF by this instruction. Null for a DMA side whose DGE shape register is unresolved (see "operands").
    * - ``spill_save_bytes``
      - integer (int64)
      - 
@@ -2577,16 +2595,31 @@ Instructions executed on NeuronCore compute engines.
      - 
      - No
      - Performance mode for this instruction. Possible values are "2x" (double throughput), "4x" (quad throughput), or null (base mode / not applicable). Only applies to Vector and Scalar Engine instructions. Allowed values: ``2x``, ``4x``.
+   * - ``sbuf_shared_read_port_used``
+     - boolean
+     - 
+     - No
+     - Whether the instruction is inferred to use the SBUF read port that the Vector and GpSimd engines share, from its decoded operands. False for a Vector or GpSimd instruction that does not read SBUF, and null for an instruction of another engine that does not. Null for every instruction on architectures the contention analysis does not cover. This is inferred demand, not an observed hardware grant. Example: ``true``.
+   * - ``sbuf_shared_write_port_used``
+     - boolean
+     - 
+     - No
+     - Whether the instruction is inferred to use the SBUF write port that the Vector and GpSimd engines share, from its decoded destination. False for a Vector or GpSimd instruction that does not write SBUF, and null for an instruction of another engine that does not. Null for every instruction on architectures the contention analysis does not cover. This is inferred demand, not an observed hardware grant. Example: ``true``.
+   * - ``sbuf_read_port_contended``
+     - boolean
+     - 
+     - No
+     - True when a Vector instruction inferred to use the shared SBUF read port overlaps a GpSimd SBUF read on the same graph and NeuronCore; set on both instructions. False on other Vector and GpSimd instructions, and null on instructions of other engines and on architectures the contention analysis does not cover. Each overlapping pair is also a SBUF_READ_PORT_CONTENTION Flow row. This describes trace-observed overlap and inferred port demand, not hardware arbitration. Example: ``true``.
+   * - ``sbuf_write_port_contended``
+     - boolean
+     - 
+     - No
+     - True when a Vector instruction inferred to use the shared SBUF write port overlaps a GpSimd SBUF write on the same graph and NeuronCore; set on both instructions. False on other Vector and GpSimd instructions, and null on instructions of other engines and on architectures the contention analysis does not cover. Each overlapping pair is also a SBUF_WRITE_PORT_CONTENTION Flow row. This describes trace-observed overlap and inferred port demand, not hardware arbitration. Example: ``true``.
    * - ``tensor_instruction_type``
      - string
      - 
      - No
      - Instruction type name from the debug info. Example: ``["REGULAR", "TRANSPOSE"]``.
-   * - ``tensor_elements``
-     - integer (int64)
-     - 
-     - No
-     - Do not use this field, it will eventually be deprecated as it can be misleading depending on data type and architecture, instead use raw_flops and adjusted_flops. Number of data elements processed by this instruction. Can be used to get total size of a MATMUL operation. For example a MATMUL with vector sizes 128 \* 128 has 16384 elements.
    * - ``raw_flops``
      - integer (int64)
      - 
@@ -2597,11 +2630,6 @@ Instructions executed on NeuronCore compute engines.
      - 
      - No
      - BF16-equivalent FLOPs for this instruction. Scales FLOPs to the BF16 throughput equivalent so the result can be used with BF16 peak throughput as the denominator for PE utilization calculations. BF16, FP16, and TF32 use a 1.0x multiplier. FP32 uses 4.0x. On Trn2/Trn3, FP8@FP8 and UINT8@UINT8 matmuls use 0.5x; FP8 or UINT8 mixed with a higher-precision operand uses 1.0x (executes at BF16 throughput). FP8 uses 1.0x on Trn1/Inf2. MXFP8 and MXFP4 use 0.25x on Trn3.
-   * - ``tensor_elements_transpose``
-     - integer (int64)
-     - 
-     - No
-     - Number of data elements processed by this instruction, only set when tensor_instruction_type is TRANSPOSE. 0 for non-transpose instructions.
    * - ``flops_transpose``
      - integer (int64)
      - 
@@ -2611,17 +2639,22 @@ Instructions executed on NeuronCore compute engines.
      - integer (int64)
      - 
      - No
-     - BF16-equivalent transpose FLOPs for this instruction, only set when tensor_instruction_type is TRANSPOSE and 0 otherwise. Uses the same scaling multipliers as adjusted_flops.
+     - BF16-equivalent transpose FLOPs for this instruction, only set when tensor_instruction_type is TRANSPOSE and null otherwise. Uses the same scaling multipliers as adjusted_flops.
    * - ``partition_dimension``
      - integer (int64)
      - 
      - No
-     - Partition-axis extent of this instruction's tensor access, decoded from the instruction's ISA representation. For MATMUL/LDWEIGHTS this is the number of active PE rows; for channel-oriented ops (activation, tensor-tensor, pooling) it is the number of active channels. Null for instructions whose partition dimension is not applicable or cannot be decoded.
+     - Partition-axis extent of this instruction's tensor access, decoded from the instruction's ISA representation. For the PE-array matmuls and loads this is the number of active PE rows; for channel-oriented ops (activation, tensor-tensor, pooling) it is the number of active channels. Null for instructions whose partition dimension is not applicable or cannot be decoded.
    * - ``free_dimension``
      - integer (int64)
      - 
      - No
-     - Free-axis extent of this instruction's tensor access, decoded from the instruction's ISA representation. For MATMUL/LDWEIGHTS this is the free-axis extent of the source memory pattern (the moving matrix for MATMUL, the stationary weights for LDWEIGHTS), i.e. the product of its non-partition axis extents; for other ops it is the product of the destination's non-partition (free) axis extents. Null for instructions whose free dimension is not applicable or cannot be decoded.
+     - Free-axis extent of this instruction's tensor access, decoded from the instruction's ISA representation. For the PE-array matmuls and loads this is the free-axis extent of the source memory pattern (the moving matrix for a matmul, the weights or tags for a load), i.e. the product of its non-partition axis extents; for other ops it is the product of the destination's non-partition (free) axis extents. Null for instructions whose free dimension is not applicable or cannot be decoded.
+   * - ``active_cols``
+     - integer (int64)
+     - 
+     - No
+     - Number of active PE array columns of a PE-array matmul or load, decoded from its ISA representation: the loaded weights' free extent and, for a matmul, the partitions of its PSUM destination. partition_dimension is the active PE rows. Null for other instructions.
    * - ``src1_dtype``
      - string (:ref:`DataType <profile-schema-datatype>`)
      - 
@@ -2637,18 +2670,153 @@ Instructions executed on NeuronCore compute engines.
      - 
      - No
      - Data type of this instruction's output operand, decoded from the instruction's ISA representation. Unset for instructions whose output data type is not applicable or cannot be decoded. Allowed values: ``fp64``, ``fp32``, ``fp32r``, ``tf32``, ``fp16``, ``bf16``, ``fp8e3``, ``fp8e4``, ``fp8e5``, ``mxfp8``, ``mxfp4``, ``int8``, ``int16``, ``int32``, ``int64``, ``uint8``, ``uint16``, ``uint32``, ``uint64``, ``unknown``. Example: ``fp32``.
+   * - ``vector_engine_actual_elements``
+     - integer (int64)
+     - 
+     - No
+     - Number of output elements this Vector Engine instruction wrote: dst_partition_count times the product of dst_num_elem. Only populated for Vector Engine instructions whose output operand can be decoded; null otherwise.
+   * - ``src1_address``
+     - integer (int64)
+     - 
+     - No
+     - Start byte address of this instruction's first input operand, decoded from its ISA representation. As in src1_dtype; null for MATMUL, whose first input is the stationary operand an earlier LDWEIGHTS loaded. For an indirect operand, the address of its index table. Null when the address comes from a register at run time. Example: ``49152``.
+   * - ``src1_address_mode``
+     - string (:ref:`OperandAddressMode <profile-schema-operandaddressmode>`)
+     - 
+     - No
+     - How the first input operand's address and access pattern are encoded in the instruction. Allowed values: ``immediate``, ``shape_from_register``, ``address_from_register``, ``address_and_shape_from_registers``, ``indirect``, ``indirect_from_register``, ``unknown``. Example: ``immediate``.
+   * - ``src1_memory``
+     - string (:ref:`OperandMemory <profile-schema-operandmemory>`)
+     - 
+     - No
+     - On-chip buffer the first input operand's start address falls in. Null for an address outside SBUF and PSUM, and for an indirect or register-sourced address. Allowed values: ``sbuf``, ``psum``. Example: ``sbuf``.
+   * - ``src1_partition_start``
+     - integer (int32)
+     - 
+     - No
+     - First partition the first input operand covers; it covers partition_dimension partitions from there. Set when src1_memory is set. Example: ``0``.
+   * - ``src1_psum_bank``
+     - integer (int32)
+     - 
+     - No
+     - PSUM bank of the first input operand's start address. Set when src1_memory is psum, unless the address is past the last bank of its partition.
+   * - ``src1_step_elem``
+     - array of integer (int64)
+     - 
+     - No
+     - The first input operand's access pattern: the step, in elements, of each dimension, innermost first (the operand string's first bracket). Empty for an indirect operand. Example: ``[1, 0, 0]``.
+   * - ``src1_num_elem``
+     - array of integer (int64)
+     - 
+     - No
+     - The first input operand's element count in each dimension, innermost first (the operand string's second bracket). With src1_step_elem it gives the elements the operand accesses in each partition. For an indirect operand, the one count of elements it gathers or scatters (the operand string's @[n]). Example: ``[512, 1, 1]``.
+   * - ``src1_shape_register``
+     - integer (int32)
+     - 
+     - No
+     - Shape register the first input operand's access pattern comes from at run time, in which case src1_step_elem and src1_num_elem do not describe the executed pattern. Null otherwise.
+   * - ``src2_address``
+     - integer (int64)
+     - 
+     - No
+     - Start byte address of this instruction's second input operand, decoded from its ISA representation. As in src2_dtype; for MATMUL, the moving operand. For an indirect operand, the address of its index table. Null when the address comes from a register at run time. Example: ``49360``.
+   * - ``src2_address_mode``
+     - string (:ref:`OperandAddressMode <profile-schema-operandaddressmode>`)
+     - 
+     - No
+     - How the second input operand's address and access pattern are encoded in the instruction. Allowed values: ``immediate``, ``shape_from_register``, ``address_from_register``, ``address_and_shape_from_registers``, ``indirect``, ``indirect_from_register``, ``unknown``. Example: ``immediate``.
+   * - ``src2_memory``
+     - string (:ref:`OperandMemory <profile-schema-operandmemory>`)
+     - 
+     - No
+     - On-chip buffer the second input operand's start address falls in. Null for an address outside SBUF and PSUM, and for an indirect or register-sourced address. Allowed values: ``sbuf``, ``psum``. Example: ``sbuf``.
+   * - ``src2_partition_start``
+     - integer (int32)
+     - 
+     - No
+     - First partition the second input operand covers; it covers partition_dimension partitions from there. Set when src2_memory is set. Example: ``0``.
+   * - ``src2_psum_bank``
+     - integer (int32)
+     - 
+     - No
+     - PSUM bank of the second input operand's start address. Set when src2_memory is psum, unless the address is past the last bank of its partition.
+   * - ``src2_step_elem``
+     - array of integer (int64)
+     - 
+     - No
+     - The second input operand's access pattern: the step, in elements, of each dimension, innermost first (the operand string's first bracket). Empty for an indirect operand. Example: ``[1, 0, 0]``.
+   * - ``src2_num_elem``
+     - array of integer (int64)
+     - 
+     - No
+     - The second input operand's element count in each dimension, innermost first (the operand string's second bracket). With src2_step_elem it gives the elements the operand accesses in each partition. For an indirect operand, the one count of elements it gathers or scatters (the operand string's @[n]). Example: ``[8, 1, 1]``.
+   * - ``src2_shape_register``
+     - integer (int32)
+     - 
+     - No
+     - Shape register the second input operand's access pattern comes from at run time, in which case src2_step_elem and src2_num_elem do not describe the executed pattern. Null otherwise.
+   * - ``dst_address``
+     - integer (int64)
+     - 
+     - No
+     - Start byte address of this instruction's output operand, decoded from its ISA representation. As in dst_dtype. For an indirect operand, the address of its index table. Null when the address comes from a register at run time. Example: ``33564736``.
+   * - ``dst_address_mode``
+     - string (:ref:`OperandAddressMode <profile-schema-operandaddressmode>`)
+     - 
+     - No
+     - How the output operand's address and access pattern are encoded in the instruction. Allowed values: ``immediate``, ``shape_from_register``, ``address_from_register``, ``address_and_shape_from_registers``, ``indirect``, ``indirect_from_register``, ``unknown``. Example: ``immediate``.
+   * - ``dst_memory``
+     - string (:ref:`OperandMemory <profile-schema-operandmemory>`)
+     - 
+     - No
+     - On-chip buffer the output operand's start address falls in. Null for an address outside SBUF and PSUM, and for an indirect or register-sourced address. Allowed values: ``sbuf``, ``psum``. Example: ``psum``.
+   * - ``dst_partition_start``
+     - integer (int32)
+     - 
+     - No
+     - First partition the output operand covers. Set when dst_memory is set. Example: ``0``.
+   * - ``dst_partition_count``
+     - integer (int32)
+     - 
+     - No
+     - Number of partitions the output operand covers: partition_dimension, except the active PE columns (active_cols) for a matmul and 1 for CROSS_LANE_REDUCE. Set when dst_memory is set. Minimum: 1. Example: ``128``.
+   * - ``dst_psum_bank``
+     - integer (int32)
+     - 
+     - No
+     - PSUM bank of the output operand's start address. Set when dst_memory is psum, unless the address is past the last bank of its partition. Example: ``5``.
+   * - ``dst_step_elem``
+     - array of integer (int64)
+     - 
+     - No
+     - The output operand's access pattern: the step, in elements, of each dimension, innermost first (the operand string's first bracket). Empty for an indirect operand. Example: ``[1, 0, 0]``.
+   * - ``dst_num_elem``
+     - array of integer (int64)
+     - 
+     - No
+     - The output operand's element count in each dimension, innermost first (the operand string's second bracket). With dst_step_elem it gives the elements the operand accesses in each partition. For an indirect operand, the one count of elements it gathers or scatters (the operand string's @[n]). Example: ``[8, 1, 1]``.
+   * - ``dst_shape_register``
+     - integer (int32)
+     - 
+     - No
+     - Shape register the output operand's access pattern comes from at run time, in which case dst_step_elem and dst_num_elem do not describe the executed pattern. Null otherwise.
    * - ``scalar_activation_fn``
      - string
      - 
      - No
      - Type of activation function used. Example: ``COPY``.
+   * - ``activation_table``
+     - string
+     - 
+     - No
+     - Name of the activation table (activation function set) in use, as listed in the NEFF. For ACT_TABLE_LOAD (also named ACTIVATION_TABLE_LOAD) this is the table being loaded. For ACTIVATE and ACTIVATE_QUANTIZE it is the table loaded by the closest ACT_TABLE_LOAD before it in compiler program order on the same engine instance, so a table reload under runtime control flow can be attributed to the wrong table. Unset for other instructions or when the NEFF does not list the engine's activation function sets. Example: ``exp_and_others``.
 
 .. _profile-schema-kernelinstructions:
 
 KernelInstructions
 ~~~~~~~~~~~~~~~~~~
 
-Kernel instructions with references to their call stack and iteration context. Each row represents one instruction that references stack frames and iteration variables defining its execution context. Example: Instruction "inst.72:0" located at line 76 of mlp_with_mm_kernel.py, with stack_frame_id=42 (linking to KernelStackFrames table), iteration_variables_id=156 (linking to KernelIterationVariables table), stack_frame_depth=1 (single function in call stack), iteration_variable_depth=2 (inside two nested loops).
+Kernel instructions with references to their call stack. Each row represents one instruction that references the stack frames defining its execution context. Example: Instruction "inst.72:0" located at line 76 of mlp_with_mm_kernel.py, with stack_frame_id=42 (linking to KernelStackFrames table) and stack_frame_depth=1 (single function in call stack).
 
 .. list-table::
    :header-rows: 1
@@ -2663,7 +2831,7 @@ Kernel instructions with references to their call stack and iteration context. E
      - string
      - 
      - Yes
-     - Unique kernel instruction identifier formatted as ``instruction_name:parent_tensorizer_id``, where parent_tensorizer_id is the parent tensorizer-level instruction ID for this instruction. parent_tensorizer_id refers to the parent. Example: ``inst.72:0``.
+     - Unique kernel instruction identifier formatted as ``<instruction name>:<parent tensorizer-level instruction ID>``. Example: ``inst.72:0``.
    * - ``stack_frame_id``
      - integer (int64)
      - 
@@ -2674,16 +2842,6 @@ Kernel instructions with references to their call stack and iteration context. E
      - 
      - No
      - Total depth of the call stack (number of frames in the stack). Example: ``1``.
-   * - ``iteration_variables_id``
-     - integer (int64)
-     - 
-     - No
-     - Reference to the innermost iteration variable in the nested loop structure for this instruction. Links to the KernelIterationVariables table. Null if no iteration variable information is available. Example: ``156``.
-   * - ``iteration_variable_depth``
-     - integer (int64)
-     - 
-     - No
-     - Total depth of iteration variable nesting (number of nested loops). Example: ``2``.
    * - ``pcore_idx``
      - integer (int64)
      - 
@@ -2714,58 +2872,6 @@ Kernel instructions with references to their call stack and iteration context. E
      - 
      - No
      - Region labels on this instruction that are unbalanced, meaning a ``profiler_region_open`` without a matching ``profiler_region_close``. A subset of the ``annotation_labels`` base names. Empty or absent when all regions are balanced. Example: ``["unbalanced_bad"]``.
-
-.. _profile-schema-kerneliterationvariables:
-
-KernelIterationVariables
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-Loop iteration variables for kernel instructions forming a loop nest. Each row represents one loop variable's value at a specific iteration. When loops are nested, parent_iteration_variable_id links to the outer loop variable. Example: Loop variable "k" defined at line 72 of mlp_with_mm_kernel.py has value 3, with iteration_variable_id=102 and parent_iteration_variable_id=101 (entry of the outer loop variable).
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 16 10 8 44
-
-   * - Field
-     - Type
-     - Unit
-     - Required
-     - Description
-   * - ``iteration_variable_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for this iteration variable entry. Example: ``102``.
-   * - ``variable_name``
-     - string
-     - 
-     - No
-     - Name of the iteration variable. Example: ``k``.
-   * - ``variable_value``
-     - integer (int64)
-     - 
-     - No
-     - Value of the iteration variable for this specific iteration. Example: ``3``.
-   * - ``parent_iteration_variable_id``
-     - integer (int64)
-     - 
-     - No
-     - Reference to the outer loop's iteration variable. Null for the outermost loop. Example: ``101``.
-   * - ``pcore_idx``
-     - integer (int64)
-     - 
-     - No
-     - Index of the physical NeuronCore within a Logical NeuronCore (LNC). A Logical NeuronCore is a group of physical NeuronCores. For LNC2 this field can have a value of either 0 or 1.
-   * - ``file_path``
-     - string
-     - 
-     - No
-     - Source file path where this iteration variable is defined. Example: ``/home/ubuntu/mlp_with_mm_kernel.py``.
-   * - ``line_number``
-     - integer (int64)
-     - 
-     - No
-     - Line number in the source file where this iteration variable is defined. Example: ``72``.
 
 .. _profile-schema-kernelstackframes:
 
@@ -2915,7 +3021,7 @@ A time-ordered sequence of bandwidth samples for a single grouping of system pro
 Metadata
 ~~~~~~~~
 
-Metadata associated with this profile, including details about the system configuration. Also see the NeffHeader table for metadata included in the NEFF header.
+Metadata associated with this profile, including details about the system configuration. See the Architecture table for the hardware architecture constants, and the NeffHeader table for metadata included in the NEFF header.
 
 .. list-table::
    :header-rows: 1
@@ -2930,7 +3036,7 @@ Metadata associated with this profile, including details about the system config
      - string
      - 
      - Yes
-     - The version of the data schema, which is the layout of the data contained within this profile. See the table "SchemaFields.parquet" for a full listing of what data tables and fields exist in this schema version. Different values may have a different schema. Versioning scheme: MAJOR.MINOR.PATCH MAJOR: incompatible change - table removal or rename, - field removal or rename, - field type change, - field becomes optional. MINOR: compatible addition - new table, - new field, - field becomes required. PATCH: compatible change - any field metadata change (description, example, minimum, unit, etc.), - parquet compression, encoding, etc. (doesn't change data values, just how data is stored), - spacing, formatting, or ordering change to schema definition yaml schema files. Also note, things that this schema version does not track, but is tracked by the "profiler_version" field: - the actual data values that are produced, - the implementation that produced the data, - the performance of producing the data. Example: ``1.0.0``.
+     - The version of the data schema, which is the layout of the data contained within this profile. See the table "SchemaFields.parquet" for a full listing of what data tables and fields exist in this schema version. Different values may have a different schema. Versioning scheme: MAJOR.MINOR.PATCH. Only MAJOR changes, and only for a change that can break a reader of an older profile: - table removal or rename, - field removal or rename, - field type change, - field becomes optional, - enum value removal, - field keeps its name and type but holds a different quantity. Adding a table, field, or enum value, making a field required, and editing a description do not change the version. To find the exact differences between two schema versions, diff the output of ``neuron-explorer view --show-profile-schema`` from each version, or compare the contents of the SchemaFields.parquet table of a profile from each version. Versions up to 12.5.0 also bumped MINOR for additions and PATCH for metadata changes. Also note, things that this schema version does not track, but is tracked by the "profiler_version" field: - the actual data values that are produced, - the implementation that produced the data, - the performance of producing the data. Example: ``1.0.0``.
    * - ``ntff_version``
      - integer (int32)
      - 
@@ -2940,7 +3046,7 @@ Metadata associated with this profile, including details about the system config
      - integer (int32)
      - 
      - Yes
-     - The number of physical NeuronCores in the Logical NeuronCore.
+     - The number of physical NeuronCores in the Logical NeuronCore. Per-physical-core peaks such as the Architecture table's dma_ddr_bandwidth are multiplied by it to give the logical NeuronCore's peak.
    * - ``vnc_enabled``
      - boolean
      - 
@@ -2970,77 +3076,77 @@ Metadata associated with this profile, including details about the system config
      - number (float)
      - bytes_per_second
      - Yes
-     - Maximum DMA DDR bandwidth available to a single physical NeuronCore on the system on which the profile was captured.
+     - Maximum DMA DDR bandwidth available to a single physical NeuronCore on the system on which the profile was captured. Moved to the Architecture table. Read it from there.
    * - ``num_dma_engines_per_neuroncore``
      - integer (int32)
      - 
      - Yes
-     - Number of DMA engines per physical NeuronCore.
+     - Number of DMA engines per physical NeuronCore. Moved to the Architecture table. Read it from there.
    * - ``num_engine_instances``
      - integer (int32)
      - 
      - No
-     - Largest number of instances of a single compute engine type within a physical NeuronCore, as declared by the compiler for the NEFFs in this profile. Minimum: 1. Example: ``4``.
+     - Largest number of instances of any single engine type within a physical NeuronCore. Minimum: 1. Example: ``1``.
    * - ``hbm_ddr_bandwidth``
      - number (float)
      - bytes_per_second
      - Yes
-     - Maximum HBM bandwidth on the system on which the profile was captured. This is for a single HBM stack.
+     - Maximum HBM bandwidth on the system on which the profile was captured. This is for a single HBM stack. Moved to the Architecture table. Read it from there.
    * - ``tensor_engine_num_rows``
      - integer (int64)
      - 
      - Yes
-     - The number of rows in the systolic array of the Tensor Engine.
+     - The number of rows in the systolic array of the Tensor Engine. Moved to the Architecture table. Read it from there.
    * - ``tensor_engine_num_cols``
      - integer (int64)
      - 
      - Yes
-     - The number of columns in the systolic array of the Tensor Engine.
+     - The number of columns in the systolic array of the Tensor Engine. Moved to the Architecture table. Read it from there.
    * - ``tensor_engine_clock_freq``
      - number (float)
      - gigahertz
      - Yes
-     - The clock frequency of the Tensor Engine.
+     - The clock frequency of the Tensor Engine. Moved to the Architecture table. Read it from there.
    * - ``vector_engine_clock_freq``
      - number (float)
      - gigahertz
      - Yes
-     - The clock frequency of the Vector Engine.
+     - The clock frequency of the Vector Engine. Moved to the Architecture table. Read it from there.
    * - ``vector_engine_num_channels``
      - integer (int64)
      - 
      - Yes
-     - The number of channels in the Vector Engine.
+     - The number of channels in the Vector Engine. Moved to the Architecture table. Read it from there.
    * - ``scalar_engine_clock_freq``
      - number (float)
      - gigahertz
      - Yes
-     - The clock frequency of the Scalar Engine.
+     - The clock frequency of the Scalar Engine. Moved to the Architecture table. Read it from there.
    * - ``scalar_engine_num_channels``
      - integer (int64)
      - 
      - Yes
-     - The number of channels in the Scalar Engine.
+     - The number of channels in the Scalar Engine. Moved to the Architecture table. Read it from there.
    * - ``gpsimd_engine_clock_freq``
      - number (float)
      - gigahertz
      - Yes
-     - The clock frequency of the GpSimd Engine.
+     - The clock frequency of the GpSimd Engine. Moved to the Architecture table. Read it from there.
    * - ``gpsimd_engine_num_channels``
      - integer (int64)
      - 
      - Yes
-     - The number of channels in the GpSimd Engine.
+     - The number of channels in the GpSimd Engine. Moved to the Architecture table. Read it from there.
    * - ``neuroncore_clock_freq``
      - number (float)
      - gigahertz
      - Yes
-     - The clock frequency of the NeuronCore.
+     - The clock frequency of the NeuronCore. Moved to the Architecture table. Read it from there.
    * - ``ticks_per_nanosec``
      - integer (int64)
      - 
      - Yes
-     - The number of ticks per nanosecond that the profile captures. Used to convert internal profile timestamps to nanoseconds.
+     - The number of ticks per nanosecond that the profile captures. Used to convert internal profile timestamps to nanoseconds. Moved to the Architecture table. Read it from there.
    * - ``instance_type``
      - string
      - 
@@ -3050,7 +3156,7 @@ Metadata associated with this profile, including details about the system config
      - string
      - 
      - No
-     - The NeuronCore architecture version of the hardware on which this profile was captured, for example v2 for trn1 and inf2, or v3 for trn2. Independent of the Logical NeuronCore configuration. Prefer this over instance_type when keying behavior on the architecture. Example: ``v3``.
+     - The NeuronCore architecture version of the hardware on which this profile was captured, for example v2 for trn1 and inf2, or v3 for trn2. Independent of the Logical NeuronCore configuration. Prefer this over instance_type when keying behavior on the architecture. Moved to the Architecture table. Read it from there. Example: ``v3``.
    * - ``runtime_version``
      - string
      - 
@@ -3092,10 +3198,10 @@ Metadata associated with this profile, including details about the system config
      - No
      - The index of this NeuronDevice.
    * - ``ultraserver_id``
-     - integer (int64)
+     - string
      - 
      - No
-     - Unique UltraServer ID if this profile was captured on an UltraServer instance.
+     - Unique UltraServer ID if this profile was captured on an UltraServer instance. A uint64 written as a decimal string, because ids of 2^63 or more do not fit in an int64. Example: ``18446744073709551615``.
    * - ``ultraserver_type``
      - string
      - 
@@ -3224,7 +3330,7 @@ Information contained in the NEFF header.
 NkiKernelCallSites
 ~~~~~~~~~~~~~~~~~~
 
-One row per NKI kernel call site per NEFF execution. Each row represents one place in the compiled graph where an NKI kernel was called. Two calls to the same kernel function within an execution produce two rows with different nki_call_site_id values. Use execution_index to scope rows to a specific NEFF execution within the profile.
+One row per NKI kernel call site invocation per NEFF execution. A call site is one place in the compiled graph where an NKI kernel was called. Two calls to the same kernel function within an execution produce rows with different nki_call_site_id values. A call site inside a modular-flow subgraph runs once per invocation of that subgraph (for example once per layer), and each invocation has its own row, distinguished by modular_flow_invocation_idx. Use execution_index to scope rows to a specific NEFF execution within the profile.
 
 .. list-table::
    :header-rows: 1
@@ -3250,6 +3356,11 @@ One row per NKI kernel call site per NEFF execution. Each row represents one pla
      - 
      - Yes
      - ID of the NKI kernel call site this instruction belongs to. Unique within a single NEFF execution; use with execution_index to scope across executions.
+   * - ``modular_flow_invocation_idx``
+     - integer (int64)
+     - 
+     - No
+     - Which invocation of the call site this row covers. 0 is the first invocation; a call site inside a modular-flow subgraph has one row per invocation of that subgraph. Use with execution_index and nki_call_site_id to identify a row. Example: ``1``.
    * - ``kernel_name``
      - string
      - 
@@ -3259,17 +3370,17 @@ One row per NKI kernel call site per NEFF execution. Each row represents one pla
      - array of string
      - 
      - No
-     - Raw framework IDs of the parent framework-level nodes whose instructions this kernel ran within. Each ID corresponds to a raw_framework_id in the FrameworkNode table. Empty when the profile has no framework-level debug info. Example: ``["42", "57"]``.
+     - Raw framework IDs of the parent framework-level nodes whose instructions this invocation of the kernel ran within. Each ID corresponds to a raw_framework_id in the FrameworkNode table. Empty when the profile has no framework-level debug info. Example: ``["42", "57"]``.
    * - ``start_ts``
      - integer (int64)
      - nanoseconds
      - No
-     - Earliest start time among all instructions belonging to this call site. Unit is nanoseconds. Null when the call site has no timed instructions.
+     - Earliest start time among the instructions of this call site invocation. Unit is nanoseconds. Null when the call site has no timed instructions.
    * - ``end_ts``
      - integer (int64)
      - nanoseconds
      - No
-     - Latest end time among all instructions belonging to this call site. Unit is nanoseconds. Null when the call site has no timed instructions.
+     - Latest end time among the instructions of this call site invocation. Unit is nanoseconds. Null when the call site has no timed instructions.
 
 .. _profile-schema-opcodesummary:
 
@@ -3349,113 +3460,6 @@ Outstanding DMA operations that are queued.
      - 
      - No
      - Index of the physical NeuronCore within a Logical NeuronCore (LNC). A Logical NeuronCore is a group of physical NeuronCores. For LNC2 this field can have a value of either 0 or 1.
-
-.. _profile-schema-penguininstruction:
-
-PenguinInstruction
-~~~~~~~~~~~~~~~~~~
-
-Tensorizer-level instruction information for displaying hierarchy graph. Parent level is hlo level, child level is backend level.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 16 10 8 44
-
-   * - Field
-     - Type
-     - Unit
-     - Required
-     - Description
-   * - ``id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for corresponding assembly level instruction.
-   * - ``raw_bir_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for backend-level instruction.
-   * - ``raw_penguin_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for tensorizer-level instruction.
-   * - ``raw_hlo_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for hlo level instruction.
-   * - ``raw_framework_id``
-     - integer (int64)
-     - 
-     - Yes
-     - Unique identifier for framework level instruction.
-   * - ``penguin_name``
-     - string
-     - 
-     - Yes
-     - Tensorizer-level operation name. Example: ``float32<1 x 2048> $1345[i1_94_0, i1_94_1_0_0_0, i1_94_1_0_0_1]``.
-   * - ``modular_flow_invocation_idx``
-     - integer (int64)
-     - 
-     - No
-     - Integer for identifying which call is the current instruction. 0 represent first time calling the function, 1 represent second time calling the function. Example: ``1``.
-   * - ``start_ts``
-     - integer (int64)
-     - nanoseconds
-     - Yes
-     - Minimum start time among all of the corresponding instruction timestamps. Unit is nanoseconds.
-   * - ``end_ts``
-     - integer (int64)
-     - nanoseconds
-     - Yes
-     - Maximum end time among all of the corresponding instruction timestamps. Unit is nanoseconds.
-   * - ``time_intervals``
-     - string
-     - 
-     - Yes
-     - A list of timestamp intervals after merging all corresponding instruction timestamps from the lower hierarchy level. Each interval is represented as [start, end]. Example: ``[[1, 10], [20, 50]]``.
-   * - ``element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[1024, 2048, 512]``.
-   * - ``transpose_element_count_per_interval``
-     - array of integer (int64)
-     - 
-     - Yes
-     - Array where each item corresponds to the total number of transpose elements processed by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[256, 512, 128]``.
-   * - ``hbm_transfer_size_per_interval``
-     - array of integer (int64)
-     - bytes
-     - Yes
-     - Array where each item corresponds to the total number of HBM bytes transferred by a group of instructions from the lower hierarchy level. Each corresponds to the time interval in the same position in the time_intervals field. Example: ``[16384, 32768, 8192]``.
-   * - ``hbm_read_bytes``
-     - integer (int64)
-     - bytes
-     - Yes
-     - Total number of bytes read from HBM by all grouped instructions in this tensorizer-level instruction.
-   * - ``hbm_write_bytes``
-     - integer (int64)
-     - bytes
-     - Yes
-     - Total number of bytes written to HBM by all grouped instructions in this tensorizer-level instruction.
-   * - ``sbuf_read_bytes``
-     - integer (int64)
-     - bytes
-     - No
-     - Total number of bytes read from SBUF by all grouped instructions in this tensorizer-level instruction.
-   * - ``sbuf_write_bytes``
-     - integer (int64)
-     - bytes
-     - No
-     - Total number of bytes written to SBUF by all grouped instructions in this tensorizer-level instruction.
-   * - ``load_weight_bytes``
-     - integer (int64)
-     - bytes
-     - No
-     - Total number of bytes loaded by LDWEIGHTS instructions in this tensorizer-level instruction.
 
 .. _profile-schema-psumusage:
 
@@ -3739,6 +3743,21 @@ The schema describes the data contained within the profile. Every field of every
      - 
      - No
      - Comma-separated list of allowed enum values for this field, if the field is an enum type. Example: ``instruction,input,output,data,software_dynamic,hardware_dynamic,unknown``.
+   * - ``table_display_description``
+     - string
+     - 
+     - No
+     - Short one-line description of the table this field belongs to, for display in the user interface. Example: ``Host CPU utilization over time, for one CPU core or averaged across all cores of an instance.``.
+   * - ``field_display_description``
+     - string
+     - 
+     - No
+     - Short one-line description of this field, for display in the user interface. Example: ``Host thread that recorded the event.``.
+   * - ``field_value_descriptions``
+     - string
+     - 
+     - No
+     - JSON object mapping values of this field to a short one-line description of each, for display in the user interface. Example: ``{"device_to_host": "Tensor copies from device memory to host memory.", "host_to_device": "Tensor copies from host memory to device memory."}``.
 
 .. _profile-schema-semaphoreupdate:
 
@@ -3762,10 +3781,15 @@ Semaphore state changes used for synchronization between operations.
      - Yes
      - Timestamp when the semaphore update occurred.
    * - ``id``
+     - integer (int64)
+     - 
+     - Yes
+     - Identifier of this update row. A Flow row names the update by this id.
+   * - ``semaphore``
      - string
      - 
      - Yes
-     - Unique identifier of the semaphore being updated.
+     - The semaphore being updated. A DMA queue or engine semaphore carries its logical name, for example 'S[5] (Tensor)'; a collectives core's semaphore carries 'CC-core<core>-<index>'; any other semaphore carries its decimal index. Example: ``S[5] (Tensor)``.
    * - ``value``
      - integer (int32)
      - 
@@ -3996,7 +4020,7 @@ Individual stack frames representing the call stack hierarchy for debugging and 
      - string
      - 
      - Yes
-     - Unique identifier for this stack frame (one-based index converted to string).
+     - Unique identifier for this stack frame (one-based index converted to string). Example: ``5``.
    * - ``file_location_id``
      - integer (int32)
      - 
@@ -4006,7 +4030,7 @@ Individual stack frames representing the call stack hierarchy for debugging and 
      - string
      - 
      - Yes
-     - Reference to the parent stack frame ID, or 0 if this is the root frame.
+     - Reference to the parent stack frame ID, or 0 if this is the root frame. Example: ``4``.
 
 .. _profile-schema-stackframefilelocation:
 
@@ -4028,7 +4052,7 @@ File location information combining file names, function names, and line numbers
      - string
      - 
      - Yes
-     - Unique identifier for this file location (one-based index converted to string).
+     - Unique identifier for this file location (one-based index converted to string). Example: ``5``.
    * - ``file_name_id``
      - integer (int32)
      - 
@@ -4065,12 +4089,12 @@ Source code file names referenced in the stack frames for debugging and tracing 
      - string
      - 
      - Yes
-     - Unique identifier for this file name (one-based index converted to string).
+     - Unique identifier for this file name (one-based index converted to string). Example: ``1``.
    * - ``name``
      - string
      - 
      - Yes
-     - Source code file name or path. Example: ``model.py``.
+     - Source code file name or path. Example: ``/home/foo/model/mlp.py``.
 
 .. _profile-schema-stackframefunctionname:
 
@@ -4092,12 +4116,12 @@ Function names referenced in the stack frames for debugging and tracing executio
      - string
      - 
      - Yes
-     - Unique identifier for this function name (one-based index converted to string).
+     - Unique identifier for this function name (one-based index converted to string). Example: ``5``.
    * - ``name``
      - string
      - 
      - Yes
-     - Function or method name.
+     - Function or method name. Example: ``forward``.
 
 .. _profile-schema-summary:
 
@@ -4119,12 +4143,12 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - seconds
      - No
-     - Total duration of on device execution time for the run, as reported by the runtime from explicit TPB start/stop notifications stored in the NTFF. This is the hardware-measured wall-clock time from execution start to execution end, including any idle gaps between instructions. It does not include host-side overhead such as host<->device data movement or host runtime/framework overhead. When explicit notifications are unavailable, falls back to the span of all parsed trace notifications. Units are in seconds.
+     - Time from the first execution's start to the last execution's end in the NTFF's execution timeline, or to the last parsed trace notification if that is later. With several executions it includes the gaps between them, when the device waits for the host. Units are in seconds.
    * - ``neuroncore_cycle_count``
      - integer (int64)
      - cycles
      - No
-     - Number of NeuronCore cycles over the duration of the profile i.e. the duration in seconds multiplied by the NeuronCore base clock rate The NeuronCore base clock rate for Inferentia1 is 1.0 GHz, Trainium1 is 1.4 GHz, and Trainium2 is 1.2 GHz.
+     - Number of NeuronCore cycles over total_time i.e. total_time in seconds multiplied by the NeuronCore base clock rate. The NeuronCore base clock rate for Inferentia1 is 1.0 GHz, Trainium1 is 1.4 GHz, and Trainium2 is 1.2 GHz.
    * - ``model_flops``
      - integer (int64)
      - flops
@@ -4190,6 +4214,26 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - fraction (0-1)
      - No
      - Percentage of time when at least one DMA packet is transfering. Range: 0 to 1.
+   * - ``hbm_hbu_estimated_percent``
+     - number (float)
+     - fraction (0-1)
+     - No
+     - HBU (Hardware Bandwidth Utilization) against one HBM stack. Fraction of the stack's bandwidth used over total_time by every byte the DMA engines read from or wrote to HBM, including all the traffic hbm_mbu_estimated_percent leaves out. Calculated as (packet_hbm_write_bytes + packet_hbm_read_bytes) / total_time / hbm_ddr_bandwidth (Architecture table). Capped at 1.0: a collective packet records its transfer size, not which memory it read or wrote, so collectives_dma_bytes counts both ends of each collective transfer, and the total can exceed what one HBM stack moves in total_time. hbm_ddr_bandwidth is the bandwidth of one HBM stack, the same for LNC1 and LNC2. A read and a write each count, so a transfer from HBM to HBM counts twice. Compare it with dma_hbu_estimated_percent, the same traffic against the DMA engines; whichever is closer to 1.0 is the resource limiting data movement. With LNC1, one physical NeuronCore's DMA engines can move less than an HBM stack serves, so this value stays well below 1.0 even when they are saturated. Range: 0 to 1.
+   * - ``hbm_mbu_estimated_percent``
+     - number (float)
+     - fraction (0-1)
+     - No
+     - MBU (Model Bandwidth Utilization) against one HBM stack. Like hbm_hbu_estimated_percent, but counting only HBM traffic that is critical to model execution. It leaves out the compiler's spill save and reload traffic (spill_save_bytes and spill_reload_bytes), which the compiler inserts when intermediate tensors do not fit in the State Buffer, the traffic of the other physical NeuronCore's HBM temp buffers (remote_temp_buffer_bytes), reads of input and weight bytes the same function call already loaded (repeated_load_bytes), instruction fetch (instruction_fetch_bytes), this NeuronCore's collective transfers (collectives_dma_bytes), and DMA descriptor reads (dma_descriptor_fetch_bytes). Calculated as model_hbm_bytes / total_time / hbm_ddr_bandwidth (Architecture table). A dynamic DMA that moved fewer bytes than its instruction describes, for example one that skipped indices, counts only the bytes its DMA packets reported. Compare it with dma_mbu_estimated_percent, the same traffic against the DMA engines. Range: 0 to 1.
+   * - ``dma_hbu_estimated_percent``
+     - number (float)
+     - fraction (0-1)
+     - No
+     - HBU (Hardware Bandwidth Utilization) against the logical NeuronCore's DMA engines. Fraction of their bandwidth used over total_time, counting every byte they moved. Calculated as (static_dma_size + software_dynamic_dma_size + hardware_dynamic_dma_size) / (dma_ddr_bandwidth \* num_physical_cores \* total_time), using dma_ddr_bandwidth from the Architecture table and num_physical_cores from the Metadata table. Each byte a DMA engine moves counts once, whatever its source and destination, so a transfer from HBM to HBM counts once here but twice in hbm_hbu_estimated_percent. It includes collective and State Buffer to State Buffer transfers, which hbm_hbu_estimated_percent does not count, and excludes host-device DMAs. With LNC1, one physical NeuronCore's DMA engines can move less than an HBM stack serves, so this value, not hbm_hbu_estimated_percent, shows how close the core is to its data-movement limit. In practice it stays somewhat below 1.0. Absent when the profile has no DMA packets. Range: 0 to 1.
+   * - ``dma_mbu_estimated_percent``
+     - number (float)
+     - fraction (0-1)
+     - No
+     - MBU (Model Bandwidth Utilization) against the logical NeuronCore's DMA engines. Like dma_hbu_estimated_percent, but leaving out the compiler's spill save and reload traffic, as hbm_mbu_estimated_percent does. Calculated as (static_dma_size + software_dynamic_dma_size + hardware_dynamic_dma_size - spill_save_bytes - spill_reload_bytes) / (dma_ddr_bandwidth \* num_physical_cores \* total_time), clamped at 0. Absent when the profile has no DMA packets. Range: 0 to 1.
    * - ``host_device_dma_packet_count``
      - integer (int64)
      - 
@@ -4209,7 +4253,7 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - bytes_per_second
      - No
-     - Host-device DMA transfer bytes divided by the duration of the profiled execution window.
+     - Host-device DMA transfer bytes divided by total_time.
    * - ``static_dma_active_time``
      - number (float)
      - seconds
@@ -4229,7 +4273,7 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - bytes
      - No
-     - Total transfer size of all DMA packets divided by the total number of DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors, while DMA packets are standard DMA terminology and are the smallest unit of DMA data movement displayed in the Neuron Explorer timeline. A single DMA transfer is fulfilled by multiple DMA packets. The Neuron Explorer timeline displays DMA Packets when "Show expanded DMA" is ON, otherwise it aggregates them into DMA transfers.
+     - Do not use this field; it will be removed. It counts only DMAs the profiler attributes to a compiler DMA transfer, so it misses dynamic DMAs captured without descriptor generation engine (DGE) notifications. For the size of the DMA packets, use the DmaPacket table. Total transfer size of all DMA packets divided by the total number of DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors, while DMA packets are standard DMA terminology and are the smallest unit of DMA data movement displayed in the Neuron Explorer timeline. A single DMA transfer is fulfilled by multiple DMA packets. The Neuron Explorer timeline displays DMA Packets when "Show expanded DMA" is ON, otherwise it aggregates them into DMA transfers.
    * - ``dma_packet_time``
      - number (float)
      - seconds
@@ -4239,17 +4283,17 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - seconds
      - No
-     - Total duration of all DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors, while DMA packets are standard DMA terminology and are the smallest unit of DMA data movement displayed in the Neuron Explorer timeline. A single DMA transfer is fulfilled by multiple DMA packets. The Neuron Explorer timeline displays DMA Packets when "Show expanded DMA" is ON, otherwise it aggregates them into DMA transfers.
+     - Do not use this field; it will be removed. It counts only DMAs the profiler attributes to a compiler DMA transfer, so it misses dynamic DMAs captured without descriptor generation engine (DGE) notifications. For the time the DMA engines were busy, use dma_active_time. Total duration of all DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors, while DMA packets are standard DMA terminology and are the smallest unit of DMA data movement displayed in the Neuron Explorer timeline. A single DMA transfer is fulfilled by multiple DMA packets. The Neuron Explorer timeline displays DMA Packets when "Show expanded DMA" is ON, otherwise it aggregates them into DMA transfers.
    * - ``dma_transfer_count``
      - integer (int64)
      - 
      - No
-     - Number of DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors, while DMA packets are standard DMA terminology and are the smallest unit of DMA data movement displayed in the Neuron Explorer timeline. A single DMA transfer is fulfilled by multiple DMA packets. The Neuron Explorer timeline displays DMA Packets when "Show expanded DMA" is ON, otherwise it aggregates them into DMA transfers.
+     - Do not use this field; it will be removed. It counts only DMAs the profiler attributes to a compiler DMA transfer, so it misses dynamic DMAs captured without descriptor generation engine (DGE) notifications. Number of DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors, while DMA packets are standard DMA terminology and are the smallest unit of DMA data movement displayed in the Neuron Explorer timeline. A single DMA transfer is fulfilled by multiple DMA packets. The Neuron Explorer timeline displays DMA Packets when "Show expanded DMA" is ON, otherwise it aggregates them into DMA transfers.
    * - ``dma_transfer_total_bytes``
      - integer (int64)
      - bytes
      - No
-     - Total transfer size of all DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors.
+     - Do not use this field; it will be removed. It counts only DMAs the profiler attributes to a compiler DMA transfer, so it misses dynamic DMAs captured without descriptor generation engine (DGE) notifications. For the bytes the DMA engines moved, use static_dma_size + software_dynamic_dma_size + hardware_dynamic_dma_size. Total transfer size of all DMA transfers. A DMA transfer is a high level compiler construct representing the movement of one or more tensors.
    * - ``dma_queue_count``
      - integer (int64)
      - 
@@ -4304,22 +4348,47 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - fraction (0-1)
      - No
-     - Memory Bandwidth Utilization (MBU) is the achieved HBM bandwidth utilization. It is estimated as a ratio of achieved_hbm_bandwidth over hbm_max_bandwidth, where achieved_hbm_bandwidth is total bytes read/written from/to HBM divided by total_time and hbm_max_bandwidth. Calculated as (hbm_write_bytes + hbm_read_bytes) / total_time / hbm_max_bandwidth. The hbm_max_bandwidth is the maximum HBM bandwidth of a HBM stack. For LNC1 and LNC2, the hbm_max_bandwidth is the same. Range: 0 to 1.
+     - Do not use this field; it will be removed. Use hbm_mbu_estimated_percent, which holds the same value, or dma_mbu_estimated_percent for the DMA engines. MBU is Model Bandwidth Utilization against one HBM stack. Range: 0 to 1.
+   * - ``hbu_estimated_percent``
+     - number (float)
+     - fraction (0-1)
+     - No
+     - Do not use this field; it will be removed. Use hbm_hbu_estimated_percent, which holds the same value, or dma_hbu_estimated_percent for the DMA engines. HBU is Hardware Bandwidth Utilization against one HBM stack. Range: 0 to 1.
    * - ``mbu_min_read_util_percent``
      - number (float)
      - fraction
      - No
-     - Estimated minimum possible Memory Bandwidth Utilization (MBU) utilization assuming inputs and weights are read from HBM a single time (no repeat loads). Calculated as inputs_and_weights_size_bytes / total_time / hbm_max_bandwidth. This value can exceed 1.0, because inputs_and_weights_size_bytes is the declared size of the NEFF's inputs and weights, which can be more data than could possibly be read in the elapsed time of the profile. Use mbu_estimated_percent for utilization based only on bytes observed on the HBM bus. mbu_min_read_util_percent may not be valid if not all inputs and weights in the NEFF are loaded, so the value can be misleading below 1.0 as well.
+     - Estimated minimum possible Model Bandwidth Utilization (MBU) assuming inputs and weights are read from HBM a single time (no repeat loads). Calculated as inputs_and_weights_size_bytes / total_time / hbm_ddr_bandwidth (Architecture table). This value can exceed 1.0, because inputs_and_weights_size_bytes is the declared size of the NEFF's inputs and weights, which can be more data than could possibly be read in the elapsed time of the profile. Use hbm_hbu_estimated_percent for utilization based only on bytes observed on the HBM bus. mbu_min_read_util_percent may not be valid if not all inputs and weights in the NEFF are loaded, so the value can be misleading below 1.0 as well.
    * - ``hbm_write_bytes``
      - integer (int64)
      - bytes
      - No
-     - Total bytes of data written to HBM using the DMA engines. This does not include data movement from host DRAM to HBM because this happens before the execution profiling session begins.
+     - Use instruction_hbm_write_bytes for the same value, or packet_hbm_write_bytes, which is more accurate. Total bytes of data written to HBM using the DMA engines, counting each DMA at the size its compiler descriptors or instruction describe. This does not include data movement from host DRAM to HBM because this happens before the execution profiling session begins.
    * - ``hbm_read_bytes``
      - integer (int64)
      - bytes
      - No
-     - Total bytes of data read from HBM using the DMA engines. This does not include data movement from HBM to host DRAM because this happens after the execution profiling session.
+     - Use instruction_hbm_read_bytes for the same value, or packet_hbm_read_bytes, which is more accurate. Total bytes of data read from HBM using the DMA engines, counting each DMA at the size its compiler descriptors or instruction describe. This does not include data movement from HBM to host DRAM because this happens after the execution profiling session.
+   * - ``instruction_hbm_write_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total bytes of data written to HBM using the DMA engines, counting each DMA at the size its compiler descriptors or instruction describe. Equal to hbm_write_bytes.
+   * - ``instruction_hbm_read_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total bytes of data read from HBM using the DMA engines, counting each DMA at the size its compiler descriptors or instruction describe. Equal to hbm_read_bytes.
+   * - ``packet_hbm_write_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total bytes of data written to HBM by this NeuronCore's DMA engines. Each DMA counts at its described size, as in instruction_hbm_write_bytes, except a dynamic DMA whose packets were all matched to it, which counts at the bytes its packets reported. Packet sizes are recorded only in a profile captured with DGE notifications enabled (--enable-dge-notifs or NEURON_RT_ENABLE_DGE_NOTIFICATIONS=1). Unlike instruction_hbm_write_bytes, it also counts the write_bytes of collective transfers (collectives_dma_bytes).
+   * - ``packet_hbm_read_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total bytes of data read from HBM, counting all HBM reads by this NeuronCore's DMA engines. Each DMA counts at its described size, as in instruction_hbm_read_bytes, except a dynamic DMA whose packets were all matched to it, which counts at the bytes its packets reported. Packet sizes are recorded only in a profile captured with DGE notifications enabled (--enable-dge-notifs or NEURON_RT_ENABLE_DGE_NOTIFICATIONS=1). Unlike instruction_hbm_read_bytes, it also counts instruction fetch (instruction_fetch_bytes), DMA descriptor reads (dma_descriptor_fetch_bytes) and the read_bytes of collective transfers (collectives_dma_bytes).
    * - ``sbuf_write_bytes``
      - integer (int64)
      - bytes
@@ -4340,6 +4409,36 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - bytes
      - No
      - Total bytes of spilled data that was reloaded back to SBUF. Spilled data is the intermediate tensors computed by the engines that cannot fit in the SBUF during execution and must be spilled into HBM. If a spilled tensor is reloaded multiple times into SBUF, this metric will include the spilled tensor size multiplied by the reload count.
+   * - ``remote_temp_buffer_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - The bytes of packet_hbm_read_bytes and packet_hbm_write_bytes that DMAs moved to or from the HBM temp buffers (TMPBUF and VIRTUAL) of the other physical NeuronCore of the logical NeuronCore (LNC=2), the DMAs of the DmaPacket rows whose contribution_type is remote_temp_buffer. It counts each DMA at its described size, so it can differ from the sum of those DmaPacket rows' bytes.
+   * - ``repeated_load_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - The bytes of packet_hbm_read_bytes that DMAs read again from inputs and weights into the State Buffer, after an earlier DMA of the same kind, a NEFF DMA block or a DGE copy, loaded them in the same function call on the same physical NeuronCore. These are the DMAs of the DmaPacket rows whose contribution_type is repeated_load, and a DMA that also loads new bytes is not one of them. It counts each DMA at its described size, so it can differ from the sum of those DmaPacket rows' bytes.
+   * - ``instruction_fetch_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total bytes the DMA engines read from HBM to fill the NeuronCore engines' instruction buffers: the read_bytes of the DmaPacket rows whose contribution_type is instruction_fetch. Instruction fetch done by the host-device DMA engine is not counted.
+   * - ``collectives_dma_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total HBM bytes of the DmaPacket rows whose contribution_type is collectives_dma, this NeuronCore's DMA packets for collective operations: read_bytes when source_memory_type is hbm plus write_bytes when dest_memory_type is hbm. A packet records its transfer size, not which memory it read or wrote, so an end is HBM unless the collective's trigger names a State Buffer variable on that side, and each transfer counts once for its source and once for its destination, including a write into another rank's HBM. 4-byte semaphore and event writes are not counted. Bytes that other ranks or a network adapter move to or from this rank's HBM are not in the profile.
+   * - ``dma_descriptor_fetch_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - Total bytes the DMA engines read from HBM to fetch the descriptors of the NEFF DMA blocks they ran, at 16 bytes per descriptor: the sum of DmaPacketAggregated.dma_descriptor_fetch_bytes. It is estimated from the NTFF's descriptor counts, as the trace has no packets for descriptor reads. Each run of a block reads the descriptors the NTFF counts for it on each DMA queue. DGE and collective transfers add nothing: DGE descriptors are not read from HBM, and the NTFF has no descriptor counts for collectives.
+   * - ``model_hbm_bytes``
+     - integer (int64)
+     - bytes
+     - No
+     - The HBM bytes the model itself needs, which hbm_mbu_estimated_percent counts: packet_hbm_read_bytes + packet_hbm_write_bytes - spill_save_bytes - spill_reload_bytes - remote_temp_buffer_bytes - repeated_load_bytes - instruction_fetch_bytes - collectives_dma_bytes - dma_descriptor_fetch_bytes, clamped at 0.
    * - ``psum_write_bytes``
      - integer (int64)
      - bytes
@@ -4464,7 +4563,7 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - fraction (0-1)
      - No
-     - MFU is Model FLOPs Utilization. This reflects the Tensor Engine utilization for useful compute i.e. the matrix multiplications from the HLO model definition, and excludes other instructions for data movement (i.e. transposes and partition broadcasts) inserted by the compiler to resolve memory layout conflicts. Note, each floating point multiply-add is counted as two FLOPs. Calculated as 2 \* MAC_count / (tensor_engine_max_ops_per_sec \* total_time) where tensor_engine_max_ops_per_sec is 2 times the number of Tensor Engine elements times the clock speed. Range: 0 to 1.
+     - MFU is Model FLOPs Utilization. This reflects the Tensor Engine utilization for useful compute i.e. the matrix multiplications from the HLO model definition, and excludes other instructions for data movement (i.e. transposes and partition broadcasts) inserted by the compiler to resolve memory layout conflicts. Note, each floating point multiply-add is counted as two FLOPs. Calculated as 2 \* MAC_count / (tensor_engine_max_ops_per_sec \* num_physical_cores \* total_time) where tensor_engine_max_ops_per_sec is the peak FLOPs per second of one physical core's Tensor Engine. Range: 0 to 1.
    * - ``mfu_max_achievable_estimated_percent``
      - number (float)
      - fraction (0-1)
@@ -4474,7 +4573,7 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - fraction (0-1)
      - No
-     - MFU (HLO) is Model FLOPs Utilization based on HLO stats. This reflects the Tensor Engine utilization for useful compute i.e. the matrix multiplications from the HLO model definition, and excludes other instructions for data movement (i.e. transposes and partition broadcasts) inserted by the compiler to resolve memory layout conflicts. Note, each floating point multiply-add is counted as two FLOPs. Calculated as model_flops / (tensor_engine_max_ops_per_sec \* total_time) where model_flops is 2 \* MAC_count from HLO stats and tensor_engine_max_ops_per_sec is 2 times the number of Tensor Engine elements times the clock speed. Note this will be 0 if HLO stats are missing, which is the case for NKI kernels. Range: 0 to 1.
+     - MFU (HLO) is Model FLOPs Utilization based on HLO stats. This reflects the Tensor Engine utilization for useful compute i.e. the matrix multiplications from the HLO model definition, and excludes other instructions for data movement (i.e. transposes and partition broadcasts) inserted by the compiler to resolve memory layout conflicts. Note, each floating point multiply-add is counted as two FLOPs. Calculated as model_flops / (tensor_engine_max_ops_per_sec \* num_physical_cores \* total_time) where model_flops is 2 \* MAC_count from HLO stats and tensor_engine_max_ops_per_sec is the peak FLOPs per second of one physical core's Tensor Engine. Note this will be 0 if HLO stats are missing, which is the case for NKI kernels. Range: 0 to 1.
    * - ``mfu_hlo_max_achievable_estimated_percent``
      - number (float)
      - fraction (0-1)
@@ -4484,7 +4583,7 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - number (float)
      - fraction (0-1)
      - No
-     - MFU (Instruction) is Model FLOPs Utilization based on instruction trace. This reflects the Tensor Engine utilization for useful compute calculated from executed instructions, excluding transposes. Unlike mfu_hlo_estimated_percent which uses HLO model stats, this metric uses (hardware_flops - transpose_flops) from the actual instruction trace. Note, each floating point multiply-add is counted as two FLOPs. Calculated as (hardware_flops - transpose_flops) / (tensor_engine_max_ops_per_sec \* total_time) where tensor_engine_max_ops_per_sec is 2 times the number of Tensor Engine elements times the clock speed. Range: 0 to 1.
+     - MFU (Instruction) is Model FLOPs Utilization based on instruction trace. This reflects the Tensor Engine utilization for useful compute calculated from executed instructions, excluding transposes. Unlike mfu_hlo_estimated_percent which uses HLO model stats, this metric uses (adjusted_hardware_flops - adjusted_transpose_flops) from the actual instruction trace, so lower-precision matmuls count at their BF16-equivalent rate. Note, each floating point multiply-add is counted as two FLOPs. Calculated as (adjusted_hardware_flops - adjusted_transpose_flops) / (tensor_engine_max_ops_per_sec \* num_physical_cores \* total_time) where tensor_engine_max_ops_per_sec is the peak FLOPs per second of one physical core's Tensor Engine. Range: 0 to 1.
    * - ``mfu_inst_max_achievable_estimated_percent``
      - number (float)
      - fraction (0-1)
@@ -4492,9 +4591,9 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - The best Tensor Engine Utilization you can achieve for this workload based on instruction trace FLOPs (excluding transposes). Calculated as ((hardware_flops - transpose_flops) / (hbm_write_bytes + hbm_read_bytes)) / (max_ops_per_sec / max_hbm_bandwidth). If mfu_inst_estimated_percent is much smaller than this value, then this likely indicates a major data movement inefficiency. If mfu_inst_estimated_percent is close to this value and the mfu_inst_estimated_percent value is also very high, then there's no point reducing HBM traffic. But if the values are close and mfu_inst_estimated_percent is lower than you want, consider improving the arithmetic intensity of your workload by performing more computation on every data access. Range: 0 to 1.
    * - ``hfu_estimated_percent``
      - number (float)
-     - fraction (0-1)
+     - fraction
      - No
-     - HFU is Hardware FLOPs Utilization. This reflects the Tensor Engine utilization calculated from all Tensor Engine instructions that Neuron Compiler emits for execution. This metric is typically higher than mfu_estimated_percent because it includes matmul instructions for data movement (i.e. transposes and partition broadcasts) inserted by the compiler to resolve memory layout conflicts. Note, each floating point multiply-add is counted as two FLOPs. Calculated as hardware_flops / (tensor_engine_max_ops_per_sec \* total_time) where tensor_engine_max_ops_per_sec is 2 times the number of Tensor Engine elements times the clock speed. Range: 0 to 1.
+     - HFU is Hardware FLOPs Utilization. This reflects the Tensor Engine utilization calculated from all Tensor Engine instructions that Neuron Compiler emits for execution. This metric is typically higher than mfu_estimated_percent because it includes matmul instructions for data movement (i.e. transposes and partition broadcasts) inserted by the compiler to resolve memory layout conflicts. Note, each floating point multiply-add is counted as two FLOPs. Calculated as adjusted_hardware_flops / (tensor_engine_max_ops_per_sec \* num_physical_cores \* total_time) where tensor_engine_max_ops_per_sec is the peak FLOPs per second of one physical core's Tensor Engine. On Trn3 and later HFU can exceed 1.0 due to background transposes, which execute in parallel with other Tensor Engine operations.
    * - ``vector_engine_instruction_time``
      - number (float)
      - seconds
@@ -4515,6 +4614,11 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - 
      - No
      - Number of Vector Engine instructions.
+   * - ``vector_engine_utilization_percent``
+     - number (float)
+     - fraction
+     - No
+     - Vector Engine utilization over the whole run, the sum of work_ns over VectorEngineWork, divided by num_physical_cores \* total_time, so idle time counts and overlapping instructions add up. An instruction's peak is that of the performance mode it supports, whether or not the profile enabled performance modes. Analogous to hfu_estimated_percent for the Tensor Engine.
    * - ``scalar_engine_instruction_time``
      - number (float)
      - seconds
@@ -4937,6 +5041,73 @@ Metadata for a system profile.
      - Yes
      - The instance type on which this profile was captured. Example: ``trn1.32xlarge``.
 
+.. _profile-schema-tensorenginework:
+
+TensorEngineWork
+~~~~~~~~~~~~~~~~
+
+One row per Tensor engine matmul with work: an Instruction row on a TensorMatrix timeline track with adjusted FLOPs. Each row has the matmul's model and hardware FLOPs, their running totals over its Tensor engine, and the Tensor engine's theoretical peak. A Tensor engine is one (pcore_idx, engine_instance_idx) pair. Its rows, in start_ts order, have total_model_flops and total_hardware_flops: the FLOPs of every matmul of that engine that starts at or before the row, from the start of the profile. Write P(t) for the running total of the engine's last row with start_ts <= t, or 0 without one. Over the window (a, b] in ns: MFU = (P_model(b) - P_model(a)) / (peak_flops_per_ns \* (b - a)) HFU = (P_hardware(b) - P_hardware(a)) / (peak_flops_per_ns \* (b - a)) A matmul's FLOPs count at its start_ts. A row's running total minus its own FLOPs is the engine's total before the row.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 16 10 8 44
+
+   * - Field
+     - Type
+     - Unit
+     - Required
+     - Description
+   * - ``execution_index``
+     - integer (int32)
+     - 
+     - No
+     - Zero-based index of the NEFF execution this matmul belongs to. Matches execution_index in Instruction and ExecutionInfo.
+   * - ``pcore_idx``
+     - integer (int64)
+     - 
+     - Yes
+     - Index of the physical NeuronCore within a Logical NeuronCore (LNC) that ran the matmul. Matches pcore_idx in Instruction.
+   * - ``engine_instance_idx``
+     - integer (int64)
+     - 
+     - Yes
+     - Index of the Tensor engine, within its physical core, that ran the matmul. Matches engine_instance_idx in Instruction.
+   * - ``timeline_track``
+     - string
+     - 
+     - Yes
+     - The timeline track of the matmul's Instruction row. Example: ``TensorMatrix``.
+   * - ``start_ts``
+     - integer (int64)
+     - nanoseconds
+     - Yes
+     - Timestamp when the matmul started execution. Matches start_ts in Instruction.
+   * - ``hardware_flops``
+     - integer (int64)
+     - 
+     - Yes
+     - FLOPs the Tensor engine did for this matmul: the adjusted_flops of its Instruction row, transposes included. The numerator of HFU.
+   * - ``model_flops``
+     - integer (int64)
+     - 
+     - Yes
+     - FLOPs of this matmul that count toward the model: hardware_flops minus the adjusted_flops_transpose of its Instruction row (at least 0), so 0 for a transpose. The numerator of MFU.
+   * - ``total_hardware_flops``
+     - integer (int64)
+     - 
+     - Yes
+     - Total hardware_flops of this row's Tensor engine (pcore_idx, engine_instance_idx), cumulative in start_ts order from the start of the profile through this row.
+   * - ``total_model_flops``
+     - integer (int64)
+     - 
+     - Yes
+     - Total model_flops of this row's Tensor engine (pcore_idx, engine_instance_idx), cumulative in start_ts order from the start of the profile through this row.
+   * - ``peak_flops_per_ns``
+     - number (double)
+     - 
+     - Yes
+     - Theoretical BF16 peak of one Tensor engine in FLOPs per nanosecond: 2 \* tensor_engine_num_rows \* tensor_engine_num_cols \* tensor_engine_clock_freq in Architecture. The same on every row; the denominator of MFU and HFU per ns of time.
+
 .. _profile-schema-tensorinfo:
 
 TensorInfo
@@ -5155,6 +5326,78 @@ A time region flagged during profile processing as a potential performance or da
      - No
      - Number of contributing instructions merged into this region, when applicable.
 
+.. _profile-schema-vectorenginework:
+
+VectorEngineWork
+~~~~~~~~~~~~~~~~
+
+One row per Vector engine instruction with output: an Instruction row on a Vector timeline track with vector_engine_actual_elements. Each row has the instruction's active window and its utilization: the fraction of its peak output rate it wrote at. The peak is that of the performance mode the instruction supports, whether or not the profile enabled performance modes, so it can differ from performance_mode in Instruction. The Vector engine utilization of a physical core over a window is the work its instructions did in the window over the window's length, where an instruction does its work evenly over its active window [start_ts, end_ts). Write W(t) for the work of a physical core's Vector engine instructions by time t: W(t) = sum over the core's rows of utilization \* clamp(t - start_ts, 0, duration_ns) Over the window (a, b] in ns: Vector engine utilization = (W(b) - W(a)) / (b - a) Instructions that overlap add their utilization, and the window's length counts time in which no instruction ran.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 16 10 8 44
+
+   * - Field
+     - Type
+     - Unit
+     - Required
+     - Description
+   * - ``execution_index``
+     - integer (int32)
+     - 
+     - No
+     - Zero-based index of the NEFF execution this instruction belongs to. Matches execution_index in Instruction and ExecutionInfo.
+   * - ``pcore_idx``
+     - integer (int64)
+     - 
+     - Yes
+     - Index of the physical NeuronCore within a Logical NeuronCore (LNC) that ran the instruction. Matches pcore_idx in Instruction.
+   * - ``engine_instance_idx``
+     - integer (int64)
+     - 
+     - Yes
+     - Index of the Vector engine, within its physical core, that ran the instruction. Matches engine_instance_idx in Instruction.
+   * - ``timeline_track``
+     - string
+     - 
+     - Yes
+     - The timeline track of the instruction's Instruction row. Example: ``Vector``.
+   * - ``start_ts``
+     - integer (int64)
+     - nanoseconds
+     - Yes
+     - Timestamp when the instruction started execution. Matches start_ts in Instruction.
+   * - ``end_ts``
+     - integer (int64)
+     - nanoseconds
+     - Yes
+     - Timestamp when the instruction finished execution. Matches end_ts in Instruction.
+   * - ``duration_ns``
+     - integer (int64)
+     - nanoseconds
+     - Yes
+     - Active duration of the instruction, end_ts - start_ts. Matches duration_ns in Instruction.
+   * - ``actual_elements``
+     - integer (int64)
+     - 
+     - Yes
+     - Output elements the instruction wrote. Matches vector_engine_actual_elements in Instruction.
+   * - ``peak_elements``
+     - number (double)
+     - 
+     - Yes
+     - Output elements the Vector engine could have written over the instruction's duration at the peak rate of the performance mode the instruction supports.
+   * - ``utilization``
+     - number (double)
+     - 
+     - Yes
+     - Fraction of its peak output rate the instruction wrote at over its duration: actual_elements / peak_elements.
+   * - ``work_ns``
+     - number (double)
+     - nanoseconds
+     - Yes
+     - Time the Vector engine would take to write the instruction's output at its peak rate: utilization \* duration_ns.
+
 .. _profile-schema-warning:
 
 Warning
@@ -5198,6 +5441,22 @@ Allowed values:
 * ``s0``
 * ``perf-sim``
 
+.. _profile-schema-contributiontype:
+
+ContributionType
+~~~~~~~~~~~~~~~~
+
+What a DMA packet's HBM bytes count toward. 'model' is the HBM traffic the model itself needs, which hbm_mbu_estimated_percent counts. Every other value names traffic that hbm_mbu_estimated_percent leaves out. Values may be added for other kinds of data movement. DMA descriptor reads (dma_descriptor_fetch_bytes) have no value, as no DMA packet carries them.
+
+Allowed values:
+
+* ``model``
+* ``spill``
+* ``remote_temp_buffer``
+* ``repeated_load``
+* ``instruction_fetch``
+* ``collectives_dma``
+
 .. _profile-schema-datatype:
 
 DataType
@@ -5233,7 +5492,7 @@ Allowed values:
 DependencyType
 ~~~~~~~~~~~~~~
 
-Kind of dependency edge in the Flow table. 'ORDERED', 'ANTI_DEPENDENCE', 'OUTPUT_DEPENDENCE' and 'FLOW_DEPENDENCE' come from the compiler's instruction debug info and describe a register or memory relationship between two instructions. The profiler adds three DMA kinds: 'trigger' is a PDMAT instruction that starts a DMA, 'completion' is an EVSEM instruction that waits for one, and 'DGE_TRIGGER' is a DGE instruction that starts a dynamic DMA. 'SAME_PSUM_BANK' links two instructions that used one PSUM bank on one core with no other access to that bank between them, where at least one of the two wrote the bank. The profiler derives 'SAME_PSUM_BANK' from decoded operand addresses and execution order rather than from a compiler or runtime record, so a pair of instructions can carry both a 'SAME_PSUM_BANK' edge and a compiler edge. 'INVALID' is the compiler's unset edge kind. A row whose dependency kind is unknown omits the field instead of naming a sentinel.
+Kind of dependency edge in the Flow table. 'ORDERED', 'ANTI_DEPENDENCE', 'OUTPUT_DEPENDENCE' and 'FLOW_DEPENDENCE' come from the compiler's instruction debug info and describe a register or memory relationship between two instructions. The profiler adds four DMA kinds: 'trigger' is a PDMAT instruction that starts a DMA, 'completion' is an EVSEM instruction that waits for one, 'DGE_TRIGGER' is a DGE instruction that starts a dynamic DMA, and 'SEMAPHORE_SIGNAL' links a DmaPacketAggregated row to a SemaphoreUpdate row: a semaphore increment the transfer's DMA engines wrote when their share of it completed. The profiler matches each increment to its transfer from the semaphore's values and timing. 'SAME_PSUM_BANK' links two instructions that used one PSUM bank on one core with no other access to that bank between them, where at least one of the two wrote the bank. The profiler derives 'SAME_PSUM_BANK' from decoded operand addresses and execution order rather than from a compiler or runtime record, so a pair of instructions can carry both a 'SAME_PSUM_BANK' edge and a compiler edge. 'SBUF_READ_PORT_CONTENTION' and 'SBUF_WRITE_PORT_CONTENTION' are profiler-derived relationships between overlapping Vector and GpSimd instructions that demand a shared SBUF port. 'SEMAPHORE_WAIT' links a SemaphoreUpdate row to the instruction whose semaphore wait that update satisfied; the update's update_source tells whether a DMA (AXI) or an engine released the wait. 'INVALID' is the compiler's unset edge kind. A row whose dependency kind is unknown omits the field instead of naming a sentinel.
 
 Allowed values:
 
@@ -5245,7 +5504,35 @@ Allowed values:
 * ``completion``
 * ``DGE_TRIGGER``
 * ``SAME_PSUM_BANK``
+* ``SBUF_READ_PORT_CONTENTION``
+* ``SBUF_WRITE_PORT_CONTENTION``
+* ``SEMAPHORE_SIGNAL``
+* ``SEMAPHORE_WAIT``
 * ``INVALID``
+
+.. _profile-schema-dgeeventtype:
+
+DgeEventType
+~~~~~~~~~~~~
+
+The DGE notification an Instruction row represents. ``DgeCmdSent`` is the sequencer handing a DMA command to the DGE block, which is the dispatch of a DMA instruction.
+
+Allowed values:
+
+* ``DgeCmdSent``
+
+.. _profile-schema-dmamemorytype:
+
+DmaMemoryType
+~~~~~~~~~~~~~
+
+The memory one end of a DMA packet is in. A packet's HBM bytes are its read_bytes when its source is 'hbm', plus its write_bytes when its destination is 'hbm'.
+
+Allowed values:
+
+* ``hbm``
+* ``sbuf``
+* ``host``
 
 .. _profile-schema-dmaqueuetype:
 
@@ -5302,6 +5589,35 @@ Allowed values:
 * ``host_to_device``
 * ``device_to_host``
 * ``bidirectional``
+
+.. _profile-schema-operandaddressmode:
+
+OperandAddressMode
+~~~~~~~~~~~~~~~~~~
+
+How a tensor operand's start address and access pattern are encoded in the instruction. ``immediate`` operands carry both in the instruction. ``shape_from_register`` operands carry the address but take the access pattern from a shape register at run time, so step_elem and num_elem do not describe the executed pattern. ``address_from_register`` operands take the address from a register. ``address_and_shape_from_registers`` operands take both from registers. ``indirect`` and ``indirect_from_register`` operands gather or scatter through an index table, whose address is immediate or comes from a register. ``unknown`` is any other encoding.
+
+Allowed values:
+
+* ``immediate``
+* ``shape_from_register``
+* ``address_from_register``
+* ``address_and_shape_from_registers``
+* ``indirect``
+* ``indirect_from_register``
+* ``unknown``
+
+.. _profile-schema-operandmemory:
+
+OperandMemory
+~~~~~~~~~~~~~
+
+On-chip buffer a tensor operand's start address falls in.
+
+Allowed values:
+
+* ``sbuf``
+* ``psum``
 
 .. _profile-schema-performancemode:
 

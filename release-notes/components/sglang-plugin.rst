@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the SGLang-Neuron plug-in component across all AWS Neuron SDK versions.
     :keywords: sglang, sglang plug-in, sglang-neuron, neuron sglang, sglang diffusion, release notes, aws neuron sdk, trainium
-    :date-modified: 2026-11-11
+    :date-modified: 2026-11-24
 
 .. _sglang_rn:
 
@@ -11,6 +11,35 @@ Component Release Notes for the SGLang-Neuron plug-in
 **Latest version**: 0.1.0 (Public Preview)
 
 The release notes for SGLang-Neuron. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _sglang-2-34-0-rn:
+
+SGLang-Neuron 0.1.0 (Neuron 2.34.0 Release)
+-------------------------------------------
+
+Date of Release: 11/30/2026
+
+Neuron 2.34.0 does not include a new version of the plug-in. The current version is SGLang-Neuron 0.1.0 (Public Preview). It is validated on Neuron SDK 2.33.0 and runs from the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04``. For the full details of version 0.1.0, see :ref:`sglang-public-preview-release`.
+
+New documentation
+^^^^^^^^^^^^^^^^^
+
+This release adds the SGLang-Neuron documentation to the Neuron documentation site. Start from the :ref:`SGLang-Neuron documentation home <sglang-neuron-home>`. The new pages are:
+
+* :ref:`What is SGLang-Neuron? <sglang-neuron-overview>`: an overview of the plug-in, SGLang LLM serving on Trn3, and SGLang Diffusion on Trn2.
+* :ref:`Quickstart: Serve Qwen3-8B with SGLang-Neuron <sglang-neuron-quickstart>`: start the container image on a trn3.48xlarge instance, serve Qwen3-8B, and send an OpenAI-compatible chat request.
+* :ref:`Tutorials <sglang-neuron-tutorials>`:
+
+  * :ref:`Serve GPT-OSS-120B with prefill-decode disaggregation <sglang-neuron-gpt-oss-disaggregated-tutorial>` on two Trn3 nodes, with NIXL over EFA and the SGLang-Neuron balancer.
+  * :ref:`Serve a multi-turn chat with Kimi-K3 <sglang-neuron-kimi-k3-multi-turn-tutorial>` on three Trn3 nodes, with prefill-decode disaggregation and DSPARK speculative decoding.
+  * :ref:`Generate a video from text with Wan2.2 <sglang-neuron-wan22-text-to-video-tutorial>` with Wan2.2-T2V-A14B and SGLang Diffusion on one trn2.48xlarge instance.
+
+* :ref:`Reference <sglang-neuron-reference>`:
+
+  * :ref:`Supported models <sglang-neuron-supported-models-ref>`: the LLMs that run on Trn3 and the diffusion models that run on Trn2.
+  * :ref:`Feature compatibility <sglang-neuron-feature-compatibility-ref>`: the SGLang features that each LLM supports, and the features that the plug-in refuses.
+  * :ref:`Configuration <sglang-neuron-configuration-ref>`: container options, compile cache variables, and the ``SGLANG_NEURON`` environment variables.
+  * :ref:`Troubleshooting <sglang-neuron-tshoot>`: symptoms, causes, and fixes for compile cache, container, Neuron driver, EFA, and disaggregated serving problems.
 
 .. _sglang-public-preview-release:
 
@@ -27,7 +56,7 @@ SGLang-Neuron 0.1.0 (``sglang-neuron``) is the first release of the plug-in. It 
 Highlights
 ^^^^^^^^^^
 
-* SGLang loads the plug-in through a single plug-in entry point. The plug-in runs on TorchNeuron (``torch-neuronx``).
+* SGLang finds the plug-in through its entry points, and ``SGLANG_PLATFORM=neuron`` selects it. The plug-in runs on TorchNeuron (``torch-neuronx``).
 * All supported LLMs use one fully asynchronous execution path with prefill-decode disaggregation.
 * GPT-OSS-120B decodes with a giga kernel on Trainium3. The giga kernel runs every layer of a decode step in one kernel call.
 * Qwen3.5-397B-A17B runs on a whole-model megakernel on Trainium3, in aggregated and disaggregated serving.
@@ -281,6 +310,7 @@ Acknowledgments
 Related information
 ^^^^^^^^^^^^^^^^^^^
 
+* :ref:`SGLang-Neuron documentation <sglang-neuron-home>`
 * `sglang-neuron repository on GitHub <https://github.com/sgl-project/sglang-neuron>`__
 * `sglang-neuron container image in the Amazon ECR Public Gallery <https://gallery.ecr.aws/neuron/pytorch-inference-sglang-neuron>`__
 * :ref:`What's new: SGLang-Neuron public preview <whats-new-2026-11-12-sglang-plugin-preview>`

@@ -1,8 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Prepare BF16 and MXFP8 checkpoints and validate dense Qwen3-32B serving on Trainium with vLLM Neuron."
+    keywords: "Qwen3-32B, dense, BF16, MXFP8, Trainium, Trn2, Trn3"
+    date-modified: "2026-10-08"
+---
+
 # Tutorial: Deploy dense Qwen3-32B with vLLM Neuron
 
-<!-- meta: description: Prepare BF16 and MXFP8 checkpoints and validate dense Qwen3-32B serving on Trainium with vLLM Neuron. -->
-<!-- meta: keywords: Qwen3-32B, dense, BF16, MXFP8, Trainium, Trn2, Trn3, Neuron 2.33 -->
-<!-- meta: date_updated: 2026-10-08 -->
 <!-- Content type: procedural-tutorial -->
 
 This tutorial prepares a dense Qwen3-32B checkpoint, launches an
@@ -36,7 +41,7 @@ For hardware, checkpoint formats, and KV-cache restrictions, see the
 
 ## Step 1: Record the environment and prepare checkpoints
 
-Use a Neuron 2.33 serving environment from the setup guide.
+Use a Neuron serving environment from the setup guide.
 Record its image digest and the installed versions before deployment:
 
 ```bash
@@ -99,7 +104,7 @@ this builder; a similarly named repository is insufficient provenance.
 
 ## Step 2: Launch a single server
 
-Run one weight format at a time. Select the backend being validated explicitly:
+Run one weight format at a time:
 
 ```bash
 export VLLM_NEURON_BACKEND=neuron_native
@@ -110,8 +115,6 @@ export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=1200
 export MODEL_PATH="$BF16_MODEL"
 ```
 
-Use `neuron_native` for the baseline. Set `VLLM_NEURON_BACKEND=vllm_neuron` to
-select the XLA backend. Repeat the response checks after a backend change.
 The BF16 baseline uses BF16 KV. Prefix caching is on by default and needs
 segmented prefill, so the maximum model length (10,240) must exceed the
 8192-token batch, and `kv_segment_size_buckets` sets the segment size. The

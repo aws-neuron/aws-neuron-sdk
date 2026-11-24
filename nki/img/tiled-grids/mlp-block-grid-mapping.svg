@@ -1,0 +1,290 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 980" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Map the MLP equation to block grids</title>
+  <desc id="diagram-description">Input, gate, and up block grids reduce over K to produce gate and up grids indexed by M and I. SwiGLU combines those grids into A, which contracts with down over I to produce output blocks indexed by M and H.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1400" height="980"/>
+  <text x="35" y="45" class="heading">Map the MLP equation to block grids</text>
+  <text x="35" y="78" class="label">G = X @ gate; U = X @ up; A = silu(G) * U; Y = A @ down</text>
+  <rect x="25" y="105" width="1350" height="525" class="panel" rx="4"/>
+  <text x="50" y="145" class="subheading">Gate and up projections reduce over K</text>
+  <text x="168" y="180" class="subheading" text-anchor="middle">X [M,K]</text>
+  <text x="92.5" y="217" class="code-small" text-anchor="middle">k0</text>
+  <text x="167.5" y="217" class="code-small" text-anchor="middle">k1</text>
+  <text x="242.5" y="217" class="code-small" text-anchor="middle">k2</text>
+  <text x="43" y="266" class="code-small" text-anchor="end">m0</text>
+  <rect x="55" y="230" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="92.5" y="266" class="code-small" text-anchor="middle">X[0,0]</text>
+  <rect x="130" y="230" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="167.5" y="266" class="code-small" text-anchor="middle">X[0,1]</text>
+  <rect x="205" y="230" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="242.5" y="266" class="code-small" text-anchor="middle">X[0,2]</text>
+  <text x="43" y="328" class="code-small" text-anchor="end">m1</text>
+  <rect x="55" y="292" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="92.5" y="328" class="code-small" text-anchor="middle">X[1,0]</text>
+  <rect x="130" y="292" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="167.5" y="328" class="code-small" text-anchor="middle">X[1,1]</text>
+  <rect x="205" y="292" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="242.5" y="328" class="code-small" text-anchor="middle">X[1,2]</text>
+  <text x="305" y="300" class="heading" text-anchor="middle">@</text>
+  <text x="505" y="180" class="subheading" text-anchor="middle">gate [K,I]</text>
+  <text x="462.5" y="207" class="code-small" text-anchor="middle">i0</text>
+  <text x="547.5" y="207" class="code-small" text-anchor="middle">i1</text>
+  <text x="408" y="249" class="code-small" text-anchor="end">k0</text>
+  <rect x="420" y="220" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="462.5" y="249" class="code-small" text-anchor="middle">gate[0,0]</text>
+  <rect x="505" y="220" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="547.5" y="249" class="code-small" text-anchor="middle">gate[0,1]</text>
+  <text x="408" y="297" class="code-small" text-anchor="end">k1</text>
+  <rect x="420" y="268" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="462.5" y="297" class="code-small" text-anchor="middle">gate[1,0]</text>
+  <rect x="505" y="268" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="547.5" y="297" class="code-small" text-anchor="middle">gate[1,1]</text>
+  <text x="408" y="345" class="code-small" text-anchor="end">k2</text>
+  <rect x="420" y="316" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="462.5" y="345" class="code-small" text-anchor="middle">gate[2,0]</text>
+  <rect x="505" y="316" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="547.5" y="345" class="code-small" text-anchor="middle">gate[2,1]</text>
+  <text x="620" y="300" class="heading" text-anchor="middle">=</text>
+  <text x="760" y="180" class="subheading" text-anchor="middle">G [M,I]</text>
+  <text x="715" y="217" class="code-small" text-anchor="middle">i0</text>
+  <text x="805" y="217" class="code-small" text-anchor="middle">i1</text>
+  <text x="658" y="266" class="code-small" text-anchor="end">m0</text>
+  <rect x="670" y="230" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="715" y="266" class="code-small" text-anchor="middle">G[0,0]</text>
+  <rect x="760" y="230" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="805" y="266" class="code-small" text-anchor="middle">G[0,1]</text>
+  <text x="658" y="328" class="code-small" text-anchor="end">m1</text>
+  <rect x="670" y="292" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="715" y="328" class="code-small" text-anchor="middle">G[1,0]</text>
+  <rect x="760" y="292" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="805" y="328" class="code-small" text-anchor="middle">G[1,1]</text>
+  <text x="168" y="405" class="subheading" text-anchor="middle">X [M,K]</text>
+  <text x="92.5" y="442" class="code-small" text-anchor="middle">k0</text>
+  <text x="167.5" y="442" class="code-small" text-anchor="middle">k1</text>
+  <text x="242.5" y="442" class="code-small" text-anchor="middle">k2</text>
+  <text x="43" y="491" class="code-small" text-anchor="end">m0</text>
+  <rect x="55" y="455" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="92.5" y="491" class="code-small" text-anchor="middle">X[0,0]</text>
+  <rect x="130" y="455" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="167.5" y="491" class="code-small" text-anchor="middle">X[0,1]</text>
+  <rect x="205" y="455" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="242.5" y="491" class="code-small" text-anchor="middle">X[0,2]</text>
+  <text x="43" y="553" class="code-small" text-anchor="end">m1</text>
+  <rect x="55" y="517" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="92.5" y="553" class="code-small" text-anchor="middle">X[1,0]</text>
+  <rect x="130" y="517" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="167.5" y="553" class="code-small" text-anchor="middle">X[1,1]</text>
+  <rect x="205" y="517" width="75" height="62" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="242.5" y="553" class="code-small" text-anchor="middle">X[1,2]</text>
+  <text x="305" y="525" class="heading" text-anchor="middle">@</text>
+  <text x="505" y="405" class="subheading" text-anchor="middle">up [K,I]</text>
+  <text x="462.5" y="432" class="code-small" text-anchor="middle">i0</text>
+  <text x="547.5" y="432" class="code-small" text-anchor="middle">i1</text>
+  <text x="408" y="474" class="code-small" text-anchor="end">k0</text>
+  <rect x="420" y="445" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="462.5" y="474" class="code-small" text-anchor="middle">up[0,0]</text>
+  <rect x="505" y="445" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="547.5" y="474" class="code-small" text-anchor="middle">up[0,1]</text>
+  <text x="408" y="522" class="code-small" text-anchor="end">k1</text>
+  <rect x="420" y="493" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="462.5" y="522" class="code-small" text-anchor="middle">up[1,0]</text>
+  <rect x="505" y="493" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="547.5" y="522" class="code-small" text-anchor="middle">up[1,1]</text>
+  <text x="408" y="570" class="code-small" text-anchor="end">k2</text>
+  <rect x="420" y="541" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="462.5" y="570" class="code-small" text-anchor="middle">up[2,0]</text>
+  <rect x="505" y="541" width="85" height="48" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="547.5" y="570" class="code-small" text-anchor="middle">up[2,1]</text>
+  <text x="620" y="525" class="heading" text-anchor="middle">=</text>
+  <text x="760" y="405" class="subheading" text-anchor="middle">U [M,I]</text>
+  <text x="715" y="442" class="code-small" text-anchor="middle">i0</text>
+  <text x="805" y="442" class="code-small" text-anchor="middle">i1</text>
+  <text x="658" y="491" class="code-small" text-anchor="end">m0</text>
+  <rect x="670" y="455" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="715" y="491" class="code-small" text-anchor="middle">U[0,0]</text>
+  <rect x="760" y="455" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="805" y="491" class="code-small" text-anchor="middle">U[0,1]</text>
+  <text x="658" y="553" class="code-small" text-anchor="end">m1</text>
+  <rect x="670" y="517" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="715" y="553" class="code-small" text-anchor="middle">U[1,0]</text>
+  <rect x="760" y="517" width="90" height="62" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="805" y="553" class="code-small" text-anchor="middle">U[1,1]</text>
+  <path d="M 850 292 L 885 292 L 900 365" class="arrow" marker-end="url(#arrow)"/>
+  <text x="900" y="270" class="code-small" text-anchor="middle">silu</text>
+  <path d="M 850 517 L 885 517 L 900 435" class="arrow" marker-end="url(#arrow)"/>
+  <circle cx="945" cy="400" r="45" fill="#f5f7f8" stroke="#7b8794" stroke-width="2"/>
+  <text x="945" y="408" class="code" text-anchor="middle">*</text>
+  <line x1="990" y1="400" x2="1065" y2="400" class="arrow" marker-end="url(#arrow)"/>
+  <text x="1155" y="325" class="subheading" text-anchor="middle">A [M,I]</text>
+  <text x="1110" y="337" class="code-small" text-anchor="middle">i0</text>
+  <text x="1200" y="337" class="code-small" text-anchor="middle">i1</text>
+  <rect x="1065" y="350" width="90" height="62" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1110" y="386" class="code-small" text-anchor="middle">A[0,0]</text>
+  <rect x="1155" y="350" width="90" height="62" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1200" y="386" class="code-small" text-anchor="middle">A[0,1]</text>
+  <rect x="1065" y="412" width="90" height="62" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1110" y="448" class="code-small" text-anchor="middle">A[1,0]</text>
+  <rect x="1155" y="412" width="90" height="62" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1200" y="448" class="code-small" text-anchor="middle">A[1,1]</text>
+  <text x="1155" y="505" class="code-small" text-anchor="middle">resident gated_sbuf</text>
+  <rect x="25" y="660" width="1350" height="315" class="panel" rx="4"/>
+  <text x="50" y="700" class="subheading">Down projection reduces over I</text>
+  <text x="165" y="755" class="subheading" text-anchor="middle">A [M,I]</text>
+  <text x="122.5" y="772" class="code-small" text-anchor="middle">i0</text>
+  <text x="207.5" y="772" class="code-small" text-anchor="middle">i1</text>
+  <text x="68" y="820" class="code-small" text-anchor="end">m0</text>
+  <rect x="80" y="785" width="85" height="60" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="122.5" y="820" class="code-small" text-anchor="middle">A[0,0]</text>
+  <rect x="165" y="785" width="85" height="60" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="207.5" y="820" class="code-small" text-anchor="middle">A[0,1]</text>
+  <text x="68" y="880" class="code-small" text-anchor="end">m1</text>
+  <rect x="80" y="845" width="85" height="60" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="122.5" y="880" class="code-small" text-anchor="middle">A[1,0]</text>
+  <rect x="165" y="845" width="85" height="60" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="207.5" y="880" class="code-small" text-anchor="middle">A[1,1]</text>
+  <text x="305" y="860" class="heading" text-anchor="middle">@</text>
+  <text x="535" y="755" class="subheading" text-anchor="middle">down [I,H]</text>
+  <text x="445" y="772" class="code-small" text-anchor="middle">h0</text>
+  <text x="535" y="772" class="code-small" text-anchor="middle">h1</text>
+  <text x="625" y="772" class="code-small" text-anchor="middle">h2</text>
+  <text x="388" y="820" class="code-small" text-anchor="end">i0</text>
+  <rect x="400" y="785" width="90" height="60" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="445" y="820" class="code-small" text-anchor="middle">down[0,0]</text>
+  <rect x="490" y="785" width="90" height="60" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="535" y="820" class="code-small" text-anchor="middle">down[0,1]</text>
+  <rect x="580" y="785" width="90" height="60" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="625" y="820" class="code-small" text-anchor="middle">down[0,2]</text>
+  <text x="388" y="880" class="code-small" text-anchor="end">i1</text>
+  <rect x="400" y="845" width="90" height="60" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="445" y="880" class="code-small" text-anchor="middle">down[1,0]</text>
+  <rect x="490" y="845" width="90" height="60" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="535" y="880" class="code-small" text-anchor="middle">down[1,1]</text>
+  <rect x="580" y="845" width="90" height="60" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="625" y="880" class="code-small" text-anchor="middle">down[1,2]</text>
+  <text x="715" y="860" class="heading" text-anchor="middle">=</text>
+  <text x="898" y="755" class="subheading" text-anchor="middle">Y [M,H]</text>
+  <text x="812.5" y="772" class="code-small" text-anchor="middle">h0</text>
+  <text x="897.5" y="772" class="code-small" text-anchor="middle">h1</text>
+  <text x="982.5" y="772" class="code-small" text-anchor="middle">h2</text>
+  <text x="758" y="820" class="code-small" text-anchor="end">m0</text>
+  <rect x="770" y="785" width="85" height="60" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="812.5" y="820" class="code-small" text-anchor="middle">Y[0,0]</text>
+  <rect x="855" y="785" width="85" height="60" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="897.5" y="820" class="code-small" text-anchor="middle">Y[0,1]</text>
+  <rect x="940" y="785" width="85" height="60" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="982.5" y="820" class="code-small" text-anchor="middle">Y[0,2]</text>
+  <text x="758" y="880" class="code-small" text-anchor="end">m1</text>
+  <rect x="770" y="845" width="85" height="60" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="812.5" y="880" class="code-small" text-anchor="middle">Y[1,0]</text>
+  <rect x="855" y="845" width="85" height="60" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="897.5" y="880" class="code-small" text-anchor="middle">Y[1,1]</text>
+  <rect x="940" y="845" width="85" height="60" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="982.5" y="880" class="code-small" text-anchor="middle">Y[1,2]</text>
+  <text x="1080" y="815" class="code">Y[m,h] =</text>
+  <text x="1080" y="850" class="code-small">sum_i A[m,i] @ down[i,h]</text>
+</svg>

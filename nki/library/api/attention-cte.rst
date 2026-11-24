@@ -1,6 +1,6 @@
 .. meta::
     :description: Attention CTE kernel implements attention optimized for Context Encoding (prefill) use cases.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.core.attention.attention_cte
 
@@ -32,13 +32,13 @@ The kernel employs efficient tiling strategies and memory access patterns to max
 API Reference
 ----------------
 
-**Source code for this kernel API can be found at**: `attention_cte.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/core/attention/attention_cte.py>`_
+**Source code for this kernel API can be found at**: `attention_cte.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/core/attention/attention_cte.py>`_
 
 
 attention_cte
 ^^^^^^^^^^^^^^^
 
-.. py:function:: attention_cte(q: nl.ndarray, k: nl.ndarray, v: nl.ndarray, scale: float = 1.0, causal_mask: bool = True, k_prior: Optional[nl.ndarray] = None, v_prior: Optional[nl.ndarray] = None, prior_used_len: Optional[nl.ndarray] = None, sink: Optional[nl.ndarray] = None, sliding_window: Optional[int] = None, tp_q: bool = True, tp_k: bool = False, tp_out: bool = False, cache_softmax: bool = False, softmax_dtype = nl.float32, mm_out_dtype = nl.float32, cp_offset: Optional[nl.ndarray] = None, global_cp_deg: int = None, cp_strided_q_slicing: bool = False, bound_min: Optional[nl.ndarray] = None, bound_max: Optional[nl.ndarray] = None, cp_striped_input: bool = False, skip_output_normalization: bool = False, position_bias: Optional[nl.ndarray] = None, bias_layout: str = 'dense', bias_band_params: Optional[dict] = None)
+.. py:function:: attention_cte(q: nl.NkiTensor, k: nl.NkiTensor, v: nl.NkiTensor, scale: float=1.0, causal_mask: bool=True, k_prior: nl.NkiTensor | None=None, v_prior: nl.NkiTensor | None=None, prior_used_len: nl.NkiTensor | None=None, sink: nl.NkiTensor | None=None, sliding_window: int | None=None, tp_q: bool=True, tp_k: bool=False, tp_out: bool=False, cache_softmax: bool=False, softmax_dtype: nl.DType=nl.float32, mm_out_dtype: nl.DType=nl.float32, cp_offset: nl.NkiTensor | None=None, global_cp_deg: int=None, cp_strided_q_slicing: bool=False, bound_min: nl.NkiTensor | None=None, bound_max: nl.NkiTensor | None=None, cp_striped_input: bool=False, skip_output_normalization: bool=False, position_bias: nl.NkiTensor | None=None, bias_layout: str='dense', bias_band_params: dict | None=None, allow_vector_exp: bool=True, out_dtype: nl.DType | None=None)
 
    Entrypoint NKI kernel that supports multiple attention variants.
 
@@ -96,6 +96,8 @@ attention_cte
    :type bias_layout: ``str``
    :param bias_band_params: Parameters describing the bias band when a banded ``bias_layout`` is used. Default: ``None``.
    :type bias_band_params: ``dict``, optional
+   :param out_dtype: Data type of the attention output: q.dtype (default) or nl.float32. The output is normalized in float32 and cast only at the store, so nl.float32 costs no extra compute. Use it for training: attention_bwd forms rowsum(dy * o) from this tensor, and a bf16 o corrupts that term for rows with near one-hot attention.
+   :type out_dtype: ``nl.DType``
    :return: Output tensor with attention results. Shape depends on ``tp_out`` parameter. If ``cache_softmax`` is ``True``, returns tuple of ``(output, out_neg_max, out_sum_recip)``.
    :rtype: ``nl.ndarray`` or ``tuple``
 

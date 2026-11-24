@@ -9,20 +9,6 @@ AWS Neuron SDK 2.30.0 release notes
 
 **Date of release**: May 21, 2026
 
-.. toctree::
-   :hidden:
-   :maxdepth: 1
-
-   NKI </release-notes/components/nki>
-   NKI Library </release-notes/components/nki-lib>
-   Neuron Compiler </release-notes/components/compiler>
-   Neuron Runtime </release-notes/components/runtime>
-   Developer tools </release-notes/components/dev-tools>
-   Neuron Agentic Development </release-notes/components/agentic-development>
-   Deep Learning AMIs </release-notes/components/dlamis>
-   Deep Learning Containers </release-notes/components/containers>
-   JAX </release-notes/components/jax>
-
 This page provides detailed component release notes for the Neuron SDK 2.30.0. For a an overview of the release content, see :ref:`What's New in AWS Neuron <whats-new-2026-05-21-v2_30>`.
 
 Package and Library Updates

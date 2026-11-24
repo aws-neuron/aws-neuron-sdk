@@ -1,6 +1,6 @@
 .. meta::
    :description: nrtpy error handling — the exception hierarchy raised by the Pythonic AWS Neuron Runtime bindings.
-   :date-modified: 2026-07-30
+   :date-modified: 2026-11-17
    :keywords: Neuron, nrtpy, NrtpyError, NrtError, exceptions, error handling
 
 .. _nrtpy-errors-ref:
@@ -45,6 +45,8 @@ NrtError
    - Loading a NEFF file that does not exist or is corrupt.
    - Allocating a tensor larger than available device memory.
    - Executing a model with mismatched input/output tensor names.
+   - Calling :py:func:`~nrtpy.tensor_cast` or :py:func:`~nrtpy.tensor_compute`
+     on an unsupported instance or with tensors on different LNCs.
 
 Examples
 --------
@@ -79,3 +81,4 @@ Related reference
 - :ref:`nrtpy-model-ref` — model operations that can raise these exceptions.
 - :ref:`nrtpy-configuration-ref` — ``configure()`` and ``reset()`` error
   conditions.
+- :ref:`nrtpy-tensor-compute-ref` — cast and compute error conditions.

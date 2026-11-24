@@ -2,7 +2,7 @@
    :description: About the AWS Neuron SDK for AWS Trainium and Inferentia — TorchNeuron native PyTorch, JAX, TorchTitan, vLLM Neuron, vLLM Omni Neuron, NKI, the Neuron compiler and runtime, Neuron Explorer, and Neuron Observer.
    :keywords: AWS Neuron, Neuron SDK, Trainium, Inferentia, TorchNeuron, torch-neuronx, JAX, TorchTitan, vLLM Neuron, vLLM Omni Neuron, NKI, Neuron Explorer, Neuron Observer, NeuronX
    :content-type: navigation-hub
-   :date-modified: 2026-10-13
+   :date-modified: 2026-11-16
 
 .. _about-neuron:
 
@@ -202,7 +202,7 @@ Resources
 * :doc:`Term glossary <arch/glossary>`
 * :ref:`Neuron FAQ <neuron_faq>`
 * :doc:`Contributing guidelines FAQ <faq/contributing-faq>`
-* :doc:`Legacy inference frameworks (NxD Inference and NxD Core) </inference-legacy/index>`
+* :doc:`Legacy inference frameworks (NxD Inference and NxD Core) </inference-legacy/index>` (support on Trn2 and Trn3 ends in Neuron 2.34)
 * :doc:`Archived documentation </archive/index>`
 
 Support

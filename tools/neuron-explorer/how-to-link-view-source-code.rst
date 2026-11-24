@@ -1,6 +1,6 @@
 .. meta::
     :description: Learn how to use source code linking in Neuron Explorer to understand code performance and optimize your applications
-    :date-modified: 10/02/2026
+    :date-modified: 11/19/2026
 
 .. _neuron-explorer-source-code:
 
@@ -26,14 +26,9 @@ Instructions
 Enabling Source Code Linking
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To enable tracking of the stack trace information for framework code, set these environment variables before compiling your NEFF:
+Source code linking for framework code needs no environment variable.
 
-.. code-block:: bash
-
-    export XLA_IR_DEBUG=1
-    export XLA_HLO_DEBUG=1
-
-If you also want to enable source code linking for NKI source code (in addition to framework code), set the following environment variable before compiling:
+To enable source code linking for NKI source code (in addition to framework code), set the following environment variable before compiling:
 
 .. code-block:: bash
 
@@ -46,7 +41,7 @@ This adds the "NKI Source Location" field and the NKI Call Stack to the profile,
 Viewing the NKI Call Stack
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Selecting a NKI instruction in the Device Timeline shows the complete call chain from the NKI kernel function down to that instruction, under the NKI Call Stack entry in Event Details.
+Selecting a NKI instruction in the Device Trace Viewer shows the complete call chain from the NKI kernel function down to that instruction, under the NKI Call Stack entry in Event Details.
 
 This is the kernel-level counterpart to the Framework Stack Trace described in the Overview. The Framework Stack Trace stops at the framework operation that invoked the kernel; the NKI Call Stack continues through the NKI functions inside the kernel. When the same helper function is called from more than one site, the call stack identifies which call site produced the selected instruction.
 

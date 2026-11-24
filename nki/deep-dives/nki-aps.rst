@@ -60,7 +60,8 @@ The ``nl.ndarray`` has an ``ap`` method.
       scalar_offset: NkiTensor | VirtualRegister | None = None,
       vector_offset: NkiTensor | None = None,
       indirect_dim: int = 0,
-      dtype: DType | None = None):
+      dtype: DType | None = None,
+      partition_axes: list[int] | None = None):
       pass
 
 The parameters have the following definitions:
@@ -75,6 +76,7 @@ The parameters have the following definitions:
 * ``vector_offset``: An SBUF tensor that specifies the location to start the access in terms of number of elements from the beginning of the indirect dimension specified by ``indirect_dim``. At most one of the ``scalar_offset`` and ``vector_offset`` can be specified.
 * ``indirect_dim``: The indirect dimension on which to apply ``scalar_offset`` and ``vector_offset``.
 * ``dtype``: The data type of the access pattern. The default value is the ``dtype`` of the tensor being accessed.
+* ``partition_axes``: The leading pattern rows ``[0, 1, ..., n-1]`` that jointly form the partition of an SBUF view. ``None`` and ``[0]`` keep the default, where the first tuple is the partition. See `Restriction on SBUF/PSUM Tensors`_.
 
 .. _ap-meta-programming:
 
@@ -144,7 +146,8 @@ The access pattern has the following properties:
 
 1. Recall from the hardware capability, the access pattern in each partition 
 must be identical. Therefore, the step of the first tuple in the AP must be 
-equal to the number of elements in the free dimension of the tensor.
+equal to the number of elements in the free dimension of the tensor, unless 
+the AP uses ``partition_axes`` (see `Restriction on SBUF/PSUM Tensors`_).
 2. The shape of the result view is always the same as the shape of the pattern.
 
 Note that calling ``.ap`` on a tensor does not do any computation directly. 
@@ -195,6 +198,18 @@ dimension must be contiguous, meaning that the step of the leading dimension
 must be the element count of the entire free dimension of the tensor. 
 Therefore, given a tensor of shape ``(p_dim, f_dim0, f_dim1)``, the step of 
 the leading dimension must be ``f_dim0 * f_dim1``.
+
+The exception is the ``partition_axes`` argument of :meth:`NkiTensor.ap`,
+which makes several leading tuples of an SBUF pattern form the partition
+together. Only the ``src`` and ``dst`` of :func:`nki.isa.dma_copy` and the
+``src`` of :func:`nki.isa.dma_transpose` accept such a view, with
+``dge_mode=nki.isa.dge_mode.hwdge``. The smallest of those steps must be the
+free-dimension element count, and the others must be multiples of it, which
+may leave gaps between partition groups but not overlap. View operations on
+such a view must keep its rank and its partition rows: an operation that adds
+or removes a row, or that moves or broadcasts a partition row, is rejected.
+Build a different layout with a new ``.ap(...)`` call. See
+:meth:`NkiTensor.ap`.
 
 The following example is not allowed because it reads every other partition.
 
@@ -265,6 +280,8 @@ For the common case of reinterpreting the bits of an existing view
 without otherwise changing its layout, :meth:`NkiTensor.view` is the
 idiomatic alternative (e.g. ``t.view(nl.bfloat16)``) and takes care
 of scaling the last-dim size automatically.
+
+.. _nki-aps-dynamic-access:
 
 Dynamic Access with ``scalar_offset`` and ``vector_offset``
 ===========================================================
@@ -372,6 +389,9 @@ is ``vector_offset.shape[0]``.
 
 The result is an indirect view: the selected dimension cannot be further
 sliced or selected, and only one dynamic select is allowed per tensor.
+
+To select columns of an SBUF or PSUM tensor inside a compute instruction,
+instead of rows with a DMA, see :ref:`NKI Tensor Indirection <nki-tensor-indirection>`.
 
 The lower-level ``.ap`` form takes a ``vector_offset``. Vector dynamic access is similar to that of scalar, except that the dynamic offsets are in a vector. 
 Specify the field ``vector_offset``. **Currently, only ``indirect_dim=0`` is supported**. 

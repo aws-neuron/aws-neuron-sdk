@@ -1,15 +1,15 @@
 .. meta::
-   :description: Run your first PyTorch model on AWS Trainium with torch-neuronx. Confirm TorchNeuron works in eager mode, with torch.compile using the neuron backend, and in mixed mode.
+   :description: Run your first PyTorch model on AWS Trainium with TorchNeuron. Confirm TorchNeuron works in eager mode, with torch.compile using the neuron backend, and in mixed mode.
    :keywords: TorchNeuron, torch-neuronx, quickstart, build model, first model, eager mode, torch.compile, mixed mode, PyTorch, Trainium, AWS Neuron
    :date-modified: 2026-10-15
 
 .. _torchneuron-quickstart-build-first-model:
 
-Quickstart: Build your first model with torch-neuronx
+Quickstart: Build your first model with TorchNeuron
 =======================================================
 
 This topic guides you through running your first PyTorch model on AWS Trainium with
-``torch-neuronx``. It shows the three ways TorchNeuron executes a model — eager mode,
+TorchNeuron. It shows the three ways TorchNeuron executes a model — eager mode,
 ``torch.compile`` with the ``neuron`` backend, and mixed mode — so you can confirm which one fits
 your workload. When you have completed it, you will have run the same model all three ways on
 Trainium hardware. This page runs forward passes only; for a complete training loop, continue to
@@ -124,8 +124,8 @@ The ``neuron:0`` device confirms the forward pass ran on Trainium rather than on
 .. note::
 
    Eager mode on Neuron enqueues operations asynchronously and preserves execution order.
-   Operation concatenation, which combines eligible eager operations, is experimental and off by
-   default in 2.33; see :ref:`best-practices-pytorch-neuron`.
+   Operation concatenation combines eligible eager operations. It is experimental and off by
+   default. See :ref:`best-practices-pytorch-neuron`.
 
 Step 2: Compile the model with torch.compile
 ---------------------------------------------

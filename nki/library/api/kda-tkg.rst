@@ -19,7 +19,7 @@ The ``kda_tkg`` kernel implements Kimi Delta Attention (KDA) token generation. I
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `kda_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/attention/kda_tkg.py>`_
+**Source code for this kernel API can be found at**: `kda_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/attention/kda_tkg.py>`_
 
 kda_tkg
 ^^^^^^^

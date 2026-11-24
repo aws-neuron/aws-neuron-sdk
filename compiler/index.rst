@@ -1,14 +1,25 @@
+.. meta::
+   :description: The Neuron Graph Compiler (neuronx-cc) compiles PyTorch and JAX models into NEFF files for AWS Trainium (Trn2, Trn3) and Inferentia2. Find the CLI reference, how-tos, FAQ, and error codes.
+   :keywords: Neuron Graph Compiler, neuronx-cc, NEFF, TorchNeuron, torch.compile, JAX, Trn2, Trn3, Inf2, AWS Neuron
+   :date-modified: 2026-11-16
+
 .. _neuron_cc:
 
 Neuron Graph Compiler
 ======================
 
-The Neuron Graph Compiler is a sophisticated compilation system that transforms Machine Learning models from various frameworks (TensorFlow, MXNet, PyTorch, XLA HLO) into highly optimized code for AWS Neuron accelerators. It performs deep analysis of model structure, applies hardware-specific optimizations, and generates executable code tailored for maximum performance on Neuron hardware.
+The Neuron Graph Compiler (``neuronx-cc``) compiles machine learning models into code for AWS Trainium and Inferentia2. It analyzes the model graph, applies hardware-specific optimizations, and writes a NEFF (Neuron Executable File Format) file that the Neuron Runtime loads and runs.
 
-The Neuron compiler is available in two versions to support different AWS ML accelerator architectures:
- 
-* **neuronx-cc**: The newer XLA-based compiler supporting NeuronCores v2 architecture (Trn1, Inf2, Trn1n, Trn2). This compiler leverages the XLA (Accelerated Linear Algebra) framework to provide advanced optimizations for modern ML workloads.
-* **neuron-cc**: The TVM-based compiler supporting NeuronCores v1 architecture (Inf1). This compiler uses the TVM (Tensor Virtual Machine) framework as its foundation.
+``neuronx-cc`` supports NeuronCore-v2 through NeuronCore-v4: Trn2, Trn3, Trn1, Trn1n, and Inf2. It is the only current Neuron compiler.
+
+You usually do not call the compiler directly. The framework calls it for you:
+
+* **PyTorch:** :ref:`TorchNeuron <about-pytorch-neuron>` compiles operations in eager mode, and compiles graphs that you capture with ``torch.compile(backend="neuron")``. For training at scale, :ref:`TorchTitan Neuron <torchtitan-neuron-landing>` uses TorchNeuron.
+* **JAX:** :ref:`JAX NeuronX <jax-neuron-main>` gives the compiler an XLA HLO graph.
+
+.. note::
+
+   ``neuron-cc``, the compiler for Inf1 (NeuronCore-v1), is a retired component. For its archived documentation, see :ref:`neuron-cc-index`.
 
 Key capabilities of the Neuron Graph Compiler include:
 
@@ -19,7 +30,7 @@ Key capabilities of the Neuron Graph Compiler include:
   * **Transformer**: Implements specific optimizations for transformer-based architectures like BERT, GPT, and other attention-based models
   * **U-Net**: Applies specialized memory optimizations for U-Net architectures to prevent performance-impacting data transfers
 
-* **Distributed training support**: Enables efficient large language model (LLM) training through distribution strategies that shard parameters, gradients, and optimizer states across data-parallel workers.
+* **Distributed workloads**: Compiles the sharded graphs of distributed training and inference. For distributed training with TorchNeuron, see :ref:`torchneuron-torch-distributed-guide`.
 
 * **Advanced memory management**: Optimizes memory usage for large models through techniques like model sharding across multiple NeuronCores, with configurable logical NeuronCore settings to control sharding degree.
 
@@ -31,7 +42,7 @@ Key capabilities of the Neuron Graph Compiler include:
 
    The compiler's default precision behavior changed in ``neuronx-cc`` 2.22.12471.0 (Neuron SDK 2.27.0). If you rely on default behavior and upgrade the SDK version, verify your ``--auto-cast`` settings. Models compiled without an explicit ``--auto-cast`` value now run matrix multiplication operations in FP32 instead of BF16, which can reduce inference throughput and increase compiled model size. To keep the earlier behavior, set ``--auto-cast=matmult --auto-cast-type=bf16`` explicitly. See :ref:`neuronx-cc-training-mixed-precision` for guidance.
 
-The compilation process is typically transparent to users, as the compiler is invoked automatically within ML frameworks through Neuron Framework plugins. Models are analyzed, optimized, and compiled into a NEFF file (Neuron Executable File Format), which is then loaded by the :doc:`Neuron Runtime </neuron-runtime/index>` for execution on Neuron devices.
+The framework calls the compiler for you, so compilation is usually transparent. The compiler writes a NEFF file, which the :doc:`Neuron Runtime </neuron-runtime/index>` loads and runs on Neuron devices. To pass compiler options from TorchNeuron, set ``NEURON_CC_FLAGS`` (see :ref:`torch-compile-ref`).
 
 .. grid:: 1 
    :gutter: 3
@@ -42,80 +53,54 @@ The compilation process is typically transparent to users, as the compiler is in
 
       Review the Neuron Graph Compiler release notes for all versions of the Neuron SDK.
 
-.. tab-set::
+Compiler documentation
+----------------------
 
-   .. tab-item:: Neuron Graph Compiler (neuronx-cc) for Trn1 & Inf2
+.. grid:: 1 1 2 2
+   :gutter: 3
 
-      .. grid:: 1 
-         :gutter: 3
+   .. grid-item-card:: About neuronx-cc
+      :link: /compiler/about-neuronx-cc
+      :link-type: doc
 
-         .. grid-item-card:: CLI Reference Guide
-            :link: neuron-compiler-cli-reference-guide
-            :link-type: ref
+      What the compiler does, how TorchNeuron and JAX call it, and the files it writes.
 
-            Neuron Compiler CLI Reference Guide
+   .. grid-item-card:: About compiler artifacts
+      :link: neuronx-cc-artifacts-overview
+      :link-type: ref
 
-         .. grid-item-card:: How to Generate a NEFF File
-            :link: neuronx-cc-generate-neff-how-to
-            :link-type: ref
+      The files that TorchNeuron and the compiler write: IR dumps, NEFF files, and compile caches.
 
-            Compile an XLA HLO graph into a NEFF file with neuronx-cc.
+   .. grid-item-card:: CLI reference guide
+      :link: neuron-compiler-cli-reference-guide
+      :link-type: ref
 
-         .. grid-item-card:: Mixed Precision Training Guide
-            :link: neuronx-cc-training-mixed-precision
-            :link-type: ref
+      The ``neuronx-cc`` command line, its options, and their valid values.
 
-            Mixed precision training guide
+   .. grid-item-card:: How to generate a NEFF file
+      :link: neuronx-cc-generate-neff-how-to
+      :link-type: ref
 
-         .. grid-item-card:: Graph Compiler Error Code Reference
-            :link: ncc-errors-home
-            :link-type: ref
+      Compile an XLA HLO graph into a NEFF file with ``neuronx-cc`` as a standalone tool.
 
-            Error code reference
+   .. grid-item-card:: Error code reference
+      :link: ncc-errors-home
+      :link-type: ref
 
-         .. grid-item-card:: How To Convolute Kernels in UNet Training Models
-            :link: implement-convolution-kernels-unet
-            :link-type: ref
+      Causes and fixes for compiler error codes.
 
-            Learn how to modify UNet training models to use convolution kernels with the AWS Neuron SDK. 
+   .. grid-item-card:: Compiler FAQ
+      :link: neuronx_compiler_faq
+      :link-type: ref
 
-         .. grid-item-card:: Graph Compiler FAQ
-            :link: neuronx_compiler_faq
-            :link-type: ref
-
-            Frequently asked questions
-
-
-   .. tab-item:: Neuron Graph Compiler (neuron-cc) for Inf1
-
-      .. grid:: 1 
-         :gutter: 3
-
-         .. grid-item-card:: Graph Compiler API Reference Guide
-            :link: neuron-compiler-cli-reference
-            :link-type: ref
-
-            Neuron Compiler CLI Reference
-
-         .. grid-item-card:: Mixed Precision Training Guide
-            :link: neuron-cc-training-mixed-precision
-            :link-type: ref
-
-            Mixed precision training guide
-
-         .. grid-item-card:: Graph Compiler FAQ
-            :link: neuron_compiler_faq
-            :link-type: ref
-
-            Frequently asked questions
-
+      Frequently asked questions about ``neuronx-cc``.
 
 .. toctree::
     :maxdepth: 2
     :hidden:
 
     About neuronx-cc </compiler/about-neuronx-cc>
+    About compiler artifacts </compiler/about-compiler-artifacts>
     /compiler/neuronx-cc
     Error Codes </compiler/error-codes/index>
     Release Notes </release-notes/components/compiler>
-    neuron-cc (Legacy) </compiler/neuron-cc>

@@ -1,18 +1,18 @@
 .. meta::
     :description: Complete release notes for Neuron Agentic Development across all AWS Neuron SDK versions.
     :keywords: neuron agentic development, agentic development, AI agents, AI skills, NKI, Kiro, Claude Code, release notes, aws neuron sdk
-    :date-modified: 2026-10-07
+    :date-modified: 2026-11-20
 
 .. _agentic-development_rn:
 
 Component Release Notes for Neuron Agentic Development
 =======================================================
 
-**Latest version (in 2.33.0)**: 1.4
+**Latest version (in 2.34.0)**: 1.5
 
 The release notes for Neuron Agentic Development, the open-source suite of AI
 agents and skills that author, debug, profile, and analyze NKI kernels, port
-HuggingFace models to NxD Inference, validate numerical equivalence of
+Hugging Face models to vLLM Neuron, validate numerical equivalence of
 ported models, and plan and analyze LLM inference performance on AWS Trainium from inside agentic IDEs such as Claude Code
 and Kiro. Read these notes for the changes, improvements, and bug fixes in
 each AWS Neuron SDK release. For an introduction to the feature, see
@@ -22,6 +22,107 @@ Source, installation instructions, and the current catalog of agents and
 skills are maintained in the open-source repository:
 `aws-neuron/neuron-agentic-development on GitHub
 <https://github.com/aws-neuron/neuron-agentic-development>`_.
+
+----
+
+.. _agentic-development-2-34-0-rn:
+
+Neuron Agentic Development (Neuron 2.34.0 Release)
+--------------------------------------------------
+
+Date of Release: 11/30/2026
+
+Improvements
+~~~~~~~~~~~~
+
+* **Attribution line for agent-created files.** The agents that write new NKI kernels, port
+  models to vLLM Neuron, or optimize models now mark the new source files that they create.
+  Each new file gets the line ``# Created by Neuron Agentic Development (NAD)``. When you tell
+  one of these agents to run ``git commit``, the agent adds the trailer
+  ``Co-Authored-By: Neuron Agentic Development (NAD) <neuron-agent@amazon.com>``.
+
+* **Autoport vLLM Neuron now ports for Disaggregated Inference.** The
+  :ref:`neuron-framework-autoport-vllm-neuron` skill treats Disaggregated Inference (DI) as a
+  port deliverable: every supported port ships DI launch scripts, a DI logit test that reuses
+  the port's own reference and tolerances, and DI entries in its CI manifest. Both topologies
+  are covered — colocated (prefill and decode engines on one Trn2 instance) and multi-node
+  (one API head and headless peers). A feasibility check rules an architecture in or out from
+  its KV layout before any DI artifact is generated, so state that cannot ride the KV transfer
+  is reported as unsupported instead of failing on device.
+
+* **Autoport vLLM Neuron now ports speculative-decoding targets.** Every port also serves as a
+  speculative-decoding target. The skill selects native MTP when the checkpoint ships the
+  weights for it, EAGLE3 with a published draft head when one fits the target, and otherwise
+  validates EAGLE3 with a synthetic head and reports the port as target-side ready. The target
+  surface lands with the model, and on-device gates check that enabling speculation does not
+  recompile, that target logits still match the port's reference, and that greedy output is
+  identical to a non-speculative control.
+
+* **Model Equivalence vLLM Neuron adapter updated to vLLM 0.32.** The
+  :ref:`neuron-framework-equivalence` vLLM Neuron adapter is pinned to vLLM 0.32.0 and the
+  matching vLLM Neuron plugin, and exits early with an actionable message if either is off
+  that line. ``NEURON_LOGICAL_NC_CONFIG`` now defaults to ``1`` under this pin, so LNC=2
+  targets must set it explicitly and keep every LNC option in ``NEURON_CC_FLAGS`` and
+  ``neuron_config.compiler_args`` consistent with it. Tensor capture moves to the current
+  ``ModelCapture`` API, automatic prefix caching is off by default so greedy comparisons do not
+  depend on cache state, and hardware results now record the Neuron devices and reservation the
+  run used, making the grant-to-run binding auditable.
+
+* **Parallelism Planner plans disaggregated serving and expert parallelism.** The
+  :ref:`neuron-parallelism-planner` skill plans single-node disaggregated inference — separate
+  prefill and decode servers — in addition to colocated serving, selected by the run-spec's
+  ``serving`` field, and plans expert parallelism for MoE models. The
+  :ref:`neuron-hardware-entitlement` skill adds an ``--ep`` option so operator floors can be
+  computed for an expert-parallel config.
+
+* **Profiling and Profile Analysis cover disaggregated workloads.** The
+  :ref:`neuron-framework-profiling-vllm-neuron` and
+  :ref:`neuron-framework-profile-analysis-vllm-neuron` skills capture and attribute profiles
+  from a disaggregated deployment, so a prefill server and a decode server can each be measured
+  and localized on its own.
+
+* **NKI 0.8.0 skill support.** The NKI agentic skills are updated for compatibility with NKI 0.8.0.
+
+New skills
+~~~~~~~~~~
+
+* **neuron-framework-optimization** — Drives a served model to a joint latency and throughput
+  SLA on one Trainium instance. Takes a model and a target and runs the specialist performance
+  skills in a fixed order — parallelism planning, hardware entitlement, profiling, profile
+  analysis, configuration sweep, and kernel work — behind two decision gates: one that
+  reconciles the SLA into a single serving config before anything is measured, and one that
+  verifies every delegated claim against a primary artifact. Reports a verdict in which each
+  number resolves to an artifact on disk.
+  (`Source <https://github.com/aws-neuron/neuron-agentic-development/tree/main/skills/neuron-framework-optimization>`__)
+
+New agents
+~~~~~~~~~~
+
+* **neuron-framework-optimization-agent** — Runs an optimization campaign end to end: classifies
+  the ask, reconciles it into a config, delegates each stage to the owning agent, and refuses a
+  verdict that is not backed by a measurement.
+
+New and updated documentation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Added :ref:`Framework Optimization developer guide <neuron-framework-optimization>` — deep dive
+  on the scope boundary, the two decision gates, the stage machine, the evidence rules, and the
+  verdict vocabulary.
+* Added :ref:`Framework Optimization tutorial <framework-optimization-tutorial>` — step-by-step
+  walkthrough of driving a served model to a joint latency and throughput target on one Trn2
+  instance.
+* Updated :ref:`Autoport vLLM Neuron developer guide <neuron-framework-autoport-vllm-neuron>` and
+  :ref:`tutorial <autoport-vllm-neuron-tutorial>` with the Disaggregated Inference and
+  speculative-decoding target deliverables.
+* Updated :ref:`Equivalence developer guide <neuron-framework-equivalence>` and
+  :ref:`tutorial <equivalence-tutorial>` for the vLLM 0.32 pin and the LNC default change.
+* Updated :ref:`Parallelism Planner developer guide <neuron-parallelism-planner>` and
+  :ref:`tutorial <parallelism-planner-tutorial>` for single-node disaggregated planning and
+  expert parallelism, and the
+  :ref:`Hardware Entitlement developer guide <neuron-hardware-entitlement>` for ``--ep``.
+* Updated the :ref:`Profiling <neuron-framework-profiling-vllm-neuron>` and
+  :ref:`Profile Analysis <neuron-framework-profile-analysis-vllm-neuron>` developer guides and
+  tutorials for disaggregated captures.
 
 ----
 
@@ -194,11 +295,11 @@ New and updated documentation
 
 * Added :ref:`Getting Started guide <neuron-agentic-development-getting-started>` covering
   installation, environment setup, and first agent invocation.
-* Added :ref:`Autoport developer guide <neuron-framework-autoport>` — deep dive on how the
+* Added :doc:`Autoport developer guide </archive/neuron-agentic-development/neuron-framework-autoport>` — deep dive on how the
   Autoport skill works internally, including workflow stages, parameters, and environment setup.
 * Added :ref:`Equivalence developer guide <neuron-framework-equivalence>` — deep dive on
   the Equivalence skill's 8-stage validation workflow and R-ratio methodology.
-* Added :ref:`Autoport tutorial <autoport-tutorial>` — step-by-step walkthrough of porting
+* Added :doc:`Autoport tutorial </archive/neuron-agentic-development/autoport-tutorial>` — step-by-step walkthrough of porting
   a HuggingFace model using the Autoport agent.
 * Added :ref:`Equivalence tutorial <equivalence-tutorial>` — step-by-step walkthrough of
   validating a ported model using the Equivalence agent.

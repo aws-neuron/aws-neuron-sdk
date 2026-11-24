@@ -2,7 +2,7 @@
 
 .. meta::
     :description: NKI Migration Guides for upgrading NKI kernels between versions, newest release on top.
-    :keywords: NKI, AWS Neuron, Migration, Upgrade, Update Guide, 0.7.0, 0.6.0, 0.5.0, 0.4.0, 0.3.0, 0.2.0
+    :keywords: NKI, AWS Neuron, Migration, Upgrade, Update Guide, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.0, 0.3.0, 0.2.0
 
 ====================
 NKI Migration Guides
@@ -19,6 +19,9 @@ each subsequent section until you reach your target version.
    * - NKI version
      - Neuron SDK
      - Migration section
+   * - 0.8.0
+     - 2.34.0
+     - :ref:`nki-migrate-0-7-to-0-8`
    * - 0.7.0
      - 2.33.0
      - :ref:`nki-migrate-0-6-to-0-7`
@@ -50,6 +53,215 @@ each subsequent section until you reach your target version.
    :depth: 2
 
 
+.. _nki-migrate-0-7-to-0-8:
+
+Migrating from NKI 0.7.0 to NKI 0.8.0
+=====================================
+
+NKI 0.8.0 ships in AWS Neuron SDK 2.34.0. This release removes ``nl.dynamic_range`` and the
+fallback to the NKI meta-programming language that NKI 0.7.0 deprecated, and deprecates usage of
+:class:`~nki.isa.VirtualRegister` for all APIs excluding :func:`~nki.collectives.rank_id` and
+:func:`~nki.collectives.collective_permute_implicit_current_processing_rank_id` in favor of
+:class:`~nki.isa.NkiScalar`. It also rejects some code that NKI 0.7.0 accepted without a
+diagnostic. The items below could require action from users:
+
+Removed in NKI 0.8.0
+--------------------
+
+``NKI_COMPILER_FRONTEND=custom``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+NKI 0.8.0 removes the fallback to the NKI meta-programming language. ``NKI_COMPILER_FRONTEND``
+no longer accepts ``custom``, and compiling a kernel with it set fails with:
+
+.. code-block:: text
+
+   ValueError: NKI_COMPILER_FRONTEND='custom' is invalid; expected one of: standard
+
+Unset the variable and update the kernel to run under tracing, as described in
+:ref:`nki-migrate-0-6-to-0-7`.
+
+``nl.dynamic_range``
+~~~~~~~~~~~~~~~~~~~~
+
+``nl.dynamic_range`` is removed in this release. Using it now fails with:
+
+.. code-block:: text
+
+   AttributeError: module 'nki.language' has no attribute 'dynamic_range'
+
+Replace the loop with :func:`~nki.language.fori_loop`, which takes the loop body as a function.
+See :ref:`Pattern 1 of the NKI 0.6.0 migration <nki-migrate-0-5-to-0-6-fori-loop>` for an example.
+
+Deprecated in NKI 0.8.0
+-----------------------
+
+``VirtualRegister`` APIs
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``nisa.register_alloc``, ``nisa.register_load``, ``nisa.register_move`` and
+``nisa.register_store`` are deprecated. These APIs work as before, but now warn:
+
+.. code-block:: text
+
+   DeprecationWarning: nisa.register_alloc is deprecated. A NkiScalar from nki.isa.scalar_load
+   replaces a VirtualRegister, supports arithmetic, and carries a dtype.
+
+Replace ``register_load`` with :func:`~nki.isa.scalar_load`, which returns a
+:class:`~nki.isa.NkiScalar`, and ``register_store`` with :func:`~nki.isa.scalar_store`.
+:class:`~nki.isa.NkiScalar` behaves similarly to a :class:`~nki.isa.VirtualRegister`, but also
+supports arithmetic operations.
+
+Before:
+
+.. code-block:: python
+
+   reg = nisa.register_alloc()
+   nisa.register_load(reg, count_sb)
+
+   def body(r):
+       nisa.tensor_tensor(dst=acc, data1=acc, data2=val, op=nl.add)
+       nisa.tensor_tensor(dst=count_sb, data1=count_sb, data2=one_sb, op=nl.subtract)
+       nisa.register_load(r, count_sb)
+       return r
+
+   nl.while_loop(reg, body)
+
+After:
+
+.. code-block:: python
+
+   count = nisa.scalar_load(count_sb)
+
+   def body(r):
+       nisa.tensor_tensor(dst=acc, data1=acc, data2=val, op=nl.add)
+       return r - 1
+
+   nl.while_loop(count, body)
+
+The ``while_loop(init, body_fun)`` will capture the ``init`` argument by value, and will place it in
+an intermediate loop variable for the purposes of the while loop. This means that the variable
+``count`` will maintain its original value after the loop concludes. To capture the final value of
+the loop variable, you can do the following:
+
+.. code-block:: python
+
+   count = nisa.scalar_load(count_sb)
+
+   def body(r):
+       nisa.tensor_tensor(dst=acc, data1=acc, data2=val, op=nl.add)
+       next_count = r - 1
+       nisa.scalar_store(count_sb, next_count)
+       return next_count
+
+   nl.while_loop(count, body)
+
+   count = nisa.scalar_load(count_sb)
+
+
+Some APIs still use a :class:`~nki.isa.VirtualRegister`, and you can keep using it there:
+
+* :func:`~nki.collectives.rank_id` and
+  :func:`~nki.collectives.collective_permute_implicit_current_processing_rank_id` still return a
+  :class:`~nki.isa.VirtualRegister`, and still warn that they will return a
+  :class:`~nki.isa.NkiScalar` in a future release.
+
+
+LNC communication APIs in ``nki.isa``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+NKI 0.8.0 deprecates ``nki.isa.core_barrier``, ``nki.isa.sendrecv``, and
+``nki.isa.sendrecv_compute``. These entry points remain available and emit
+``DeprecationWarning``. Use :func:`~nki.lnc.core_barrier`,
+:func:`~nki.lnc.sendrecv`, and :func:`~nki.lnc.sendrecv_compute` instead.
+When migrating to ``nki.lnc.sendrecv``, remove the ignored ``pipe_id`` argument.
+See :doc:`/nki/api/nki.lnc` for the supported APIs.
+
+Non-Vector engines for bitvec operators
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With a bitvec operator, such as ``nl.bitwise_and``, :func:`~nki.isa.tensor_tensor` and
+:func:`~nki.isa.tensor_scalar` run only on the Vector Engine. NKI 0.7.0 silently ignored
+``engine=nki.isa.engine.gpsimd`` for ``tensor_tensor``, and ``engine=nki.isa.engine.scalar`` or
+``engine=nki.isa.engine.gpsimd`` for ``tensor_scalar``. NKI 0.8.0 still runs the instruction on the
+Vector Engine, and warns:
+
+.. code-block:: text
+
+   DeprecationWarning: nki.isa.tensor_tensor runs bitvec operators only on Vector Engine, so it
+   ignores engine=nki.isa.engine.gpsimd and runs on Vector Engine. A later release will reject
+   this engine. Pass engine=nki.isa.engine.vector or remove the engine argument.
+
+``local_gather`` without ``num_valid_indices``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:func:`~nki.isa.local_gather` now documents the following restrictions:
+
+- ``num_valid_indices * num_elem_per_idx`` must equal the free size of ``dst``.
+- ``num_valid_indices`` must be at most 4096 and at most ``index_free_size * 16``.
+
+Pass ``num_valid_indices`` explicitly, with a value that satisfies
+``num_valid_indices * num_elem_per_idx == dst_free_size``.
+
+In a future release, the default value of ``num_valid_indices`` will change to
+``dst_free_size / num_elem_per_idx`` so that it satisfies the first restriction. Relying on the
+current default now triggers a warning:
+
+.. code-block:: text
+
+   FutureWarning: local_gather: pass num_valid_indices explicitly. Without it, the result is
+   undefined. ...
+
+Breaking changes in NKI 0.8.0
+-----------------------------
+
+Behavior changes
+~~~~~~~~~~~~~~~~
+
+* **int32** ``tensor_scalar`` **with an explicit engine**: For ``nl.int32`` data, a multiply or
+  multiply-add by integer scalars now runs on the engine you pass. NKI 0.7.0 ran it on the GpSimd
+  Engine with integer math even with ``engine=nki.isa.engine.vector`` or
+  ``engine=nki.isa.engine.scalar``. On those engines it now uses float32 math, so results above
+  ``2**24`` in magnitude can round (see :ref:`nki-type-casting` for more). For exact integer
+  results, remove the ``engine`` argument or pass ``engine=nki.isa.engine.gpsimd``.
+* **Single-tile** :attr:`~nki.language.NkiGrid.data`: When a grid selection covers exactly one tile
+  and no untiled leading HBM dimension remains, ``data.shape`` now equals the element shape,
+  including axes of length one, for tiles of rank four or less. For example, a ``(128, 1, 4)`` tile
+  of a ``(128, 1, 8)`` tensor now has ``data.shape == (128, 1, 4)``, not ``(128, 4)``. Update code
+  that indexes ``data`` with the old shape.
+
+Newly rejected code
+~~~~~~~~~~~~~~~~~~~
+
+NKI 0.8.0 rejects the following code, which NKI 0.7.0 accepted. In most cases the kernel could
+compute the wrong result.
+
+* **Buffers in** :func:`~nki.language.store`: ``nl.store`` requires an HBM destination and an SBUF
+  or PSUM value, and raises ``AssertionError`` otherwise. NKI 0.7.0 also compiled a store to an SBUF
+  destination and a store of an HBM value. Use :func:`~nki.isa.dma_copy` for those. A PSUM value
+  now works directly.
+* **Unsupported tensor indices**: ``None``, floats, strings, lists, NumPy integer scalars and other
+  objects in ``tensor[...]`` selected the whole dimension. They now raise ``TypeError``. Use
+  :meth:`~nki.language.NkiTensor.expand_dim` instead of ``None``, and ``int(value)`` for a NumPy
+  integer.
+* **Generator loop bodies**: A :func:`~nki.language.fori_loop` body that contains ``yield``
+  compiled to an empty loop. It now raises ``AssertionError``. Remove the ``yield``.
+* **Re-viewing a tensor indirection view**: Indexing, slicing, reshaping, calling ``ap()`` on, or
+  viewing as a dtype of a different size the view that :meth:`~nki.language.NkiTensor.indirect`
+  returns now raises ``AssertionError``. Slice the data and index tensors before calling
+  ``indirect()``, or copy the view to a tile first.
+* **Runtime stride on** ``nc_matmul`` **stationary**: A runtime stride on a free dimension of the
+  ``stationary`` operand of :func:`~nki.isa.nc_matmul` now raises ``AssertionError``. Keep the
+  ``stationary`` access pattern static, and put the dynamic access pattern on ``moving`` or ``dst``.
+* **Stream shuffle masks**: An :func:`~nki.isa.nc_stream_shuffle` mask that makes a lane read a
+  ``src`` partition outside the ``src`` access is now rejected. For example,
+  ``shuffle_mask=[0] * 32`` broadcasts one ``src`` partition only to a ``dst`` of at most 32
+  partitions. Make ``src`` cover every partition the mask reads.
+
+For the full list of changes in NKI 0.8.0, see the
+:ref:`NKI 0.8.0 release notes <nki-2-34-0-rn>`.
+
+
 .. _nki-migrate-0-6-to-0-7:
 
 Migrating from NKI 0.6.0 to NKI 0.7.0
@@ -73,10 +285,9 @@ This change allows specialization-time code to use the full Python language, inc
 the previous NKI meta-programming language did not support, such as generators and class
 inheritance.
 
-Most kernels need no changes. If a kernel fails to compile or behaves differently, set
-``NKI_COMPILER_FRONTEND=custom`` to fall back to the previous NKI meta-programming language while
-you migrate it. That feature is deprecated and will be removed in a future release, so treat the
-fallback as temporary.
+Most kernels need no changes. If a kernel fails to compile or behaves differently, update it to
+run under tracing. NKI 0.7.0 let you set ``NKI_COMPILER_FRONTEND=custom`` to fall back to the
+previous NKI meta-programming language. NKI 0.8.0 removes that fallback.
 
 Dynamic loop constructs removed
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -172,12 +383,12 @@ Deprecation notice: ``VirtualRegister``
 **Nothing breaks in NKI 0.7.0.** :class:`~nki.isa.VirtualRegister` will be deprecated in a future
 release in favor of :class:`~nki.isa.NkiScalar`, a new class representing a scalar value. Unlike
 :class:`~nki.isa.VirtualRegister`, :class:`~nki.isa.NkiScalar` supports arithmetic operations with
-other :class:`~nki.isa.NkiScalar` objects of the same width or with Python ``int`` values.
+other :class:`~nki.isa.NkiScalar` objects of the same dtype or with Python ``int`` values.
 :class:`~nki.isa.NkiScalar` is now also the default induction variable for
 :func:`~nki.language.fori_loop`, meaning that you can now use the induction variable to calculate
 addresses at runtime.
 
-You can load one from a 1x1 ``nl.int32`` or ``nl.int64`` tile with
+You can load one from a 1x1 ``nl.int32``, ``nl.uint32`` or ``nl.int64`` tile with
 :func:`~nki.isa.scalar_load` and write it back with :func:`~nki.isa.scalar_store`. For more
 information, see :ref:`NKI Scalar Values <nki-scalar>`.
 
@@ -253,6 +464,8 @@ Two ways of writing runtime-driven loops are deprecated and will be removed in a
 
 If your kernels use either construct, now is the time to migrate. The replacements keep working with no further
 changes as the deprecated constructs are removed in a future release.
+
+.. _nki-migrate-0-5-to-0-6-fori-loop:
 
 Pattern 1: counted loop with a runtime bound
 --------------------------------------------

@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 500" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Shard block columns between NeuronCores</title>
+  <desc id="diagram-description">Six block columns are divided into adjacent ranges for NeuronCore zero and NeuronCore one. Every block contains two by two tiles.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1160" height="500"/>
+  <text x="35" y="45" class="heading">Shard block columns</text>
+  <text x="35" y="80" class="code">owned_cols = nl.contiguous_indices(6, shard_id=core_id, num_shards=2)</text>
+  <text x="151" y="202.5" class="code-small" text-anchor="end">row 0</text>
+  <rect x="165" y="145" width="145" height="105" fill="#bce3ee" stroke="#34495e" stroke-width="2"/>
+  <line x1="237.5" y1="145" x2="237.5" y2="250" class="thin-line"/>
+  <line x1="165" y1="197.5" x2="310" y2="197.5" class="thin-line"/>
+  <rect x="182.4" y="183.5" width="110.2" height="28" fill="#bce3ee"/>
+  <text x="237.5" y="202.5" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="310" y="145" width="145" height="105" fill="#bce3ee" stroke="#34495e" stroke-width="2"/>
+  <line x1="382.5" y1="145" x2="382.5" y2="250" class="thin-line"/>
+  <line x1="310" y1="197.5" x2="455" y2="197.5" class="thin-line"/>
+  <rect x="327.4" y="183.5" width="110.2" height="28" fill="#bce3ee"/>
+  <text x="382.5" y="202.5" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="455" y="145" width="145" height="105" fill="#bce3ee" stroke="#34495e" stroke-width="2"/>
+  <line x1="527.5" y1="145" x2="527.5" y2="250" class="thin-line"/>
+  <line x1="455" y1="197.5" x2="600" y2="197.5" class="thin-line"/>
+  <rect x="472.4" y="183.5" width="110.2" height="28" fill="#bce3ee"/>
+  <text x="527.5" y="202.5" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="600" y="145" width="145" height="105" fill="#f8d9a0" stroke="#34495e" stroke-width="2"/>
+  <line x1="672.5" y1="145" x2="672.5" y2="250" class="thin-line"/>
+  <line x1="600" y1="197.5" x2="745" y2="197.5" class="thin-line"/>
+  <rect x="617.4" y="183.5" width="110.2" height="28" fill="#f8d9a0"/>
+  <text x="672.5" y="202.5" class="code-small" text-anchor="middle">(0,3)</text>
+  <rect x="745" y="145" width="145" height="105" fill="#f8d9a0" stroke="#34495e" stroke-width="2"/>
+  <line x1="817.5" y1="145" x2="817.5" y2="250" class="thin-line"/>
+  <line x1="745" y1="197.5" x2="890" y2="197.5" class="thin-line"/>
+  <rect x="762.4" y="183.5" width="110.2" height="28" fill="#f8d9a0"/>
+  <text x="817.5" y="202.5" class="code-small" text-anchor="middle">(0,4)</text>
+  <rect x="890" y="145" width="145" height="105" fill="#f8d9a0" stroke="#34495e" stroke-width="2"/>
+  <line x1="962.5" y1="145" x2="962.5" y2="250" class="thin-line"/>
+  <line x1="890" y1="197.5" x2="1035" y2="197.5" class="thin-line"/>
+  <rect x="907.4" y="183.5" width="110.2" height="28" fill="#f8d9a0"/>
+  <text x="962.5" y="202.5" class="code-small" text-anchor="middle">(0,5)</text>
+  <text x="151" y="307.5" class="code-small" text-anchor="end">row 1</text>
+  <rect x="165" y="250" width="145" height="105" fill="#bce3ee" stroke="#34495e" stroke-width="2"/>
+  <line x1="237.5" y1="250" x2="237.5" y2="355" class="thin-line"/>
+  <line x1="165" y1="302.5" x2="310" y2="302.5" class="thin-line"/>
+  <rect x="182.4" y="288.5" width="110.2" height="28" fill="#bce3ee"/>
+  <text x="237.5" y="307.5" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="310" y="250" width="145" height="105" fill="#bce3ee" stroke="#34495e" stroke-width="2"/>
+  <line x1="382.5" y1="250" x2="382.5" y2="355" class="thin-line"/>
+  <line x1="310" y1="302.5" x2="455" y2="302.5" class="thin-line"/>
+  <rect x="327.4" y="288.5" width="110.2" height="28" fill="#bce3ee"/>
+  <text x="382.5" y="307.5" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="455" y="250" width="145" height="105" fill="#bce3ee" stroke="#34495e" stroke-width="2"/>
+  <line x1="527.5" y1="250" x2="527.5" y2="355" class="thin-line"/>
+  <line x1="455" y1="302.5" x2="600" y2="302.5" class="thin-line"/>
+  <rect x="472.4" y="288.5" width="110.2" height="28" fill="#bce3ee"/>
+  <text x="527.5" y="307.5" class="code-small" text-anchor="middle">(1,2)</text>
+  <rect x="600" y="250" width="145" height="105" fill="#f8d9a0" stroke="#34495e" stroke-width="2"/>
+  <line x1="672.5" y1="250" x2="672.5" y2="355" class="thin-line"/>
+  <line x1="600" y1="302.5" x2="745" y2="302.5" class="thin-line"/>
+  <rect x="617.4" y="288.5" width="110.2" height="28" fill="#f8d9a0"/>
+  <text x="672.5" y="307.5" class="code-small" text-anchor="middle">(1,3)</text>
+  <rect x="745" y="250" width="145" height="105" fill="#f8d9a0" stroke="#34495e" stroke-width="2"/>
+  <line x1="817.5" y1="250" x2="817.5" y2="355" class="thin-line"/>
+  <line x1="745" y1="302.5" x2="890" y2="302.5" class="thin-line"/>
+  <rect x="762.4" y="288.5" width="110.2" height="28" fill="#f8d9a0"/>
+  <text x="817.5" y="307.5" class="code-small" text-anchor="middle">(1,4)</text>
+  <rect x="890" y="250" width="145" height="105" fill="#f8d9a0" stroke="#34495e" stroke-width="2"/>
+  <line x1="962.5" y1="250" x2="962.5" y2="355" class="thin-line"/>
+  <line x1="890" y1="302.5" x2="1035" y2="302.5" class="thin-line"/>
+  <rect x="907.4" y="288.5" width="110.2" height="28" fill="#f8d9a0"/>
+  <text x="962.5" y="307.5" class="code-small" text-anchor="middle">(1,5)</text>
+  <text x="237.5" y="129" class="code-small" text-anchor="middle">column 0</text>
+  <text x="382.5" y="129" class="code-small" text-anchor="middle">column 1</text>
+  <text x="527.5" y="129" class="code-small" text-anchor="middle">column 2</text>
+  <text x="672.5" y="129" class="code-small" text-anchor="middle">column 3</text>
+  <text x="817.5" y="129" class="code-small" text-anchor="middle">column 4</text>
+  <text x="962.5" y="129" class="code-small" text-anchor="middle">column 5</text>
+  <rect x="330" y="420" width="34" height="24" fill="#bce3ee" stroke="#34495e" stroke-width="1"/>
+  <text x="376" y="439" class="label">NeuronCore 0</text>
+  <rect x="690" y="420" width="34" height="24" fill="#f8d9a0" stroke="#34495e" stroke-width="1"/>
+  <text x="736" y="439" class="label">NeuronCore 1</text>
+</svg>

@@ -1,7 +1,7 @@
 .. meta::
    :description: Best practices for running TorchTitan on AWS Neuron. Covers eager vs. compile mode, correctness-first validation, FSDP tuning, scale-out, and anti-patterns for TorchTitan-on-Neuron workloads.
    :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, best practices, FSDP, performance, eager, compile
-   :date-modified: 2026-10-15
+   :date-modified: 2026-11-24
 
 .. _torchtitan-neuron-best-practices:
 
@@ -179,8 +179,9 @@ hand-editing process counts (the tutorial covers how to launch across nodes):
 - **Add pipeline parallelism (PP) last.** PP partitions the model into stages
   across nodes; reach for it once FSDP and TP together cannot fit the model.
 
-For MoE models, the torchtitan-neuron fork supports expert parallelism (EP);
-EP documentation is planned for a later release.
+For MoE models, the torchtitan-neuron fork supports expert parallelism (EP).
+See :ref:`torchtitan-how-to-use-ep` and
+:ref:`torchtitan-neuron-tutorial-expert-parallelism`.
 
 For how to launch across nodes, see
 :ref:`Single-node vs. multi-node on Neuron <torchtitan-neuron-tutorial-basic-single-multi-node>`

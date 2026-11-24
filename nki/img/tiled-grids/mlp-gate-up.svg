@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 650" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Evaluate SwiGLU with one PSUM budget</title>
+  <desc id="diagram-description">The gate projection passes through SiLU into SBUF, ending the gate PSUM lifetime. The same PSUM budget then accumulates the up projection, which multiplies into the resident SBUF result.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1380" height="650"/>
+  <text x="35" y="45" class="heading">Evaluate SwiGLU with one PSUM budget</text>
+  <text x="35" y="78" class="label">gated_group = silu(x @ gate_view) * (x @ up_view)</text>
+  <text x="235" y="135" class="subheading" text-anchor="middle">1  gate_psum = x @ gate_view</text>
+  <rect x="95" y="170" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="130" y="201" class="code-small" text-anchor="middle">G00</text>
+  <rect x="165" y="170" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="200" y="201" class="code-small" text-anchor="middle">G01</text>
+  <rect x="235" y="170" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="270" y="201" class="code-small" text-anchor="middle">G02</text>
+  <rect x="305" y="170" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="340" y="201" class="code-small" text-anchor="middle">G03</text>
+  <rect x="95" y="222" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="130" y="253" class="code-small" text-anchor="middle">G10</text>
+  <rect x="165" y="222" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="200" y="253" class="code-small" text-anchor="middle">G11</text>
+  <rect x="235" y="222" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="270" y="253" class="code-small" text-anchor="middle">G12</text>
+  <rect x="305" y="222" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="340" y="253" class="code-small" text-anchor="middle">G13</text>
+  <text x="690" y="135" class="subheading" text-anchor="middle">2  gated_group = silu(gate_psum)</text>
+  <rect x="550" y="170" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="585" y="201" class="code-small" text-anchor="middle">S00</text>
+  <rect x="620" y="170" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="655" y="201" class="code-small" text-anchor="middle">S01</text>
+  <rect x="690" y="170" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="725" y="201" class="code-small" text-anchor="middle">S02</text>
+  <rect x="760" y="170" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="795" y="201" class="code-small" text-anchor="middle">S03</text>
+  <rect x="550" y="222" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="585" y="253" class="code-small" text-anchor="middle">S10</text>
+  <rect x="620" y="222" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="655" y="253" class="code-small" text-anchor="middle">S11</text>
+  <rect x="690" y="222" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="725" y="253" class="code-small" text-anchor="middle">S12</text>
+  <rect x="760" y="222" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="795" y="253" class="code-small" text-anchor="middle">S13</text>
+  <line x1="390" y1="222" x2="525" y2="222" class="arrow" marker-end="url(#arrow)"/>
+  <text x="458" y="195" class="code" text-anchor="middle">silu</text>
+  <text x="235" y="390" class="subheading" text-anchor="middle">3  up_psum = x @ up_view</text>
+  <rect x="95" y="425" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="130" y="456" class="code-small" text-anchor="middle">U00</text>
+  <rect x="165" y="425" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="200" y="456" class="code-small" text-anchor="middle">U01</text>
+  <rect x="235" y="425" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="270" y="456" class="code-small" text-anchor="middle">U02</text>
+  <rect x="305" y="425" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="340" y="456" class="code-small" text-anchor="middle">U03</text>
+  <rect x="95" y="477" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="130" y="508" class="code-small" text-anchor="middle">U10</text>
+  <rect x="165" y="477" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="200" y="508" class="code-small" text-anchor="middle">U11</text>
+  <rect x="235" y="477" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="270" y="508" class="code-small" text-anchor="middle">U12</text>
+  <rect x="305" y="477" width="70" height="52" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="340" y="508" class="code-small" text-anchor="middle">U13</text>
+  <text x="235" y="560" class="small" text-anchor="middle">same PSUM budget after gate_psum ends</text>
+  <circle cx="1000" cy="350" r="55" fill="#f5f7f8" stroke="#7b8794" stroke-width="2"/>
+  <text x="1000" y="357" class="code" text-anchor="middle">*</text>
+  <line x1="830" y1="250" x2="950" y2="327" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="390" y1="477" x2="950" y2="373" class="arrow" marker-end="url(#arrow)"/>
+  <text x="1225" y="245" class="subheading" text-anchor="middle">4  gated_group *= up_psum</text>
+  <rect x="1085" y="280" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1120" y="311" class="code-small" text-anchor="middle">S00</text>
+  <rect x="1155" y="280" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1190" y="311" class="code-small" text-anchor="middle">S01</text>
+  <rect x="1225" y="280" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1260" y="311" class="code-small" text-anchor="middle">S02</text>
+  <rect x="1295" y="280" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1330" y="311" class="code-small" text-anchor="middle">S03</text>
+  <rect x="1085" y="332" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1120" y="363" class="code-small" text-anchor="middle">S10</text>
+  <rect x="1155" y="332" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1190" y="363" class="code-small" text-anchor="middle">S11</text>
+  <rect x="1225" y="332" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1260" y="363" class="code-small" text-anchor="middle">S12</text>
+  <rect x="1295" y="332" width="70" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1330" y="363" class="code-small" text-anchor="middle">S13</text>
+  <line x1="1055" y1="350" x2="1085" y2="350" class="arrow" marker-end="url(#arrow)"/>
+</svg>

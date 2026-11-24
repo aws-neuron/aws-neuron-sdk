@@ -17,6 +17,7 @@ API Reference Guide  (``torch-neuronx``)
     /archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/api-torch-neuronx-core-placement
     /archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/api-torch-neuronx-analyze
     /archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/api-torch-neuronx-data-parallel
+    /archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/api-torch-neuronx-async-lazy-load
 
 
 .. dropdown::  API Reference Guide  (``torch-neuronx``)

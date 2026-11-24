@@ -1,8 +1,12 @@
-# Block Packing Vision Attention
+---
+myst:
+  html_meta:
+    description: "FFD block packing for multi-image attention efficiency"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-10"
+---
 
-<!-- meta: description: FFD block packing for multi-image attention efficiency -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-10 -->
+# Block Packing Vision Attention
 
 ## Overview
 
@@ -110,8 +114,8 @@ The packed tensor is dispatched to the `attention_cte` prefill kernel:
 
 Bucketing occurs on two dimensions:
 
-1. **Block size** — determined at compile time based on maximum image resolution.
-2. **Number of blocks** — computed as `max_seq_len // block_size`.
+1. **Block size** — determined at compile time based on maximum image resolution. With several block sizes, each run selects one (see [Several Block Sizes](#several-block-sizes)).
+2. **Number of blocks** — the bucket in whole blocks, padded to a multiple of the vision DP degree: `ceil(ceil(bucket / block_size) / dp) * dp` (`compiled_block_count`).
 
 ## Choosing the Right Block Size
 
@@ -131,13 +135,63 @@ In general, we want to balance intra-block padding with the wasted compute of fu
 
 ### Key Considerations
 
-1. **Block size must be ≥ the largest single image's token count.** If an image exceeds the block size, it cannot be packed and the kernel will fail. Set block size to at least `max_num_tokens_per_image` for your model's configured resolution.
+1. **Block size must be ≥ the largest single image's token count.** If an image exceeds the block size, it cannot be packed and the kernel will fail. Set block size to at least `max_num_tokens_per_image` for your model's configured resolution. With several block sizes, this applies to the largest size (see [Several Block Sizes](#several-block-sizes)).
 
 2. **Larger blocks = fewer blocks but more intra-block padding.** A 4096-token block can absorb any combination of smaller images, but each block carries more unused slots when images don't fill it completely.
 
 3. **Smaller blocks = more blocks but better packing density.** A 1024-token block forces large images into dedicated blocks while letting small images share blocks efficiently. However, very small blocks increase the batch dimension and may underutilize compute for workloads dominated by large images.
 
 4. **Alignment constraint: block size must be a multiple of 128** to satisfy NKI kernel tile alignment requirements.
+
+### Several Block Sizes
+
+One block size must hold the largest image, so a deployment that accepts
+1080p images (8,160 tokens) needs blocks of 8192. With one size, every run then
+uses 8192-token blocks, also a run of 512x512 images (1,024 tokens each). The
+attention kernel masks the packed sequences, but it computes every tile of a
+block. So attention costs `block_size^2` per block for any number of images.
+
+`encoder_graph_shapes` lists the graphs to compile, as `[block_size,
+num_blocks]` pairs, for example `[[1024, 32], [8192, 8]]`. Each encoder run
+(one `embed_multimodal` call) uses the smallest size that holds its largest
+image or video frame (`pack_vision_run`). All
+images in one run share that size, so a run that mixes a 1080p image with small
+images uses 8192 for all of them. FFD keeps each image whole, so an image
+larger than half a block needs a block of its own. If no graph of the smallest
+size holds the packing, the run uses the next larger size. A run
+uses the smallest graph of its size that holds the packing. One larger
+block can hold several of those images. At the largest size, the packing is
+the same as with only that size. `NeuronPlatform.validate_request` rejects a
+request that no size can hold.
+
+Each pair is one graph, so the list shows the graph count and the device memory
+before startup. `num_blocks` counts the blocks of all vision DP ranks, and it
+must be a multiple of `dp_size`. Token buckets (`num_encoder_input_buckets`)
+are deprecated: set `encoder_graph_shapes`. The platform converts them to graphs
+(`EncoderNeuronConfig.get_encoder_graph_shapes`): a bucket rounds up to whole
+blocks, and the count pads to a multiple of `dp_size`. So at vision DP 8, bucket
+30720 and bucket 32768 both give 32 blocks of 1024, but bucket 30720 fills only
+30 of them. Compile time and the number of loaded graphs increase with the
+list. Token buckets have one block size; only the graph list gives several.
+
+When `max_pixels` needs a block larger than the configured block, the platform
+converts the token buckets to `encoder_graph_shapes`: the graphs of each bucket
+at the configured block, and at the larger block (the next power of 2). The
+smaller images keep the smaller block. The request limits then follow the
+graph capacity (`block_size x num_blocks`), which can be larger than the token
+bucket: at vision DP 8, bucket 8192 gives the graph `[8192, 8]`, which holds
+65,536 raw tokens. For EPD, set `encoder_graph_shapes` on the VE and PD pools,
+because each pool converts with its own DP degree. With `encoder_graph_shapes`,
+the platform rejects a `max_pixels` that needs a larger block than the list
+has.
+To compile only one size, give `encoder_graph_shapes` one block size that
+holds the largest image.
+
+To choose the sizes for a workload that mixes resolutions, use the
+[vision block bucket planner](vision_block_bucket_planner.md). It prices each
+candidate list, because the choice is not obvious in either direction: each
+extra graph costs compile time and device memory, and a list that omits one
+resolution's block can cost more than one large block.
 
 ### Decision Flowchart
 

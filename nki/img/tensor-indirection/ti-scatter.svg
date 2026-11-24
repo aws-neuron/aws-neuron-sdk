@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="356" viewBox="0 0 1000 356" role="img" aria-labelledby="title desc">
+  <title id="title">Scatter four columns to their offsets</title>
+  <desc id="desc">A 16 by 4 values tensor. The uint16 index tensor in SBUF, shape 16 by 1, holds offsets 5, 1, 7, 3 in rows 0 to 3. Values columns 0, 1, 2, 3 are written to columns 5, 1, 7, 3 of the 16 by 10 data tensor. The other data columns keep their old values.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #202020; }
+      .name { font-size: 23px; font-weight: 600; }
+      .small { font-size: 18px; fill: #505050; }
+      .cell { font-size: 15px; }
+      .big { font-size: 21px; }
+      .note { font-size: 24px; }
+      .bigname { font-size: 24px; font-weight: 600; }
+      .outline { fill: none; stroke: #242424; stroke-width: 1.6; }
+      .thin { fill: none; stroke: #b8c1c8; stroke-width: 0.8; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#242424"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f7f7f7"/>
+      <path d="M 0 8 L 8 0" stroke="#d5d5d5" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="356" fill="#fff"/>
+
+  <text class="name" x="84" y="32">values · 16 × 4</text>
+  <text class="small" x="84" y="60">Column i</text>
+  <rect x="84" y="104" width="192" height="176" fill="#f7f7f7"/>
+  <rect x="84" y="104" width="48" height="176" fill="#d3c5df"/>
+  <rect x="132" y="104" width="48" height="176" fill="#bfd4e7"/>
+  <rect x="180" y="104" width="48" height="176" fill="#ead4b3"/>
+  <rect x="228" y="104" width="48" height="176" fill="#cde1c1"/>
+  <rect class="outline" x="84" y="104" width="192" height="176"/>
+  <path class="outline" d="M 132 104 V 280 M 180 104 V 280 M 228 104 V 280"/>
+  <text x="108" y="94" text-anchor="middle">0</text>
+  <text x="156" y="94" text-anchor="middle">1</text>
+  <text x="204" y="94" text-anchor="middle">2</text>
+  <text x="252" y="94" text-anchor="middle">3</text>
+  <path class="outline" d="M 60 104 H 70 M 60 280 H 70 M 65 107 V 277" style="stroke:#505050;stroke-width:1.2"/>
+  <text class="small" x="0" y="0" text-anchor="middle" transform="translate(37 192.0) rotate(-90)">16 partitions</text>
+  <text class="small" x="180" y="308" text-anchor="middle">To data column</text>
+  <text x="108" y="334" text-anchor="middle">5</text>
+  <text x="156" y="334" text-anchor="middle">1</text>
+  <text x="204" y="334" text-anchor="middle">7</text>
+  <text x="252" y="334" text-anchor="middle">3</text>
+  <text class="name" x="430" y="32" text-anchor="middle">index · 16 × 1</text>
+  <text class="small" x="430" y="58" text-anchor="middle">uint16 · SBUF</text>
+  <text class="small" x="400" y="91" text-anchor="end">Row</text>
+  <text class="small" x="430" y="91" text-anchor="middle">Col. 0</text>
+  <rect x="408" y="104" width="44" height="30" fill="#d3c5df"/>
+  <text x="430" y="125" text-anchor="middle">5</text>
+  <text class="small" x="400" y="124" text-anchor="end">0</text>
+  <rect x="408" y="134" width="44" height="30" fill="#bfd4e7"/>
+  <text x="430" y="155" text-anchor="middle">1</text>
+  <text class="small" x="400" y="154" text-anchor="end">1</text>
+  <rect x="408" y="164" width="44" height="30" fill="#ead4b3"/>
+  <text x="430" y="185" text-anchor="middle">7</text>
+  <text class="small" x="400" y="184" text-anchor="end">2</text>
+  <rect x="408" y="194" width="44" height="30" fill="#cde1c1"/>
+  <text x="430" y="215" text-anchor="middle">3</text>
+  <text class="small" x="400" y="214" text-anchor="end">3</text>
+  <rect x="408" y="224" width="44" height="56" fill="url(#hatch)"/>
+  <text class="small" x="400" y="257" text-anchor="end">4–15</text>
+  <path class="outline" d="M 408 134 H 452 M 408 164 H 452 M 408 194 H 452 M 408 224 H 452"/>
+  <rect class="outline" x="408" y="104" width="44" height="176"/>
+  <path d="M 296 192 H 380" fill="none" stroke="#242424" stroke-width="2.4"/>
+  <path d="M 462 192 H 562" fill="none" stroke="#242424" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <text x="515" y="180" text-anchor="middle">write</text>
+  <text class="name" x="584" y="32">data · 16 × 10</text>
+  <text class="small" x="584" y="60">Column (free dimension)</text>
+  <rect x="584" y="104" width="380" height="176" fill="url(#hatch)"/>
+  <rect x="622" y="104" width="38" height="176" fill="#bfd4e7"/>
+  <rect x="698" y="104" width="38" height="176" fill="#cde1c1"/>
+  <rect x="774" y="104" width="38" height="176" fill="#d3c5df"/>
+  <rect x="850" y="104" width="38" height="176" fill="#ead4b3"/>
+  <rect class="outline" x="584" y="104" width="380" height="176"/>
+  <path class="outline" d="M 622 104 V 280 M 660 104 V 280 M 698 104 V 280 M 736 104 V 280 M 774 104 V 280 M 812 104 V 280 M 850 104 V 280 M 888 104 V 280 M 926 104 V 280"/>
+  <text x="603" y="94" text-anchor="middle">0</text>
+  <text x="641" y="94" text-anchor="middle">1</text>
+  <text x="679" y="94" text-anchor="middle">2</text>
+  <text x="717" y="94" text-anchor="middle">3</text>
+  <text x="755" y="94" text-anchor="middle">4</text>
+  <text x="793" y="94" text-anchor="middle">5</text>
+  <text x="831" y="94" text-anchor="middle">6</text>
+  <text x="869" y="94" text-anchor="middle">7</text>
+  <text x="907" y="94" text-anchor="middle">8</text>
+  <text x="945" y="94" text-anchor="middle">9</text>
+  <rect x="584" y="304" width="18" height="18" fill="url(#hatch)"/>
+  <rect class="outline" x="584" y="304" width="18" height="18"/>
+  <text class="small" x="612" y="319">Keeps its old values</text>
+</svg>

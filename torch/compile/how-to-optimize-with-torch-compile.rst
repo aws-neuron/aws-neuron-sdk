@@ -271,10 +271,20 @@ the graph without forcing a break.
 TorchNeuron also forces a graph break on operations that Neuron cannot lower in a
 compiled graph. With ``fullgraph=True``, each of these raises an error instead:
 
-- ``torch.sort`` and ``torch.argsort`` when the sorted dimension is longer than 16,384.
-- ``torch.topk`` when ``k`` is 16,384 or more. The limit applies to ``k``, not to the
-  size of the dimension you select from.
-- ``torch.nn.functional.grouped_mm`` and ``torch._grouped_mm``, always.
+- ``torch.sort`` and ``torch.argsort`` when the sorted dimension is longer than 16,384
+  and the TorchNeuron device sort does not fit it.
+- ``torch.topk`` when ``k`` is 16,384 or more and the device sort does not fit it.
+- ``int32`` and ``int64`` ``sort``, ``argsort``, ``topk``, ``median``, and ``kthvalue``
+  calls that the device sort does not serve, because the compiler TopK would round
+  the keys to ``float32``.
+- ``torch.nn.functional.grouped_mm`` and ``torch._grouped_mm``, when the call
+  cannot run on the ragged NKI kernels inside the graph. The dynamic NKI kernels
+  are on by default, and a call stays in the graph when its inputs are
+  ``bfloat16`` or ``float16`` with static shapes, it has no ``bias``, its output
+  dtype is the input dtype, and the ragged kernels' shape constraints hold; any
+  other call breaks. With ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0``, every
+  call breaks, unless ``TORCH_NEURONX_USE_TILED_GROUPED_MM_KERNELS=1`` is also
+  set, in which case the tiled NKI kernels lower the call inside the graph.
 - Any other operation that has no Neuron lowering, always. TorchNeuron builds this
   list when it is imported, from the installed PyTorch, torch-mlir, and Neuron
   decompositions.
@@ -489,6 +499,6 @@ Related information
 - :ref:`torch-compile-deep-dive` - How torch.compile works on Neuron
 - :ref:`torch-compile-ref` - Environment variables and helper API
 - :ref:`best-practices-pytorch-neuron` - Broader PyTorch-on-Neuron best practices
-- :ref:`torchneuron-how-to-work-with-nki` - Integrate NKI kernels with torch-neuronx
+- :ref:`torchneuron-how-to-work-with-nki` - Integrate NKI kernels with TorchNeuron
 - :doc:`/torch/guides/memory-profiling-guide` - Profile memory and device activity
 - :doc:`/torch/compile/reference-torch-compile` - Supported parameters and graph-break details

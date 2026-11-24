@@ -24,6 +24,9 @@ from sphinx.util import logging, parselinenos
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.nodes import nested_parse_with_titles
 
+import api_signatures
+from tiled_grid_docs import configure_tiled_grid_styles, replace_tiled_grid_diagrams
+
 if TYPE_CHECKING:
     from docutils.nodes import Element, Node
     from sphinx.application import Sphinx
@@ -178,6 +181,10 @@ class NKIExample(LiteralInclude):
 def setup(app: Sphinx) -> ExtensionMetadata:
     app.add_config_value("nki_src_root", None, "env")
     app.add_directive("nki_example", NKIExample)
+    app.connect("config-inited", configure_tiled_grid_styles)
+    app.add_css_file("css/tiled-grid.css")
+    app.connect("autodoc-process-docstring", replace_tiled_grid_diagrams, priority=400)
+    api_signatures.setup(app)
 
     return {
         "version": "0.1",

@@ -1,8 +1,12 @@
-# Module-Level Accuracy Test Guidelines
+---
+myst:
+  html_meta:
+    description: "Module-level accuracy test guidelines"
+    content_type: "reference-best-practices"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Module-level accuracy test guidelines -->
-<!-- meta: content_type: reference-best-practices -->
-<!-- meta: date_updated: 2026-06-22 -->
+# Module-Level Accuracy Test Guidelines
 
 ## Why Module-Level Testing Matters
 

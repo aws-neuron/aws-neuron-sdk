@@ -1,8 +1,12 @@
-# Attention DP
+---
+myst:
+  html_meta:
+    description: "Attention data parallelism design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-13"
+---
 
-<!-- meta: description: Attention data parallelism design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-13 -->
+# Attention DP
 
 ## Overview
 

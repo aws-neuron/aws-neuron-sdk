@@ -12,7 +12,7 @@ Misc (``torch-neuronx``)
     :maxdepth: 1
     :hidden:
     
-    /release-notes/components/pytorch
+    /release-notes/archive/pytorch
 
 * :ref:`pytorch_rn`
 

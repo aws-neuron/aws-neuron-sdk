@@ -77,9 +77,6 @@ numerical error inherent to floating-point arithmetic.
 Tiling matrix multiplications
 -------------------------------
 
-.. TODO
-  Stretch goal (not urgent): use nki masking to support non-multiples
-
 So far, we've limited our matrix multiplication to the tile sizes
 allowed by NKI's tile size and layout constraints. Next, we'll see how
 to handle larger matrix multiplications. Let's start with a pseudo-code
@@ -260,11 +257,15 @@ intensity of 683 Flops/Byte (2048*1024*1024/(2048*1024 + 1024*1024)). This is
 certainly above the threshold of 222.
 
 At the same time, this blocking configuration keeps all the tensors within the
-SBUF limit as much as possible.  With all matrices in BF16 data type, the
-``lhsT_tiles`` requires 4MB and ``rhs_tiles`` requires 2MB SBUF memory. The
-``result_m_tiles`` requires ``4 * NUM_BLOCK_M`` MB SBUF memory, where
-``NUM_BLOCK_M`` is ``M // 2048``. Thus, as long as ``M <= 8192``, the required
-SBUF memory is under the 24 MB budget (4 + 2 + 4 * (8192 // 2048) == 22 MB).
+SBUF limit as much as possible. With BF16 input matrices, ``lhsT_tiles``
+requires 4MB and ``rhs_tiles`` requires 2MB of SBUF memory. The
+``result_m_tiles`` accumulators add partial sums from each K-block in FP32
+to avoid repeated BF16 rounding. The final SBUF-to-HBM DMA converts the
+accumulated results to the output data type, so BF16 rounding happens only
+once. These accumulators require ``8 * NUM_BLOCK_M`` MB of SBUF memory,
+where ``NUM_BLOCK_M`` is ``M // 2048``.
+Thus, as long as ``M <= 4096``, the required SBUF memory is under the 24 MB
+budget (4 + 2 + 8 * (4096 // 2048) == 22 MB).
 When the ``M`` dimension becomes bigger, spilling and reloading of the
 ``result_m_tiles`` will happen, but because the frequency is relatively low, the
 computation can still be sufficient.

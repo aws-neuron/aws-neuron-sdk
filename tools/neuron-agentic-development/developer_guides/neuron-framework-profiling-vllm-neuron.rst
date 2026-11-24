@@ -1,7 +1,7 @@
 .. meta::
    :description: Capture prefill and decode device and system profiles from a running vLLM Neuron server on Trainium using the Neuron Framework Profiling skill
    :keywords: profiling, vllm, vllm-neuron, neuron profiler, NTFF, device profile, system profile, prefill, decode, Trainium, trn2, neuron-explorer, tensor parallelism
-   :date-modified: 2026-10-08
+   :date-modified: 2026-11-17
 
 .. _neuron-framework-profiling-vllm-neuron:
 
@@ -92,10 +92,13 @@ Hardware and software requirements
   host RAM to ingest a multi-gigabyte trace.
 
 .. note::
-   This guide describes a single interactive instance, and profiling a
-   disaggregated-inference deployment is out of scope. On a managed cluster the launch
-   step becomes a job submission, but nothing about how profiling works changes — adapt
-   the launch, not the capture.
+   This guide describes a single interactive instance serving one colocated model.
+   Profiling a disaggregated-inference or multi-node deployment follows the same phase
+   isolation, manifest, and server lifecycle described here, with role- and node-specific
+   arming covered in the skill's own ``serve_profiling.md`` references
+   (``Profiling a DI deployment``, ``Multi-rank / multi-node capture``) rather than in
+   this guide. On a managed cluster the launch step becomes a job submission, but nothing
+   about how profiling works changes — adapt the launch, not the capture.
 
 .. _profiling-vllm-config:
 
@@ -113,7 +116,8 @@ Required environment variables
      - Description
    * - ``VLLM_NEURON_VENV_PATH``
      - The Python environment containing the Neuron SDK packages. On the DLAMI this is
-       ``~/opt/aws_neuronx_venv_pytorch_2_9``. The skill prepends its ``bin`` directory
+       the vLLM Neuron virtual environment under ``/opt``; see
+       :ref:`neuron-dlami-multifw-venvs` for its name. The skill prepends its ``bin`` directory
        to ``PATH`` so the server child resolves the right ``vllm``.
    * - ``VLLM_NEURON_DIR``
      - The vLLM Neuron source tree. Set it to the directory containing the installed
@@ -140,21 +144,6 @@ root at that disk — ``export NEURON_PROJECT_ROOT=/local/scratch/$USER`` — an
 still read the same way everywhere. The other skills in this family accept the same value
 as ``--project-root``, so one export puts a profile and the analysis derived from it in
 one evidence trail.
-
-Compile-time debug variables
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Set ``XLA_IR_DEBUG=1``, ``XLA_HLO_DEBUG=1``, and ``NEURON_FRAMEWORK_DEBUG=1``. The first
-two put debug information in the compiled NEFF; the third adds the framework-level
-module-scope path that lets the analysis skill say which part of the model a device
-instruction came from.
-
-.. important::
-   These must be set **before** ``vllm serve`` compiles the model, not before the
-   capture. The information is baked into the NEFF, and a warm compile cache only carries
-   it if the original compile had them set. A capture taken against a cache populated
-   without them yields a trace whose instructions cannot be attributed, and the only fix
-   is a recompile.
 
 Other settings that change what you capture
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -346,7 +335,10 @@ prefill entirely, so no prefill graph is compiled and none is ever scheduled —
 nothing that could leak into the trace, and the strict trigger fires immediately. The
 run specification, lifecycle, validation, and manifest are unchanged, and the connector
 is recorded alongside the configuration rather than merged into it, so a drift check
-still sees the pinned configuration served unmodified.
+still sees the pinned configuration served unmodified. It never applies to a server that
+already has a real KV connector, such as a disaggregated decode role: replacing it would
+cut the server off from its prefill peer, so the skill refuses. Profile that role's own
+server instead.
 
 .. important::
    In this mode the KV cache is never populated, so decode runs against uninitialized KV
@@ -529,6 +521,16 @@ Capture failures
      - Drive ``/v1/chat/completions`` so the chat template applies.
    * - Notification queue overflow on a mixture-of-experts session capture
      - Disable DMA packet metadata for this capture.
+   * - The first captured round is 2-3 times the steady round
+     - ``delay_iterations: 0`` records a cold first execution. Use ``delay_iterations >= 1``
+       for timing, or reject the round with ``capture_checks.cold_capture_verdict``.
+   * - Disaggregated prefill: a multi-token request sent straight to the prefill server
+       crashes its engine
+     - Send requests through the proxy. A direct reference request to prefill must use
+       ``max_tokens=1``.
+   * - Disaggregated: requests hang or fail with ``NIXL_ERR_BACKEND`` after a restart
+     - The decode server's handshake with a restarted prefill server is stale. Restart
+       prefill and decode together.
 
 Ingestion failures
 ^^^^^^^^^^^^^^^^^^
@@ -550,6 +552,9 @@ Ingestion failures
    * - Neuron Explorer cannot render the device profile
      - The NEFFs are missing. They must accompany the trace; see the ``neff_dir`` entry
        in the manifest.
+   * - ``neuron-explorer`` panics with ``Unknown Block ID``
+     - It depends on the capture. Ingest another window from the same server before
+       changing profiler buffers.
 
 Limitations
 -----------
@@ -560,9 +565,6 @@ Limitations
 * **The system trace window is short.** ``max_iterations: 2`` is required for collective
   analysis, and it caps the system trace to a window of a few seconds. A longer host-side
   session needs a separate system-only capture.
-* **Component attribution depends on a decision made at compile time.** If the three
-  debug variables were not set when the NEFF was compiled, the capture cannot be
-  attributed back to model components and no post-processing recovers it.
 * **Version compatibility is recorded, not asserted.** The skill records the package
   versions it observed for reproducibility rather than validating them against a
   supported matrix. A diagnostic that succeeds does not establish that a capture

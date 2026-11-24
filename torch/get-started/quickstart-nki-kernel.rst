@@ -1,16 +1,16 @@
 .. meta::
-   :description: Quickstart for running an NKI kernel from torch-neuronx using nki_op. Minimal path to a running NKI kernel in a PyTorch model on AWS Trainium, in eager mode and with torch.compile.
+   :description: Quickstart for running an NKI kernel from TorchNeuron using nki_op. Minimal path to a running NKI kernel in a PyTorch model on AWS Trainium, in eager mode and with torch.compile.
    :keywords: TorchNeuron, torch-neuronx, NKI, nki_op, quickstart, AWS Neuron, Trainium, PyTorch
    :date-modified: 2026-10-13
 
 .. _torchneuron-quickstart-nki-kernel:
 
 ====================================================
-Quickstart: Run an NKI kernel from torch-neuronx
+Quickstart: Run an NKI kernel from TorchNeuron
 ====================================================
 
 This quickstart gets you from zero to a running NKI kernel called from a
-PyTorch model on AWS Trainium using ``torch-neuronx``. You write a small NKI
+PyTorch model on AWS Trainium using TorchNeuron. You write a small NKI
 kernel, register it as a PyTorch custom op with ``@nki_op``, and call it from
 a model in eager mode and with ``torch.compile``. When you have completed it,
 you will have a working NKI kernel that gives the same result in both modes.
@@ -249,13 +249,13 @@ Now that you've completed this quickstart, see the day-to-day NKI
 integration patterns and the NKI language docs.
 
 - :doc:`/torch/guides/how-to-work-with-nki` — Day-to-day NKI integration
-  patterns for torch-neuronx, including in-place kernels and autograd.
+  patterns for TorchNeuron, including in-place kernels and autograd.
 - :doc:`/nki/index` — NKI language and API documentation.
 
 Further reading
 ---------------
 
 - :doc:`/torch/get-started/quickstart-torch-neuron` — Install and verify
-  torch-neuronx first.
+  the ``torch-neuronx`` package first.
 - :doc:`/torch/get-started/quickstart-build-first-model` — Eager,
   ``torch.compile``, and mixed-mode quickstart without NKI.

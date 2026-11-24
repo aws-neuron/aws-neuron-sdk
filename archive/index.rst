@@ -1,7 +1,7 @@
 .. meta::
    :description: Archived AWS Neuron SDK documentation
    :keywords: AWS Neuron SDK, archived tutorials, legacy documentation
-   :date-modified: 2026-10-13
+   :date-modified: 2026-10-21
 
 =====================================
 Archived AWS Neuron SDK documentation
@@ -62,6 +62,9 @@ Archived feature docs
    * - :doc:`NxD Training (NeuronX Distributed Training) <nxd-training/index>`
      - Neuron 2.32.0
      - Archived on: 7/24/2026
+   * - :doc:`Inf1 architecture and NeuronCore Pipeline <arch/index>`
+     - Neuron 2.26.0 (last DLAMI release with Inf1 support)
+     - Archived on: 11/16/2026
 
 Archived deployment flows
 --------------------------
@@ -114,6 +117,24 @@ The following pages were archived when the quickstarts moved to the TorchNeuron,
    * - :doc:`amazonq-getstarted`
      - Superseded by Neuron agentic development
      - Archived on: 10/13/2026
+
+Archived Neuron Agentic Development pages
+-----------------------------------------
+
+The following pages describe the NxD Inference variant of the Autoport skill. Neuron 2.33.0 is the last release that supports NxD Inference on Trn2 and Trn3 (:ref:`announce-eos-nxdi-nxd-core-inference`). For current model porting with Neuron Agentic Development, see :doc:`/tools/neuron-agentic-development/developer_guides/neuron-framework-autoport-vllm-neuron`.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Page
+     - Reason archived
+     - Date archived
+   * - :doc:`neuron-agentic-development/neuron-framework-autoport`
+     - Ports models to NxD Inference through the XLA/HLO compile path. Neuron 2.33.0 is the last release supporting NxD Inference on Trn2 and Trn3.
+     - Archived on: 10/21/2026
+   * - :doc:`neuron-agentic-development/autoport-tutorial`
+     - Ports a model to NxD Inference on Trn1. Superseded by the vLLM Neuron autoport tutorial.
+     - Archived on: 10/21/2026
 
 Archived samples, benchmarks, FAQs, and tools from About Neuron
 ---------------------------------------------------------------
@@ -209,6 +230,8 @@ Archived tutorials
     tutorials/multinode-training-model-profiling
     tutorials/training-gpt-neox
     appnotes/index
+    arch/index
+    compiler/neuron-cc/index
     tensorboard/getting-started-tensorboard-neuron-plugin
     tensorboard/index
     neuronperf/index
@@ -239,6 +262,8 @@ Archived tutorials
     faq/index
     neuron-features/custom-c++-operators
     neuron-customops/index
+    neuron-agentic-development/neuron-framework-autoport
+    neuron-agentic-development/autoport-tutorial
 
 Accessing Archived Content
 --------------------------

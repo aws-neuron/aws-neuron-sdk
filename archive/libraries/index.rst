@@ -176,6 +176,7 @@ with familiar NeMo YAML Interface.
    :maxdepth: 1
 
    HF Transformers </archive/transformers-neuronx/index>
+   NxD Core Developer Guide </archive/libraries/neuronx-distributed/developer-guide>
    NxD Core Release Notes </release-notes/components/nxd-core>
 
   

@@ -1,6 +1,6 @@
 .. meta::
    :description: Neuron Explorer documentation for performance profiling, debugging, and optimization of ML workloads on AWS Trainium and Inferentia.
-   :date-modified: 10/26/2026
+   :date-modified: 11/09/2026
 
 .. _neuron-explorer-home:
 
@@ -12,7 +12,7 @@ Neuron Explorer is a suite of tools designed to support ML engineers throughout 
 Supported hardware
 ~~~~~~~~~~~~~~~~~~~
 
-* AWS Trainium: trn1, trn2, trn3
+* AWS Trainium: trn3, trn2, trn1
 * AWS Inferentia 2: inf2
 
 Neuron Explorer is not supported on Inf1.
@@ -97,6 +97,20 @@ Visualization and Analysis
 
       Explore system-level execution with timeline view and more analysis features.
 
+   .. grid-item-card:: Unified Trace Viewer (Developer Preview)
+      :link: overview-unified-trace-viewer
+      :link-type: doc
+      :class-card: sd-border-1
+
+      View host and device activity on one clock-synchronized timeline, from framework operations and runtime calls down to instructions, DMA, and collectives.
+
+   .. grid-item-card:: Dependency Chain Viewer
+      :link: overview-dependency-chain-viewer
+      :link-type: doc
+      :class-card: sd-border-1
+
+      See what an instruction or system event depends on, follow those dependencies back as a chain, and view them highlighted on the timeline.
+
 
 .. grid:: 1 2 2 2
    :gutter: 3
@@ -127,7 +141,7 @@ Visualization and Analysis
       :link-type: doc
       :class-card: sd-border-1
 
-      Viewing tensor information including names, sizes, shapes, and memory usage details.
+      View tensor information, including names, sizes, shapes, and memory usage details.
 
    .. grid-item-card:: Memory Viewer
       :link: overview-memory-viewer
@@ -142,6 +156,33 @@ Visualization and Analysis
       :class-card: sd-border-1
 
       Automatically identify optimization regions in your profiles based on collective operations, hierarchy data, and kernel stack frames.
+
+Optimization guides
+-------------------
+
+.. grid:: 1 2 2 3
+   :gutter: 3
+
+   .. grid-item-card:: Reduce host-to-device transfer overhead
+      :link: how-to-reduce-host-to-device-transfer-overhead
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Find host-to-device copies that leave the device idle, and remove them by keeping buffers on the device.
+
+   .. grid-item-card:: Reduce device-to-host transfer overhead
+      :link: how-to-reduce-device-to-host-transfer-overhead
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Find device-to-host copies that leave the device idle, and reduce results on the device before copying them back.
+
+   .. grid-item-card:: Reduce inefficient DMA transfers
+      :link: how-to-reduce-inefficient-dma-transfers
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Find small, inefficient DMA transfers in a device profile, and move more data per transfer.
 
 Tutorials
 ----------
@@ -166,12 +207,41 @@ Tutorials
 
       Capture and analyze system-level and device-level profiles for vLLM inference workloads on Trainium.
 
-   .. grid-item-card:: Profile Memory in torch-neuronx
+   .. grid-item-card:: Profile Memory in TorchNeuron
       :link: /torch/guides/memory-profiling-guide
       :link-type: doc
       :class-card: sd-border-1
 
-      Read memory statistics, inspect fragmentation, and record a memory snapshot in torch-neuronx, then open it in the Memory Viewer.
+      Read memory statistics, inspect fragmentation, and record a memory snapshot in TorchNeuron, then open it in the Memory Viewer.
+
+Profile with AI agents
+^^^^^^^^^^^^^^^^^^^^^^
+
+:ref:`Neuron Agentic Development <neuron-agentic-development>` provides skills that run inside agentic coding environments such as Claude Code and Kiro. These skills capture Neuron Explorer profiles, analyze the profile data, and work out which operator binds on compute or memory. The tutorials below use vLLM Neuron inference as the example workload; the profiling skill starts and drives the server itself. Each tutorial has a matching deep dive that explains what the skill does and how to interpret its output.
+
+.. grid:: 1 2 3 3
+   :gutter: 3
+
+   .. grid-item-card:: Capture prefill and decode profiles with an agent
+      :link: /tools/neuron-agentic-development/tutorials/profiling-vllm-neuron-tutorial
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Capture separate prefill and decode device profiles from a vLLM Neuron server. Deep dive: :ref:`neuron-framework-profiling-vllm-neuron`.
+
+   .. grid-item-card:: Analyze a profile with an agent
+      :link: /tools/neuron-agentic-development/tutorials/profile-analysis-vllm-neuron-tutorial
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Localize bottlenecks in a captured profile: session timing, roofline bounds, collectives, and per-component attribution. Deep dive: :ref:`neuron-framework-profile-analysis-vllm-neuron`.
+
+   .. grid-item-card:: Find the binding operator with an agent
+      :link: /tools/neuron-agentic-development/tutorials/hardware-entitlement-tutorial
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Compute per-operator compute and HBM floors for an LLM inference config before you profile. Deep dive: :ref:`neuron-hardware-entitlement`.
 
 
 Additional Resources
@@ -251,27 +321,11 @@ For detailed migration guidance, including CLI command mappings and feature comp
 
 .. toctree::
    :hidden:
-   :maxdepth: 1
+   :maxdepth: 2
 
-   Get Started <get-started>
-   Capture Profiles <how-to-profile-workload>
-   Capture PyTorch Profiles <how-to-profile-pytorch>
-   UI Overview <overview-ui-tour>
-   Device Trace Viewer <overview-device-profiles>
-   System Trace Viewer <overview-system-profiles>
-   Hierarchy Viewer <overview-hierarchy-view>
-   Source Code Viewer <how-to-link-view-source-code>
-   Summary Viewer <overview-summary-page>
-   Tensor Viewer <overview-tensor-viewer>
-   Memory Viewer <overview-memory-viewer>
-   Region Highlighter <overview-region-highlighter>
-   AI Recommendation Viewer <overview-ai-recommendations>
-   Profile Parquet Schema Reference <profile-schema-reference>
-   Analyze Profile Output <how-to-analyze-profile-output>
-   View Profiles with Perfetto <view-perfetto>
-   Neuron Profiler to Neuron Explorer Migration Guide <migration-faq>
-   Troubleshooting & FAQs <troubleshooting>
-   Profile Files <profile-artifacts>
-   Environment Variables <environment-variables>
-   Glossary <glossary>
-   
+   Get started <get-started>
+   Capture profiles <how-to-profile-workload>
+   Capture PyTorch profiles <how-to-profile-pytorch>
+   Viewers <viewers-index>
+   Guides and tutorials <optimization-guides-index>
+   Reference and troubleshooting <reference-index>

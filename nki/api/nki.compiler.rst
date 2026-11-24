@@ -25,3 +25,7 @@ Passed to the :func:`nki.jit` decorator as
    CompileConfig
    SpecializationConfig
    AddressRotation
+   Allocation
+   AllocationMode
+   SchedulingHeuristic
+   OptLevel

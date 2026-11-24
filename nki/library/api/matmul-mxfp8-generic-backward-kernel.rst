@@ -1,6 +1,6 @@
 .. meta::
     :description: Backward pass for matrix multiplication with MXFP8 quantization.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.matmul_mxfp8
 
@@ -19,12 +19,12 @@ The ``matmul_mxfp8_backward`` kernel computes the backward pass for matrix multi
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `matmul_mxfp8_generic_backward_kernel.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/matmul_mxfp8/matmul_mxfp8_generic_backward_kernel.py>`_
+**Source code for this kernel API can be found at**: `matmul_mxfp8_generic_backward_kernel.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/matmul_mxfp8/matmul_mxfp8_generic_backward_kernel.py>`_
 
 matmul_mxfp8_backward
 ^^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: matmul_mxfp8_backward(output_grad, weights, input_activation, input_grad_config: MatmulMxfp8KernelConfig = None, weight_grad_config: MatmulMxfp8KernelConfig = None, tile_loop_order: str = 'mnk', float8_dtype: str = 'float8_e4m3fn', output_dtype = nl.bfloat16, run_with_lnc2: bool = True, lnc_2_shard_rhs: bool = True, output_grad_scales = None, weight_scales = None, input_scales = None, use_scale_packing: bool = False, spill_reload: bool = False, output_grad_is_swizzled: bool = False, weights_is_swizzled: bool = False, input_is_swizzled: bool = False, fast_dma_transpose: bool = False, quant_scheme: str = 'wrapX', disable_dma_transpose: bool = False, weights_is_f_by_k: bool = False, input_is_f_by_k: bool = False) -> tuple
+.. py:function:: matmul_mxfp8_backward(output_grad, weights, input_activation, input_grad_config: MatmulMxfp8KernelConfig=None, weight_grad_config: MatmulMxfp8KernelConfig=None, tile_loop_order: str='mnk', float8_dtype: str='float8_e4m3fn', output_dtype=nl.bfloat16, run_with_lnc2: bool=True, lnc_2_shard_rhs: bool=True, output_grad_scales=None, weight_scales=None, input_scales=None, use_scale_packing: bool=False, spill_reload: bool=False, output_grad_is_swizzled: bool=False, weights_is_swizzled: bool=False, input_is_swizzled: bool=False, fast_dma_transpose: bool=False, quant_scheme: str='wrapX', disable_dma_transpose: bool=False, weights_is_f_by_k: bool=False, input_is_f_by_k: bool=False, psum_copy_in_ratio: Optional[float]=None, strided_copy_swizzle_1x32_ratio: Optional[float]=None) -> tuple
 
    Backward pass for matrix multiplication with MXFP8 quantization.
 
@@ -67,6 +67,10 @@ matmul_mxfp8_backward
    :type weights_is_f_by_k: ``bool``
    :param input_is_f_by_k: X passed pre-transposed as [K, M] (F-by-K); leaves dY as the sole transposed operand in dW. Default False ([M, K], K-by-F).
    :type input_is_f_by_k: ``bool``
+   :param psum_copy_in_ratio: Shared override for both phases. None inherits each phase config; 0 disables PSUM copy-in.
+   :type psum_copy_in_ratio: ``Optional[float]``
+   :param strided_copy_swizzle_1x32_ratio: Shared override for both phases. None inherits each phase config. Only applies to unswizzled 1x32 K-by-F inputs; 0 uses PE swizzle and 1 uses strided tensor copy throughout.
+   :type strided_copy_swizzle_1x32_ratio: ``Optional[float]``
    :return: (input_grad, weight_grad) where: - input_grad: Shape [M, K], gradient with respect to input - weight_grad: Shape [N, K], gradient with respect to weights
    :rtype: ``tuple``
 

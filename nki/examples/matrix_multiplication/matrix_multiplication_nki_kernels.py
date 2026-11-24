@@ -407,6 +407,7 @@ def nki_matmul_fully_optimized_(
     n_end = n_start + BLOCK_N
 
     # Allocate and initialize result matrix N-block to 0.0.
+    # Keep K-block partial sums in float32 until the final SBUF-to-HBM copy.
     #
     # Each result M-tile stores its N-block contiguous on the free-dim
     # with shape (TILE_M, TILES_IN_BLOCK_N, TILE_N). This layout allows
@@ -421,7 +422,7 @@ def nki_matmul_fully_optimized_(
       for m_tile in nl.affine_range(TILES_IN_BLOCK_M):
         result_m_tile = nl.ndarray(
           shape=(TILE_M, TILES_IN_BLOCK_N, TILE_N),
-          dtype=result.dtype,
+          dtype=nl.float32,
           buffer=nl.sbuf,
         )
         nisa.memset(dst=result_m_tile, value=0.0)

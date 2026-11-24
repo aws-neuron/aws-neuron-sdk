@@ -1,8 +1,12 @@
-# FX Passes Architecture Design
+---
+myst:
+  html_meta:
+    description: "FX passes architecture and design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: FX passes architecture and design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# FX Passes Architecture Design
 
 > This document describes the FX passes stage of the [compilation pipeline](index.md) — the graph transformations that run between FX tracing and HLO lowering.
 

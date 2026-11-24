@@ -1,7 +1,7 @@
 .. meta::
-   :description: Install Neuron Observer on an Amazon EKS Trainium cluster, verify it with the nobs CLI, export metrics to CloudWatch, and view metrics with Prometheus and Grafana.
-   :keywords: Neuron Observer, getting started, EKS, Trainium, nobs, CloudWatch, AMP, Prometheus, Grafana, metrics
-   :date-modified: 10/15/2026
+   :description: Install Neuron Observer on an Amazon EKS Trainium cluster with the Helm chart, verify it with the nobs CLI, and view the cluster overview dashboard in Grafana.
+   :keywords: Neuron Observer, getting started, EKS, Trainium, nobs, Prometheus, Grafana, metrics
+   :date-modified: 10/21/2026
    :content-type-template: _content-types/procedural-quickstart.rst
 
 .. _neuron-observer-get-started:
@@ -10,7 +10,7 @@
 Get started with Neuron Observer on Amazon EKS
 ==============================================
 
-Install Neuron Observer on your Trainium nodes, verify it with the ``nobs`` CLI, export metrics to Amazon CloudWatch, and make metrics available to Prometheus and Grafana.
+Install Neuron Observer on your Trainium nodes, verify it with the ``nobs`` CLI, and view your first metrics in Grafana.
 
 **Time to complete**: ~25 minutes.
 
@@ -21,60 +21,73 @@ Install Neuron Observer on your Trainium nodes, verify it with the ``nobs`` CLI,
 Overview
 --------
 
-Install Neuron Observer in your Trainium cluster with a Helm chart. Verify the components, inspect a node with the ``nobs`` CLI, and query its metrics in your observability backends.
+This quickstart uses one default path: Prometheus and Grafana running in your cluster. It needs no AWS-side setup beyond the cluster itself. After you finish, you can export the same metrics to Amazon CloudWatch or Amazon Managed Service for Prometheus (AMP) by following :doc:`/tools/neuron-observer/configure-metrics-export`.
 
 In this quickstart, you:
 
-* Install Neuron Observer and an AWS Distro for OpenTelemetry (ADOT) collector across your Trainium nodes.
+* Install Prometheus and Grafana in your cluster, if they are not already there.
+* Install Neuron Observer across your Trainium nodes with the Neuron Helm chart.
 * Confirm that the pods are running with ``kubectl`` and that the daemon is ready with ``nobs status``.
 * Inspect device health and metrics on a node with ``nobs``.
-* Export metrics to Amazon CloudWatch and make them available to Prometheus and Grafana.
+* Open the Neuron Observer cluster overview dashboard in Grafana.
 
 Prerequisites
 -------------
 
 - An Amazon EKS cluster with Trainium 2 (Trn2) or Trainium 3 (Trn3) node groups, with the Neuron driver loaded and the Neuron device plugin installed. This quickstart is validated for Trn2 and Trn3 nodes.
-- The ADOT EKS add-on for CloudWatch or AMP export and, for the Prometheus path, Prometheus and Grafana in-cluster. See :doc:`/tools/neuron-observer/install-configure` for the full prerequisite list and one-time setup.
 - ``helm`` 3.8+ and ``kubectl`` configured for the cluster.
+- Network access to Amazon ECR Public from the workstation and cluster nodes.
 
 ----
 
 Set up Neuron Observer metrics
 ------------------------------
 
-Complete steps 1 through 4 to install Neuron Observer, verify it, inspect a node, and query its metrics in your observability backends.
+Complete steps 1 through 5 to install Prometheus and Grafana, install Neuron Observer, verify it, inspect a node, and view the dashboard.
 
-Step 1: Install Neuron Observer
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Step 1: Install Prometheus and Grafana
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Deploy the Observer daemon and an ADOT collector across your Trainium nodes.
-
-The command assumes that the one-time prerequisites are already in place. It installs the per-node daemon (DaemonSet, port 7001), a co-located ADOT collector for CloudWatch export, and a PodMonitor for the daemon's native Prometheus endpoint. It also enables CloudWatch export and Prometheus scraping.
+If the ``kube-prometheus-stack`` Helm chart is already installed in your cluster with the release name ``prometheus``, skip this step. If you run a different Prometheus setup, see :doc:`/tools/neuron-observer/install-configure` for how to match the release label.
 
 .. code-block:: bash
 
-   # Install the per-node daemon (DaemonSet, port 7001), export through
-   # a co-located ADOT collector to CloudWatch, and enable Prometheus scraping.
+   # Add the Helm repo
+   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+   helm repo update
+
+   # Install into a monitoring namespace
+   kubectl create namespace monitoring
+   helm install prometheus prometheus-community/kube-prometheus-stack \
+     --namespace monitoring \
+     --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false
+
+The chart installs Prometheus and Grafana.
+
+Step 2: Install Neuron Observer
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Deploy the Observer daemon across your Trainium nodes.
+
+The command installs the per-node daemon (DaemonSet, port 7001), a ``PodMonitor`` so that Prometheus scrapes the daemon's native ``/metrics`` endpoint, and the Grafana dashboards. It turns off the other components of the Neuron Helm chart that are enabled by default, so this release installs Neuron Observer only.
+
+.. code-block:: bash
+
+   # Install the per-node daemon (DaemonSet, port 7001), let Prometheus
+   # scrape it, and create the Grafana dashboards.
    helm upgrade -i neuron-observer oci://public.ecr.aws/neuron/neuron-helm-chart \
-     --version 1.10.0 \
+     --version 1.12.0 \
      --create-namespace --namespace neuron-observer \
      --set devicePlugin.enabled=false --set npd.enabled=false \
      --set observer.enabled=true \
-     --set observer.daemon.config.export.enabled=true \
-     --set observer.otelDaemonCollector.pipelines.cloudwatch.enabled=true \
      --set observer.monitoring.podMonitor.enabled=true \
      --set observer.monitoring.releaseLabel=prometheus \
-     --set observer.monitoring.grafanaDashboards.enabled=true \
-     --set observer.otelDaemonCollector.awsRegion=us-west-2
+     --set observer.monitoring.grafanaDashboards.enabled=true
 
-.. note::
-
-   For the full prerequisite setup (the ADOT operator, optional in-cluster Prometheus, and the IAM role for CloudWatch or AMP) and the individual Prometheus, AMP, and CloudWatch options, see :doc:`/tools/neuron-observer/install-configure`.
-
-Step 2: Verify the Observer components are running
+Step 3: Verify the Observer components are running
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Confirm that the daemon and collector pods are running and that the daemon is ready.
+Confirm that the daemon pods are running and that the daemon is ready.
 
 .. code-block:: bash
 
@@ -82,16 +95,12 @@ Confirm that the daemon and collector pods are running and that the daemon is re
    kubectl get pods -n neuron-observer \
      -l app.kubernetes.io/name=neuron-observer -o wide
 
-   # ADOT-managed OTel collector pods
-   kubectl get pods -n neuron-observer \
-     -l app.kubernetes.io/managed-by=opentelemetry-operator
-
    # Per-node liveness / readiness
    kubectl exec -n neuron-observer <daemon-pod> -- nobs status
 
 ``nobs status`` reports ``ready: true`` after the daemon completes its first collection cycle.
 
-Step 3: Inspect a node with the nobs CLI
+Step 4: Inspect a node with the nobs CLI
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Use the ``nobs`` CLI to inspect the device information and metrics that Observer collects on a node.
@@ -107,25 +116,21 @@ Use the ``nobs`` CLI to inspect the device information and metrics that Observer
    # Same data, JSON — pipeable to jq / control-plane scripts
    kubectl exec -n neuron-observer <daemon-pod> -- nobs metrics --scope device -o json
 
-For the full ``nobs`` command reference, see :doc:`/tools/neuron-observer/metrics-fault-reference`.
+Step 5: View the dashboard in Grafana
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Step 4: Query your metrics
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Query CloudWatch and Prometheus to confirm that they receive metrics. Step 1 enabled CloudWatch export and Prometheus scraping. In CloudWatch or Grafana, view cluster health, filter by node or device, and create alerts for device errors, ECC events, utilization, link health, and health state.
+Retrieve the Grafana admin password, port-forward the Grafana service, and open the Neuron Observer cluster overview dashboard.
 
 .. code-block:: bash
 
-   # CloudWatch CLI example for getting metrics.
-   # Uncorrectable HBM ECC events are aggregated per node, so this metric
-   # carries the instance_id dimension only (no per-device dimension).
-   # CloudWatch metric names use the dotted form.
-   aws cloudwatch get-metric-statistics \
-     --namespace NeuronObserver \
-     --metric-name neuron.device.mem_ecc_uncorrected.sum \
-     --dimensions Name=instance_id,Value=<instance-id> \
-     --statistics Sum --period 60 \
-     --start-time "<one-hour-ago-UTC>" --end-time "<current-time-UTC>"
+   kubectl --namespace monitoring get secrets prometheus-grafana \
+     -o jsonpath="{.data.admin-password}" | base64 -d ; echo
+   kubectl port-forward -n monitoring svc/prometheus-grafana 3000:80
+   # Open http://localhost:3000 (username: admin)
+
+In Grafana, open the Neuron Observer cluster overview dashboard.
+
+You can also query the metrics directly in Prometheus:
 
 .. code-block:: text
 
@@ -149,20 +154,12 @@ Query CloudWatch and Prometheus to confirm that they receive metrics. Step 1 ena
 Confirmation
 ------------
 
-Neuron Observer is now monitoring your Trainium nodes. You verified it with ``nobs status``, inspected devices and metrics with ``nobs``, exported metrics to CloudWatch, and made metrics available to Prometheus and Grafana.
+Neuron Observer is now monitoring your Trainium nodes. You verified it with ``nobs status``, inspected devices and metrics with ``nobs``, and viewed the cluster overview dashboard in Grafana.
 
-Neuron Observer includes CloudWatch and Grafana dashboard definitions for the metrics configured in Step 1:
-
-- **Amazon CloudWatch** — The cluster overview shows node and device counts, NeuronCore utilization, inference activity, memory usage, hardware errors, device health, and EFA reliability. The per-node diagnostics dashboard shows these signals, including EFA metrics, for one node.
-- **Prometheus and Grafana** — The package provides three dashboards: cluster overview, device health, and node diagnostics. The device health dashboard shows health-state counts and unhealthy devices.
-
-.. figure:: /tools/neuron-observer/images/neuron-observer-cloudwatch-dashboard.png
-   :alt: Amazon CloudWatch cluster overview dashboard for Neuron Observer showing active nodes, devices, and NeuronCores, average core utilization, core utilization and host CPU by node, host and cluster memory usage, and EFA network traffic, packets, per-node throughput, drops, RDMA errors, retransmits, and link health.
-
-   Sample Amazon CloudWatch dashboard.
+Neuron Observer provides three Grafana dashboards: cluster overview, device health, and node diagnostics. The device health dashboard shows health-state counts and unhealthy devices.
 
 .. figure:: /tools/neuron-observer/images/neuron-observer-grafana-dashboard.png
-   :alt: Prometheus and Grafana cluster overview dashboard for Neuron Observer showing node, device, and NeuronCore counts, average NeuronCore utilization, NeuronCore utilization distribution and per-node utilization, device memory usage, and effective FLOPS.
+   :alt: Prometheus and Grafana cluster overview dashboard for Neuron Observer showing node, device, and NeuronCore counts, average NeuronCore utilization, average power utilization, active cores, NeuronCore utilization distribution and per-node utilization, power distribution and per-node power utilization, device memory usage, and effective FLOPS.
 
    Sample Prometheus and Grafana dashboard.
 
@@ -174,6 +171,7 @@ For common installation and export issues, FAQs, and public beta limitations, se
 Next steps
 ----------
 
+- :doc:`/tools/neuron-observer/configure-metrics-export` — export metrics to Amazon CloudWatch or Amazon Managed Service for Prometheus, or scrape the daemon from a Prometheus that doesn't use the Prometheus Operator.
+- :doc:`/tools/neuron-observer/install-configure` — install options, chart settings, and upgrades.
 - :doc:`/tools/neuron-observer/metrics-fault-reference` — the metrics and fault categories Neuron Observer reports.
-- :doc:`/tools/neuron-observer/install-configure` — installation and export pipeline options.
 - :doc:`/tools/neuron-observer/configuration-reference` — the Helm chart configuration values, their types, and defaults.

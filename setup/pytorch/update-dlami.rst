@@ -14,9 +14,9 @@ Update PyTorch on a Deep Learning AMI
 Update PyTorch and Neuron components on an existing DLAMI to the latest release.
 
 .. note::
-   Starting with Neuron SDK 2.33.0, the **Deep Learning AMI Neuron torch-neuronx 2.14.0** DLAMI
+   Starting with Neuron SDK 2.33.0, the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1** DLAMI
    provides TorchNeuron (``torch-neuronx``) for PyTorch 2.14 on Ubuntu 24.04 and Ubuntu 26.04, in
-   the ``/opt/aws_neuronx_venv_torch_neuronx_2_14_0`` virtual environment. DLAMIs for PyTorch 2.9
+   the ``/opt/aws_neuronx_venv_torch_neuronx_2_14_3_1`` virtual environment. DLAMIs for PyTorch 2.9
    (PyTorch/XLA) are no longer published after Neuron SDK 2.31.0. For more information on how to
    query for SDK-specific DLAMIs, see :ref:`the DLAMI User Guide <neuron-dlami-overview>`.
 
@@ -34,13 +34,13 @@ If you already have a previous Neuron release installed, select the PyTorch vers
 
     .. tab-item:: PyTorch 2.14
 
-        On the **Deep Learning AMI Neuron torch-neuronx 2.14.0** DLAMI, activate the
+        On the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1** DLAMI, activate the
         pre-configured virtual environment, then update TorchNeuron, the Neuron Compiler,
         and NKI. TorchNeuron supports Trn2 and Trn3 instances.
 
         .. code-block:: bash
 
-           source /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/activate
+           source /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1/bin/activate
 
            python -m pip install --upgrade "torch-neuronx==2.14.*" \
              "neuronx-cc==2.*" nki \
@@ -80,13 +80,13 @@ If you already have a previous Neuron release installed, select the PyTorch vers
 Update PyTorch on Ubuntu 26.04
 -------------------------------
 
-On the **Deep Learning AMI Neuron torch-neuronx 2.14.0** DLAMI for Ubuntu 26.04, activate the
+On the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1** DLAMI for Ubuntu 26.04, activate the
 pre-configured virtual environment, then update TorchNeuron, the Neuron Compiler, and NKI.
 TorchNeuron supports Trn2 and Trn3 instances.
 
 .. code-block:: bash
 
-   source /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/activate
+   source /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1/bin/activate
 
    python -m pip install --upgrade "torch-neuronx==2.14.*" \
      "neuronx-cc==2.*" nki \
@@ -155,7 +155,7 @@ when updating to a new Neuron SDK release.
 Verify the update
 ------------------
 
-After updating, activate your virtual environment. The venv name includes the framework version (for example, ``torch_neuronx_2_14_0``):
+After updating, activate your virtual environment. The venv name includes the framework version (for example, ``torch_neuronx_2_14_3_1``):
 
 .. code-block:: bash
 
@@ -163,7 +163,7 @@ After updating, activate your virtual environment. The venv name includes the fr
    ls /opt/aws_neuronx_venv_*
 
    # Activate the one matching your framework version
-   source /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/activate
+   source /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1/bin/activate
 
 
 And verify the update: 
@@ -179,7 +179,7 @@ You should see output similar to this (the versions, instance IDs, and details s
 
 .. code-block:: text
    
-   PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.0
+   PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.1
    
    +--------+--------+--------+-----------+
    | DEVICE | CORES  | MEMORY | CONNECTED |

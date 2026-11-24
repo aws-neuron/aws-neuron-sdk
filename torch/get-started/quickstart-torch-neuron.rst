@@ -1,7 +1,7 @@
 .. meta::
    :description: Install torch-neuronx and verify it on AWS Trainium.
    :keywords: TorchNeuron, torch-neuronx, install, verify, quickstart, Trainium, PyTorch, Neuron
-   :date-modified: 2026-10-20
+   :date-modified: 2026-11-19
 
 .. _torchneuron-quickstart-install-verify:
 
@@ -15,7 +15,7 @@ it, you will have a working ``torch-neuronx`` installation confirmed end-to-end.
 **This quickstart is for**: ML engineers setting up TorchNeuron for the first time
 
 **Time to complete**: 5 minutes with a single-framework DLAMI or 15 minutes with
-an Ubuntu 26.04 AMI. A source build takes longer.
+an Ubuntu AMI.
 
 Prerequisites
 -------------
@@ -31,10 +31,9 @@ TorchNeuron supports the Trn2 and Trn3 instance families. You need these resourc
 Use the single-framework DLAMI for the fastest setup. It includes ``torch-neuronx``
 and the required Neuron packages.
 
-The standalone wheels in this release support Ubuntu 26.04 only. On Ubuntu 24.04,
-use the single-framework DLAMI for the fastest setup. For a manual setup on Ubuntu
-22.04 or Ubuntu 24.04, `build torch-neuronx from source
-<https://github.com/aws-neuron/torch-neuronx?tab=contributing-ov-file#setup-development-environment>`_.
+The ``torch-neuronx`` wheels install on Ubuntu 22.04, 24.04, and 26.04. Neuron no
+longer publishes new Ubuntu 22.04 DLAMIs or container images. Use Ubuntu 24.04 or
+Ubuntu 26.04 for a new environment.
 
 For a container setup, see
 :doc:`Install PyTorch via Deep Learning Container </setup/pytorch/dlc>`.
@@ -56,10 +55,11 @@ The Ubuntu 24.04 and Ubuntu 26.04 single-framework DLAMIs include
 
 Continue to Step 2.
 
-Use an Ubuntu 26.04 AMI
-~~~~~~~~~~~~~~~~~~~~~~~
+Use an Ubuntu AMI
+~~~~~~~~~~~~~~~~~
 
-An Ubuntu AMI does not include Neuron packages. Configure the Neuron repository:
+These steps apply to Ubuntu 22.04, 24.04, and 26.04. An Ubuntu AMI does not include
+Neuron packages. Configure the Neuron repository:
 
 .. code-block:: bash
 
@@ -88,6 +88,9 @@ Add the Neuron tools to the current shell:
 
    export PATH=/opt/aws/neuron/bin:$PATH
 
+The compiler needs ``libarchive``. Without it, every operation fails to compile, with the error
+``libarchive.so.13: cannot open shared object file``.
+
 Install the common packages:
 
 .. code-block:: bash
@@ -96,15 +99,8 @@ Install the common packages:
    sudo apt-get install -y \
        python3-venv \
        aws-neuronx-runtime-lib=2.* \
-       aws-neuronx-collectives=2.*
-
-Use an Ubuntu 22.04 or Ubuntu 24.04 AMI
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The standalone wheels in this release do not support Ubuntu 22.04 or Ubuntu 24.04.
-`Build torch-neuronx from source
-<https://github.com/aws-neuron/torch-neuronx?tab=contributing-ov-file#setup-development-environment>`_
-for a manual setup.
+       aws-neuronx-collectives=2.* \
+       libarchive-dev
 
 Step 2: Check the Neuron devices
 --------------------------------
@@ -137,11 +133,10 @@ Step 3: Install torch-neuronx
 -----------------------------
 
 Skip this step on a single-framework DLAMI. It already includes ``torch-neuronx``.
-Also skip this step after you build ``torch-neuronx`` from source.
 
-Run this step only on an Ubuntu 26.04 AMI.
-
-Check the Python version. Then create a virtual environment:
+Check the Python version. ``torch-neuronx`` needs Python 3.12, 3.13, or 3.14. The
+default ``python3`` on Ubuntu 22.04 is Python 3.10, so install a supported Python
+version first. Then create a virtual environment:
 
 .. code-block:: bash
 
@@ -202,7 +197,7 @@ output similar to this:
 .. code-block:: text
 
    PyTorch: 2.14.0+cpu
-   torch-neuronx: 2.14.3.0
+   torch-neuronx: 2.14.3.1
    PyTorch Neuron devices: 64
    torch-neuronx verification passed
 
@@ -232,7 +227,7 @@ Next steps
 * :doc:`/torch/tutorials/tutorial-simple-training` - Run a training loop in eager
   mode or with ``torch.compile``.
 * :doc:`/torch/get-started/quickstart-nki-kernel` - Run an NKI kernel from
-  ``torch-neuronx``.
+  TorchNeuron.
 * :doc:`/setup/pytorch/index` - Choose a DLAMI, a DLC, or a manual installation.
 * :doc:`/torch/about-pytorch-neuron` - Learn how TorchNeuron works.
 * :doc:`/torch/troubleshooting` - Find solutions for installation and execution

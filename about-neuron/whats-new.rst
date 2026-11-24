@@ -2,7 +2,7 @@
 
 .. meta::
     :description: Blog posts for the latest features and updates for the AWS Neuron SDK
-    :date-modified: 11/11/2026
+    :date-modified: 11/30/2026
 
 What's New in the AWS Neuron SDK
 ================================
@@ -23,7 +23,88 @@ What's New in the AWS Neuron SDK
         :link-type: doc
         :class-header: sd-bg-primary sd-text-white
 
-        **Latest release**: 2.33.1 (11/11/2026)
+        **Latest release**: 2.34.0 (11/30/2026)
+
+----
+
+.. _whats-new-2026-11-30-v2_34:
+
+Neuron Release 2.34.0: generally available LLM serving with vLLM Neuron, MXFP8 training on Trn3, and dynamic control flow in NKI kernels
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Posted on**: November 30, 2026
+
+Today we are releasing Neuron 2.34.0. :ref:`vLLM Neuron <announce-vllm-neuron-ga>` is now generally available for large language model (LLM) inference, and adds serving for multiple low-rank adaptation (LoRA) adapters and key-value (KV) cache-aware routing with llm-d. :ref:`vLLM Omni Neuron <vllm-omni-neuron-2-34-0-rn>` adds models for video generation, including real-time video and video with audio, and for robot policies.
+
+This release adds training in the microscaling 8-bit floating-point (MXFP8) format on Amazon EC2 Trn3 instances with :ref:`TorchTitan Neuron <torchtitan-neuron-2-34-0-rn>`. Since Neuron 2.33.0, :ref:`TorchNeuron <torchneuron-2-34-0-rn>` runs more of the standard PyTorch API, and runs grouped matrix multiplications and FlexAttention faster. On Trn2, the TorchTitan Neuron mixture-of-experts (MoE) recipes for Qwen3-30B-A3B, DeepSeek-V3-16B, and GPT-OSS-20B train at about 1.3 times the model FLOPs utilization (MFU) of the Neuron 2.33.0 recipes, and reach their first iteration in about 60 percent less time on a cold start. MoE models now train without recompiling when token counts change from step to step, and TorchTitan Neuron runs the upstream TorchTitan MoE code with no model changes.
+
+The :ref:`Neuron Kernel Interface (NKI) 0.8.0 <nki-2-34-0-rn>` adds dynamic control flow: kernels decide at runtime which branch to take and how long to loop, based on values they compute on the device. A kernel can also run on Neuron hardware from plain Python with NumPy inputs, without PyTorch or JAX. In :ref:`Neuron Explorer <dev-tools-2-34-0-rn>`, the new Unified Trace Viewer, in Developer Preview, shows system, device, and framework hierarchy events on one timeline, so you can trace a performance problem from the framework to the hardware. :ref:`Neuron Agentic Development <agentic-development-2-34-0-rn>` adds an agent that tunes a served model to a latency and throughput target on one AWS Trainium instance, from parallelism planning to kernel work. :ref:`Neuron Observer <observer-2-34-0-rn>` adds recommendations for recovering from the device health issues it detects.
+
+What's in this release
+^^^^^^^^^^^^^^^^^^^^^^^
+
+* **vLLM Neuron (Generally Available)** – Ships with vLLM 0.32.0 and adds multi-LoRA serving, CPU KV cache offloading, and KV-cache-aware routing with llm-d. Model Runner V2 is now the default for more models, including GPT-OSS, Qwen3-VL, and Qwen3-ASR, and Qwen3-VL can run its vision encoder, prefill, and decode on separate servers. See :ref:`vllm-neuron-2-34-0-rn`.
+
+* **TorchAO Neuron (Beta)** – The first release of TorchAO Neuron adds MXFP8 quantization and MXFP8 matrix multiplication operators for Trn3, which run on NKI kernels by default, in eager mode and with ``torch.compile``. TorchTitan Neuron uses them for distributed MXFP8 training of dense and MoE large language models. See :ref:`torchao-neuron-2-34-0-rn`.
+
+* **TorchTitan Neuron** – Adds MXFP8 training recipes on Trn3 for Llama 3 and Qwen3 dense models and for four MoE models, including Qwen3-235B, on the NKI Library MXFP8 MoE kernels. Other new MoE recipes, for Qwen3-30B-A3B, DeepSeek-V3-16B, and GPT-OSS-20B, run the upstream TorchTitan MoE and attention code on PyTorch's grouped matrix multiplication. See :ref:`torchtitan-neuron-2-34-0-rn`.
+
+* **TorchNeuron** – On Trn2, MoE training with the TorchTitan Neuron recipes for Qwen3-30B-A3B, DeepSeek-V3-16B, and GPT-OSS-20B reaches about 1.3 times the model FLOPs utilization (MFU) of the Neuron 2.33.0 recipes, and gets to its first iteration in about 60 percent less time on a cold start. FlexAttention with document masks, sliding windows, and attention sinks runs faster on NKI attention kernels, and more of the standard PyTorch API runs on Trainium, including the ``torch.accelerator`` memory functions, variable-length attention, and 8-bit floating-point (FP8) matrix multiplications, with MXFP8 on Trn3. See :ref:`torchneuron-2-34-0-rn`.
+
+* **NKI 0.8.0** – Adds dynamic control flow: kernels decide at runtime which branch to take and how long to loop, based on values they compute on the device, with arithmetic and comparisons on device scalars and access patterns that read their stride or count at runtime. Kernels also run on Neuron hardware from plain Python with NumPy inputs, without PyTorch or JAX, and multi-rank CPU simulation, NKI memory allocation, and NKI instruction scheduling are available as experimental features. See :ref:`nki-2-34-0-rn`.
+
+* **NKI Library** – Adds eight new experimental kernels, including AdaLN-Quant for diffusion transformer blocks, Grid Sample, a GLM sparse-attention indexer that selects the top-k keys for each query, and MoE training kernels that run the forward and backward passes over the packed rows of one or more experts. The query-key-value (QKV) projection, multilayer perceptron (MLP), output projection, and fused attention block kernels add multi-LoRA adapters with per-token adapter routing at any batch size, and the MXFP8 matrix multiplication kernel adds tuned configurations for Qwen3 and Llama 3 8B shapes. See :ref:`nki-lib-2-34-0-rn`.
+
+* **Graph Compiler** – A new option runs selected activation functions on the GPSIMD engine on Trn2 and Trn3 for higher numerical accuracy at the cost of higher latency, and 32-bit floating-point (FP32) matrix multiplications that request the highest precision stay in FP32 when you compile with automatic casting. Large models compile faster because several compiler passes are faster and dependency graph construction runs in parallel. See :ref:`compiler-2-34-0-rn`.
+
+* **Runtime and Driver** – On Trn2 and Trn3, a new API runs fused multiply-add on the device without loading a Neuron Executable File Format (NEFF) file, new variants of the tensor cast, compute, and fused multiply-add APIs reuse a compute context that you build once, and ``nrtpy`` adds tensor cast and compute from Python. Models can use input and output tensors on any high-bandwidth memory (HBM) that the NeuronCore's direct memory access (DMA) engines can reach, and the driver adds Secure Mode, which limits each Neuron device's access to host memory to a reserved region. See :ref:`runtime-2-34-0-rn`.
+
+* **Neuron Explorer** – The new Unified Trace Viewer, in Developer Preview, shows system, device, and hierarchy events on one clock-synchronized timeline, and the new Dependency Chain Viewer shows the full chain of predecessors and successors of a device instruction. New Vector Engine utilization metrics show when the Vector Engine is busy but doing little work per cycle, and memory bandwidth utilization is now reported as Hardware Bandwidth Utilization (HBU), which counts all DMA traffic to and from HBM, and Model Bandwidth Utilization (MBU), which counts only the traffic the model needs. See :ref:`dev-tools-2-34-0-rn`.
+
+* **Neuron Observer** – Recommends recovery actions for detected device health issues, from monitoring to a reset or an instance termination, with steps to investigate the failure, through the Observer API and command line interface (CLI). See :ref:`observer-2-34-0-rn`.
+
+* **Neuron Agentic Development** – Automates serving performance tuning with the new ``neuron-framework-optimization`` skill and agent, which tune a served model to meet a latency and throughput target on one Trainium instance by running parallelism planning, profiling, configuration sweeps, and kernel work in order, eliminating the need to run each performance skill and check its results yourself. The vLLM Neuron autoport skill now ports models for disaggregated inference and as speculative-decoding targets, and the Parallelism Planner plans single-node disaggregated serving and expert parallelism. See :ref:`agentic-development-2-34-0-rn`.
+
+* **vLLM Omni Neuron** – Ships with vLLM 0.32.0 and vLLM Omni 0.32.0, and adds five models: MiniMax-H3 and LTX-2.3 for offline video generation with audio, LingBot-World-V2 for real-time interactive world rendering, FLUX.3 Action for robot action prediction, and HunyuanVideo-1.5. The Wan2.2 text-to-video latency is further improved by 26%. Performance features that benefit most diffusion architectures include VAE patch parallelism, shared DiT compilation artifacts, and fused AdaLN block normalization. See :ref:`vllm-omni-neuron-2-34-0-rn`.
+
+* **JAX NeuronX** – Adds support for JAX 0.11.2. See :ref:`jax-2-34-0-rn`.
+
+* **DLAMIs and DLCs** – Neuron Deep Learning AMIs (DLAMIs) and Deep Learning Containers (DLCs) now include vLLM 0.32.0, vLLM Omni 0.32.0, JAX 0.11.2, and ``torch-neuronx`` 2.14.3.1 with TorchTitan. See :ref:`dlami-2-34-0-rn` and :ref:`containers-2-34-0-rn`.
+
+Software lifecycle updates
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* NeuronX Distributed (NxD) Inference and NxD Core inference APIs – No longer supported on Trn2 and Trn3, starting with this release. Migrate inference to vLLM Neuron, and model build and trace code to ``torch.compile`` with TorchNeuron (:ref:`announce-eos-nxdi-nxd-core-inference`).
+* PyTorch/XLA inference – No longer supported on Trn2 and Trn3, starting with this release. Use TorchNeuron (:ref:`announce-eos-torch-xla-inference-trn`).
+* PyTorch/XLA path in vLLM Neuron – No longer supported on Trn2 and Trn3, starting with this release. Use the native PyTorch path, which is the default (:ref:`announce-eos-vllm-neuron-torch-xla`).
+* vLLM Neuron – The default logical NeuronCore (LNC) configuration is now LNC 1. To use LNC 2, set ``NEURON_LOGICAL_NC_CONFIG=2`` or the ``logical_nc_config`` option (:ref:`vllm-neuron-2-34-0-rn`).
+* ``libtorch-neuronx-lite`` – Neuron 2.34 is the last release that includes it. Migrate to ``torch-neuronx`` (:ref:`announce-eos-libtorch-neuronx-lite`).
+* TorchNeuron – Eager scatter, gather, and indexing calls, fused AdamW, and ``torch._grouped_mm`` now use dynamic NKI kernels. To restore the 2.33.0 behavior, set ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0`` before Python starts (:ref:`torchneuron-2-34-0-rn`).
+* TorchNeuron – An operation that is stuck for more than 600 seconds now raises ``RuntimeError``. If a rank can wait longer for a peer, raise ``TORCH_NEURONX_STALL_TIMEOUT``, or set it to ``0`` to turn the timeout off (:ref:`torchneuron-2-34-0-rn`).
+* NKI – The custom NKI language and ``nl.dynamic_range`` are removed, and ``NKI_COMPILER_FRONTEND=custom`` now raises an error. Move ``nl.dynamic_range`` loops to ``nl.fori_loop`` and ``nl.while_loop`` (:ref:`nki-2-34-0-rn`).
+* NKI – The LNC functions in ``nki.isa`` and the ``VirtualRegister`` APIs now raise a ``DeprecationWarning``. Use the same functions in ``nki.lnc``, and ``nki.isa.scalar_load`` and ``nki.isa.scalar_store`` with ``NkiScalar`` (:ref:`nki-2-34-0-rn`).
+* NKI and Neuron Compiler – ``neuronx-cc`` no longer includes the ``neuronxcc.nki`` namespace, so code that imports ``neuronxcc.nki`` or a module under it fails with an import error. Import from the standalone ``nki`` package (:ref:`announce-removal-neuronxcc-nki-2-34`).
+* NKI Library – Several MXFP8 matrix multiplication, MXFP8 MLP, MXFP8 MoE, quantization, Conv3D, and multi-head latent attention (MLA) sparse attention kernels change their signatures or configuration objects. Update the calls (:ref:`nki-lib-2-34-0-rn`).
+* Neuron Compiler – The switch to native ``int64`` execution by default, which Neuron 2.33.0 postponed to this release, is not in this release. ``--native-int64`` still defaults to ``disabled``, so ``int64`` operations are downcast to ``int32`` unless you set ``--native-int64=enabled`` (:ref:`compiler-2-34-0-rn`).
+* Neuron Runtime – Host-initiated collective operations now return an error when host collectives are not set up. Call ``nrt_cc_create_stream()`` before you load a NEFF that contains collective operations (:ref:`runtime-2-34-0-rn`).
+* Neuron Driver – The ``ham_throttle/throttle`` sysfs node now reports the sources of throttling and prints its timestamps in hexadecimal, and on Trn2 with the elevated power profile, ``power/utilization`` can report up to 200 percent. Update tools that parse these nodes (:ref:`runtime-2-34-0-rn`).
+* Neuron Explorer – MBU in the ``mbu_estimated_percent`` field now counts only model traffic, and the metric previously reported as MBU is now HBU. Update tools that read the ``Summary`` table (:ref:`dev-tools-2-34-0-rn`).
+* Neuron Explorer – The full-profile JSON output (``--output-format json``) is no longer maintained. Use the Parquet output, which is the default (:ref:`announce-no-maintain-explorer-json`).
+* Neuron Explorer – Neuron 2.34 is the last release with the Visual Studio Code extension and the AI Recommendation Viewer. Starting with Neuron 2.35, use the Neuron Explorer web UI (:ref:`announce-intent-eos-explorer-vscode-ai-recommendation`).
+* Neuron Explorer – Neuron 2.34 is the last release with **Export to CSV** in the Device Trace Viewer. Starting with Neuron 2.35, use the Parquet output (:ref:`announce-intent-eos-explorer-csv-export`).
+* Neuron Explorer – A future release replaces the System Trace Viewer, the Device Trace Viewer, and the Hierarchy Viewer with the Unified Trace Viewer, which shows the same data on one timeline (:ref:`announce-intent-explorer-utv-default-timeline`).
+
+Software dependency changes
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Update your environment before you upgrade to Neuron 2.34.0.
+
+* vLLM 0.32 – The vLLM Neuron plugin (``vllm-neuron`` 0.32.0.1.3.0) and the vLLM Omni Neuron plugin (``vllm-omni-neuron`` 0.32.0.0.3.0) are upgraded to vLLM 0.32.0. Migrate to vLLM 0.32.0.
+* JAX 0.11.2 – JAX NeuronX supports JAX 0.11.2, which requires ``libneuronxla`` 3.x. JAX versions older than 0.10.0 are no longer supported. Use JAX 0.10.0 or later.
+* PyTorch 2.13 and 2.14 – TorchNeuron (``torch-neuronx`` 2.13.3.1 and 2.14.3.1) supports PyTorch 2.13 and 2.14 on Python 3.12, 3.13, and 3.14, and its wheels install on Ubuntu 22.04, 24.04, and 26.04. TorchAO Neuron 0.18.0+neuron.1 runs with ``torch-neuronx`` 2.14.3.1 on Trn3.
+* Neuron Runtime 2.36 – On Trn2 and Trn3, the Neuron Compiler of this release no longer orders DMA transposes against every collective operation, and NEFFs compiled this way need the Neuron Runtime of this release or later. Upgrade the runtime with the compiler (:ref:`compiler-2-34-0-rn`).
+
+For details, see the :ref:`Neuron 2.34.0 release notes <neuron-2-34-0-whatsnew>`.
 
 ----
 

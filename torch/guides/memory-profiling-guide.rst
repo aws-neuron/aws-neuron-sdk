@@ -1,21 +1,21 @@
 .. meta::
-   :description: How to profile memory usage in torch-neuronx workloads on AWS Neuron. Covers the torch_neuronx.memory_* APIs, segment-pool analysis, and memory snapshots.
+   :description: How to profile memory usage in TorchNeuron workloads on AWS Neuron. Covers the torch_neuronx.memory_* APIs, segment-pool analysis, and memory snapshots.
    :keywords: TorchNeuron, torch-neuronx, AWS Neuron, Trainium, memory, profiling, OOM, memory_stats, memory_allocated, memory_summary, segment pool, snapshot
    :date-modified: 2026-10-08
 
 .. _torchneuron-memory-profiling:
 
 ===================================================
-How to profile memory usage in torch-neuronx
+How to profile memory usage in TorchNeuron
 ===================================================
 
 This topic discusses how to profile device memory usage during
-``torch-neuronx`` workloads on AWS Trainium. It shows how to read the memory
+TorchNeuron workloads on AWS Trainium. It shows how to read the memory
 statistics, check fragmentation, and record a memory snapshot. This helps you
 find the cause of out-of-memory (OOM) errors and of memory growth over time,
 and see how your model uses memory.
 
-``torch-neuronx`` provides memory statistics, allocation snapshots, and a
+TorchNeuron provides memory statistics, allocation snapshots, and a
 segment-pool analysis for fragmentation. You can open a snapshot in Neuron
 Explorer or in the PyTorch memory visualizer.
 
@@ -41,7 +41,7 @@ Profile memory usage
 
 **1: Understand the available memory APIs**
 
-``torch-neuronx`` provides the memory APIs below. These stats are collected by
+TorchNeuron provides the memory APIs below. These stats are collected by
 default with near-zero overhead and help you see how your code allocates,
 frees, and reuses memory on the device.
 
@@ -66,15 +66,10 @@ runtime and places tensors as blocks inside them. See
 
 .. note::
 
-   At LNC 1 on Trn2 and Trn3, the device memory total is two times the
-   capacity of one logical NeuronCore.
    ``torch_neuronx.get_device_properties(device).total_memory`` reports the
-   HBM of one full stack, and two logical NeuronCores share one stack at
-   LNC 1. The total and free values in ``segment_pool_analysis_summary()``
-   use the same total. To get the capacity of one logical NeuronCore, scale
-   the value by ``active_LNC / default_LNC``: 12 GiB on Trn2 and 18 GiB on
-   Trn3. The default LNC is 2 on Trn2 and Trn3. On Trn1 and Inf2 the value
-   is correct at every LNC.
+   HBM of one logical NeuronCore at the active LNC. At LNC 1 on Trn2 and
+   Trn3, the value is half of the value at LNC 2. The total and free values
+   in ``segment_pool_analysis_summary()`` use the same total.
 
 
 **2: Read the memory stats for a block of code**
@@ -159,7 +154,7 @@ If the fragmentation index is high, see
 **4: Visualize memory allocation history**
 
 To see *where* memory is allocated and how it changes over time, record a
-memory snapshot. ``torch-neuronx`` allows you to record allocation history with Python stack
+memory snapshot. TorchNeuron allows you to record allocation history with Python stack
 traces; you can view it in **Neuron Explorer** (recommended) or the PyTorch
 memory visualizer. Both views show the same allocation data with the same
 peaks. Neuron Explorer plots allocations by timestamp, so they align with the

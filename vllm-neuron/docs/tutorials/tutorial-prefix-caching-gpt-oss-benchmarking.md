@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Benchmark prefix caching on vLLM on Neuron with gpt-oss, measuring TTFT reduction, throughput, and cache hit rate across workloads with varied prefix overlap."
+    keywords: "prefix caching, benchmarking, gpt-oss, vLLM, Neuron, Trainium, TTFT, throughput, cache hit rate, APC"
+    date-modified: "2026-07-09"
+---
+
 # Tutorial: Benchmark prefix caching with gpt-oss on vLLM on Neuron
 
-<!-- meta: description: Benchmark prefix caching on vLLM on Neuron with
-gpt-oss, measuring TTFT reduction, throughput, and cache hit rate across
-workloads with varied prefix overlap. -->
-<!-- meta: keywords: prefix caching, benchmarking, gpt-oss, vLLM, Neuron,
-Trainium, TTFT, throughput, cache hit rate, APC -->
-<!-- meta: date_updated: 2026-07-09 -->
 <!-- Content type: procedural-tutorial -->
 <!-- Jira: NDOC-189 -->
 

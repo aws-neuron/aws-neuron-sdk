@@ -1,8 +1,12 @@
-# Runtime NRT Profiling via vLLM's Profiler Interface
+---
+myst:
+  html_meta:
+    description: "Neuron profiling integration"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Neuron profiling integration -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Runtime NRT Profiling via vLLM's Profiler Interface
 
 ## Overview
 

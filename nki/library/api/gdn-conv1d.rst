@@ -19,7 +19,7 @@ The ``gdn_conv1d_prefill`` and ``gdn_conv1d_decode`` kernels compute the depthwi
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `gdn_conv1d.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/gdn/gdn_conv1d.py>`_
+**Source code for this kernel API can be found at**: `gdn_conv1d.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/gdn/gdn_conv1d.py>`_
 
 gdn_conv1d_prefill
 ^^^^^^^^^^^^^^^^^^

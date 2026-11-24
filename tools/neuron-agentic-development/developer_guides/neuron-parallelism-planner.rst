@@ -1,7 +1,7 @@
 .. meta::
    :description: Use the Neuron Parallelism Planner skill to choose tensor, context, and data parallelism and batch size for transformer LLM inference on AWS Trainium before running on hardware.
    :keywords: parallelism planner, tensor parallelism, context parallelism, data parallelism, expert parallelism, LLM inference, Trainium, entitlement, roofline, ITL, TTFT, KV cache
-   :date-modified: 2026-10-07
+   :date-modified: 2026-11-13
 
 .. _neuron-parallelism-planner:
 
@@ -37,7 +37,7 @@ Before you start, you must be familiar with the following:
   decode (generating one token per step), and what time-to-first-token (TTFT) and inter-token
   latency (ITL) measure.
 - **Parallelism concepts:** How tensor, context, and data parallelism split work across
-  NeuronCores. See :ref:`nxdi-parallelism-user-guide`.
+  NeuronCores. See the parallelism section of :doc:`/vllm-neuron/docs/guides/features-guide`.
 - **Roofline analysis:** The difference between compute-bound and memory-bandwidth-bound work.
 
 Overview
@@ -61,8 +61,8 @@ The skill handles:
 - **Attention variants:** Standard multi-head attention (MHA), grouped-query attention (GQA),
   Multi-head Latent Attention (MLA), and mixed sliding-window and global attention.
 - **Precision options:** BF16 or FP8 weights, FP8 KV cache, and FP8 compute.
-- **Trainium generations:** trn1, trn2, and trn3. Each generation is described by a
-  hardware-constants file.
+- **Trainium generations:** trn2 and trn3, plus trn1 (older hardware). Each generation is
+  described by a hardware-constants file.
 
 Linear-attention, recurrent, and state-space layers are not supported. See
 :ref:`planner-supported-architectures` for the full list.
@@ -74,17 +74,18 @@ The workflow has four stages:
 2. **Oracle validation:** Confirm the analytic engine's FLOP and weight counts for this model
    match a shape-exact meta-device oracle.
 3. **Sweep and select:** Evaluate every config in the parallelism × context-bucket grid at
-   its maximum feasible batch size, gate on the SLAs, and rank the survivors.
+   every compiled decode batch bucket, up to the largest admitted, gate on the SLAs, and
+   rank the survivors.
 4. **Cell inspection:** Break a single operating point down per component and layer type to
    see what binds, and hand off to profiling for validation.
 
 .. important::
-   The planner models **single-node, colocated serving only**. One replica serves both
-   prefill and decode, and every config must fit inside one node
-   (``TP × DP ≤ cores_per_node``). Disaggregated prefill and decode, split pools, and any
-   multi-node or multi-instance topology are out of scope. The engine raises an error if you
-   request them. If no single colocated config meets your SLAs, the planner reports the
-   best achievable config and the gap instead of proposing a different topology.
+   The planner plans **servers within one node**, in two modes selected by the run-spec's
+   ``serving`` field: ``colocated`` plans one replica that serves both prefill and decode
+   (``TP × DP ≤ cores_per_node``), and ``disaggregated`` plans one prefill server and one decode
+   server, recommended separately, each on half the node's logical cores by default. No server
+   spans more than one node. If no candidate meets your SLAs, the planner reports the Pareto
+   candidates and leaves ``selected_candidate_id`` null.
 
 .. _planner-supported-architectures:
 
@@ -243,7 +244,7 @@ Model, hardware, and SLA fields
      - Description
    * - ``model``
      - (required)
-     - Display name printed in every report.
+     - Display name recorded in every report.
    * - ``hardware_name``
      - (required)
      - Short hardware label, for example ``trn2``.
@@ -254,10 +255,28 @@ Model, hardware, and SLA fields
    * - ``hardware``
      - (required)
      - Path to a hardware-constants JSON file. The skill ships trn2 constants at
-       ``references/trn2_constants.json``.
+       ``references/trn2_constants.json``, which price collectives with the analytic ring
+       model. ``references/trn2_constants_empirical_collectives.json`` prices them from the
+       measured table ``trn2_collectives_lnc2.json`` instead, with the analytic model as the
+       fallback for a group or message size the table does not cover.
    * - ``serving``
      - ``colocated``
-     - Serving mode. Only ``colocated`` is accepted; any other value raises an error.
+     - Serving mode. ``colocated`` selects the global sharding planner: one replica serves
+       prefill and decode. ``disaggregated`` plans the two DI servers: the prefill server and
+       the component-aware decode server. The field chooses the planner; the CLI has no flag
+       for it, and any other value raises ``ValueError``.
+   * - ``contexts``
+     - (required for ``disaggregated``)
+     - Strictly increasing context lengths within the model's maximum, for example
+       ``[8192, 32768]``: the decode server is planned at each, the prefill server on a prompt
+       of that length. Colocated planning ignores it and derives six buckets from
+       ``max_position_embeddings``.
+   * - ``di_placement``
+     - ``single_node``
+     - Disaggregated only. ``single_node`` puts the prefill server and the decode server on one
+       node, half its logical cores each (``TP × DP = 32`` on trn2.48xlarge); ``separate_nodes``
+       gives each server a whole node (``TP × DP = 64``). The planner fixes that core budget per
+       server; it does not size the prefill-to-decode ratio.
    * - ``decode_itl_ceiling_ms``
      - 50
      - Maximum acceptable decode inter-token latency, in milliseconds.
@@ -298,16 +317,24 @@ optional.
      - ``bf16``
      - ``bf16`` or ``fp8``. ``fp8`` scales the tensor-engine peak by
        ``fp8_te_peak_multiplier`` (default 2.0), which speeds up compute-bound prefill.
-   * - ``apply_prefill_dcp``
-     - ``false``
-     - Apply DCP attention sharding on the prefill pass.
    * - ``activation_io_policy``
      - ``component_boundary``
      - How activation HBM traffic is charged. See :ref:`planner-cost-model`.
+   * - ``ep_degree_choices``
+     - every valid degree
+     - MoE only. List of expert-parallel degrees to sweep; ``1`` adds the EP-off mesh. A
+       mesh that admits none of the listed degrees leaves the grid
+       (``feasibility.excluded_meshes``). See :ref:`planner-axes`.
+   * - ``expert_weight_dtype_bytes``
+     - ``weight_dtype_bytes``
+     - Served bytes per routed-expert weight element, for example ``0.5`` for MXFP4 experts.
+       The router and any dense MLP stay at ``weight_dtype_bytes``.
+   * - ``expert_traffic``
+     - ``balanced``
+     - Expert routing assumption: ``balanced``, ``worst``, or a path to a measured histogram.
    * - ``usable_hbm_fraction``
-     - 0.90
-     - Fraction of per-core HBM available for weights, KV cache, and activations. Lower it to
-       model a tighter memory budget.
+     - (unset)
+     - Legacy sensitivity mode: capacity × fraction instead of the serving stack's KV budget.
 
 .. note::
    When you model an FP8 deployment, set ``weight_dtype_bytes: 1`` **and**
@@ -415,6 +442,16 @@ during decode it splits the sequence dimension of the replicated KV cache across
 otherwise-redundant ranks. CP therefore recovers exactly the replication factor and no more:
 the effective CP for a group is ``min(CP, TP / n_kv_heads)``. See :ref:`planner-axes`.
 
+.. _planner-kv-budget:
+
+KV memory budget and batch admission
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The batch a config can hold is the largest the serving stack, vLLM Neuron, admits under its KV
+budget (run-spec ``gpu_memory_utilization``, default 0.9, and ``kv_gmu_budget_cap_fraction``,
+default 0.30). Each
+operating point reports ``memory.kv_budget_gb_per_rank`` and ``memory.kv_budget_binding``.
+
 Oracle validation
 ^^^^^^^^^^^^^^^^^
 
@@ -468,19 +505,21 @@ throughput metric ranks the survivors.
 
 Per-node throughput is ``otps × cores_per_node / cores``. This assumes the node is filled
 with independent data-parallel replicas of the chosen config, so a small replica that holds
-the weights scores well even though each replica uses few cores.
+the weights scores well even though each replica uses few cores. In disaggregated mode the
+figure covers the server's cores, which is half the node under ``single_node`` placement.
 
 Throughput-capacity versus interactivity
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The sweep evaluates every config at its **maximum feasible batch**, the largest batch whose
-peak HBM fits the usable budget. Those cells answer the throughput-capacity question: how
-much throughput can this footprint hold? They favor low TP with DP scale-out.
+The sweep evaluates every config up to its **largest admitted batch**, the largest batch whose
+KV cache fits the KV budget (see :ref:`planner-kv-budget`). Those cells answer the
+throughput-capacity question: how much throughput can this footprint hold? They favor low TP
+with DP scale-out.
 
 Low-ITL operating points live **below** maximum batch and favor higher TP. The
 ``--visualize`` per-node Pareto figure sweeps batch size below the maximum for each config
-and draws the ITL versus per-node-throughput frontier. Use that figure, not the max-batch
-table alone, when interactivity matters.
+and draws the ITL versus per-node-throughput frontier. Use that figure, not the top-batch
+candidates alone, when interactivity matters.
 
 .. _planner-axes:
 
@@ -499,8 +538,8 @@ config's core count is ``world = TP × DP``. CP is carved out of TP and adds no 
      - Behavior and restrictions
    * - **TP**
      - Supported, swept
-     - * Candidate degrees: 4, 6, 8, 12, 16, 24, 32, and 48. TP=1 and TP=2 are not in the
-         grid.
+     - * Candidate degrees: 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, and 128, capped by the
+         query-head count and the server's cores. TP=1 and TP=2 are not in the grid.
        * A degree is kept only if it does not exceed the query-head count, and divides
          exactly: every attention group's query-head count, ``vocab_size``, the dense FFN
          intermediate size, and the MoE expert intermediate size. A TP that needs padding is
@@ -513,32 +552,31 @@ config's core count is ``world = TP × DP``. CP is carved out of TP and adds no 
      - * Candidate degrees: 1, 2, 4, and 8. CP must divide TP (``TP % CP == 0``).
        * **Decode:** shards the KV cache of full-context layers by
          ``min(CP, TP / n_kv_heads)``, which only recovers the cache TP replicated past
-         ``n_kv_heads``. At ``TP ≤ n_kv_heads``, CP has no effect. For MLA, the limit is TP.
-       * **Sliding-window layers:** never CP-sharded, because their cache is a constant
-         window.
-       * **Prefill:** no effect by default. With ``"apply_prefill_dcp": true`` in the run-spec,
-         CP also splits prefill attention work and the attention input across the CP ranks.
+         ``n_kv_heads``; CP is offered only where it reclaims replicated cache. For MLA, the
+         limit is TP.
+       * **Sliding-window layers:** a model with sliding-window attention gets no CP config.
+       * **Prefill:** shards the prompt's KV cache by token, not the compute
+         (``decode_context_parallel_size`` applied to the prefill pass).
        * Adds a K/V ring collective.
    * - **DP**
      - Supported
-     - * Candidate degrees: 1, 2, 4, 8, and 16, subject to ``TP × DP ≤ cores_per_node``.
+     - * Candidate degrees: 1, 2, 4, 8, 16, and 32, subject to ``TP × DP`` not exceeding the
+         server's cores.
        * **Dense models:** not swept. DP is pinned to 1 in the grid, and the node is assumed
          to be filled with independent replicas. That is the per-node throughput metric.
-         Replicas share no communication.
+         Replicas share no communication. Under ``single_node`` disaggregated planning a dense
+         mesh is widened with DP to span the server (TP8 becomes one TP8 × DP4 server).
        * **MoE models with EP enabled:** swept, because DP widens the expert-sharding grid.
    * - **EP**
-     - Supported, MoE only
-     - * Turned on automatically when the model has routed experts. For dense models it
-         does nothing.
-       * Full EP over the whole world: the EP degree always equals ``TP × DP``, and each
-         rank holds ``num_experts / (TP × DP)`` whole experts. The planner does not sweep a
-         separate EP degree or a hybrid split that also tensor-shards each expert.
-       * Only routed experts are EP-sharded. Attention, the always-on dense MLP, shared
-         experts, and the embedding and lm_head stay sharded by TP. The router is replicated
-         on every rank.
-       * Communication is modeled as a wider FFN all-reduce over the expert grid. There is
-         no all-to-all token dispatch.
-       * Pass ``--disable-ep`` to plan a MoE model without EP.
+     - Supported, swept (MoE only)
+     - * On by default for models with routed experts; ``--disable-ep`` plans them with EP off.
+       * Swept over the world ``TP × DP``: every valid degree ``EP`` of a mesh, each rank holding
+         ``num_experts / EP`` experts over ``ep_tp = world / EP`` ranks. ``ep_degree_choices``
+         restricts the list; ``1`` names the EP-off mesh.
+       * Only routed experts are EP-sharded, and the router is replicated. The launch block
+         carries ``expert_parallel_size``.
+       * Expert parallelism across DP engines is planned for the disaggregated decode server;
+         the prefill server plans EP within an engine.
    * - **PP**
      - **Not supported**
      - * Not implemented by the Neuron inference stack, so the engine has no PP axis and the
@@ -548,20 +586,22 @@ config's core count is ``world = TP × DP``. CP is carved out of TP and adds no 
 
 Other topology restrictions:
 
-- **Single node only.** ``TP × DP`` can never exceed ``cores_per_node``, which is 64 logical
-  cores on trn2.48xlarge at LNC2. Multi-node and multi-instance configs are never produced.
-- **Colocated only.** One replica serves both prefill and decode. Disaggregated prefill and
-  decode is not modeled.
-- **Weights must fit.** A config whose per-device weights alone exceed usable HBM is dropped
+- **One node per server.** No server spans more than ``cores_per_node``, which is 64 logical
+  cores on trn2.48xlarge at LNC2.
+- **Two serving modes.** ``colocated``: one replica serves prefill and decode.
+  ``disaggregated``: one prefill server and one decode server, planned separately on half the
+  node each by default (see :ref:`planner-disaggregated-output`); the prefill-to-decode replica
+  ratio and the KV transfer are set at launch.
+- **Weights must fit.** A config whose per-rank weights do not fit the core's
+  HBM × ``gpu_memory_utilization``, or leave less than the 1 GiB minimum KV budget, is dropped
   from the grid.
 - **Speculative decoding is not a parallelism axis.** It is modeled separately; see
   :ref:`planner-tools-reference`.
 
-The candidate degrees (``TP_CHOICES``, ``CP_CHOICES``, ``DP_CHOICES``), the number of context
-buckets (``N_BUCKETS``), and batch granularity are constants in ``scripts/planner/plan.py``.
-Edit them only to retune the search. To exclude an axis for one run, use the
-``--disable-tp``, ``--disable-cp``, ``--disable-dp``, or ``--disable-ep`` flags, which pin that
-axis to 1 (EP: off).
+The candidate degrees (``TP_CHOICES``, ``CP_CHOICES``, ``DP_CHOICES``) and the number of context
+buckets (``N_BUCKETS``) are constants in ``scripts/planner/plan.py``. Edit them only to retune
+the search. To exclude an axis for one run, use the ``--disable-tp``, ``--disable-cp``,
+``--disable-dp``, or ``--disable-ep`` flags, which pin that axis to 1 (EP: off).
 
 .. _planner-workflow:
 
@@ -632,30 +672,26 @@ Stage 3: Sweep and select
 
 The planner:
 
-1. Builds the config grid, rejecting configs that do not shard evenly, whose per-rank
-   weights exceed usable HBM, or whose ``TP × DP`` exceeds ``cores_per_node``.
+1. Builds the config grid, rejecting configs that do not shard evenly, whose per-rank weights
+   do not fit the core's HBM × ``gpu_memory_utilization`` or leave less than the 1 GiB minimum
+   KV budget, or whose ``TP × DP`` exceeds the server's cores.
 2. Derives the context buckets from the model's ``max_position_embeddings``. It keeps six
    buckets, pinning the full context as the last one.
-3. Solves each cell's maximum feasible batch in closed form. Peak HBM is affine in batch
-   size, and the result is rounded down to an even number.
-4. Costs every cell for decode and prefill, gates on the SLAs, and selects a config per
-   bucket.
+3. Solves each config's largest admitted batch under the KV budget (see
+   :ref:`planner-kv-budget`), then costs the config at that batch and at every power of two
+   below it.
+4. Costs every candidate for decode and prefill, gates on the SLAs, and selects one candidate
+   per bucket: the highest server throughput among those that meet every constraint.
 
-For each bucket, the output prints the selected config and the full decode landscape:
-
-.. code-block:: text
-
-   --- 8k ---
-     SELECTED TP8            cores=8   TTFT=0.22s ITL=35ms sla_met=True tput/node=28089
-         TP4            cores=4   bs=56   ITL=  33.5ms tput/node=    26768 bind=attention:kv_load
-         TP8            cores=8   bs=124  ITL=  35.3ms tput/node=    28089 bind=attention:kv_load
-         TP16           cores=16  bs=130  ITL=  37.4ms tput/node=    13895 bind=attention:kv_load
-         ...
-
-``bind`` names the component and term that dominates the step: ``kv_load``, ``weight_load``,
-``activation_load``, ``matmul``, or ``comm``. When no config meets both SLAs, the planner falls
-back to the lowest-TTFT config among those that meet the ITL ceiling, or the lowest-TTFT config
-overall if none do, and marks it ``sla_met=False``. That is a documented miss, not an error.
+The sweep prints a summary table per bucket and writes ``result.json`` and
+``execution_breakdown.json`` to ``<project root>/agent_artifacts/tmp/``. Per bucket, read four
+fields of ``contexts[<ctx>]``:
+``selection_status`` (``meets_sla``, ``no_candidate_meets_sla``, or
+``no_runnable_configuration``), ``selected_candidate_id`` (null when nothing meets every SLA: a
+documented miss, not an error), ``pareto_candidates`` (each ``configuration_id`` points into
+``configurations``, whose ``launch`` block is the vLLM Neuron recipe), and ``branch_ladder``
+(the pick at every lower decode batch bucket). The full contract for both modes is in the
+skill's ``SKILL.md``.
 
 Useful options:
 
@@ -669,17 +705,42 @@ Useful options:
      - Override the run-spec's ITL ceiling.
    * - ``--prefill-itps-floor N`` / ``--prefill-ttft-ceiling-ms N``
      - Override the prefill SLA (mutually exclusive).
-   * - ``--usable-fraction F``
-     - Override the usable HBM fraction. Precedence: CLI flag, then run-spec, then hardware
-       JSON, then 0.90.
+   * - ``--kv-cap-fraction F``
+     - Override ``kv_gmu_budget_cap_fraction``. ``--usable-fraction F`` selects the legacy
+       capacity × fraction mode. Precedence: CLI flag, then run-spec, then hardware JSON, then
+       defaults.
    * - ``--disable-<axis>`` / ``--enable-<axis>``
      - Pin an axis (``tp``, ``cp``, ``dp``, ``ep``) to degree 1, or allow it.
-   * - ``--emit``
-     - Write ``target_config.json``, ``pareto_frontier.json``, and ``entitlement.json``.
    * - ``--visualize``
-     - Write the roofline, Pareto, per-node Pareto, and prefill-footprint figures (PNG).
+     - Colocated only: write the roofline, Pareto, per-node Pareto, and prefill-footprint
+       figures (PNG) and print the path of each.
+   * - ``--emit``
+     - Deprecated and ignored: both JSON files are always written.
    * - ``--project-root DIR``
      - Write artifacts under ``DIR/agent_artifacts/tmp/`` instead of the current directory.
+       ``DIR`` must exist.
+
+.. _planner-disaggregated-output:
+
+Disaggregated output
+^^^^^^^^^^^^^^^^^^^^
+
+With ``"serving": "disaggregated"`` and a ``contexts`` list, the same command plans both DI
+servers; there is no second command and no CLI flag for the mode. The decode server is the
+top-level ``contexts`` block. The run adds a ``prefill`` block with the same shape per context
+(``selection_status``, ``selected_candidate_id``, and the Pareto ``candidates``, each with the
+``kv_producer`` server's ``launch`` block), ``placement`` (the cores of each server), and
+``prefill.limitations``, which states the plan's scope.
+
+.. _planner-component-aware:
+
+Component-aware decode planning
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Inside the DI decode server, the FFN and each attention variant may take their own
+data-parallel route. A route set shows up as ``attention_dp_size`` and ``mlp_dp_size`` in
+``neuron_config`` and ``decode_context_parallel_size`` on the launch block, with the routes
+listed in the configuration's ``component_routes``.
 
 .. _planner-stage4:
 
@@ -717,10 +778,8 @@ trail.
 .. code-block:: text
 
    <project root>/agent_artifacts/tmp/
-   ├── sweep_results.json                   # Every decode and prefill cell, plus the batch sweep
-   ├── target_config.json                   # Selected config per bucket (--emit)
-   ├── pareto_frontier.json                 # Per-bucket frontier (--emit)
-   ├── entitlement.json                     # Weight totals and minimum footprint (--emit)
+   ├── result.json                          # Launch registry, candidates, SLA verdicts, ladder
+   ├── execution_breakdown.json             # Component totals and priced collectives per candidate
    ├── roofline_<model>.png                 # Decode cells on the TE/HBM roofline (--visualize)
    ├── pareto_<model>.png                   # OTPS vs ITL, area = cores (--visualize)
    ├── pareto_per_node_<model>.png          # Interactivity Pareto, DP-normalized (--visualize)
@@ -736,7 +795,9 @@ Planner CLI
 
 **Module:** ``scripts/planner/__main__.py`` (``python3.12 -m planner``)
 
-Runs the full sweep and selection for a run-spec, or evaluates a single cell with ``--cell``.
+Reads ``serving`` from the run-spec, runs the colocated or disaggregated sweep and selection,
+and writes ``result.json`` and ``execution_breakdown.json``; or evaluates a single cell with
+``--cell``.
 
 Engine package
 ^^^^^^^^^^^^^^
@@ -762,6 +823,9 @@ Engine package
        gate-then-rank selection.
    * - ``build.py``
      - Loads the run-spec. ``cell(...)`` evaluates one (config, bucket, batch, regime) point.
+   * - ``component_plan.py`` / ``prefill_plan.py``
+     - The disaggregated decode-server sweep (per-component routes, with ``routes.py``) and the
+       prefill-server sweep. ``result.py`` assembles the two JSON files for both modes.
    * - ``emit.py`` / ``visualize.py``
      - Write the JSON artifacts and PNG figures.
 
@@ -819,9 +883,12 @@ Common issues
      - Pass a path to a run-spec JSON. There is no default model.
    * - ``error: run-spec not found``
      - The argument must be a file path. Model names are not resolved.
-   * - Error when ``serving`` is not ``colocated``
-     - Only colocated, single-node serving is supported. Remove the field or set it to
-       ``colocated``.
+   * - ``ValueError: run-spec 'serving' must be one of ('colocated', 'disaggregated')``
+     - Those are the only two modes, both single-node. Set the field to one of them, or omit
+       it for ``colocated``.
+   * - ``run-spec serving='disaggregated' requires a non-empty 'contexts' list``
+     - Add ``contexts``: a strictly increasing list of context lengths within the model's
+       maximum. There is no default.
    * - Scripts refuse to write artifacts
      - You are running from inside the skill package. Run from your project directory, or pass
        ``--project-root``.
@@ -835,13 +902,14 @@ Common issues
      - ``layer_types`` contains a value other than ``sliding_attention`` or
        ``full_attention``, such as ``linear_attention``. The architecture is not supported.
        See :ref:`planner-supported-architectures`.
-   * - Every config shows ``sla_met=False``
-     - No colocated config meets both SLAs at maximum batch. Check the per-node Pareto figure
-       for lower-batch points that meet the ITL ceiling, or relax an SLA.
-   * - CP rows look identical to their TP row
+   * - ``selection_status`` is ``no_candidate_meets_sla`` and ``selected_candidate_id`` is null
+     - No candidate meets every SLA at any swept batch. Relax an SLA, or plan the two phases
+       separately with ``"serving": "disaggregated"``; the planner keeps the serving mode the
+       run-spec names.
+   * - No CP candidates for a TP degree
      - Expected when ``TP ≤ n_kv_heads``. CP only reclaims KV replicated past the KV-head
-       count, so it has no effect there. It also has no effect on sliding-window layers, or
-       on prefill unless ``apply_prefill_dcp`` is set.
+       count, so those CP configs are not in the grid. Models with sliding-window attention
+       get no CP config at all.
 
 .. _planner-guidelines:
 
@@ -850,8 +918,9 @@ Project guidelines
 
 The Parallelism Planner skill enforces these rules:
 
-- **Single-node, colocated serving only.** Never propose disaggregated prefill and decode,
-  split pools, or multi-node topologies, even when no colocated config meets the SLA.
+- **Plan servers within one node, in the mode the run-spec names.** No server spans more than
+  one node, and the serving mode stays the one the run-spec names, even when no candidate meets
+  the SLA.
 - **Always pass an explicit run-spec path.** No environment variable or default selects a
   model.
 - **Keep the HF config pristine.** Put precision, KV dtype, and memory budget in the
@@ -887,6 +956,6 @@ Related resources
 
 - :ref:`neuron-hardware-entitlement`: Per-operator floors for a chosen config.
 - :ref:`parallelism-planner-tutorial`: Step-by-step tutorial for this skill.
-- :ref:`nxdi-parallelism-user-guide`: Tensor and sequence parallelism in NxD Inference.
-- :ref:`nxdi-vllm-user-guide-v1`: Deploying models with vLLM on Neuron.
+- :doc:`/vllm-neuron/docs/guides/features-guide`: Tensor, data, and expert parallelism in vLLM Neuron.
+- :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving`: Deploying models with vLLM Neuron.
 - `Neuron Agentic Development <https://github.com/aws-neuron/neuron-agentic-development>`_: Source for the Parallelism Planner skill.

@@ -5,7 +5,7 @@
 `vllm-omni-neuron` is the AWS Neuron backend plugin for running
 [vLLM-Omni](https://docs.vllm.ai/projects/vllm-omni/en/latest/) diffusion models on AWS
 Trainium. It registers through vLLM-Omni's
-[plugin entry points](https://github.com/vllm-project/vllm-omni/blob/v0.29.0rc1/vllm_omni/plugins/__init__.py).
+[plugin entry points](https://github.com/vllm-project/vllm-omni/blob/v0.24.0/vllm_omni/plugins/__init__.py).
 vLLM-Omni keeps
 ownership of input processing, scheduling, and output processing. The plugin owns only the
 Neuron-specific parts: device and distributed setup, model loading, compilation, and
@@ -159,6 +159,16 @@ the pipelines consume the resolved generator without rebuilding it.
 `NeuronSDPABackend` / `NeuronSDPAImpl` (`diffusion/attention/sdpa.py`) is a thin subclass of
 vLLM-Omni's SDPA backend running with `mask_mode="broadcast_k"`.
 
+### AR-Diffusion runner
+
+Autoregressive diffusion models run on vLLM-Omni's `ARDiffusionEngine`, which declares
+upstream's `ARDiffusionModelRunner`. `NeuronDiffusionWorker.init_device()` maps that runner to
+`NeuronARDiffusionModelRunner` before the runner is built: upstream's AR runner (sessions,
+eviction, stepwise binding, paged KV manager and admission) composed with
+`NeuronDiffusionModelRunner` (load, compile), replacing only the KV pool, its byte budget and
+the per-pass paged inputs. `NeuronDiffusionModelRunner` refuses an AR-Diffusion pipeline. See
+[AR-Diffusion in vLLM Omni Neuron](ar_diffusion.md).
+
 ## Integrating a pipeline and a diffusion model
 
 vLLM-Omni treats each diffusion model as a `Pipeline` class whose `forward()` encapsulates the
@@ -219,7 +229,7 @@ The Wan2.2 pipeline has three components, each re-implemented for Neuron.
 **DiT — `WanTransformer3DModel`** (`neuron_wan_model.py`). A custom tensor-parallel transformer
 built from raw `nn.Parameter` tensors with weight loaders (the vLLM-Neuron LLaMA3 pattern),
 importing pure-math helpers (rotary/time/text/image embeddings) from vLLM-Omni. Key pieces:
-`DistributedRMSNorm` (global RMS across the TP group via all-reduce), `WanFeedForward` (NKI MLP
+`DistributedRMSNorm` (global RMS across the TP group via all-reduce), `TPFeedForward` (NKI MLP
 kernel + all-reduce), `WanSelfAttention` (fused QKV, then ring or all-gather attention), and
 `WanCrossAttention` (text + optional image). `load_weights()` uses
 `SafetensorsCheckpoint.load_sharded_pipelined` with an explicit param → checkpoint-key mapping
@@ -250,7 +260,10 @@ Omni(model=..., deploy_config=...)
          └─ NeuronDiffusionWorker.init_device()
              ├─ set NEURON_RT_* / distributed env vars
              ├─ init_distributed_environment()          # vLLM-Omni diffusion parallel_state
-             ├─ initialize_model_parallel(tp, sp, cfg, …)
+             ├─ initialize_parallel_groups(device, tp, sp, cfg, …)
+             │   ├─ initialize_model_parallel(…)
+             │   ├─ override_groups_with_physical_mesh(…)   # Trn2 mesh only
+             │   └─ stamp_rank_tensors(device)              # for shard_select
              └─ init_workspace_manager(device)
          └─ NeuronDiffusionModelRunner.load_model()
              ├─ DiffusersPipelineLoader.load_model()      # → NeuronWanPipeline (weights on CPU)
@@ -351,6 +364,7 @@ through the Lite mesh registry, keyed by each c10d process group's `group_name`.
 ## References
 
 - [Context Parallelism in vLLM Omni Neuron](context_parallelism.md) — context-parallelism design.
+- [AR-Diffusion in vLLM Omni Neuron](ar_diffusion.md) — the AR-Diffusion runner, its paged KV pool and LingBot-World-V2's real-time chunk loop.
 - [Kernel implementations](../model-dev/kernels/index.md) — per-kernel design references.
 - [Setup guide](../getting-started/setup-guide.md) — manual and DLC installation on Trainium.
 - [Feature and configuration guide](../guides/features-guide.md) — generation, compilation, and parallelism controls.

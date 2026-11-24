@@ -1,8 +1,12 @@
-# Checkpoint Loading Framework Capability
+---
+myst:
+  html_meta:
+    description: "Checkpoint loading with parallelism"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Checkpoint loading with parallelism -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Checkpoint Loading Framework Capability
 
 ## Overview
 

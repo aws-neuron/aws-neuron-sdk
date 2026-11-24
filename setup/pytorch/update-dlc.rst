@@ -30,7 +30,7 @@ latest image tag from ECR:
    docker pull public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:<new_image_tag>
 
 Replace ``<new_image_tag>`` with the tag for the desired SDK version (for example,
-``0.29.0.1.2.0-neuronx-py314-sdk2.33.0-ubuntu26.04``).
+``0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04``).
 
 .. important::
    Starting with Neuron 2.33.0, Neuron DLC images are published on Ubuntu 26.04 only, and

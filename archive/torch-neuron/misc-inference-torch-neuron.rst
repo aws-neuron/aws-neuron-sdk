@@ -20,7 +20,7 @@ Misc (``torch-neuron``)
 
 	/release-notes/archive/neuron-cc/neuron-cc-ops/neuron-cc-ops-pytorch
 	/archive/torch-neuron/troubleshooting-guide
-	/release-notes/components/pytorch
+	/release-notes/archive/pytorch
 
 
 .. include:: /archive/torch-neuron/misc-inference-torch-neuron.txt

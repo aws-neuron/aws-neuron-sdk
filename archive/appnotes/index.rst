@@ -25,6 +25,7 @@ Neuron application notes
    Neuron Runtime Library <neuron1x/introducing-libnrt>
    Mixed precision (neuron-cc) <neuron-cc/mixed-precision>
    Mixed precision (neuronx-cc) <neuronx-cc/neuronx-cc-training-mixed-precision>
+   Convolution kernels in UNet (neuronx-cc) <neuronx-cc/how-to-convolution-in-unet>
    Introducing NxD Inference <neuronx-distributed/introducing-nxd-inference>
    Introducing NxD Training <neuronx-distributed/introducing-nxdt-training>
    Performance <perf/neuron-cc/performance-tuning>

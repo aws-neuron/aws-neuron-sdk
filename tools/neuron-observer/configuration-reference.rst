@@ -42,7 +42,7 @@ Daemon image and scheduling
      - Container image repository.
    * - ``observer.image.tag``
      - string
-     - ``0.2.0``
+     - ``0.3.0``
      - Container image tag.
    * - ``observer.image.pullPolicy``
      - string

@@ -1,18 +1,14 @@
+---
+myst:
+  html_meta:
+    description: "How to reason about high-quality offline text-to-video generation with diffusion models on vLLM Omni Neuron — the three-stage cost model, the denoising loop as the quality lever, a formal treatment of the parallelism-selection problem (why CFG parallelism, tensor parallelism, and context parallelism differ in efficiency and how to allocate a fixed core budget across them), the per-core HBM budget that decides feasibility, fitting the VAE decode in memory, and ready-to-run deployment commands."
+    keywords: "vLLM, Neuron, diffusion, text-to-video, video generation, Wan2.2, DiT, denoiser, VAE, MoE, guidance scale, CFG, inference steps, flow matching, tensor parallelism, context parallelism, CFG parallelism, VAE tiling, NKI kernels, Trainium"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-28"
+---
+
 # Optimizing High-Quality Offline Video Generation
 
-<!-- meta: description: How to reason about high-quality offline text-to-video
-generation with diffusion models on vLLM Omni Neuron — the three-stage cost model, the
-denoising loop as the quality lever, a formal treatment of the parallelism-selection
-problem (why CFG parallelism, tensor parallelism, and context parallelism differ in
-efficiency and how to allocate a fixed core budget across them), the per-core HBM
-budget that decides feasibility, fitting the VAE decode in memory, and ready-to-run
-deployment commands. -->
-<!-- meta: keywords: vLLM, Neuron, diffusion, text-to-video, video generation,
-Wan2.2, DiT, denoiser, VAE, MoE, guidance scale, CFG, inference steps, flow
-matching, tensor parallelism, context parallelism, CFG parallelism, VAE tiling,
-NKI kernels, Trainium -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-28 -->
 
 ## Table of contents
 
@@ -236,9 +232,9 @@ TP=8 gives 5, but TP=16 would need 2.5 heads per rank and is not expressible wit
 duplicating heads — which would mean redundant compute.
 
 Because efficiency erodes as TP grows, the useful range is small: **TP=4 is
-recommended** on Trn2/Trn3 (10 heads/rank), with TP=8 (5 heads/rank) the alternative
-when you want to spend more cores on the model and fewer on the sequence — the TRN3
-layout. Scale beyond TP with **CP** and **CFG parallelism**, which are not bounded by
+recommended** on Trn2/Trn3 at every resolution (10 heads/rank), with TP=8 (5 heads/rank)
+the alternative when you want to spend more cores on the model and fewer on the
+sequence. Scale beyond TP with **CP** and **CFG parallelism**, which are not bounded by
 the head count.
 
 (context-parallelism)=

@@ -1,8 +1,12 @@
-# SPMD Compilation
+---
+myst:
+  html_meta:
+    description: "How vLLM Neuron collapses per-rank compiles into a single shared NEFF via SPMD tracing"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-29"
+---
 
-<!-- meta: description: How vLLM Neuron collapses per-rank compiles into a single shared NEFF via SPMD tracing -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-29 -->
+# SPMD Compilation
 
 ## Overview
 

@@ -1,6 +1,6 @@
 .. meta::
     :description: Ring attention forward using attention_cte with HBM I/O.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.attention
 
@@ -19,12 +19,12 @@ The ``ring_attention_spmd_fwd`` kernel implements ring attention for context par
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `ring_attention_fwd.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/attention/ring_attention_fwd.py>`_
+**Source code for this kernel API can be found at**: `ring_attention_fwd.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/attention/ring_attention_fwd.py>`_
 
 ring_attention_spmd_fwd
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: ring_attention_spmd_fwd(q: nl.ndarray, k: nl.ndarray, v: nl.ndarray, replica_groups: tuple = None, num_workers: int = 1, softmax_scale: float = None, use_causal_mask: bool = False, striped_input: bool = False, training: bool = False, lse_dtype: nki.dtype = nl.float32, tp_q: bool = False, tp_k: bool = False, bound_min: nl.ndarray = None, bound_max: nl.ndarray = None)
+.. py:function:: ring_attention_spmd_fwd(q: nl.NkiTensor, k: nl.NkiTensor, v: nl.NkiTensor, replica_groups: tuple=None, num_workers: int=1, softmax_scale: float=None, use_causal_mask: bool=False, striped_input: bool=False, training: bool=False, lse_dtype: nki.dtype=nl.float32, tp_q: bool=False, tp_k: bool=False, bound_min: nl.NkiTensor=None, bound_max: nl.NkiTensor=None, out_dtype: nki.dtype=None)
 
    Ring attention forward using attention_cte with HBM I/O.
 
@@ -52,6 +52,8 @@ ring_attention_spmd_fwd
    :type tp_q: ``bool``
    :param tp_k: Key tensor transpose flag. When True, k is in non-transposed layout (batch, seqlen, d) and attention_cte will transpose internally via dma_transpose. When False (default), k must be pre-transposed to (batch, d, seqlen). The ring transfer buffers match the input k layout, so collective permute transfers k in whichever layout the caller provides.
    :type tp_k: ``bool``
+   :param out_dtype: Data type of the attention output. Default: q.dtype. The output is normalized in float32 and cast only at the store, so nl.float32 costs no extra compute; use it for training, where ring_attention_bwd forms rowsum(dy * o) from this tensor.
+   :type out_dtype: ``nki.dtype``
    :return: [b, h, seqlen, d], Attention output.
    :rtype: ``nl.ndarray``
    :return: [b, h, 128, seqlen//128], Log-sum-exp (if training).

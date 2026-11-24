@@ -1,15 +1,14 @@
+---
+myst:
+  html_meta:
+    description: "How to reason about vision-language model performance on vLLM Neuron — the three-stage cost model, roofline latency targets, sharding trade-offs across the vision and text towers, reading host/system/device profiles, and the features and kernels that close the gap."
+    keywords: "vLLM, Neuron, VLM, vision-language model, multimodal, performance, roofline, MFU, MBU, vision encoder, sharding, tensor parallelism, data parallelism, context parallelism, decode context parallelism, block packing, encoder cache, Qwen3-VL, Trainium"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-31"
+---
+
 # Optimizing Vision-Language Model
 
-<!-- meta: description: How to reason about vision-language model performance on
-vLLM Neuron — the three-stage cost model, roofline latency targets, sharding
-trade-offs across the vision and text towers, reading host/system/device
-profiles, and the features and kernels that close the gap. -->
-<!-- meta: keywords: vLLM, Neuron, VLM, vision-language model, multimodal,
-performance, roofline, MFU, MBU, vision encoder, sharding, tensor parallelism,
-data parallelism, context parallelism, decode context parallelism, block packing,
-encoder cache, Qwen3-VL, Trainium -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-31 -->
 <!-- Jira: NMI-325 -->
 
 ## Overview
@@ -90,9 +89,9 @@ scheduler admits **one request into prefill per step** (batch size 1), and a
 request's vision-encoder inputs are scheduled together with that prefill — so the
 vision encoder processes **one request's** images (which may still be many
 images or video frames) per forward pass, not images batched across concurrent
-requests. Size `num_encoder_input_buckets` for the most images a single request
-carries. Concurrency still affects decode batching and overall throughput, so
-measure at your target concurrency. Second, keep the workload **fixed** while
+requests. Size the vision encoder graphs (`encoder_graph_shapes`) for the most
+images a single request carries. Concurrency still affects decode batching and
+overall throughput, so measure at your target concurrency. Second, keep the workload **fixed** while
 comparing options — a latency change only means something when the input shape
 didn't also change.
 
@@ -262,8 +261,7 @@ The split lives in `encoder_neuron_config`:
 
 ```python
 "encoder_neuron_config": {
-    "num_encoder_input_buckets": [30720],
-    "encoder_attention_block_size": 1024,
+    "encoder_graph_shapes": [[1024, 32]],  # [block_size, num_blocks]
     "tp_size": 1,        # no weight sharding (recommended: full DP)
     "dp_size": 16,       # scatter blocks across 16 replicas (tp_size * dp_size == world_size)
 }
@@ -279,13 +277,20 @@ These values are model- and workload-specific — the numbers above are for the
 `patch_size` differ) or a different resolution needs different numbers. Compute
 them from your workload:
 
-- **`num_encoder_input_buckets`** — the vision token count one request produces
-  (prefill is batch size 1, so the encoder processes one request's images per
-  step), from the [formula above](#grounding-in-a-representative-workload)
-  (`vision_seq_len_per_image × num_images`). Add more entries if request sizes
-  vary. Omit it entirely to let the buckets auto-generate from the serving config.
-- **`encoder_attention_block_size`** — must be **≥ the largest single image's token
-  count** (`vision_seq_len_per_image`), rounded to a multiple of 128.
+- **`block_size`** (first value of each `encoder_graph_shapes` pair) — must be
+  **≥ the largest single image's token count** (`vision_seq_len_per_image`).
+  With several block sizes, this applies to the largest one.
+- **`num_blocks`** (second value) — enough blocks to hold the images of one
+  request (prefill is batch size 1, so the encoder processes one request's
+  images per step), from the
+  [formula above](#grounding-in-a-representative-workload). The packing keeps
+  each image whole, so a block holds `floor(block_size /
+  vision_seq_len_per_image)` images, and an image of more than half a block
+  takes a block of its own. A graph holds `block_size × num_blocks` tokens.
+  `num_blocks` counts the blocks of all vision DP ranks, so round it up to a
+  multiple of `dp_size`. Here, the 30 images of 1,024 tokens fill 30 blocks of
+  1024, and DP 16 rounds this up to 32 blocks (32,768 tokens). Add more graphs if request sizes vary. Omit the list entirely to let
+  the graphs auto-generate from the serving config.
 
 See the
 [configuration reference](../guides/reference-configuration.md#multimodal-encoder-options-encoder_neuron_config)
@@ -433,8 +438,8 @@ that apply to any decoder, and kernels.
 
 - **Block-packed vision attention** packs variable-size images into fixed blocks
   and computes attention per block with no cross-block work, giving 2×–2.5× encoder
-  efficiency on heterogeneous images; `encoder_attention_block_size` tunes it to the
-  resolution mix. See
+  efficiency on heterogeneous images; the block sizes of `encoder_graph_shapes`
+  tune it to the resolution mix. See
   [block packing vision attention](../design/multimodal/block_packing_attention.md#choosing-the-right-block-size).
 - **On-device encoder cache** keeps vision embeddings in an HBM buffer so repeated
   media skips re-encoding, and removes the encoder↔prefill CPU round-trip (the

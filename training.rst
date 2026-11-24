@@ -1,7 +1,7 @@
 .. meta::
    :description: Train models on AWS Neuron with native PyTorch (TorchNeuron), TorchTitan Neuron, and Hugging Face training libraries on Trainium.
    :keywords: AWS Neuron, Trainium, training, TorchNeuron, TorchTitan, Hugging Face, FSDP, distributed training, NKI
-   :date-modified: 2026-09-01
+   :date-modified: 2026-11-24
 
 .. _training-home:
 
@@ -77,6 +77,15 @@ Learn the concepts
       ^^^
       Large-scale pre-training on Trainium with TorchNeuron and TorchTitan.
 
+   .. grid-item-card:: TorchAO Neuron
+      :link: /training/torchao-neuron/index
+      :link-type: doc
+      :class-card: sd-border-2
+
+      :bdg-info:`overview`
+      ^^^
+      Fused MXFP8 linear for low-precision training with TorchTitan Neuron.
+
    .. grid-item-card:: Training paths (native and legacy XLA)
       :link: training-section-index
       :link-type: ref
@@ -128,7 +137,7 @@ Start training
 
       :bdg-primary:`tutorial`
       ^^^
-      Pre-train Llama, DeepSeek (FSDP), and GPT-OSS on Trainium with TorchTitan.
+      Pre-train Llama, DeepSeek (FSDP), GPT-OSS, and Qwen3 with expert parallelism on Trainium with TorchTitan.
 
    .. grid-item-card:: Training best practices
       :link: /training/best-practices

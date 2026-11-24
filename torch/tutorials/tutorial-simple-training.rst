@@ -1,5 +1,5 @@
 .. meta::
-   :description: Simple end-to-end training loop on AWS Neuron using torch-neuronx. Eager-mode walk-through of a small GPT-2 with learning-rate scheduling, gradient clipping, logging, and checkpointing, plus an optional torch.compile variant.
+   :description: Simple end-to-end training loop on AWS Neuron using TorchNeuron. Eager-mode walk-through of a small GPT-2 with learning-rate scheduling, gradient clipping, logging, and checkpointing, plus an optional torch.compile variant.
    :keywords: TorchNeuron, torch-neuronx, AWS Neuron, Trainium, tutorial, training loop, GPT-2, eager, torch.compile, checkpointing, learning rate schedule
    :date-modified: 2026-10-15
 
@@ -10,7 +10,7 @@ Tutorial: Train a simple model on Neuron
 ===============================================
 
 This tutorial walks you through a complete training loop on AWS Trainium
-using ``torch-neuronx``. When you have completed it, you will have a working,
+using TorchNeuron. When you have completed it, you will have a working,
 copy-ready training-loop reference that runs in eager mode, with an optional
 ``torch.compile`` variant.
 
@@ -430,7 +430,7 @@ Verify the checkpoint loads back:
 Python objects as well as tensors. Use it only on checkpoints you produced yourself.
 
 Congratulations! You have now trained a simple model on AWS Trainium with
-``torch-neuronx``. If you encountered any issues, see the **Common issues**
+TorchNeuron. If you encountered any issues, see the **Common issues**
 section below.
 
 Common issues

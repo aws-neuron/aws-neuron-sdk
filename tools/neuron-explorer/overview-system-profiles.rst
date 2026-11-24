@@ -1,13 +1,21 @@
 .. meta::
     :description: Learn about the System Profile in Neuron Explorer for analyzing system-level execution across instances and workers with runtime and hardware events.
-    :date-modified: 10/19/2026
+    :date-modified: 11/19/2026
 
 System Profile
 ================
 
+.. important::
+
+   **Upcoming change:** In a future Neuron release, the :doc:`Unified Trace Viewer <overview-unified-trace-viewer>` will replace the System Trace Viewer in Neuron Explorer. You will still be able to view system profiles: the Unified Trace Viewer includes the System Trace Viewer tracks together with the device profiles captured for each process. For details, see :ref:`announce-intent-explorer-utv-default-timeline`.
+
 The Neuron System Profile show a system-level granularity of execution across instances and workers in your workload. This provides visibility into Neuron Runtime API calls and ML framework function calls (PyTorch or JAX) to help identify bottlenecks in distributed workloads. The Neuron Explorer UI provides system-level widgets for an extensible and customizable workflow.
 
 .. image:: /tools/images/neuron-explorer-system-viewer.png
+
+.. tip::
+
+   To see device events on the same clock-synchronized timeline as the framework, Neuron Runtime, and host events from a system profile, use the :doc:`Unified Trace Viewer (Developer Preview) <overview-unified-trace-viewer>`.
 
 System Trace Viewer
 ---------------------
@@ -16,11 +24,29 @@ The System Trace Viewer provides an interactive timeline interface with time ran
 
 You can see events in the Neuron Runtime and correlate them with hardware execution events on the Neuron Devices.
 
+Like the Device Trace Viewer, the System Trace Viewer keeps a history of the views you visit, so you can return to an earlier view. See :ref:`neuron-explorer-view-history`.
+
 .. image:: /tools/images/system-timeline-widget.png
 
 You can also see the device memory (HBM) allocations for each Neuron device over time. Hovering over these memory usage events shows a breakdown by usage category.
 
 .. image:: /tools/images/system-timeline-widget-hbm-usage.png
+
+.. _system-timeline-track-descriptions:
+
+Track Descriptions
+^^^^^^^^^^^^^^^^^^
+
+Each track in the System Trace Viewer has a description of what it holds. To see a track's description, hover over its name. To keep the description open, click the name. The description closes when you click the name again, click somewhere else, scroll the timeline, or press Escape.
+
+An event track's description starts with the source of the track's events. For example, the description of a ``neuron_rt`` track says that it holds work the Neuron Runtime did on the host CPU, such as loading models, starting executions, and copying tensors. Next, the description lists each field used to group the track's events, such as ``nc_idx``, ``pcore_idx``, or ``worker_gid``. Each field is shown with its value for that track and an explanation of what it means. Which fields appear depends on the grouping option selected in `Settings`_. Host-device transfer, transfer bandwidth, HBM usage, and host CPU utilization tracks also have descriptions.
+
+.. image:: /tools/neuron-explorer/images/system-timeline-track-description.png
+   :alt: Track description open over a neuron_rt track name in the System Trace Viewer, listing the nc_idx, pcore_idx, and worker_gid values of the track
+
+.. note::
+
+   Neuron Explorer stores these descriptions in the profile when it processes it. A profile processed with an earlier version of Neuron Explorer has no descriptions. To add them, reprocess the profile.
 
 .. _system-timeline-memory-viewer:
 
@@ -41,6 +67,8 @@ The System Trace Viewer is linked to the :doc:`Memory Viewer <overview-memory-vi
 
 The PyTorch Allocator tab and the call stacks on HBM allocations require a PyTorch memory snapshot captured with the profile. See :ref:`capture-pytorch-memory-snapshot`.
 
+.. _neuron-explorer-system-host-device-transfers:
+
 Visualizing Host Device Transfers
 -----------------------------------
 
@@ -53,17 +81,20 @@ The System Trace Viewer includes tracks for host-device data transfers, which ar
 
 For distributed workloads, transfer tracks are aggregated by Instance ID and NeuronCore. For example, ``i-046decdee2ea88e5a/NC:0/host_to_device_transfers`` shows transfers from host to device on instance ``i-046decdee2ea88e5a`` that are required for model execution on NeuronCore 0 of that instance.
 
-Other grouping options are available in the System Timeline settings. The default ``Instance + NeuronCore`` grouping renders one set of transfer tracks per NeuronCore on each instance in the workload, which is useful for pinpointing per-core behavior. The ``Instance`` grouping aggregates transfers across all NeuronCores on a given instance, producing a single set of tracks per instance, which is useful for comparing total host-device traffic between instances.
+Other grouping options are available in the System Trace Viewer settings. The default ``Instance + NeuronCore`` grouping renders one set of transfer tracks per NeuronCore on each instance in the workload, which is useful for pinpointing per-core behavior. The ``Instance`` grouping aggregates transfers across all NeuronCores on a given instance, producing a single set of tracks per instance, which is useful for comparing total host-device traffic between instances.
 
 To see host-device DMA engine activity on the same timeline as a NeuronCore's instructions, open a device profile. See :ref:`Host-device DMA tracks <neuron-explorer-host-device-dma>`.
+
+.. _neuron-explorer-system-profile-transfer-linking:
 
 Linking Transfers to Framework Operations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Host-to-device and device-to-host transfers triggered by the ML framework are now linked to the framework operation that triggered them through dependency linking. When you click a transfer event, the System Trace Viewer draws an arrow back to the originating framework op (for example, a PyTorch tensor copy such as ``aten::to`` or ``aten::copy_``), and clicking a framework op shows the transfers it initiated. This makes it easier to attribute PCIe traffic to specific lines of model code and to identify unexpected or redundant transfers. To navigate these relationships, use the :ref:`Dependency Chain Viewer <neuron-explorer-dependency-chain-viewer>`.
+Clicking a host-device transfer triggered by the ML framework draws an arrow to the framework operation that triggered it.
+See :ref:`neuron-explorer-transfer-framework-linking` on the :doc:`overview-dependency-chain-viewer` page.
 
-.. image:: /tools/images/h2d_frmw_link.gif
 
+.. _neuron-explorer-system-cpu-utilization:
 
 Visualizing Host CPU Utilization
 --------------------------------
@@ -72,7 +103,7 @@ The System Trace Viewer can display per-core host CPU utilization at the bottom 
 
 **Prerequisite:** CPU utilization must be captured during profiling by including ``ProfileMode.CPU_UTIL`` in the profiling modes, which produces the ``cpu_util.pb`` output file. See :doc:`/tools/neuron-explorer/how-to-profile-workload` for details. If the profile does not contain CPU utilization data, no tracks are shown.
 
-This visualization is off by default. To enable it, open the System Timeline settings and turn on the **Host CPU Utilization** toggle (``Show CPU utilization``). The tracks are added at the bottom of the timeline, one per core, labeled ``<instance_id>/CPU:<cpu_id>/host_cpu_util``.
+This visualization is off by default. To enable it, open the System Trace Viewer settings and turn on the **Host CPU Utilization** toggle (``Show CPU utilization``). The tracks are added at the bottom of the timeline, one per core, labeled ``<instance_id>/CPU:<cpu_id>/host_cpu_util``.
 
 .. image:: /tools/images/system-timeline-cpu-utilization.png
 
@@ -81,6 +112,8 @@ Hovering over a point shows the utilization value at that time. When utilization
 .. note::
 
    All sampled cores are shown, regardless of whether they correspond to Neuron-related activity.
+
+.. _neuron-explorer-adding-widgets:
 
 Adding Widgets
 ---------------
@@ -100,10 +133,6 @@ To load multiple instances of the same widget type for different profiles, repea
 After adding a widget, you can switch to a different profile by using the profile dropdown at the top of the widget.
 
 .. image:: /tools/images/widget_switch_profiles.png
-
-.. note::
-
-   Adding duplicate widgets for the same profile is not currently supported.
 
 
 
@@ -145,6 +174,8 @@ You can switch between the following grouping modes in the settings to focus you
      - ``i-0b1ea78ca2865fd32``
 
 .. image:: /tools/images/system-timeline-settings.png
+
+To choose which fields system event hovers show, see :ref:`neuron-explorer-hover-options`.
 
 Event Details
 --------------
@@ -198,31 +229,12 @@ To drill-down from a hardware event to the Device Trace Viewer:
 
 This will open a new Device Trace Viewer with the selected device profile showing detailed hardware events. To learn about device profiles, see :doc:`Device Profiles in Neuron Explorer <overview-device-profiles>`.
 
-.. image:: /tools/images/system-timeline-hardware-event-linking.gif
+To see the device profile on the same timeline as the system events instead, without opening a separate viewer, use the :doc:`Unified Trace Viewer <overview-unified-trace-viewer>`.
 
-.. _neuron-explorer-dependency-chain-viewer:
+.. image:: /tools/images/system-timeline-hardware-event-linking.gif
 
 Dependency Chain Viewer
 -----------------------
 
-The Dependency Chain Viewer widget enables you to navigate the dependency chain between system profile events. When you click a system profile event containing a ``flow-id``, the viewer draws arrows indicating the dependency relationship between events. Clicking the event name in the Dependency Chain Viewer triggers the System Trace Viewer to refocus on that specific event.
-For example, you can click a runtime event and navigate to its related hardware events to understand where time is being spent. 
-
-.. note::
-
-   The Dependency Chain Viewer currently displays the dependency chain between framework events (from PyTorch profiler), ``neuron_rt``, and ``neuron_hw`` events. 
-
-Clicking on an event with dependencies populates the UI with the following elements:
-
-- **Arrows** — curved arrows rendered in the System Trace Viewer display the flow between dependent events.
-- **Upstream Events** — table of events preceding the selected event.
-- **Downstream Events** — table of events following the selected event.
-
-Using the Dependency Chain Viewer
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-1. Open the system profile in the Neuron Explorer UI.
-2. Click on a system profile event that has upstream or downstream events to populate the Dependency Chain Viewer.
-3. In the **Upstream Events** and **Downstream Events** tables, click on an event link to automatically scroll and focus the System Trace Viewer on that event.
-
-.. image:: /tools/images/dependency_chain_viewer.png
+Click an event that has a ``flow_id`` to draw arrows to the events linked to it and list them in the Dependency Chain Viewer widget.
+See :ref:`neuron-explorer-system-flow-dependencies` on the :doc:`overview-dependency-chain-viewer` page.

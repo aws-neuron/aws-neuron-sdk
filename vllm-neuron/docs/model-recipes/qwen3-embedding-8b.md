@@ -1,15 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "Model recipe for deploying Qwen3-Embedding with vLLM on Neuron, including supported checkpoints, feature support, accuracy results, and a link to the end-to-end deployment tutorial for embedding serving on Trn2 or Trn3."
+    keywords: "vLLM, Neuron, Qwen3-Embedding, Qwen3-Embedding-8B, embeddings, pooling, retrieval, RAG, MTEB, Matryoshka, model recipe, model card, embedding serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-10-06"
+---
+
 # Qwen3-Embedding Model Recipe
-
-<!-- meta: description: Model recipe for deploying Qwen3-Embedding with vLLM on
-Neuron, including supported checkpoints, feature support, accuracy results, and a
-link to the end-to-end deployment tutorial for embedding serving on Trn2 or
-Trn3. -->
-
-<!-- meta: keywords: vLLM, Neuron, Qwen3-Embedding, Qwen3-Embedding-8B,
-embeddings, pooling, retrieval, RAG, MTEB, Matryoshka, model recipe, model card,
-embedding serving, Trn2, Trn3, Trainium -->
-
-<!-- meta: date_updated: 2026-10-06 -->
 
 <!-- Content type: model-card -->
 
@@ -67,14 +64,12 @@ cross-model feature compatibility matrix.
 |                        | Disaggregated inference (1P1D / xPyD)            | ❌     |
 | **Compilation**  | torch.compile (XLA backend)                      | ✅     |
 |                        | CPU mode (testing)                               | ✅     |
-| **Runtime** | Model Runner V2 | ❌ (runs on MRv1) |
+| **Runtime** | Model Runner V2 | ✅ |
 
 **Status legend:**
 
 - ✅ Supported: integrated and tested for Qwen3-Embedding
 - ❌ Not supported: may be considered for future releases
-
-This model runs on Model Runner V1 (MRv1) because it is a pooling (embedding) model. [Model Runner V2](../guides/features-guide.md#model-runner-v2) supports dense text-generation models only.
 
 The [deployment tutorial](../tutorials/tutorial-qwen3-embedding-8b.md) walks
 through deploying Qwen3-Embedding-8B via two paths: an online OpenAI-compatible

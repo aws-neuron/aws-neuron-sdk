@@ -1,16 +1,14 @@
+---
+myst:
+  html_meta:
+    description: "Model card for Wan2.2-I2V-A14B on AWS Trainium with the vLLM Omni Neuron plugin — supported features (image-to-video, first-last-frame conditioning, resolutions, frame counts, BF16, TP/CP/CFG parallelism, VAE tiling and patch parallelism), the recommended 64-core 480P and 720P configurations, VBench accuracy on Neuron, and known issues."
+    keywords: "Wan2.2, Wan2.2-I2V-A14B, model card, image-to-video, I2V, FLF2V, first-last-frame, video generation, diffusion, MoE, vLLM, vLLM Omni, Neuron, Trainium, trn2, trn3, BF16, tensor parallelism, context parallelism, Megatron sequence parallelism, CFG parallelism, VAE tiling, VAE patch parallelism, VBench"
+    content_type: "model-card"
+    date-modified: "2026-11-02"
+---
+
 # Wan2.2-I2V-A14B Model Card
 
-<!-- meta: description: Model card for Wan2.2-I2V-A14B on AWS Trainium with the
-vLLM Omni Neuron plugin — supported features (image-to-video, first-last-frame
-conditioning, resolutions, frame counts, BF16, TP/CP/CFG parallelism, VAE
-tiling and patch parallelism), the recommended 64-core 480P and 32-core 720P
-configurations, VBench accuracy on Neuron, and known issues. -->
-<!-- meta: keywords: Wan2.2, Wan2.2-I2V-A14B, model card, image-to-video, I2V,
-FLF2V, first-last-frame, video generation, diffusion, MoE, vLLM, vLLM Omni,
-Neuron, Trainium, trn2, trn3, BF16, tensor parallelism, context parallelism,
-Megatron sequence parallelism, CFG parallelism, VAE tiling, VAE patch parallelism, VBench -->
-<!-- meta: content_type: model-card -->
-<!-- meta: date_updated: 2026-09-23 -->
 
 ## Introduction
 
@@ -57,7 +55,7 @@ Per-model feature availability for Wan2.2-I2V-A14B. See the [README](https://git
 
 The recommended **480P** configuration runs on 64 NeuronCores (e.g., `trn3`), matching the [stage config](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/wan22/wan22_i2v_stage.yaml): `tensor_parallel_size=4` × `ring_degree=8` (context parallelism) × `cfg_parallel_size=2` = 64.
 
-The recommended **720P** configuration runs on 32 NeuronCores, matching [`wan22_i2v_stage_tp8cp4cfg1_720p.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/wan22/wan22_i2v_stage_tp8cp4cfg1_720p.yaml): `tensor_parallel_size=8` × `ring_degree=4` (context parallelism) × `cfg_parallel_size=1` = 32, with a higher `vae_patch_parallel_size` to shard the large-resolution tiled VAE encode/decode.
+The recommended **720P** configuration runs on 64 NeuronCores, matching [`wan22_i2v_stage_tp4cp8cfg2_720p.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/wan22/wan22_i2v_stage_tp4cp8cfg2_720p.yaml): `tensor_parallel_size=4` × `ring_degree=8` (context parallelism) × `cfg_parallel_size=2` = 64, with a higher `vae_patch_parallel_size` to shard the large-resolution tiled VAE encode/decode.
 
 The I2V stage config carries a few model-specific engine args beyond the T2V stage:
 
@@ -115,7 +113,6 @@ python VBench/evaluate_i2v.py \
 ## Known limitations
 
 - **Batch size is limited to one.** The current Wan2.2 pipeline generates one video per request; concurrent requests run serially rather than as a batched forward pass.
-- **CFG parallelism (`cfg_parallel_size=2`) is not validated at 720P.** Use the recommended TP8CP4CFGP1 config for the I2V 720P case.
 
 ## Tutorials
 

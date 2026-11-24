@@ -1,19 +1,19 @@
 .. meta::
-   :description: How to add NKI kernels to PyTorch code with torch-neuronx on AWS Trainium. Call a kernel on Neuron tensors, register it as a PyTorch custom operator with nki_op, declare in-place updates, add a backward pass, and run it inside torch.compile.
+   :description: How to add NKI kernels to PyTorch code with TorchNeuron on AWS Trainium. Call a kernel on Neuron tensors, register it as a PyTorch custom operator with nki_op, declare in-place updates, add a backward pass, and run it inside torch.compile.
    :keywords: TorchNeuron, torch-neuronx, NKI, nki.jit, nki_op, custom op, mutates_args, register_autograd, torch.compile, AWS Neuron, Trainium
    :date-modified: 2026-10-15
 
 .. _torchneuron-how-to-work-with-nki:
 
 ====================================================
-How to work with NKI kernels from torch-neuronx
+How to work with NKI kernels from TorchNeuron
 ====================================================
 
 Task overview
 -------------
 
 This topic shows how to add Neuron Kernel Interface (NKI) kernels to PyTorch code with
-``torch-neuronx``. You call a kernel on Neuron tensors, register it as a PyTorch custom operator,
+TorchNeuron. You call a kernel on Neuron tensors, register it as a PyTorch custom operator,
 and use the operator in eager mode, inside ``torch.compile``, and in training. This page covers
 how kernels integrate with PyTorch. To learn how to write kernels, see the
 :ref:`NKI documentation <neuron-nki>`.
@@ -31,11 +31,11 @@ provides kernels for common ML operations on Trainium. Write your own kernel in 
 
 .. _torchneuron-nki-how-kernels-run:
 
-How NKI kernels run in torch-neuronx
+How NKI kernels run in TorchNeuron
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 You write a kernel as a Python function decorated with ``@nki.jit``. When you call it with tensors
-on a Neuron device, ``torch-neuronx`` handles the call:
+on a Neuron device, TorchNeuron handles the call:
 
 - **Eager mode:** The first call compiles the kernel for the input shapes, data types, and
   non-tensor argument values of that call. Later calls with the same inputs reuse the compiled
@@ -43,7 +43,7 @@ on a Neuron device, ``torch-neuronx`` handles the call:
 - **Inside** ``torch.compile(backend="neuron")``: The kernel call becomes one node in the captured
   graph and compiles together with the surrounding PyTorch operations, so it does not cause a
   graph break.
-- **Caching across processes:** ``torch-neuronx`` turns on the NKI kernel cache, so a new process
+- **Caching across processes:** TorchNeuron turns on the NKI kernel cache, so a new process
   reuses kernels that an earlier process compiled.
 
 There are two layers:
@@ -324,7 +324,7 @@ These issues can occur when you add NKI kernels to PyTorch code.
 Related information
 -------------------
 
-- :ref:`Quickstart: Run an NKI kernel from torch-neuronx <torchneuron-quickstart-nki-kernel>`
+- :ref:`Quickstart: Run an NKI kernel from TorchNeuron <torchneuron-quickstart-nki-kernel>`
 - :ref:`About TorchNeuron <about-pytorch-neuron>`
 - :ref:`torch.compile on Neuron <torch-compile-index>`
 - :ref:`Graph breaks <torchneuron-graph-breaks>`

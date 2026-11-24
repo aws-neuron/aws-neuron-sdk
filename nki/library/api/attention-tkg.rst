@@ -1,6 +1,6 @@
 .. meta::
     :description: Attention TKG kernel implements attention optimized for Token Generation (decode) use cases.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.core.attention_tkg
 
@@ -30,7 +30,7 @@ The kernel employs efficient tiling strategies and memory access patterns to max
 API Reference
 ----------------
 
-**Source code for this kernel API can be found at**: `attention_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/core/attention/attention_tkg.py>`_
+**Source code for this kernel API can be found at**: `attention_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/core/attention/attention_tkg.py>`_
 
 AttnTKGConfig
 ^^^^^^^^^^^^^^^
@@ -135,7 +135,7 @@ AttnTKGConfig
 attention_tkg
 ^^^^^^^^^^^^^^^
 
-.. py:function:: attention_tkg(q: nl.ndarray, k_active: nl.ndarray, v_active: nl.ndarray, k_prior: nl.ndarray, v_prior: nl.ndarray, mask: nl.ndarray, out: nl.ndarray, cfg: AttnTKGConfig, sbm: SbufManager, inv_freqs: Optional[nl.ndarray] = None, rope_pos_ids: Optional[nl.ndarray] = None, start_pos_ids: Optional[nl.ndarray] = None, sink: Optional[nl.ndarray] = None, active_blocks_table: Optional[nl.ndarray] = None, k_out: Optional[nl.ndarray] = None, cp_softmax_stats_out: Optional[dict] = None, DBG_TENSORS: Optional[tuple] = None, max_context_len: Optional[nl.ndarray] = None, dtype_mode: DtypeMode = DtypeMode.NON_OCP) -> Tuple[nl.ndarray, Optional[nl.ndarray]]
+.. py:function:: attention_tkg(q: nl.NkiTensor, k_active: nl.NkiTensor, v_active: nl.NkiTensor, k_prior: nl.NkiTensor, v_prior: nl.NkiTensor, mask: nl.NkiTensor, out: nl.NkiTensor, cfg: AttnTKGConfig, sbm: SbufManager, inv_freqs: nl.NkiTensor | None=None, rope_pos_ids: nl.NkiTensor | None=None, start_pos_ids: nl.NkiTensor | None=None, sink: nl.NkiTensor | None=None, active_blocks_table: nl.NkiTensor | None=None, k_out: nl.NkiTensor | None=None, cp_softmax_stats_out: dict | None=None, DBG_TENSORS: tuple | None=None, max_context_len: nl.NkiTensor | None=None, dtype_mode: DtypeMode=DtypeMode.NON_OCP, active_mask: nl.NkiTensor | None=None) -> tuple[nl.NkiTensor, nl.NkiTensor | None]
 
    Attention specifically optimized for token-gen (where s_active is small). Can optionally fuse RoPE at the start.
 
@@ -171,6 +171,8 @@ attention_tkg
    :type cp_softmax_stats_out: ``dict``, optional
    :param DBG_TENSORS: Optional tuple of 4-5 debug tensors with shared HBM type for intermediate value inspection
    :type DBG_TENSORS: ``tuple``, optional
+   :param active_mask: Optional active mask tensor. Shape [s_active (key), B, H, s_active (query)], same dtype as `mask`. Supplying it (with use_pos_id False) is what lets the kernel append the active KV under a pre-generated `mask`: appending moves the active tokens off the prior tail, so `mask` must then describe prior validity for all s_prior slots and carry no active section, and this argument carries the active section separately. Not needed when use_pos_id is True (`mask` already is the active mask). When use_pos_id is False and this is None the kernel cannot append and overwrites the window tail instead (see the append derivation below). With use_pos_id False, supplying it for a config that cannot append is an error; with use_pos_id True it is unused.
+   :type active_mask: ``Optional[nl.NkiTensor]``
    :return: Tuple of ``(out, k_out)`` where ``out`` is the attention output tensor and ``k_out`` is the key output tensor (if ``cfg.fuse_rope`` is ``True``)
    :rtype: ``tuple``
 

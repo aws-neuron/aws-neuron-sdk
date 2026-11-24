@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the Neuron Developer Tools component across all AWS Neuron SDK versions.
     :keywords: neuron tools, developer tools, profiler, release notes, neuron explorer, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-11-16
 
 .. _dev-tools_rn:
 
@@ -9,6 +9,71 @@ Component Release Notes for Neuron Developer Tools
 ==================================================
 
 The release notes for the Neuron Developer Tools. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+
+.. _dev-tools-2-34-0-rn:
+
+Neuron Developer Tools & Neuron Explorer (Neuron 2.34.0 Release)
+----------------------------------------------------------------
+
+Date of Release: 11/30/2026
+
+Improvements
+~~~~~~~~~~~~
+
+* Introduced the Unified Trace Viewer as a Developer Preview. It shows system, device, and hierarchy events on one clock-synchronized timeline, so you can trace a performance gap from the framework down to the hardware. Use it in place of the System Trace Viewer or Device Trace Viewer, or open a system profile with its linked device profiles to see both together. See :doc:`/tools/neuron-explorer/overview-unified-trace-viewer`.
+* Introduced the Dependency Chain Viewer for device events, showing the full dependency chain of a selected instruction, across multiple levels of predecessors and successors, so you can trace a stall to its source without expanding one level at a time. You can also navigate the chain from the keyboard: use the arrow keys or :kbd:`H`, :kbd:`J`, :kbd:`K`, and :kbd:`L` to move between instructions, :kbd:`Space` to show details, and :kbd:`Enter` to append the selected instruction to the chain. See :ref:`neuron-explorer-dependency-chain-viewer`.
+* Added Hierarchy Viewer support for the ``nn.Module`` calls and ``record_function`` ranges that launched each device execution in PyTorch device profiles (eager and ``torch.compile``), so you can tell apart repeated calls of the same kernel from different modules. The same calls appear in the Operator Table and in the **Hierarchy** field of the instruction hover. Profile with ``with_stack=True`` or add ``record_function`` ranges, and upload the whole profiling session. See :ref:`neuron-explorer-hierarchy-calling-modules`.
+* Added NKI kernel call nodes to the Hierarchy Viewer. Each NKI kernel call appears under the framework operator that contains it. Right-click a kernel call to highlight its instructions in the Device Trace Viewer. The nodes appear only when the model is compiled with ``NKI_DEBUG_INFO=True``. See :ref:`neuron-explorer-hierarchy-nki-kernel-calls`.
+* Added ability to link between Hierarchy Viewer and Device Trace events in both directions. Right-click one or more operators in the Hierarchy Viewer to highlight their instructions, and the Device Trace Viewer scrolls to the first one. Click an instruction in the Device Trace Viewer to highlight the operators that contain it. See :ref:`neuron-explorer-hierarchy-nki-kernel-calls`.
+* Added support for opening multiple copies of a widget and arranging widgets across multiple layout pages. Saved layouts now preserve every page and widget copy. See :ref:`neuron-explorer-layout-pages`.
+* Added widget groups, which control which widgets respond to each other's clicks, selections, and hovers, so you can run independent analyses side by side in one workspace. Each widget's group is shown as a color on its tab and is preserved in saved layouts. See :ref:`neuron-explorer-widget-groups`.
+* Added highlight dependencies in trace view (Device or Unified) for DMA transfers and related semaphore updates. Click a DMA transfer to highlight its semaphore updates on the **Semaphore** track, or click a semaphore update to highlight the transfer that produced it. Dynamic (DGE) transfers are linked when the profile is captured with ``--enable-dge-notifs``. See :ref:`neuron-explorer-dma-dependencies`.
+* Added Vector Engine utilization metrics. The Device Trace Viewer and Unified Trace Viewer now show **Vector Throughput Utilization** and **Vector Partition Dimension** tracks, and the Summary page reports Vector Throughput Utilization. Use them to spot when the Vector Engine is busy but doing little work per cycle, for example on an operation that uses fewer than 128 partitions. The data is in the ``VectorEngineWork`` Parquet table. See :ref:`neuron-explorer-utv-device-tracks` and :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* Added HBU (Hardware Bandwidth Utilization) and changed how MBU (Model Bandwidth Utilization) is calculated, matching the MFU and HFU split for compute. HBU counts all DMA traffic to and from HBM. MBU now counts only the traffic the model needs. It excludes overhead such as spill saves and reloads, repeated loads of the same inputs and weights, instruction fetches, collective transfers, and DMA descriptor reads. Per-DMA-engine MBU excludes only spill traffic. Compare HBU and MBU to tell whether high bandwidth utilization comes from model work or overhead. See :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* Added HBU and MBU on the Summary page measured against two limits, shown side by side: the bandwidth of one HBM stack and the bandwidth of the DMA engines. The value closer to 100% shows which resource limits data movement. This matters most at LNC=1, where one NeuronCore's DMA engines can't reach a full HBM stack's bandwidth, so the HBM-stack value can stay low even when the DMA engines are saturated. See :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* Added detection of SBUF port contention between the Vector and GpSimd engines. When a Vector instruction and a GpSimd instruction use a shared SBUF read or write port at the same time, the instruction hover flags both. An ``SBUF_READ_PORT_CONTENTION`` or ``SBUF_WRITE_PORT_CONTENTION`` dependency links the two, so you can see when one engine slowed the other. See :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* Added view history to all trace viewers, so you can return to an earlier view after zooming in without navigating back manually. Press :kbd:`Z` to go to the previous view and :kbd:`Shift+Z` to go to the next one, or click **View history** in the timeline toolbar to choose from your last five views. See :ref:`neuron-explorer-view-history`.
+* Added the option to choose which fields appear in timeline hover tooltips. Open **Settings** > **Hover Options** and select the fields to show for instruction, DMA, and system event tooltips. See :ref:`neuron-explorer-hover-options`.
+* Added explanations and tooltips for each system track name, for example what a PyTorch stream or an XU is and why events are split across tracks. In the System Trace Viewer, hover over or click a track name. In the Unified Trace Viewer, click the info icon next to the track name. See :doc:`/tools/neuron-explorer/overview-unified-trace-viewer`.
+* ``neuron-ls`` adds a structured JSON output that you select with ``--output-format json``. The output has an ``instance_info`` object (instance type, instance ID, logical NeuronCore configuration, and UltraServer details) and a ``devices`` array. See :ref:`neuron-ls-ug`.
+
+Behavioral Changes
+~~~~~~~~~~~~~~~~~~
+
+* Instruction and DMA hover tooltips now show a shorter default set of fields. Fields such as PC, Compiler PC, Hierarchy, and PyTorch Source are hidden by default. To show them again, open **Settings** > **Hover Options** and choose **Select all**. See :ref:`neuron-explorer-hover-options`.
+* Removed the **Dependencies** tab from Event Details. Use the Dependency Chain Viewer, which now shows an instruction's full chain of predecessors and successors. See :ref:`neuron-explorer-dependency-chain-viewer`.
+* Per-layer (framework node) MFU and HFU values change in this release. On LNC=2 profiles they are about half of their previous values, and for non-BF16 matmuls they now scale with the data type's throughput. See the Bug Fixes section.
+
+Breaking Changes
+~~~~~~~~~~~~~~~~
+
+* MBU, reported in the ``mbu_estimated_percent`` field of the ``Summary`` table, now means Model Bandwidth Utilization and counts only model traffic. The metric previously reported as MBU is now called HBU (Hardware Bandwidth Utilization), and its calculation changed: it now uses the bytes the DMA packets report and includes instruction fetch, collective, and DMA descriptor traffic. If your scripts or dashboards read MBU from the Parquet output, read ``hbm_hbu_estimated_percent`` in the ``Summary`` table for the closest equivalent. To reproduce the previous value, compute (``instruction_hbm_read_bytes`` + ``instruction_hbm_write_bytes``) / ``total_time`` / ``hbm_ddr_bandwidth``, using ``hbm_ddr_bandwidth`` from the ``Architecture`` table. See :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* In the Parquet output, ``SemaphoreUpdate.id`` is now an ``int64`` row ID, and the semaphore name moved to the new ``semaphore`` column. Update tools that read the semaphore name from ``id``. Profiles processed with earlier versions still open in the Neuron Explorer UI.
+* Removed NKI loop iteration variables and the ``KernelIterationVariables`` Parquet table, together with Neuron Explorer support for the deprecated NKI parser frontend, which NKI removes in this release.
+* Removed or replaced the following Parquet columns: ``Instruction.tensor_elements`` and ``Instruction.tensor_elements_transpose``; the per-interval element counts ``element_count_per_interval`` and ``transpose_element_count_per_interval`` in the hierarchy tables; and ``DmaPacket.seq_id``, replaced by the ``sequencer`` column, which names the timeline track of the sequencer that issued the DMA. For the complete list of schema changes in this release, see :doc:`/tools/neuron-explorer/profile-schema-reference`.
+
+Software Maintenance Updates
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Neuron Explorer no longer maintains the full-profile JSON output (``--output-format json``). Use the Parquet output, which is the default output format. The ``summary-json`` output format is not affected. See :ref:`announce-no-maintain-explorer-json`.
+* Neuron 2.34 is the last release to support the Neuron Explorer extension for Visual Studio Code and the AI Recommendation Viewer. Starting with Neuron 2.35, use the Neuron Explorer web UI in your browser, and give your profile's Parquet output to your coding agent with the relevant optimization guide. See :ref:`announce-intent-eos-explorer-vscode-ai-recommendation`.
+* Neuron 2.34 is the last release to support exporting timeline events to CSV with **Export to CSV** in the Device Trace Viewer. Starting with Neuron 2.35, use the Parquet output instead. See :ref:`announce-intent-eos-explorer-csv-export`.
+* The following ``Summary`` Parquet fields are in maintenance and will be removed in a future release: ``mbu_estimated_percent`` (use ``hbm_mbu_estimated_percent``, which holds the same value, or ``dma_mbu_estimated_percent`` for the DMA engines), and ``hbm_read_bytes`` and ``hbm_write_bytes`` (use ``instruction_hbm_read_bytes`` and ``instruction_hbm_write_bytes`` for the same values, or the more accurate ``packet_hbm_read_bytes`` and ``packet_hbm_write_bytes``). See :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* The ``dma_transfer_average_bytes``, ``dma_transfer_time``, ``dma_transfer_count``, and ``dma_transfer_total_bytes`` fields in the ``Summary`` table are in maintenance and will be removed in a future release. They don't cover all DMA traffic (for example, dynamic DMAs captured without DGE notifications) and are 0 in many profiles, so we recommend you stop using them. Instead, use ``dma_active_time`` for the time the DMA engines were busy, the sum of ``static_dma_size``, ``software_dynamic_dma_size``, and ``hardware_dynamic_dma_size`` for the total bytes moved, and the ``DmaPacket`` table for individual packet sizes.
+
+Bug Fixes
+~~~~~~~~~
+
+* Fixed per-layer (framework node) MFU and HFU so they match the profile summary and per-instruction values. They previously read up to twice too high at LNC=2, ignored matmul data-type throughput (FP8 read half its real value), and dropped FLOPs from duplicate framework invocations. See :doc:`/tools/neuron-explorer/profile-schema-reference`.
+* Fixed the empty **Hierarchy** field in the hover of NKI kernel instructions, and the field showing the first run's path on profiles with several runs.
+
+Known Issues
+~~~~~~~~~~~~
+
+* In the Unified Trace Viewer, host and device events can be misaligned for profiles captured with Neuron Runtime versions earlier than 2.33. The viewer shows a warning when a profile lacks host-device clock synchronization. See :ref:`neuron-explorer-utv-clock-sync-warning`.
+* DMA-to-semaphore links identify the transfer, not the individual DMA engine that sent each update. When you capture with ``--enable-dge-notifs`` (or ``NEURON_RT_ENABLE_DGE_NOTIFICATIONS=1``), some semaphore notifications can be lost, so a transfer can show fewer updates than engines. On Trn2, don't use this option with ``NEURON_RT_PROFILING_MODE=1`` or ``NEURON_RT_DBG_DROP_EVENTSEM_NOTIF=0``, because the device can hang.
+* Per-layer (framework node) MBU, stored in the ``mbu_per_interval`` column of the ``FrameworkNode`` table, leaves out only spill traffic, unlike the Summary's HBM stack MBU, which also leaves out other overhead. Per-layer values don't match the Summary's HBM stack MBU, and there is no per-layer HBU. For the HBM bytes each layer moves, including spill traffic, use ``hbm_transfer_size_per_interval``.
 
 
 .. _dev-tools-2-33-0-rn:

@@ -1,7 +1,7 @@
 .. meta::
    :description: Trainium2 Architecture Guide for NKI
    :keywords: AWS Neuron, Trainium2, NeuronCore-v3, NKI, architecture
-   :date-modified: 12/01/2025
+   :date-modified: 11/03/2026
 
 .. _trainium2_arch:
 
@@ -70,6 +70,8 @@ Tensor Engine
 
 The Tensor Engine is optimized for tensor computations such as GEMM, CONV, and Transpose. A NeuronCore-v3 Tensor Engine delivers 158 FP8, 79 BF16/FP16/TF32 and 20 FP32 dense TFLOPS of tensor computations. It also delivers 316 FP8/BF16/FP16/TF32 sparse TFLOPS. The rest of this section describes new architectural features introduced in NeuronCore-v3 Tensor Engine. 
 
+.. _arch-trn2-double-fp8:
+
 Double FP8 Matmul Performance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -120,7 +122,7 @@ Note that Double FP8 matmul performance mode cannot be combined with the followi
 * Sparse matmul (new in NeuronCore-v3, discussion below)
 * Transpose mode (new in NeuronCore-v3, more discussion below)
 
-.. TODO: Uncomment and unindent when the NISA API ships
+..
    M:N Structured Sparsity
    ^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -191,6 +193,8 @@ Note that Double FP8 matmul performance mode cannot be combined with the followi
          nki_output = np.zeros((N, M), dtype=dtype)
          mm_sparse_128_512_cr4(moving, stationary, squeezed_tag, nki_output)
 
+.. _arch-trn2-builtin-transpose:
+
 Built-in Transpose Support
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -216,25 +220,32 @@ Vector Engine
 
 Vector Engine (VectorE) is specially designed to accelerate vector operations where every element in the output tensor typically depends on multiple elements from input tensor(s), such as vector reduction and element-wise operators between two tensors. NeuronCore-v3 Vector Engine delivers a total of 1.0 TFLOPS of FP32 computations and can handle various input/output data-types, including FP8, FP16, BF16, TF32, FP32, INT8, INT16, and INT32. 
 
+.. _trn2_vector_perf_mode:
+
 Vector Engine Performance Mode
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-NeuronCore-v3 Vector Engine provides a new performance mode BF16/FP16 data types, which quadruples or doubles the instruction throughput depending on the instruction type compared to NeuronCore-v2 (more details below). Enabling this performance mode does not change the computation precision - all computation is still done in FP32, similar to NeuronCore-v2 Vector Engine.
+NeuronCore-v3 Vector Engine provides a new performance mode, which quadruples or doubles the instruction throughput depending on the instruction type compared to NeuronCore-v2 (more details below). Enabling this performance mode does not change the computation precision - all computation is still done in FP32, similar to NeuronCore-v2 Vector Engine.
 
 In particular, the following instructions could see a 4x throughput lift compared to NeuronCore-v2:
 
 1. ``nisa.tensor_copy`` and ``nisa.tensor_scalar`` when both input/output tensors:
     a. are in SBUF
-    b. are in BF16/FP16 (input and output data types do not need to match)
+    b. are BF16/FP16 (input and output data types do not need to match)
     c. have physically contiguous elements in the inner-most (most minor) free dimension
 
 The following instructions could see a 2x throughput lift compared to NeuronCore-v2:
 
-1. ``nisa.tensor_copy`` and ``nisa.tensor_scalar``:
-    a. when both input/output tensors satisfy 1a and 1b, but not 1c conditions above, or
-    b. when both input/output tensors satisfy 1b and 1c, but one of input and output tensors is in PSUM
-2. ``nisa.tensor_tensor``:
-    a. when both input tensors are SBUF and all of input/output tensors are in BF16/FP16
+1. ``nisa.tensor_copy`` and ``nisa.tensor_scalar`` when:
+    a. both input/output tensors are in SBUF and at least one of them is not BF16/FP16 (for example, FP32 or INT32), or
+    b. both input/output tensors are BF16/FP16 in SBUF and at least one of them does not have physically contiguous elements in the inner-most free dimension, or
+    c. the input tensor is in PSUM and the output tensor is in SBUF, and both are BF16/FP16 with physically contiguous elements in the inner-most free dimension
+2. ``nisa.tensor_tensor`` when:
+    a. all input/output tensors are BF16/FP16 with physically contiguous elements in the inner-most free dimension, the output tensor is in SBUF, and at most one input tensor is in PSUM
+
+For ``nisa.tensor_copy`` and ``nisa.tensor_scalar`` with both input/output tensors in SBUF, large strides in the inner-most free dimension reduce the throughput lift.
+
+Performance mode with both input/output tensors in SBUF uses the SBUF ports that VectorE shares with GpSimdE, so it contends with GpSimdE instructions for SBUF access. See :ref:`Data Movement Updates <trn2_data_movement>` for details.
 
 Note, NKI programmers are not required to explicitly enable VectorE performance mode. VectorE detects the above conditions and enables performance mode automatically in hardware.
 
@@ -249,6 +260,8 @@ Gpsimd Engine
 GpSimd Engine (GpSimdE) is intended to be a general-purpose engine that can run any ML operators that cannot be lowered onto the other highly specialized compute engines discussed above efficiently, such as applying a triangular mask to a tensor. A GpSimdE consists of eight fully programmable processors that can execute arbitrary C/C++ programs.
 
 In NeuronCore-v3, each processor in GpsimdE also comes with an integrated DMA engine that can move data in parallel to computation on GpsimdE and also parallel to data movements done by the main DMA engines on the Neuron Device. These integrated DMA engines can reach any SBUF/HBM on-chip or off-chip in the same trn2 instance. All eight processors together have a total integrated DMA bandwidth of 307 GB/s (153 GB/s per read/write direction).
+
+.. _trn2_data_movement:
 
 Data Movement Updates
 ----------------------
@@ -265,9 +278,11 @@ Trainium2 consists of a three-tiered memory hierarchy: HBM, SBUF and PSUM, from 
 
 As shown in the above figures, data movement between HBM and SBUF is performed using on-chip DMA (Direct Memory Access) engines, which can run in parallel to computation within the NeuronCore. Data movement between PSUM and SBUF is done through ISA instructions on the compute engines. In NeuronCore-v3, two restrictions in engine parallel accesses to SBUF/PSUM are lifted to improve programming flexibility compared to NeuronCore-v2:
 
-1. VectorE and GpSimdE can access SBUF in parallel.
+1. VectorE and GpSimdE can access SBUF in parallel, except when a VectorE instruction uses the SBUF ports that VectorE shares with GpSimdE.
     a. This was disallowed in NeuronCore-v2.
-    b. VectorE's performance mode leverages a shared memory bus between the VectorE and GpsimdE engines to deliver 2-4x performance improvement for select VectorE instructions. The hardware automatically coordinates access between engines to optimize bus utilization, including arbitrating between GpsimdE and relevant VectorE instructions.
+    b. VectorE uses the shared ports for instructions that read two input tensors from SBUF, such as ``nisa.tensor_tensor``, ``nisa.scalar_tensor_tensor``, ``nisa.tensor_tensor_scan`` and ``nisa.select_reduce``, and for performance mode with both input/output tensors in SBUF (see :ref:`Vector Engine Performance Mode <trn2_vector_perf_mode>`).
+    c. Such a VectorE instruction contends with GpSimdE instructions that access SBUF. Whichever engine acquires the shared ports holds them for its whole instruction, and the other engine's instruction stalls until that instruction finishes.
+    d. VectorE accesses PSUM through separate PSUM ports. For example, ``nisa.tensor_tensor`` with one input in PSUM does not use the shared ports and can run in parallel with GpSimdE.
 2. VectorE and ScalarE can access PSUM in parallel.
     a. This was disallowed in NeuronCore-v2.
     b. Both VectorE and ScalarE can access PSUM at full bandwidth in parallel, as long as their accesses do not collide on the same PSUM bank.

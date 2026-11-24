@@ -1,7 +1,7 @@
 .. meta::
    :description: Learn about TorchNeuron, the native PyTorch backend for AWS Trainium. Covers eager mode, Adaptive Eager Execution, torch.compile, distributed training, NKI integration, and MoE support.
    :keywords: TorchNeuron, PyTorch, native backend, PrivateUse1, eager mode, Adaptive Eager Execution, torch.compile, distributed training, NKI, MoE, AWS Neuron, Trainium
-   :date-modified: 2026-10-14
+   :date-modified: 2026-11-19
 
 .. _about-pytorch-neuron:
 
@@ -12,7 +12,7 @@ What is TorchNeuron?
 .. admonition:: Beta Release
    :class: note
 
-   TorchNeuron is in public beta for the Neuron 2.33 release. It is supported on Trainium 2 (trn2)
+   TorchNeuron is in public beta for the Neuron 2.34 release. It is supported on Trainium 2 (trn2)
    and Trainium 3 (trn3) instances. We welcome your feedback.
 
 TorchNeuron is the open-source native PyTorch backend for AWS Trainium. It registers Trainium as a
@@ -96,8 +96,11 @@ Model and operator coverage
 
 Many PyTorch model architectures run on TorchNeuron natively — including language,
 vision, video, multimodal, and state-space models — because it implements the ``ATen`` operators
-these models are built from. For the per-API support status, see the
-`torch-neuronx operator compatibility table <https://github.com/aws-neuron/torch-neuronx/blob/main/docs/torch_api_compatibility.md>`__. Hugging Face ``transformers``, ``diffusers``,
+these models are built from. Most of the public PyTorch API surface is supported, and the
+rest either runs through a CPU fallback or is listed as unsupported in the
+`torch-neuronx operator compatibility table <https://github.com/aws-neuron/torch-neuronx/blob/main/docs/torch_api_compatibility.md>`__.
+For the current counts by namespace, how the table classifies each API, and how to find the
+fallbacks in your own model, see :ref:`torchneuron-supported-operators`. Hugging Face ``transformers``, ``diffusers``,
 PEFT, and ``accelerate`` run on it with no Neuron-specific path. Coverage and fallback behavior
 differ by execution path:
 
@@ -109,14 +112,46 @@ differ by execution path:
   backend cannot lower causes compilation to fail by default. See
   :doc:`/torch/compile/reference-torch-compile` for supported and unsupported surfaces.
 
+``scaled_dot_product_attention``, ``flex_attention`` with packed-document and sliding-window
+masks, and ``torch.nn.attention.varlen.varlen_attn`` run on NKI attention kernels. See
+:doc:`/torch/reference/best-practices-pytorch-neuron` for the supported cases.
+
+Conjugate views are supported: ``torch.conj`` and ``Tensor.resolve_conj`` run natively, including
+on ``complex64``. In eager mode, matrix multiplication on a conjugate view (for example,
+``a.mH @ b`` or ``torch.mm(a.conj(), b)``) can produce incorrect results. Call ``resolve_conj()``
+on the view first. ``torch.compile`` is not affected. Negative views are not supported:
+``torch.resolve_neg`` and ``Tensor.resolve_neg`` return ``float32`` results that differ from the
+CPU, and the compatibility table lists them as unsupported.
+
+Forward-mode automatic differentiation is supported for real floating-point tensors in eager mode
+and under ``torch.compile``. It is not supported for complex tensors.
+
 Data types
 ----------
 
-Set precision with ``torch.dtype`` as in standard PyTorch. TorchNeuron supports ``bfloat16``,
-``float16``, ``float32``, complex types, and the integer and boolean types natively, and
-``bfloat16`` is the training baseline. ``torch.autocast(device_type="neuron")`` is supported, so mixed-precision code
-works as written. ``float64`` runs as ``float32``. ``int64`` runs natively for supported operations. FP8 and MXFP8 require Trainium 3.
-For per-operator data type coverage, see the `torch-neuronx operator compatibility table <https://github.com/aws-neuron/torch-neuronx/blob/main/docs/torch_api_compatibility.md>`__.
+Set precision with ``torch.dtype`` as in standard PyTorch. TorchNeuron runs ``bfloat16``,
+``float16``, ``float32``, and the integer and boolean types natively, and ``bfloat16`` is the
+training baseline. ``torch.autocast(device_type="neuron")`` is supported, so mixed-precision code
+works as written. ``float64`` runs as ``float32``. ``int64`` runs natively for supported operations.
+FP8 and MXFP8 require Trainium 3.
+
+Complex dtypes are supported. Complex tensors are stored on the device as ``complex64``;
+``complex128`` runs as ``complex64``. Complex multiplication, division, and ``abs`` run natively.
+On PyTorch 2.13 and later, most other complex operations are rewritten into real arithmetic and run
+on the device, in eager mode and under ``torch.compile`` (``TORCH_NEURONX_COMPLEX_DECOMPOSE``, on by
+default). In eager mode, the rest fall back to the CPU, or raise an error when
+``TORCH_NEURONX_FALLBACK_ONLY_FOR_UNIMPLEMENTED_OPS=1`` is set.
+
+With decomposition off (PyTorch earlier than 2.13, or ``TORCH_NEURONX_COMPLEX_DECOMPOSE=0``), eager
+mode runs most other complex operations on the CPU. ``torch.compile`` raises an error instead. Set
+``TORCH_NEURONX_DISABLE_FALLBACK_EXECUTION=0`` to run the graph in eager mode.
+
+``torch.distributed`` collectives, ``DistributedDataParallel``, DTensor, and NKI kernels do not
+support complex tensors. ``z.conj().imag`` returns a negative view and can produce incorrect
+results. ``torch.accelerator.get_device_capability()`` does not list complex dtypes.
+
+For per-operator data type coverage, see the `torch-neuronx operator compatibility table
+<https://github.com/aws-neuron/torch-neuronx/blob/main/docs/torch_api_compatibility.md>`__.
 
 Profiling
 ---------
@@ -131,9 +166,12 @@ Eager mode execution
 In eager mode, operations are dispatched and execute immediately upon invocation, following
 PyTorch's standard "define-by-run" paradigm. Each operation is dispatched one at a time through
 PyTorch's dispatcher to the Neuron backend, which lowers it to StableHLO, compiles it to a NEFF,
-and enqueues it for asynchronous execution on the device. A shape the compiler has not seen before
-compiles on first use; after that the operator is served from the cache. Python control flow,
-prints, and breakpoints work as they do on any other PyTorch device.
+and enqueues it for asynchronous execution on the device. Eager mode runs inputs of any shape: an
+operator with a shape the compiler has not seen before compiles on first use; after that the
+operator is served from the cache. MoE routing and grouped matrix multiplications run on
+dynamic-shape NKI kernels that compile once and serve many shapes, so new token counts do not
+trigger new compilations. These kernels are on by default. Python control flow, prints, and
+breakpoints work as they do on any other PyTorch device.
 
 Adaptive Eager Execution
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -211,9 +249,10 @@ Caching and recompilation
 
 ``torch.compile()`` compiles during the first call for a new graph specialization. This call
 traces, lowers, and compiles the graph. Later calls reuse the artifact when the graph and
-compilation inputs match. Changes to shapes, dtypes, graph guards, compiler options, or the
-lowered graph can cause another compilation. Compiled NEFFs are stored in a content-addressed,
-on-disk persistent cache. The cache key uses the lowered HLO bytes, the compiler configuration,
+compilation inputs match. The ``neuron`` backend compiles static shapes by default (``dynamic``
+defaults to ``False``), so each new input shape produces a separate compilation. Changes to shapes,
+dtypes, graph guards, compiler options, or the lowered graph can cause another compilation.
+Compiled NEFFs are stored in a content-addressed, on-disk persistent cache. The cache key uses the lowered HLO bytes, the compiler configuration,
 and the compiler version. Point ``TORCH_NEURONX_NEFF_CACHE_DIR`` at a shared mount, such as Amazon
 FSx, to reuse compiled NEFFs across instances. A second on-disk cache holds the lowered StableHLO
 in ``TORCH_NEURONX_HLO_CACHE_DIR``. Eager mode and ``torch.compile`` share this cache. The PyTorch

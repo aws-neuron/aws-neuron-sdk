@@ -1,12 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Configure generation, compilation, parallelism, quantization, memory, caching, and latency measurement for diffusion inference with vLLM Omni on AWS Trainium."
+    keywords: "vLLM Omni, Neuron, Trainium, diffusion, Wan2.2, text-to-video, image-to-video, tensor parallelism, context parallelism, CFG parallelism, VAE tiling, FP8, Cache-DiT"
+    date-modified: "2026-08-25"
+---
+
 # vLLM Omni Neuron features guide
 
-<!-- meta: description: Configure generation, compilation, parallelism,
-quantization, memory, caching, and latency measurement for diffusion inference
-with vLLM Omni on AWS Trainium. -->
-<!-- meta: keywords: vLLM Omni, Neuron, Trainium, diffusion, Wan2.2,
-text-to-video, image-to-video, tensor parallelism, context parallelism,
-CFG parallelism, VAE tiling, FP8, Cache-DiT -->
-<!-- meta: date_updated: 2026-08-25 -->
 <!-- Content type: procedural-how-to -->
 
 This guide covers the significant inference features exposed by the vLLM Omni
@@ -37,12 +38,15 @@ driver, package, container, and cache setup.
 
 ## Feature support
 
-The current release supports the Wan2.2 A14B model family.
+The current release supports the Wan2.2 A14B model family, HunyuanVideo-1.5 text-to-video and LTX-2.3, and, for real-time AR-Diffusion, LingBot-World-V2.
 
 | Category | Feature | Availability |
 | --- | --- | --- |
 | Generation | Text-to-video (T2V) | Wan2.2-T2V-A14B |
 | Generation | Image-to-video (I2V) | Wan2.2-I2V-A14B |
+| Generation | Text-to-video (T2V), 848 x 480 and 1280 x 720, 121 frames (241 at 480p) | HunyuanVideo-1.5; see its [model card](../models/hunyuanvideo-1-5.md) |
+| Generation | Text-to-video with audio, 1280 x 704 and 1920 x 1088, 121 frames | LTX-2.3; see its [model card](../models/ltx2-22b.md) |
+| Generation | Image-to-video with audio | LTX-2.3; limited, see its [model card](../models/ltx2-22b.md) |
 | Output | 832 x 480, up to 81 frames | T2V and I2V |
 | Output | 1280 x 720, up to 81 frames | T2V and I2V; VAE tiling required |
 | Compilation | `torch.compile` with reusable Neuron artifacts | T2V and I2V |
@@ -50,7 +54,9 @@ The current release supports the Wan2.2 A14B model family.
 | Precision | BF16 | T2V and I2V |
 | Precision | FP8 (ROW_MX Projections) | T2V; Trainium3 only |
 | Acceleration | Cache-DiT | T2V; approximate, opt-in |
+| Acceleration | TeaCache | HunyuanVideo-1.5; approximate, opt-in through its TeaCache stage configs |
 | Measurement | Warm end-to-end generation latency | T2V and I2V |
+| Generation | Real-time camera-controlled AR-Diffusion (`/v1/realtime/video`) | LingBot-World-V2 14B causal-fast; Trn2 and Trn3, LNC 1; see its [model card](../models/lingbot-world-v2.md) |
 
 Feature availability is model-specific
 and may differ as additional diffusion pipelines are added.
@@ -353,7 +359,7 @@ Start from a validated stage configuration:
 | --- | ---: | --- |
 | TP4 x CP8 x CFG2 | 64 | Recommended final T2V/I2V generation with parallel guidance |
 | TP4 x CP8 x CFG1 | 32 | Same TP/CP memory layout with sequential guidance |
-| TP8 x CP4 x CFG1 | 32 | Alternative 32-core layout; used for 720p I2V |
+| TP8 x CP4 x CFG1 | 32 | Alternative 32-core layout |
 
 Then account for these constraints:
 
@@ -457,6 +463,34 @@ quality impact depend on the prompt, output shape, step count, and thresholds.
 Treat the supplied values as a starting point, compare cached and uncached
 outputs, and evaluate quality over a representative prompt set.
 
+## Real-time AR-Diffusion serving
+
+Autoregressive diffusion (AR-Diffusion) models generate a video chunk by chunk, each chunk
+attending to the cached key / value history of the chunks before it. The plugin runs them on
+vLLM-Omni's `ARDiffusionEngine`: when a stage selects that engine, the Neuron worker swaps in
+`NeuronARDiffusionModelRunner`, which keeps upstream's paged KV manager, session admission and
+stepwise execution and supplies a pre-registered Neuron KV pool. LingBot-World-V2 14B
+causal-fast (camera-controlled, 480 x 832) serves in real time on one `trn2.48xlarge` or `trn3.48xlarge` at LNC 1.
+
+Serve it with the example stage config and stream it over the realtime video endpoint:
+
+```bash
+vllm-omni serve robbyant/lingbot-world-v2-14b-causal-fast-diffusers --omni \
+  --deploy-config examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml \
+  --host 127.0.0.1 --port 8091
+```
+
+A WebSocket client of `/v1/realtime/video` sends `session.start` with the prompt, the source
+image (`image_reference`), the size and the number of frames, and the camera: a recorded
+trajectory (`extra_params.action_path`, a directory with `poses.npy` and `intrinsics.npy` under
+the stage's trusted `model_config.lingbot_action_root`), a scripted one
+(`extra_params.camera_action_script`, one WASD action list per latent frame), or live
+`session.interaction` camera events during the session. It receives each chunk's
+`video.chunk_metadata` and fragmented-MP4 bytes until `session.done`.
+
+See the [AR-Diffusion design](../design/ar_diffusion.md) for how the pipeline runs, and the
+[LingBot-World-V2 tutorial](../tutorials/tutorial-lingbot-world-v2.md) for a step-by-step deployment.
+
 ## Measuring generation latency
 
 The example runners can measure warm end-to-end generation latency:
@@ -490,6 +524,7 @@ configurations, and validate output quality as well as latency.
 - [Wan2.2 model card](../models/wan22-t2v-14b.md)
 - [Optimizing high-quality offline video generation](../model-dev/optimizing-offline-video-generation.md)
 - [Context parallelism design](../design/context_parallelism.md)
+- [AR-Diffusion design](../design/ar_diffusion.md)
 - [Kernel implementations](../model-dev/kernels/index.md)
 - [vLLM Omni Neuron architecture](../design/vllm_omni_neuron_overview.md)
 - [Onboard a model to vLLM-Omni Neuron](../model-dev/onboarding-models.md)

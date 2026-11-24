@@ -1,21 +1,31 @@
 .. meta::
-   :description: Tutorial for validating a ported model using the Neuron Agentic Development Equivalence skill.
-   :keywords: equivalence, tutorial, model validation, NxD Inference, vLLM, vLLM Neuron, Neuron Agentic Development, Trainium, R-ratio
-   :date-modified: 2026-08-13
+   :description: Tutorial for validating a model ported to vLLM Neuron (or, legacy, NxD Inference) against its HuggingFace reference using the Neuron Agentic Development Equivalence skill.
+   :keywords: equivalence, tutorial, model validation, NxD Inference, vLLM, vLLM Neuron, Neuron Agentic Development, Trainium, R-ratio, logical NeuronCore config
+   :date-modified: 2026-11-17
 
 .. _equivalence-tutorial:
 
 Tutorial: Validate a model port using the Equivalence skill
 =============================================================
 
-This tutorial walks you through validating a ported NxD Inference model against its
-HuggingFace reference using the Equivalence agent. You will provide model parameters,
-invoke the agent, and the agent will handle the rest: structural analysis, component-level
-testing, fault localization, debugging, and end-to-end accuracy verification.
+This tutorial walks you through validating a ported model against its HuggingFace
+reference using the Equivalence agent. You will provide model parameters, invoke the
+agent, and the agent will handle the rest: structural analysis, component-level testing,
+fault localization, debugging, and end-to-end accuracy verification.
 
-By the end of this tutorial you will have a validated model port with R-ratio metrics
-confirming numerical equivalence between the Neuron implementation and the HuggingFace
-reference.
+The agent validates ports to **vLLM Neuron**, the supported inference stack on Trn2 and
+Trn3, and detects the stack from your modeling file's imports. :ref:`equiv-tutorial-vllm`
+lists what differs for a vLLM Neuron port. The worked example in Steps 1 and 2 uses the
+parameter names of the agent's NxD Inference adapter.
+
+By the end of this tutorial you will have a validated model port with metrics confirming
+numerical equivalence between the Neuron implementation and the HuggingFace reference.
+
+.. note::
+   NxD Inference is a legacy target. Neuron 2.33.0 is the last release that supports the
+   NxD Inference library on Trn2 and Trn3 (:ref:`announce-eos-nxdi-nxd-core-inference`);
+   on Inf2 and Trn1 it remains in maintenance mode at Neuron SDK 2.31. Port new models
+   with :doc:`/tools/neuron-agentic-development/tutorials/autoport-vllm-neuron-tutorial`.
 
 Prerequisites
 -------------
@@ -23,8 +33,9 @@ Prerequisites
 Set up a Trainium instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You need a ``trn1.32xlarge`` instance (32 NeuronCores) or equivalent. Launch it from
-the Neuron Deep Learning AMI (DLAMI) and SSH in.
+You need a ``trn2.48xlarge`` instance for a vLLM Neuron port (vLLM Neuron also runs on
+Trn3). The legacy NxD Inference example was written for ``trn1.32xlarge`` (32 NeuronCores).
+Launch the instance from the Neuron Deep Learning AMI (DLAMI) and SSH in.
 
 Verify Neuron devices are available.
 
@@ -32,8 +43,9 @@ Verify Neuron devices are available.
 
    neuron-ls
 
-You should see 32 NeuronCores. If you see 0, your instance does not have Neuron hardware
-attached. Stop here and fix that first.
+You should see 64 NeuronCores on ``trn2.48xlarge`` at the default LNC=2 setting (32 on
+``trn1.32xlarge``). If you see 0, your instance does not have Neuron hardware attached.
+Stop here and fix that first.
 
 .. note::
    Stages 0, 2, 3, and 4 of the Equivalence workflow run in CPU mode and do not require
@@ -61,9 +73,15 @@ Activate your Python environment
 
 .. code-block:: bash
 
-   source /opt/aws_neuronx_venv_pytorch_2_9/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
 
-Verify the required packages are installed.
+Verify the target stack's package is installed.
+
+.. code-block:: bash
+
+   python3 -c "import vllm_neuron"
+
+For the legacy NxD Inference target, check for ``neuronx-distributed-inference`` instead:
 
 .. code-block:: bash
 
@@ -75,11 +93,14 @@ Have a completed model port
 The Equivalence skill validates an existing port. It does not perform porting itself.
 You need:
 
-- A ported modeling file (e.g., ``modeling_arcee.py``) with NxD Inference classes.
-- A compiled model (NEFF artifacts) from a successful compilation.
+- A ported modeling file: for vLLM Neuron, the model's ``model.py`` (imports from
+  ``vllm_neuron``) and its ``config.py``; for the legacy NxD Inference target, a modeling
+  file such as ``modeling_arcee.py`` with NxD Inference classes.
+- A compiled model from a successful compilation.
 - The original HuggingFace model weights downloaded locally.
 
-If you do not have a port yet, use the :ref:`Autoport skill <autoport-tutorial>` first.
+If you do not have a port yet, use the
+:ref:`Autoport vLLM Neuron skill <autoport-vllm-neuron-tutorial>` first.
 
 .. warning::
    Your model must be a **causal LM** — it needs a ``ForCausalLM`` class and a next-token
@@ -105,7 +126,10 @@ Step 1. Gather your model parameters
 --------------------------------------
 
 The Equivalence agent needs eight pieces of information about your model. Gather these
-before you start.
+before you start. The example values are for an NxD Inference port (legacy); for a vLLM
+Neuron port, ``TARGET_CONFIG_CLASS`` points at the model's ``config.py`` and the agent
+selects the vLLM Neuron adapter from the modeling file's imports (see
+:ref:`equiv-tutorial-vllm`).
 
 .. list-table::
    :header-rows: 1
@@ -133,15 +157,16 @@ before you start.
      - ``InferenceConfig`` class name
      - ``ArceeInferenceConfig``
    * - ``VENV``
-     - Path to Python virtual environment with torch and neuronx packages
-     - ``/opt/aws_neuronx_venv_pytorch_2_9``
+     - Path to Python virtual environment with torch and the target stack's packages.
+       Run ``echo $VIRTUAL_ENV`` after you activate the environment to get it.
+     - ``/opt/aws_neuronx_venv_pytorch_inference_vllm_<version>``
    * - ``EXP_DIR``
      - Experiment output directory for all artifacts
      - ``agent_artifacts/equiv_arcee``
 
-To find the class names, open the target modeling file and look for classes that extend
-``NeuronBaseModel`` (inner class), ``NeuronBaseForCausalLM`` (causal class), and
-``InferenceConfig`` (config class).
+To find the class names for an NxD Inference port, open the target modeling file and look
+for classes that extend ``NeuronBaseModel`` (inner class), ``NeuronBaseForCausalLM``
+(causal class), and ``InferenceConfig`` (config class).
 
 Step 2. Invoke the Equivalence agent
 --------------------------------------
@@ -158,7 +183,7 @@ Invoke the agent with your parameters.
    TARGET_INNER_CLASS is NeuronArceeModel,
    TARGET_CAUSAL_CLASS is NeuronArceeForCausalLM,
    TARGET_CONFIG_CLASS is ArceeInferenceConfig,
-   VENV is /opt/aws_neuronx_venv_pytorch_2_9,
+   VENV is /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>,
    EXP_DIR is agent_artifacts/equiv_arcee
 
 The agent confirms your parameters and starts working. You do not need to do anything
@@ -281,30 +306,36 @@ to confirm the changes did not introduce regressions. Point it at the same ``EXP
 and it will regenerate the results.
 
 You can also run individual stages manually. For example, to re-run only the component
-tests after a code change:
+tests after a code change (this example uses the NxD Inference adapter's CPU mode):
 
 .. code-block:: bash
 
-   source /opt/aws_neuronx_venv_pytorch_2_9/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
    NXD_CPU_MODE=1 python3 ${SCRIPTS_DIR}/run_stage2.py \
      --tests-dir agent_artifacts/equiv_arcee/tests \
      --tau-r 1.2 \
      --output agent_artifacts/equiv_arcee/results/stage2.json
 
-Step 7. Validate a vLLM Neuron port (optional)
-------------------------------------------------
+.. _equiv-tutorial-vllm:
 
-The steps above assume an NxD Inference target. The Equivalence agent also validates
-`vLLM Neuron <https://github.com/vllm-project/vllm-neuron>`_ ports — ports whose
-modeling file imports from ``vllm_neuron``. The eight-stage workflow is the same; the agent
-swaps in a vLLM Neuron stack adapter that handles the framework-specific differences for
-you. You invoke the agent exactly as in Step 2.
+Step 7. What changes for a vLLM Neuron port
+--------------------------------------------
+
+The worked example above uses the NxD Inference adapter. For a
+`vLLM Neuron <https://github.com/vllm-project/vllm-neuron>`_ port, one whose modeling
+file imports from ``vllm_neuron``, the eight-stage workflow is the same; the agent swaps
+in a vLLM Neuron stack adapter that handles the framework-specific differences for you.
+You invoke the agent exactly as in Step 2.
 
 The agent detects the stack automatically from your modeling file's imports. If you want to
 be explicit, tell it ``target_stack is vllm_neuron`` when you provide your parameters.
 
 Here is what changes under the hood, so the output makes sense when you read it:
 
+- **Version pin.** The adapter requires vLLM 0.32.0 and the matching vLLM Neuron 0.32.0
+  plugin. It checks both as soon as it starts and exits with a message naming the offending
+  package if either is off that line, so you find out before any stage runs rather than
+  mid-validation.
 - **Comparison metric.** vLLM Neuron ports are not scored with the R-ratio. The agent uses
   vLLM Neuron's own accuracy tooling, which reports the **Bhattacharyya Coefficient (BC)**
   and the **σ-ratio** instead. A component passes when ``BC >= 0.99`` or ``σ-ratio <= 1.0``,
@@ -322,6 +353,12 @@ Here is what changes under the hood, so the output makes sense when you read it:
    and no error message** if the model requires multi-core sharding. The correct TP degree is
    model-specific — check the model's example run script
    (``examples/vllm_neuron/models/<MODEL>/run.py``) for the value it uses.
+
+.. important::
+   If your target runs at LNC=2, export ``NEURON_LOGICAL_NC_CONFIG=2`` before the device
+   stages. Under the 0.32 pin this variable defaults to **1** where it used to default to 2,
+   and a model compiled at one logical NeuronCore config but launched at another fails with
+   ``NCC_ENKI003`` — including at TP=1.
 
 For the full list of weight transforms, the forward signature, KV cache shapes, and the
 diagnostic tools the agent uses on failure, see the
@@ -367,19 +404,22 @@ artifact. Start by checking the tensor parallel size in the model's example ``ru
 verifying it matches your invocation. If the TP size is correct, verify the Neuron SDK
 version matches the version the model was compiled against.
 
-**vLLM Neuron port crashes with a SIGSEGV and no error.** One common cause is running with
-a TP degree that is too low for the model's memory requirements (for example, TP=1 for a
-model that needs multi-core sharding). Other possible causes include mismatched Neuron SDK
-versions, incorrect ``NEURON_SKIP_EFA_AFFINITY`` settings, or a corrupted compiled model
-artifact. Start by checking the tensor parallel size in the model's example ``run.py`` and
-verifying it matches your invocation. If the TP size is correct, verify the Neuron SDK
-version matches the version the model was compiled against.
+**Device stage fails with NCC_ENKI003.** The model was compiled at one logical NeuronCore
+config and launched at another. Under the vLLM 0.32 pin ``NEURON_LOGICAL_NC_CONFIG``
+defaults to ``1``, so export ``NEURON_LOGICAL_NC_CONFIG=2`` for an LNC=2 target and make
+every LNC option in ``NEURON_CC_FLAGS`` and ``neuron_config.compiler_args`` agree with it,
+including at TP=1.
+
+**Validation exits immediately naming vllm or vllm-neuron.** The installed packages are off
+the 0.32 line the adapter pins. Install vLLM 0.32.0 and the matching vLLM Neuron 0.32.0
+plugin, then re-invoke the agent.
 
 Related resources
 -----------------
 
 - :doc:`/tools/neuron-agentic-development/developer_guides/neuron-framework-equivalence` for the deep dive on how the Equivalence skill works internally.
-- :doc:`/tools/neuron-agentic-development/tutorials/autoport-tutorial` for porting a model before validating it.
+- :doc:`/tools/neuron-agentic-development/tutorials/autoport-vllm-neuron-tutorial` for porting a model before validating it.
 - :doc:`/tools/neuron-agentic-development/getting-started` for installation and setup.
-- :ref:`nxdi-vllm-user-guide-v1` for deploying validated models with vLLM.
+- :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving` for deploying validated models with vLLM Neuron.
+- :doc:`/archive/neuron-agentic-development/autoport-tutorial` for the archived NxD Inference autoport tutorial (legacy).
 - `Neuron Agentic Development GitHub <https://github.com/aws-neuron/neuron-agentic-development>`_ for source code and issue tracker.

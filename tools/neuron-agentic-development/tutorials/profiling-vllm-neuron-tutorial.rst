@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorial for capturing separate prefill and decode device profiles from a vLLM Neuron server on Trainium using the Neuron Agentic Development Profiling skill.
    :keywords: profiling, vllm, vllm-neuron, tutorial, device profile, system profile, NTFF, prefill, decode, Trainium, trn2, neuron-explorer, Neuron Agentic Development
-   :date-modified: 2026-10-08
+   :date-modified: 2026-11-17
 
 .. _profiling-vllm-neuron-tutorial:
 
@@ -66,7 +66,7 @@ Activate your Python environment
 
 .. code-block:: bash
 
-   source ~/opt/aws_neuronx_venv_pytorch_2_9/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
 
 Verify the vLLM Neuron package and the profiling bindings
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -118,7 +118,7 @@ Set your environment variables
    * - Variable
      - Value for this tutorial
    * - ``VLLM_NEURON_VENV_PATH``
-     - ``~/opt/aws_neuronx_venv_pytorch_2_9``
+     - The vLLM Neuron virtual environment you activated (``$VIRTUAL_ENV``)
    * - ``VLLM_NEURON_DIR``
      - The directory containing the installed ``vllm_neuron`` package
    * - ``NEURON_PROJECT_ROOT``
@@ -126,23 +126,16 @@ Set your environment variables
        there is no per-artifact override.
    * - ``HF_HOME``
      - ``~/models``
-   * - ``XLA_IR_DEBUG``, ``XLA_HLO_DEBUG``, ``NEURON_FRAMEWORK_DEBUG``
-     - ``1`` each
    * - ``VLLM_NEURON_WORKER_TERMINATION_TIMEOUT``
      - ``60``
 
 .. code-block:: bash
 
-   export VLLM_NEURON_VENV_PATH=~/opt/aws_neuronx_venv_pytorch_2_9
+   export VLLM_NEURON_VENV_PATH=$VIRTUAL_ENV
    export VLLM_NEURON_DIR=$(python3 -c "import vllm_neuron, pathlib; print(pathlib.Path(vllm_neuron.__file__).parent.parent)")
    export NEURON_PROJECT_ROOT=~/profiling-tutorial
    export HF_HOME=~/models
-   export XLA_IR_DEBUG=1 XLA_HLO_DEBUG=1 NEURON_FRAMEWORK_DEBUG=1
    export VLLM_NEURON_WORKER_TERMINATION_TIMEOUT=60
-
-.. important::
-   Export the three debug variables **now**, before the agent compiles anything. They
-   cannot be added to a capture afterwards — see :ref:`profiling-vllm-config`.
 
 Step 1. Choose your run name and workload
 -----------------------------------------
@@ -443,6 +436,35 @@ hold devices, and the next launch will then fail during runtime initialization.
 
 The captures themselves are large. Remove the run directories you no longer need, and
 terminate the instance when you are finished.
+
+.. _profiling-tutorial-di:
+
+Profile a disaggregated deployment
+----------------------------------
+
+The steps above profile one colocated server. To profile a disaggregated (DI) deployment
+that already exists, such as a single-node 1P1D pair with a prefill and a decode server
+joined by a KV connector, tell the agent which deployment and which role or roles to
+capture. The agent profiles each role's own server and never changes the deployment's
+serving configuration. What differs:
+
+- **Check the KV moves first.** Send one request through the proxy and confirm the
+  decode log reports ``Num successful transfers`` above zero. A capture taken while the
+  transfer fails does not show a working deployment.
+- **Each role arms on its own port**, never through the proxy. Prefill arms while idle
+  and stops after the prompts return. Decode arms at steady state. Both roles can be
+  captured from the same traffic.
+- **Pin each role's devices with** ``NEURON_VISIBLE_DEVICES``, for example ``0-15`` and
+  ``16-31``.
+- **Validate each role against its own NEFF**, because the trace hash changes between
+  compiles. Send a direct request to the prefill server only with ``max_tokens=1``.
+- **Restart prefill and decode together.** A prefill-only restart leaves the decode
+  server's handshake stale.
+- **Check output correctness separately.** Matching connector logs do not prove correct
+  output.
+
+See :ref:`neuron-framework-profiling-vllm-neuron` for the skill's reference on DI arming, and
+:ref:`profile-analysis-vllm-neuron-tutorial` for analyzing each role's capture.
 
 .. _profiling-tutorial-troubleshooting:
 

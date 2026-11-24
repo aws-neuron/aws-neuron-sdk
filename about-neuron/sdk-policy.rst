@@ -1,7 +1,7 @@
 .. meta::
    :description: AWS Neuron SDK software maintenance policy, covering component definitions, the software life cycle (Beta, RC, GA, maintenance, end of support), update types, versioning, and software classification.
    :keywords: AWS Neuron, maintenance policy, support lifecycle, end of support, versioning, Beta, General Availability, TorchNeuron, vLLM Neuron
-   :date-modified: 2026-10-13
+   :date-modified: 2026-11-16
 
 .. _sdk-maintenance-policy:
 .. _neuron-maintenance-policy:
@@ -270,7 +270,7 @@ Neuron Extension Components Updates
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 When a new version of an open source ML framework (e.g. PyTorch) is
-supported by a Neuron extension component (e.g., PyTorch NeuronX), the
+supported by a Neuron extension component (for example, TorchNeuron, ``torch-neuronx``), the
 Neuron extension component for the latest supported ML framework version
 will become the default for installation. If users wish to use a Neuron
 extension component for an earlier supported ML framework version, they
@@ -328,7 +328,7 @@ the minor version, and ``(C)`` represents the patch version.
 Neuron extension components Versioning
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Neuron extension components versioning (like PyTorch NeuronX) is in the
+Neuron extension components versioning (like TorchNeuron, ``torch-neuronx``) is in the
 form ``[X.Y.Z].[A.B.C]``, where ``[X.Y.Z]`` represents the
 third party component’s major (``X``), minor (``Y``), and patch
 (``Z``) versions and ``[A.B.C]`` represents the Neuron extension
@@ -339,7 +339,7 @@ Neuron Standalone Component Versioning
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Neuron Component versioning (except of Neuron extension components like
-PyTorch NeuronX) is in the form ``[A.B.C.D]``, where ``A``
+TorchNeuron, ``torch-neuronx``) is in the form ``[A.B.C.D]``, where ``A``
 represents the major version, ``B`` represents the minor version,
 and ``C.D`` represents the patch version.
 

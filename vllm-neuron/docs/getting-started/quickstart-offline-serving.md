@@ -1,10 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Run high-throughput offline batch inference with vLLM on Neuron on AWS Trainium or Inferentia."
+    keywords: "vLLM, Neuron, offline inference, batch inference, Trainium, Inferentia, quickstart"
+    date-modified: "2026-05-28"
+---
+
 # Quickstart: Run offline batch inference with vLLM Neuron
 
-<!-- meta: description: Run high-throughput offline batch inference with vLLM on
-Neuron on AWS Trainium or Inferentia. -->
-<!-- meta: keywords: vLLM, Neuron, offline inference, batch inference, Trainium,
-Inferentia, quickstart -->
-<!-- meta: date_updated: 2026-05-28 -->
 <!-- Content type: procedural-quickstart -->
 <!-- Jira: NDOC-181 -->
 

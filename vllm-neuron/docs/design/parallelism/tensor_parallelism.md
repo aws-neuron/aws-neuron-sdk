@@ -1,8 +1,12 @@
-# Tensor Parallelism (TP)
+---
+myst:
+  html_meta:
+    description: "Tensor parallelism overview"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Tensor parallelism overview -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Tensor Parallelism (TP)
 
 ## Overview
 

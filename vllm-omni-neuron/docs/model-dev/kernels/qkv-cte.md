@@ -1,17 +1,13 @@
-# Kernel reference: `qkv_cte` — Wan2.2 additions to the NKI Library QKV CTE MXFP8 projection
+---
+myst:
+  html_meta:
+    description: "What the vendored MXFP8 QKV context-encode projection adds on top of the NKI Library's qkv kernel for Wan2.2: an across-heads (Distributed) RMSNorm with an in-kernel cross-TP all-reduce, a bundled rotate-half RoPE in the same apply pass, PSUM I-group tiling that decouples the S-multibuffering degree from the output width, graduated MX weight prefetch, and individual QKV projections — plus the interface Wan calls it through."
+    keywords: "NKI, QKV projection, qkv, qkv_cte, context encoding, MXFP8, ROW_MX, FP8, DistributedRMSNorm, RMS_NORM_ACROSS_HEADS, qk-norm, rotate-half RoPE, PSUM banks, I-group tiling, weight prefetch, multi-buffering, replica_groups, all_reduce, Wan2.2, DiT, diffusion, Trainium, trn3, NeuronCore-v4"
+    content_type: "kernel-reference"
+    date-modified: "2026-11-04"
+---
 
-<!-- meta: description: What the vendored MXFP8 QKV context-encode projection adds
-on top of the NKI Library's qkv kernel for Wan2.2: an across-heads
-(Distributed) RMSNorm with an in-kernel cross-TP all-reduce, a bundled rotate-half
-RoPE in the same apply pass, PSUM I-group tiling that decouples the
-S-multibuffering degree from the output width, graduated MX weight prefetch, and
-individual QKV projections — plus the interface Wan calls it through. -->
-<!-- meta: keywords: NKI, QKV projection, qkv, qkv_cte, context encoding, MXFP8, ROW_MX,
-FP8, DistributedRMSNorm, RMS_NORM_ACROSS_HEADS, qk-norm, rotate-half RoPE, PSUM
-banks, I-group tiling, weight prefetch, multi-buffering, replica_groups, all_reduce,
-Wan2.2, DiT, diffusion, Trainium, trn3, NeuronCore-v4 -->
-<!-- meta: content_type: kernel-reference -->
-<!-- meta: date_updated: 2026-09-22 -->
+# Kernel reference: `qkv_cte` — Wan2.2 additions to the NKI Library QKV CTE MXFP8 projection
 
 This document covers `qkv_cte`, the fused QKV projection kernel that the Wan2.2 DiT runs for every self- and
 cross-attention. This kernel is built on top of the NKI Library `qkv` kernel, whose interface,
@@ -31,10 +27,12 @@ pattern onto another model.
   contraction in PSUM before being dequantized, bias-added, and stored to HBM. A second pass
   re-reads Q and K to apply an RMS norm over all heads (all-reduced across ranks) and rotate-half
   RoPE.
-- **Platforms:** Trainium3. LNC2 by default.
+- **Platforms:** Trainium3. LNC2 by default. BF16 self-attention on Trainium2 and Trainium3
+  runs the same across-heads norm and RoPE on the BF16 path: `WanSelfAttentionBF16Fused` at
+  LNC2 and `LingBotSelfAttention` at LNC1.
 - **Source:**
   [`qkv_cte.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv_cte.py)
-  (the MX path is where all of this lives),
+  (the MX path; the BF16 path has its own I-group schedule, `_bf16_across_heads_schedule`),
   [`qkv_cte_utils.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv_cte_utils.py)
   (arg validation, `QKV_CTE_Config` / `QKV_CTE_Dims`),
   [`qkv.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv.py)
@@ -98,13 +96,20 @@ replicated on every rank, so no AllReduce is needed.
   S-block, since one collective costs about the same latency regardless of this size difference.
 - **c — apply.** Re-read each S-tile's Q/K from HBM, multiply by the segment-wide gamma (per
   channel), and write back in place. When RoPE is not fused, `inv_rms` (per token) is applied here
-  too; with `fused_rope` set it is folded into the RoPE multiplies instead (see 2). V is never normed
+  too; with `fused_rope` set the MX path folds it into the RoPE multiplies instead (see 2), while the
+  BF16 path applies `inv_rms * gamma` before RoPE. V is never normed
   and is never re-read.
 
 Because the norm is deferred, the PSUM→SBUF copy takes the **plain** (un-normalized, un-roped)
 path even when `fused_rope` is set. The gamma also changes shape: `RMS_NORM_ACROSS_HEADS` takes a
 segment-wide `[1, n_heads * d_head]` gamma rather than the per-head `[1, d_head]`, so the per-head
 gamma broadcast must be skipped or its DMA width mismatches.
+
+`_validate_across_heads_norm` rejects the configs that this design computes wrong: the norm must be
+set on both Q and K (K may be `None` only when `num_kv_heads == 0`) in only one of
+`qk_norm_pre_rope` / `qk_norm_post_rope`, B must be 1 after the BxS reshape (the `sum(x²)` buffer
+has no batch index), and with `fused_rope` only the pre-RoPE norm is supported (step c multiplies by
+gamma before RoPE).
 
 ### 2) Bundled rotate-half RoPE in the same pass
 
@@ -122,9 +127,10 @@ Two details carry the design:
 
 - **`cos`/`sin` are position-only**, so they broadcast across the head dim through a stride-0
   `.broadcast()` view of the per-position `[s, d_head]` tile — no materialized `[s, n*d]` copy.
-- **`inv_rms` is folded into the cos/sin multiplies** rather than applied as its own pass, so the
-  norm costs no extra traversal of the segment. That is why step c applies only gamma when
-  `fused_rope` is set, and the full `inv_rms * gamma` only when it is not.
+- **`inv_rms` is folded into the cos/sin multiplies** (MX path) rather than applied as its own pass,
+  so the norm costs no extra traversal of the segment. That is why step c applies only gamma when
+  `fused_rope` is set, and the full `inv_rms * gamma` only when it is not. The BF16 path does not
+  fold it: it rounds `x * inv_rms * gamma` to BF16 before RoPE, matching Wan's framework order.
 
 The kernel implements **rotate-half** RoPE, pairing lanes `(i, i + d/2)`. Wan's checkpoint is
 interleaved-lane `(2j, 2j+1)`; the caller resolves that offline by permuting the Q/K weights, bias,
@@ -169,6 +175,32 @@ This decouples the degree from the output width. Its ceiling is no longer a fixe
 PSUM banks. SBUF capacity can still bind it lower.
 The replicated Q/K/V can then run as single wide calls with the across-heads RMS norm fused
 in-kernel.
+
+#### Narrow I-tiles for a very wide ROW_MX projection
+
+The tiling above still keeps the weight chunks and one output tile per S tile at the full width
+`I` in SBUF. At TP=1, Wan's self-attention has `I = 3 × 5120`. Then the weight chunks, output tile,
+bias, channel scale and quantized input tile need at least 250,880 B per partition
+(`_row_mx_fused_sbuf_lower_bound`), more than the SBUF budget. In that case only, `qkv_cte` keeps one
+fused call and makes these buffers one I-group wide (`narrow_i_tiles`):
+
+- The two weight chunks hold only the columns of the current I-group, from column 0.
+- Each S tile's output tile holds one I-group. The kernel evicts the group to it, adds its Q and K
+  columns to the across-heads `sum(x²)`, and stores it to its columns of the BSD output before the
+  next I-group. The second pass of the norm (step c above) does not change.
+- The bias and the channel scale stay full width.
+
+The I-group width depends on the degree (`512 × min(ceil(I / 512), 8 // degree)`), so
+`_multi_buffering_degree_for_seqlen_mx_narrow` calculates the SBUF peak at each degree, counts every
+buffer of this path except the resident weight tiles of graduated prefetch, and takes the highest
+degree that fits. For Wan at `S_shard = 2048` it takes degree 8 (512-wide I-groups, 2 S-blocks, and
+one resident weight tile). The weights then stream about 149 MB per NeuronCore (one LNC program),
+against 207 MB for separate Q, K and V calls and 1.26 GB for a full-width output tile at degree 1.
+The gate is a lower bound of the full-width path, so a config that fits today keeps the same trace.
+With the across-heads norm, the bound also counts the norm's `sum(x²)` scratch `[P, q_dim]` and its
+three all-reduce buffers, so Wan's TP=1 projection without bias (246,784 B) also takes the narrow
+path. Because it is only a lower bound, a config can stay under it and still not fit; it then fails
+with the SBUF OOM, as before.
 
 ### 4) Graduated MX weight prefetch on the `H` axis
 

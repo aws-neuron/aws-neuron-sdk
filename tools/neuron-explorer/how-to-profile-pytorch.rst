@@ -49,7 +49,7 @@ Each mode controls what gets collected and what output files are produced:
 
 .. warning::
 
-   ``ProfileMode.DEVICE`` reserves approximately 5 GB of HBM on Trn2 for storing hardware notifications. Omit it if you don't need instruction-level device traces.
+   ``ProfileMode.DEVICE`` reserves approximately 5 GB of HBM on Trn2 and Trn3 for storing hardware notifications. Omit it if you don't need instruction-level device traces.
 
 NeuronConfig parameters
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -347,7 +347,7 @@ Correlating hardware execution with the NEFF
 In the case of PyTorch eager profiling, you may come across many neffs. To correlate the hardware execution to the NEFF:
 
 * Use the ``neff_cache_dir`` from `NeuronConfig parameters`_.
-* In the profile find the events that led to a hardware execution by clicking on a ``nc_exec_running`` event in the hardware track of the system profile (has a ``/neuron_hw/`` in the track name). Find the full hierarchy of this event by clicking through the associated events in the dependency chain viewer.
+* In the profile find the events that led to a hardware execution by clicking on a ``nc_exec_running`` event in the hardware track of the system profile (has a ``/neuron_hw/`` in the track name). Find the full hierarchy of this event by clicking through the associated events in the dependency chain viewer. See :ref:`neuron-explorer-system-flow-dependencies`.
 
 .. image:: /tools/images/dependency_chain_viewer_flow_id.png
 

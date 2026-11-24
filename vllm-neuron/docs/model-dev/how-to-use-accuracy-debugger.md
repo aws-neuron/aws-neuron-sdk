@@ -1,9 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "Step-by-step guide for running the accuracy debugger tool including task analysis, prompt analysis, tensor capture, tensor comparison, and interpreting the HTML report."
+    date-modified: "2026-06-09"
+---
+
 # Accuracy debugger tools
 
-<!-- meta: description: Step-by-step guide for running the accuracy
-debugger tool including task analysis, prompt analysis, tensor capture,
-tensor comparison, and interpreting the HTML report. -->
-<!-- meta: date_updated: 2026-06-09 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: NDOC-194 -->
 

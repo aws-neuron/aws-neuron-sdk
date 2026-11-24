@@ -1,7 +1,7 @@
 .. meta::
    :description: Neuron Observer collects device health, hardware fault, and performance metrics from AWS Trainium clusters.
    :keywords: AWS Neuron, Neuron Observer, Trainium, observability, cluster health, hardware faults, metrics, nobs, EKS
-   :date-modified: 10/15/2026
+   :date-modified: 11/19/2026
    :content-type-template: _content-types/conceptual-overview.rst
 
 .. _neuron-observer-index:
@@ -14,7 +14,7 @@ Neuron Observer collects accelerator and system telemetry from AWS Trainium clus
 
 .. note::
 
-   Neuron Observer is in public beta for the Neuron 2.33 release. It is supported on Trainium 2 (Trn2) and Trainium 3 (Trn3) instances only. APIs, metric names, and installation steps can change before general availability. During the beta, ``neuron-monitor`` remains fully supported and no migration is required. For more information about ``neuron-monitor``, see the :ref:`neuron-monitor user guide <neuron-monitor-ug>`.
+   Neuron Observer is in public beta. It is supported on Trainium 2 (Trn2) and Trainium 3 (Trn3) instances only. APIs, metric names, and installation steps can change before general availability. During the beta, ``neuron-monitor`` remains fully supported and no migration is required. For more information about ``neuron-monitor``, see the :ref:`neuron-monitor user guide <neuron-monitor-ug>`.
 
 Applies to
 ----------
@@ -35,9 +35,12 @@ Core capabilities
    * - Health state
      - Is this device healthy?
      - 3-state classification: ``healthy``, ``unhealthy``, or ``unknown``.
-   * - Fault localization
-     - Which node and device are affected?
-     - Device health and fault events identify the affected node and device.
+   * - Fault localization and recommended actions
+     - Which device is affected, what's wrong, and what should I do?
+     - Identifies affected nodes, devices, and fault components, with recommended recovery actions and investigative steps. See :ref:`Device diagnosis <neuron-observer-api-device-diagnosis>`.
+   * - Active health check
+     - Can I validate device functionality before running workloads or after recovery?
+     - Runs on-demand diagnostics on an idle node and reports pass/fail results.
    * - Performance telemetry
      - What accelerator and system signals are available for investigating performance?
      - Utilization, latency, EFA, ECC, runtime, and device metrics.
@@ -65,33 +68,61 @@ Further reading
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Get Started
+   .. grid-item-card:: Get started
       :link: /tools/neuron-observer/get-started
       :link-type: doc
       :class-card: sd-border-1
 
-      Install Neuron Observer on your Trainium cluster and view your first metrics.
+      Install Neuron Observer on your Trainium cluster and view your first metrics in Grafana.
 
-   .. grid-item-card:: Install and Configure
+   .. grid-item-card:: Install and configure
       :link: /tools/neuron-observer/install-configure
       :link-type: doc
       :class-card: sd-border-1
 
-      Install and configure Neuron Observer on Amazon EKS, with export pipeline options.
+      Install options, Helm chart components and settings, verification, and upgrades.
 
-   .. grid-item-card:: Configuration Reference
+   .. grid-item-card:: Configure metrics export
+      :link: /tools/neuron-observer/configure-metrics-export
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Export metrics to Amazon CloudWatch or Amazon Managed Service for Prometheus, or configure Prometheus scraping.
+
+   .. grid-item-card:: Configuration reference
       :link: /tools/neuron-observer/configuration-reference
       :link-type: doc
       :class-card: sd-border-1
 
       Look up the Neuron Observer Helm chart values, their types, and defaults.
 
-   .. grid-item-card:: Metrics and Faults
+   .. grid-item-card:: Metrics and faults
       :link: /tools/neuron-observer/metrics-fault-reference
       :link-type: doc
       :class-card: sd-border-1
 
       Reference for the metrics and fault events Neuron Observer reports.
+
+   .. grid-item-card:: API reference
+      :link: /tools/neuron-observer/api-reference
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Reference for the daemon HTTP API: endpoints, request and response fields, errors, and the event stream.
+
+   .. grid-item-card:: Health check
+      :link: /tools/neuron-observer/health-check
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Reference for the on-demand hardware health check: test suite, outcomes, failure reasons, and limitations.
+
+   .. grid-item-card:: Uninstall
+      :link: /tools/neuron-observer/uninstall
+      :link-type: doc
+      :class-card: sd-border-1
+
+      Remove Neuron Observer and the resources you created for it.
 
    .. grid-item-card:: Troubleshooting and FAQs
       :link: /tools/neuron-observer/troubleshooting-faq
@@ -104,8 +135,12 @@ Further reading
    :maxdepth: 1
    :hidden:
 
-   Get Started </tools/neuron-observer/get-started>
-   Install and Configure </tools/neuron-observer/install-configure>
-   Configuration Reference </tools/neuron-observer/configuration-reference>
-   Metrics and Faults </tools/neuron-observer/metrics-fault-reference>
+   Get started </tools/neuron-observer/get-started>
+   Install and configure </tools/neuron-observer/install-configure>
+   Configure metrics export </tools/neuron-observer/configure-metrics-export>
+   Configuration reference </tools/neuron-observer/configuration-reference>
+   Metrics and faults </tools/neuron-observer/metrics-fault-reference>
+   API reference </tools/neuron-observer/api-reference>
+   Health check </tools/neuron-observer/health-check>
+   Uninstall </tools/neuron-observer/uninstall>
    Troubleshooting and FAQs </tools/neuron-observer/troubleshooting-faq>

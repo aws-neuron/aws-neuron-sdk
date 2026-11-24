@@ -1,6 +1,6 @@
 .. meta::
     :description: "NeuronCore-v4 architecture overview and components."
-    :date-modified: 12/02/2025
+    :date-modified: 2026-11-16
 
 
 .. _neuroncores-v4-arch:
@@ -33,9 +33,9 @@ The NeuronCore-v4 Tensor Engine also supports Structured Sparsity, delivering up
 Vector Engine
 ----------------
 
-Optimized for vector computations, in which every element of the output is dependent on multiple input elements. Examples include axpi operations (Z=aX+Y), Layer Normalization, and Pooling operations.
+Optimized for vector computations, in which every element of the output is dependent on multiple input elements. Examples include axpy operations (Z=aX+Y), Layer Normalization, and Pooling operations.
 
-Vector Engines are highly parallelized, and deliver a total of 1.2 TFLOPS of FP32 computations. NeuronCore-v3 Vector Engines can handle various data-types, including FP8, FP16, BF16, TF32, FP32, INT8, INT16, and INT32. 
+Vector Engines are highly parallelized, and deliver a total of 1.2 TFLOPS of FP32 computations. NeuronCore-v4 Vector Engines can handle various data-types, including FP8, FP16, BF16, TF32, FP32, INT8, INT16, and INT32. 
 
 In addition, NeuronCore-v4 Vector Engine supports two new features:
 
@@ -47,7 +47,7 @@ In addition, NeuronCore-v4 Vector Engine supports two new features:
 Scalar Engine
 ---------------
 
-Optimized for scalar computations in which every element of the output is dependent on one element of the input. Scalar Engines are highly parallelized, and deliver a total of 1.2 TFLOPS of FP32 computations. NeuronCore-v3 Scalar Engines support multiple data types, including FP8, FP16, BF16, TF32, FP32, INT8, INT16, and INT32.
+Optimized for scalar computations in which every element of the output is dependent on one element of the input. Scalar Engines are highly parallelized, and deliver a total of 1.2 TFLOPS of FP32 computations. NeuronCore-v4 Scalar Engines support multiple data types, including FP8, FP16, BF16, TF32, FP32, INT8, INT16, and INT32.
 
 GPSIMD Engine
 ---------------

@@ -1,12 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "How embedding (pooling) models run on AWS Trainium with vLLM Neuron — the prefill-only execution path, what that means for batching, memory, and prefix caching, and which serving features apply."
+    content_type: "conceptual-overview"
+    date-modified: "2026-08-04"
+---
+
 # Pooling models on Trainium
-
-<!-- meta: description: How embedding (pooling) models run on AWS Trainium with
-vLLM Neuron — the prefill-only execution path, what that means for batching,
-memory, and prefix caching, and which serving features apply. -->
-
-<!-- meta: content_type: conceptual-overview -->
-
-<!-- meta: date_updated: 2026-08-04 -->
 
 **Pooling models** are models that return a vector per request instead of
 generated text. vLLM groups them by task: `embed` (embeddings), `classify` and

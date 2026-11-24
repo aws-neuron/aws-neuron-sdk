@@ -34,6 +34,13 @@ Advanced NKI Programming
 
       Perform matrix multiplication using MXFP8 data types in NKI kernels, including data layout, quantization, and tiling strategies.
 
+   .. grid-item-card:: MXFP8 Matmul Kernel Deep Dive
+      :link: mxfp-matmul-kernel
+      :link-type: doc
+      :class-body: sphinx-design-class-title-small
+
+      How the NKI Library MXFP8 matmul kernel blocks, tiles, loads and quantizes its operands, and how the fused backward, MoE and MLP kernels reuse it.
+
    .. grid-item-card:: NKI Compiler
       :link: nki_compiler_about
       :link-type: ref
@@ -41,12 +48,12 @@ Advanced NKI Programming
 
       Learn about the NKI Compiler.
 
-   .. grid-item-card:: NKI Loops
-      :link: nki-loops
+   .. grid-item-card:: NKI Control Flow
+      :link: nki-control-flow
       :link-type: ref
       :class-body: sphinx-design-class-title-small
 
-      Learn about different types of loop constructs in NKI.
+      Learn about loops and conditionals in NKI.
 
    .. grid-item-card:: Descriptor Generation Engine (DGE)
       :link: dge-documentation
@@ -76,6 +83,28 @@ Advanced NKI Programming
 
       Learn about Access Patterns (AP) to directly specify how the Trainium hardware accesses tensors.
 
+   .. grid-item-card:: NKI Tensor Indirection
+      :link: nki-tensor-indirection
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Gather or scatter columns of an on-chip tensor inside one compute instruction, at offsets read at run time.
+
+   .. grid-item-card:: NKI compile configuration
+      :link: nki-compile-config
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      How NKI allocation and scheduling work, and what each CompileConfig optimization changes in the compiled kernel.
+
+   .. grid-item-card:: NKI Standalone
+      :link: nki-standalone
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Run a kernel from plain Python with NumPy inputs and outputs, on one
+      or more NeuronCores, without a framework or model.
+
 
 Additional NKI Information
 --------------------------
@@ -86,9 +115,13 @@ Additional NKI Information
 
     Performance Optimizations <nki_perf_guide>
     MXFP8/4 Matrix Multiplication <mxfp-matmul>
+    MXFP8 Matmul Kernel Deep Dive <mxfp-matmul-kernel>
     NKI Access Patterns <nki-aps>
-    NKI Loops <nki-loops>
+    NKI Tensor Indirection <nki-tensor-indirection>
+    NKI Control Flow <nki-control-flow>
     NKI Scalar Values <nki-scalar>
     Descriptor Generation Engine (DGE) <nki-dge>
     DMA Bandwidth Guide <nki-dma-bandwidth-guide>
+    NKI compile configuration <nki-compile-config>
+    NKI Standalone <nki-standalone>
     nki-compiler

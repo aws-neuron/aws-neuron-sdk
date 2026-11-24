@@ -1,8 +1,12 @@
-# Data Parallelism (DP)
+---
+myst:
+  html_meta:
+    description: "Data parallelism overview"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Data parallelism overview -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Data Parallelism (DP)
 
 ## Overview
 

@@ -1,8 +1,12 @@
-# Tensor Capture Design
+---
+myst:
+  html_meta:
+    description: "Tensor capture design for accuracy debugging"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-20"
+---
 
-<!-- meta: description: Tensor capture design for accuracy debugging -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-20 -->
+# Tensor Capture Design
 
 ## Overview
 

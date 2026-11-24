@@ -17,7 +17,7 @@ The ``max_pooling_3d`` kernel computes 3D max pooling over the (D, H, W) axes, i
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `max_pooling_3d.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/pooling/max_pooling_3d.py>`_
+**Source code for this kernel API can be found at**: `max_pooling_3d.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/pooling/max_pooling_3d.py>`_
 
 max_pooling_3d
 ^^^^^^^^^^^^^^

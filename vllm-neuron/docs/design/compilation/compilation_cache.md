@@ -1,8 +1,12 @@
-# Compilation Cache
+---
+myst:
+  html_meta:
+    description: "Two-tier compilation cache for vLLM Neuron"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Two-tier compilation cache for vLLM Neuron -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# Compilation Cache
 
 ## Overview
 
@@ -28,15 +32,19 @@ The compilation cache solves all three problems.
 ### Cache Tiers
 
 ``` text
-Local cache:   $VLLM_CACHE_ROOT/neuron/compile_cache/<hash>/
-Remote cache:  $NEURON_LIBTORCH_REMOTE_CACHE/<hash>/          (optional)
+Local cache:   $VLLM_CACHE_ROOT/neuron/
+                 native_neff_cache/<aa>/<bb>/<md5>.neff   compiled NEFFs
+                 native_neff_cache/cache_key_index/       cache key -> NEFF
+                 compile_cache/nki/                       NKI kernel cache
+                 torch_compile/<fingerprint>/             TorchInductor artifacts
+Remote cache:  $NEURON_LIBTORCH_REMOTE_CACHE/             (optional, same layout)
 ```
 
 **Local cache** (always active):
 
 - Stores compiled artifacts on the local filesystem.
 - Uses file locks to coordinate parallel processes on the same node — one process compiles while others wait and reuse the result.
-- Default location: `~/.cache/vllm/neuron/compile_cache`. If the home directory is on NFS, automatically falls back to `/tmp/vllm_neuron_wdir_$USER/neuron/compile_cache`.
+- Default root: `~/.cache/vllm/neuron`. If the home directory is on NFS, the root falls back to `/tmp/vllm_neuron_wdir_$USER/neuron`.
 
 **Remote cache** (opt-in via `NEURON_LIBTORCH_REMOTE_CACHE`):
 
@@ -146,7 +154,7 @@ In multi-process setups, Neuron device indices are normalized (`neuron:X` → `n
 
 | Variable | Default | Description |
 | ---- | ---- | ---- |
-| `VLLM_CACHE_ROOT` | `~/.cache/vllm` | vLLM cache root. Neuron compile cache is stored at `$VLLM_CACHE_ROOT/neuron/compile_cache`. |
+| `VLLM_CACHE_ROOT` | `~/.cache/vllm` | vLLM cache root. The Neuron caches are stored under `$VLLM_CACHE_ROOT/neuron`. |
 | `NEURON_LIBTORCH_REMOTE_CACHE` | (unset) | Path to NFS/FSx mount for shared persistent cache. When unset, only the local cache is used. |
 | `NEURON_LIBTORCH_DISABLE_COMPILE_CACHE` | `0` | Set to `1` to disable the compilation cache entirely. Each process compiles independently. |
 | `NEURON_LIBTORCH_COMPILATION_TIMEOUT` | `600` | Seconds to wait for another process to finish compiling before timing out. |
@@ -159,7 +167,7 @@ In multi-process setups, Neuron device indices are normalized (`neuron:X` → `n
 The local cache is active by default. No configuration needed:
 
 ``` bash
-# Compiles locally, caches in ~/.cache/vllm/neuron/compile_cache/
+# Compiles locally, caches under ~/.cache/vllm/neuron/
 # Persists across restarts
 python your_inference_script.py
 ```
@@ -168,7 +176,7 @@ Override the cache location:
 
 ``` bash
 export VLLM_CACHE_ROOT="/data/my_cache"
-# Cache stored at /data/my_cache/neuron/compile_cache/
+# Caches stored under /data/my_cache/neuron/
 ```
 
 ### Using a Remote Cache (NFS/FSx)

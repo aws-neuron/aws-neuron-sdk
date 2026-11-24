@@ -99,7 +99,7 @@ Architecturally, the engine is built around a `systolic array <https://en.wikipe
 128 rows and 128 columns of processing elements, which streams input data from SBUF and writes output to PSUM.
 
 **Data Types.** TensorE supports `BF16 <https://en.wikipedia.org/wiki/Bfloat16_floating-point_format>`_\ ,
-FP16, `TF32 <https://blogs.nvidia.com/blog/2020/05/14/tensorfloat-32-precision-format/>`_\
+FP16, `TF32 <https://en.wikipedia.org/wiki/TensorFloat-32>`_\
 , and cFP8 input matrix data types at a maximum throughput of 92 TFLOPS, as well as 23 TFLOPS for FP32 inputs. TensorE performs
 mixed-precision calculations, with accumulations at FP32 precision. Therefore, the output data of a TensorE calculation
 is always in FP32.

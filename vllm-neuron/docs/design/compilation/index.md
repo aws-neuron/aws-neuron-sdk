@@ -1,9 +1,9 @@
 # Compilation
 
-vLLM Neuron compiles models using `torch.compile` with the `vllm_neuron`
-backend — the same `torch.compile` API used in vLLM upstream. This
-backend uses XLA to lower FX graphs into HLO representations, then
-invokes `neuronx-cc` to produce hardware-optimized NEFF binaries.
+vLLM Neuron compiles models using `torch.compile` with the native Neuron
+backend — the same `torch.compile` API used in vLLM upstream. The backend
+lowers FX graphs into HLO representations, then invokes `neuronx-cc` to
+produce hardware-optimized NEFF binaries.
 
 ## How compilation works
 

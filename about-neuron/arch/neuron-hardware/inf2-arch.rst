@@ -1,3 +1,8 @@
+.. meta::
+   :description: Architecture overview of the Amazon EC2 Inf2 instance and its Inferentia2 chips. Trn3 and Trn2 are the latest platforms for training and inference.
+   :keywords: Inf2, Inferentia2, EC2 Inf2, architecture, previous generation, AWS Neuron
+   :date-modified: 2026-11-16
+
 .. _aws-inf2-arch:
 
 Amazon EC2 Inf2 Architecture
@@ -6,6 +11,12 @@ Amazon EC2 Inf2 Architecture
 On this page we provide an architectural overview of the Amazon EC2 Inf2
 instances and the corresponding Inferentia2 NeuronChips that power
 them (Inferentia2 chips from here on).
+
+.. note::
+
+   Inf2 is a previous-generation platform. Trn3 and Trn2 are the latest platforms for
+   training and inference. See :ref:`Trn3 architecture <aws-trn3-arch>` and
+   :ref:`Trn2 architecture <aws-trn2-arch>`.
 
 Inf2 Architecture
 -----------------

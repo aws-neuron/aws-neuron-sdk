@@ -1,8 +1,12 @@
-# vLLM Integration Design Reference
+---
+myst:
+  html_meta:
+    description: "vLLM integration design reference"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: vLLM integration design reference -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# vLLM Integration Design Reference
 
 ## Overview
 

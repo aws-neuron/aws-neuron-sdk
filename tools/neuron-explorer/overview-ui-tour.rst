@@ -1,7 +1,7 @@
 .. meta::
     :description: Guided overview of the Neuron Explorer UI — every viewer and tool grouped by use case with screenshots and descriptions.
     :keywords: neuron explorer, profiling, UI overview, performance analysis, debugging, memory, timeline, NKI, Trainium
-    :date-modified: 2026-07-31
+    :date-modified: 2026-11-19
 
 .. _neuron-explorer-ui-tour:
 
@@ -73,12 +73,47 @@ To control how widget tab handles are displayed, open **Settings**, choose
 **Workspace settings**, and set **Tab bar visibility** to **Always visible**,
 **Hide single-tab bars**, or **Hide all tab bars**.
 
+Each option works as follows:
+
+* **Always visible** — every panel group shows its tab bar. This is the default.
+* **Hide single-tab bars** — a panel group that holds only one widget hides its
+  tab bar. A panel group with several stacked widgets keeps its tabs, so you can
+  still switch between them.
+* **Hide all tab bars** — every panel group hides its tab bar, including the
+  header buttons such as **Edit Widget Groups**.
+
+A hidden tab bar shrinks to a thin strip at the top of the panel group. Hover
+over the strip, or move keyboard focus to it, to show the tab bar again. Keep tab
+bars visible while you arrange :ref:`widget groups <neuron-explorer-widget-groups>`,
+because you need the **Edit Widget Groups** button to do it.
+
+This setting affects only the widget tabs inside the workspace. The layout page
+tabs above the workspace are always shown.
+
 Notifications
 ~~~~~~~~~~~~~
 
 Notifications tell you anything that's wrong or could be wrong with your profile.
 Click the notification icon to view recent alerts, profile processing status updates,
 and system messages without leaving your current workspace.
+
+.. _neuron-explorer-view-history:
+
+View history
+~~~~~~~~~~~~
+
+The Device Trace Viewer and the System Trace Viewer keep a history of the views you visit, so you can return to an earlier view after zooming in. Zooming in or out, or jumping to an event, adds a view. Stepping through search results adds one view that follows the current result. Panning updates the current view instead of adding one. A view is recorded once the timeline stops moving, so several quick zoom steps in a row count as one view.
+
+* Press ``Z`` to go back to the previous view, and ``Shift+Z`` to go forward again. The help dialog (**?** in the toolbar) also lists these keys.
+* Click the **View history** button, next to **Reset View** in the timeline toolbar, to list your recent views. Each row shows where the view sits in the profile and how far it is zoomed in, for example ``10×``. A dot marks the current view. Click another row to go to that view.
+
+.. image:: /tools/images/device-profile-view-history.png
+   :target: ../../_images/device-profile-view-history.png
+   :alt: The View history menu open below the timeline toolbar, listing recent views with their position in the profile and zoom level
+
+The history keeps your last five views for the current page session. It isn't saved with the profile, and reloading the page starts a new history. A view records the visible time range only, not the vertical scroll position or selections.
+
+**When to use:** Zoom in to inspect a region, then go back to the wider view without zooming out by hand.
 
 Performance overview and triage
 -------------------------------
@@ -89,7 +124,7 @@ high-level picture before you drill into details.
 Summary Viewer
 ~~~~~~~~~~~~~~
 
-Shows key performance metrics (MFU, HFU, MBU, compute/memory utilization),
+Shows key performance metrics (MFU, HFU, HBU, MBU, compute/memory utilization),
 performance insights with ranked recommendations, FLOP utilization breakdowns by
 engine, DMA utilization, memory bandwidth breakdown, collective operation durations,
 and NKI instruction coverage. Use it to quickly identify the top bottleneck and get
@@ -174,11 +209,28 @@ bottlenecks, or framework overhead.
 
 **Learn more:** :doc:`overview-system-profiles`
 
+Unified Trace Viewer (Developer Preview)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Combines the System Trace Viewer, Device Trace Viewer, and Hierarchy Viewer into one
+widget with a single clock-synchronized time axis. Tracks are grouped by instance,
+process, and event source, and each process's device profiles appear below its
+framework, runtime, and hardware events. The Unified Trace Viewer is in Developer
+Preview in this release. Enable it from the announcement or **Settings**, or add it
+with **Add Widget**.
+
+The Unified Trace Viewer enables performance engineers to trace a performance gap
+end to end, from a framework operation or runtime call down to the instructions, DMA,
+and collectives that ran on the device at the same time.
+
+**Learn more:** :doc:`overview-unified-trace-viewer`
+
 Hierarchy Viewer
 ~~~~~~~~~~~~~~~~
 
-Displays execution organized by framework layers and HLO operations. You can
-progressively drill down from model-level constructs to hardware instructions.
+Displays execution organized by framework layers, HLO operations, and NKI kernel
+calls. You can progressively drill down from model-level constructs to hardware
+instructions.
 Right-click an operator to highlight its corresponding instructions in the Device
 Trace Viewer.
 
@@ -193,9 +245,10 @@ which layer or operator is responsible for a performance issue.
 Dependency Chain Viewer
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Navigates the dependency chain between system profile events. Click a system event to
-see arrows showing upstream/downstream dependencies — from framework calls through
-runtime to hardware execution. Part of the System Trace Viewer.
+Shows what a clicked instruction or system event depends on and what depends on it. For a
+device instruction, build a chain of dependencies one step at a time to find where an engine
+waited. For a system event, follow its flows from framework calls through the runtime to
+hardware execution.
 
 .. image:: /tools/images/dependency_chain_viewer.png
    :target: ../../_images/dependency_chain_viewer.png
@@ -203,7 +256,7 @@ runtime to hardware execution. Part of the System Trace Viewer.
 **When to use:** Trace the causal chain of a slow event — understand what triggered
 it and what it blocks.
 
-**Learn more:** :doc:`overview-system-profiles` (Dependency Chain Viewer section)
+**Learn more:** :doc:`overview-dependency-chain-viewer`
 
 Data inspection and querying
 -----------------------------
@@ -317,15 +370,150 @@ more. Save named layouts and reload them across profiles for a consistent workfl
 .. image:: /tools/images/device-profile-13.png
    :target: ../../_images/device-profile-13.png
 
+Different questions need different views, and the right arrangement puts the
+views you are comparing next to each other. For example, place the Device Trace
+Viewer beside Event Details so that the details of each instruction you click
+appear without hiding the timeline.
+
+Select **Add Widget**, or press Cmd/Ctrl + K, to open a widget. Drag a widget's tab to an edge of the
+workspace to split it into another panel group, and drag tabs between panel
+groups to stack them. When one workspace gets crowded, spread widgets over
+several :ref:`layout pages <neuron-explorer-layout-pages>`, and open
+:ref:`more than one copy <neuron-explorer-widget-copies>` of the same widget to
+compare two views of the same kind.
+
+A saved layout keeps your layout pages, every copy of every widget, and each
+widget's group. Neuron Explorer fills in the profile as the layout loads, so
+one layout works across profiles.
+
+.. note::
+
+   Some widgets work only with one type of profile: device, system, or
+   hierarchy. For example, device-only widgets are available in a system profile
+   only when it has linked device profiles. When you load a layout that holds
+   widgets the current profile can't show, Neuron Explorer leaves those widgets
+   out and shows a warning that lists them.
+
 **When to use:** Set up your workspace once for a specific workflow (e.g., NKI
 debugging, distributed profiling) and reuse it.
+
+.. _neuron-explorer-widget-groups:
+
+Widget groups
+~~~~~~~~~~~~~
+
+By default, widgets react to what you do in the others: for example, click an
+instruction in a timeline, and Event Details switches to that instruction. That
+is what you want for a single investigation, but not when you are running two at
+once. Widget groups let you split your workspace into
+independent sets of widgets, so that a click in one set doesn't change what the
+other set shows.
+
+**When to use:** Put a timeline and the widgets that should follow it in one
+group, and an independent set in another, for example to keep the details of one
+instruction on screen while you explore a different part of the profile.
+
+A widget group is a communication channel between widgets, shown as a color on
+each widget's tab. Widgets in the same group react to each other's clicks,
+selections, and hovers. Widgets in different groups ignore each other.
+
+Choose the group for a new widget from the **Groups** swatches in **Add
+Widget**, and select **+** to create a group in a new color.
+
+.. image:: /tools/images/add-widget-groups.png
+   :alt: The Add Widget dialog with a row of group color swatches, and a Device Timeline card dimmed and marked "Already in Analysis"
+   :target: ../../_images/add-widget-groups.png
+
+To move a widget that is already open, select the group icon (**Edit Widget
+Groups**) in the top right of its panel group's tab bar, choose a color for each
+widget, and select **Done**.
+
+.. image:: /tools/images/widget-groups-modal.png
+   :alt: The Widget Groups dialog listing two open widgets, each with group color swatches and a button to move it to a new group
+   :target: ../../_images/widget-groups-modal.png
+
+A group closes when its last widget does. To keep empty groups, open
+**Settings**, choose **Workspace settings**, and turn off **Auto-close empty
+widget groups**.
+
+.. _neuron-explorer-widget-copies:
+
+Multiple copies of a widget
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Open the same widget more than once to put two views of the same kind side by
+side. There are two common cases:
+
+* **Two parts of the same profile** — for example, two copies of the Device
+  Trace Viewer on one profile, one zoomed to the first iteration and one to the
+  last.
+* **Two different profiles** — for example, a profile from before an
+  optimization and one from after it. Point each copy at a different profile with
+  the profile dropdown in its toolbar. For a dedicated side-by-side comparison of
+  two or more device profiles, you can also use
+  :ref:`Profile Comparison <profile-comparison>`.
+
+A widget can appear once in each combination of layout page and widget group, so
+open a second copy by choosing a different group in **Add Widget**, or by adding
+the widget on another layout page. Where a widget is already open in the group
+and page you chose, its card in **Add Widget** is dimmed and names the page that
+holds it, as the **Device Timeline** card does in the dialog above. The Unified Trace Viewer (Developer Preview) is the exception: one
+group can hold several copies of it for device profiles.
+
+There is no limit on the number of copies you open, or on the number of layout
+pages, panel groups, or widget groups you create.
+
+Copies work independently except where a widget group connects them:
+
+* **Selections, clicks, and hovers** reach the other widgets in the same group.
+  Copies in different groups don't affect each other.
+* **The profile** belongs to each copy. On a system profile, use the profile
+  dropdown in a widget's toolbar to point one copy at a different device profile.
+* **Zoom** is per copy: zooming one timeline doesn't move another. The time range
+  is also remembered per profile, and the copy you zoomed last sets it, so a copy
+  you open afterwards opens at that range, and the Current Selection Summary
+  follows whichever copy zoomed last.
+* **Annotations** belong to the copy that created them. A timeline shows the
+  annotations of the Annotations widget in its own group.
+
+.. _neuron-explorer-layout-pages:
+
+Layout pages
+~~~~~~~~~~~~
+
+Layout pages are the tabs above the workspace. Each page holds its own widgets
+and panel groups. **Analysis** and **Summary** are there to begin with.
+
+**When to use:** Give each stage of an investigation its own page — an overview
+page, a page per NeuronCore, a page for source correlation — instead of
+rearranging one crowded workspace.
+
+.. image:: /tools/images/layout-pages-tabs.png
+   :alt: The layout page tabs Analysis and Summary above the workspace, followed by the plus button that creates a page
+   :target: ../../_images/layout-pages-tabs.png
+
+* **Create** — select **+** at the end of the page tabs, name the page, and
+  select **Create**. A new page starts empty.
+* **Rename** — double-click a page tab, or select the pencil icon on it, then
+  type a name and press Enter.
+* **Reorder** — drag a page tab along the strip.
+* **Close** — select the **x** on a page tab. The last remaining page can't be
+  closed.
+
+When you have more than eight pages, the extra pages move into a **+N** menu at
+the end of the strip.
+
+.. image:: /tools/images/layout-pages-create.png
+   :alt: The Create profile layout page dialog with a Page name field and Cancel and Create buttons
+   :target: ../../_images/layout-pages-create.png
 
 Multi-profile analysis
 ~~~~~~~~~~~~~~~~~~~~~~
 
 Add multiple widgets side by side in a profile page to create your own analysis
 dashboard. Each widget can show a different profile or data view. Use the profile
-dropdown to switch profiles within any widget.
+dropdown to switch profiles within any widget, or open
+:ref:`another copy <neuron-explorer-widget-copies>` of one widget per profile.
 
 .. image:: /tools/images/widget_switch_profiles.png
    :target: ../../_images/widget_switch_profiles.png
@@ -345,3 +533,42 @@ Click the theme toggle in the top-right corner to switch between dark and light 
 
 **When to use:** Personal preference, accessibility considerations, or matching your
 presentation theme in screenshots.
+
+.. _neuron-explorer-hover-options:
+.. _neuron-explorer-system-hover-options:
+
+Hover options
+~~~~~~~~~~~~~
+
+Hovering over an instruction or DMA transfer is the fastest way to check an event's details while you move along the timeline. An event can have dozens of fields, though, and most of them don't matter for a given investigation. Hover options let you choose which fields the hovers show. You can keep only the fields you care about, such as **Opcode** and **Duration** when you're looking for slow instructions, or **Semaphore ID** and **DMA Queue** when you're following DMA transfers. You can then read events at a glance without opening Event Details for each one.
+
+To choose the fields, open **Settings** and select **Hover Options**. Under **Device**, the **Instruction** list sets the fields shown in instruction hovers, and the **DMA** list sets the fields shown in DMA hovers, including host-device DMA events. Under **System**, the **System Event** list sets the fields shown in System Trace Viewer hovers. The **System** section appears when a system profile is open. Select or clear fields, and the timeline uses your choices the next time you hover over an event. Click **Select all** to turn on every field, or **Reset to defaults** to restore the default fields.
+
+Your choices are saved in your browser and apply to every profile. Hover options change only the hovers. Event Details always shows every field.
+
+.. image:: /tools/images/hover-options-settings.png
+   :target: ../../_images/hover-options-settings.png
+   :alt: Settings with Hover Options selected, showing the Instruction and DMA field lists under Device and the System Event list under System
+
+The default fields are:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 50 36
+
+   * - Hover
+     - Shown by default
+     - Hidden by default
+   * - Instruction
+     - Opcode, Event Type, DGE ID, Operands, Symbolic Operands, Instruction Chain, Duration, Duration Cycles, Performance Mode, Uses Vector/GpSimd Shared SBUF Read Port, Uses Vector/GpSimd Shared SBUF Write Port, SBUF Read Port Contention, SBUF Write Port Contention, Instruction Type, Activation Table, NKI Source Location, Layer
+     - Compiler Opcode, Time, Hierarchy, Compiler PC, CCI Slot, PC, Subgroup, Block ID, Kernel Instruction Name, Stack Frame ID(s), PyTorch Source
+   * - DMA
+     - Duration, Duration Cycles, Semaphore ID, DMA Queue, DMA Type, Packet ID, Sequencer, Variable, Kernel Param Name, Source, Dest, Spill Type, Read Size, Write Size
+     - Time, Block ID, DMA Engine, DMA ID, Transfer Size
+   * - System Event
+     - Name, Event Source, Instance ID, Process ID, Thread ID, Worker Global ID, NeuronCore Index, Physical Core Index, Model Name, Model ID, Device Profile, UltraServer ID, UltraServer Instance Index, Stream ID, Time, Duration
+     - None
+
+A field appears only when the event has a value for it. For example, the SBUF port fields appear only on Vector and GpSimd instructions.
+
+**When to use:** Trim the hovers to the fields an investigation needs, or turn every field on with **Select all**.

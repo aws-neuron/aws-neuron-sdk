@@ -1,15 +1,14 @@
+---
+myst:
+  html_meta:
+    description: "Model card for Wan2.2-T2V-A14B on AWS Trainium with the vLLM Omni Neuron plugin — supported features (resolutions, frame counts, BF16, TP/CP/CFG parallelism, VAE tiling), FP8 quantization, the recommended 64-core configuration, VBench accuracy on Neuron, and known issues."
+    keywords: "Wan2.2, Wan2.2-T2V-A14B, model card, text-to-video, video generation, diffusion, MoE, vLLM, vLLM Omni, Neuron, Trainium, trn2, trn3, BF16, FP8, fp8_row_mx, quantization, tensor parallelism, context parallelism, Megatron sequence parallelism, CFG parallelism, VAE tiling, VBench"
+    content_type: "model-card"
+    date-modified: "2026-09-23"
+---
+
 # Wan2.2-T2V-A14B Model Card
 
-<!-- meta: description: Model card for Wan2.2-T2V-A14B on AWS Trainium with the
-vLLM Omni Neuron plugin — supported features (resolutions, frame counts, BF16,
-TP/CP/CFG parallelism, VAE tiling), FP8 quantization, the recommended 64-core
-configuration, VBench accuracy on Neuron, and known issues. -->
-<!-- meta: keywords: Wan2.2, Wan2.2-T2V-A14B, model card, text-to-video, video
-generation, diffusion, MoE, vLLM, vLLM Omni, Neuron, Trainium, trn2, trn3, BF16,
-FP8, fp8_row_mx, quantization,
-tensor parallelism, context parallelism, Megatron sequence parallelism, CFG parallelism, VAE tiling, VBench -->
-<!-- meta: content_type: model-card -->
-<!-- meta: date_updated: 2026-09-23 -->
 
 ## Introduction
 
@@ -35,6 +34,7 @@ Per-model feature availability for Wan2.2-T2V-A14B. See the [README](https://git
 | **Generation** | Text-to-Video | ✅ |
 | | 832x480 resolution (480p) | ✅ |
 | | 1280x720 resolution (720p) | ✅ |
+| | 1920x1080 resolution (1080p; Trn2 BF16, Trn3 BF16 and FP8) | ✅ |
 | | Up to 81 frames | ✅ |
 | **Quantization** | BF16 | ✅ |
 | | FP8 (DiT) | ✅ |
@@ -58,11 +58,13 @@ Per-model feature availability for Wan2.2-T2V-A14B. See the [README](https://git
 
 The recommended configuration runs on 64 NeuronCores (e.g., `trn3`), matching the [stage config](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/wan22/wan22_stage.yaml): `tensor_parallel_size=4` × `ring_degree=8` (context parallelism) × `cfg_parallel_size=2` = 64.
 
+For 1080p, use the same 64-core TP4 x CP8 x CFG2 layout ([`wan22_stage_tp4cp8cfg2_720p.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/wan22/wan22_stage_tp4cp8cfg2_720p.yaml)) with `--height 1080 --width 1920`. The model needs the height and width to be multiples of 16, so the pipeline rounds 1080 down to 1072 and the video is 1920x1072. The first 1080p DiT compilation takes more than 20 minutes. The Wan2.2 example scripts set `TORCH_NEURONX_NEFF_CACHE_LOCK_TIMEOUT=3600` by default through the Wan2.2 env profile (`vllm_omni_neuron/env_profiles.py`); for online serving, pass it with the other environment variables.
+
 CFG parallelism (size=2) runs the conditional and unconditional denoising passes across separate replicas in parallel, reducing wall-clock time per diffusion step.
 
 Context parallelism shards the sequence dimension (temporal-spatial latent tokens) across up to 8 ranks, enabling generation of longer videos within per-device HBM limits. The CP degree is configured with **`ring_degree`, not `sequence_parallel_size`**: vLLM Omni enforces `sequence_parallel_size = ulysses_degree * ring_degree`, so the stage config sets `ring_degree` and leaves `ulysses_degree` (default 1) and `sequence_parallel_size` unset — vLLM Omni then derives `sequence_parallel_size = 1 * ring_degree`. `ring_degree` sizes the sequence-parallel group; the CP self-attention itself runs ring attention (K/V stay sharded and are streamed around the CP group), falling back to all-gather + flash only where the ring kernel cannot run. See the [context parallelism design doc](../design/context_parallelism.md#configuration) for details.
 
-Megatron sequence parallelism (SP) is layered **within** the TP group (orthogonal to CP): the normalization and MLP regions that TP would otherwise replicate are instead sharded along the sequence dimension across the TP ranks, cutting activation memory at large resolutions. It is enabled with `model_config.tp_sequence_parallel: true` (see the 720P config [`wan22_stage_tp4cp8cfg2_720p.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/wan22/wan22_stage_tp4cp8cfg2_720p.yaml)) and requires `tensor_parallel_size > 1`. Leave it unset (the default) at 480P, where activations already fit.
+Megatron sequence parallelism (SP) is layered **within** the TP group (orthogonal to CP): the normalization and MLP regions that TP would otherwise replicate are instead sharded along the sequence dimension across the TP ranks, cutting activation memory at large resolutions. It is enabled with `model_config.tp_sequence_parallel: true` and requires `tensor_parallel_size > 1`.
 
 ## Quantization
 

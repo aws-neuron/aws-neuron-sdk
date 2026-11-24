@@ -1,6 +1,6 @@
 .. meta::
     :description: All-to-all-v combine and unpermute to original token order.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.collectives.a2av_train
 
@@ -19,12 +19,12 @@ The ``unpermute_a2av`` kernel is the MoE training combine step: it exchanges exp
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `unpermute_a2av.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/collectives/a2av_train/unpermute_a2av.py>`_
+**Source code for this kernel API can be found at**: `unpermute_a2av.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/collectives/a2av_train/unpermute_a2av.py>`_
 
 unpermute_a2av
 ^^^^^^^^^^^^^^
 
-.. py:function:: unpermute_a2av(output: nl.NkiTensor, packed_source_indices: nl.NkiTensor, send_counts: nl.NkiTensor, recv_counts: nl.NkiTensor, replica_group: ReplicaGroup) -> nl.NkiTensor
+.. py:function:: unpermute_a2av(output: nl.NkiTensor, packed_source_indices: nl.NkiTensor, send_counts: nl.NkiTensor, recv_counts: nl.NkiTensor, replica_group: ReplicaGroup, regroup_indices: nl.NkiTensor=None, num_local_experts: int=1, graph_owned_buffers: bool=False) -> nl.NkiTensor
 
    All-to-all-v combine and unpermute to original token order.
 
@@ -38,6 +38,12 @@ unpermute_a2av
    :type recv_counts: ``nl.NkiTensor``
    :param replica_group: EP replica group.
    :type replica_group: ``ReplicaGroup``
+   :param regroup_indices: Required int32/uint32 [C] permutation for ``num_local_experts > 1``. Maps each expert-major row to its source-major send-buffer position. Every position must occur once, and the received rows ``[0, R)`` must map onto ``[0, R)`` (``R`` the receive total), as the indices from ``permute_a2av`` do: only the received 128-row tiles are copied.
+   :type regroup_indices: ``nl.NkiTensor``
+   :param num_local_experts: Number of local experts, in [1, 128]. Values above one select expert-major input and internal row scatter. The default retains the source-major input contract.
+   :type num_local_experts: ``int``
+   :param graph_owned_buffers: True sends a graph-owned input directly for num_local_experts == 1. Otherwise retain the staging copy or expert scatter.
+   :type graph_owned_buffers: ``bool``
    :return: [N, H]@HBM in original routed-row order.
    :rtype: ``nl.NkiTensor``
 

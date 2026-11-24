@@ -97,10 +97,8 @@ following in mind when you build on it:
   are compiled into the NEFF, so the process group is only needed for host-side coordination.
   Do not create a ``neuron`` process group: it belongs to ``torch-neuronx``. vLLM Neuron uses
   ``gloo`` for the same reason.
-- **Select the native compile path and register its backend.** Set
-  ``VLLM_NEURON_BACKEND=neuron_native`` in the environment before the process starts.
-  ``libtorch-neuronx-lite`` reads this variable to select its native compile path, also in stacks
-  that do not use vLLM. Importing ``libtorch_neuronx_lite`` does not register the
+- **Register the native backend.**
+  Importing ``libtorch_neuronx_lite`` does not register the
   ``torch.compile`` backend, so register it and pass the returned name:
 
   .. code-block:: python
@@ -115,8 +113,7 @@ following in mind when you build on it:
   ``torch.inference_mode()``, or call ``model.requires_grad_(False)``. With gradients enabled
   and parameters that require them, compilation fails with ``neuron backend doesn't support
   events``.
-- **To reuse compiled graphs across restarts, save them and keep the grad mode fixed.** With
-  ``VLLM_NEURON_BACKEND=neuron_native`` set, ``libtorch-neuronx-lite`` turns on the PyTorch
+- **To reuse compiled graphs across restarts, save them and keep the grad mode fixed.** ``libtorch-neuronx-lite`` turns on the PyTorch
   precompile cache. After warmup, call ``torch.compiler.save_cache_artifacts()`` to write it.
   A restart reuses the saved graphs only when it runs them in the same grad mode as warmup:
   ``torch.no_grad()`` and ``torch.inference_mode()`` count as different modes. In any other

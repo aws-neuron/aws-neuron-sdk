@@ -112,7 +112,7 @@ As explained in the :doc:`Trainium 3 Architecture Guide for NKI </nki/guides/arc
    :align: center
 
 
-Notice the allocated shape is ``[128P, 512F]`` despite the underlying useful shape being ``[16P, 512F]``. See the :doc:`quantize_mx API </nki/api/generated/nki.isa.quantize_mx>` for an example of how to improve memory usage by packing scales, from other quantized tensors, into the same allocation.
+Notice the allocated shape is ``[128P, 512F]`` despite the underlying useful shape being ``[16P, 512F]``. See `Packing Scale Values`_ for how to improve memory usage by packing scales, from other quantized tensors, into the same allocation.
 
 With this understanding we'll state the space allocation rules for quantized MX scale tiles.
 
@@ -225,7 +225,7 @@ When the unquantized source tensor spans multiple partitions (i.e., ``src.shape[
 Only the first 4 partitions (= 32 partitions per quadrant divided by 8 partitions per scaling group) of each quadrant are occupied, leaving the remaining 28 unused.
 
 Quantize-MX allows you to utilize some of this space by packing scale values from multiple Quantize-MX calls.
-Quantize-MX and Matmul-MX support writing/reading scales at an offset of 0, 4, 8, or 12 within each partition, allowing you to pack scale values from up to four tensors into a single tile.
+Quantize-MX and Matmul-MX support writing/reading scales at an offset of 0, 4, 8, or 12 within each quadrant, allowing you to pack scale values from up to four tensors into a single tile.
 To illustrate, consider the scale tile from `Scale Tensor`_ shown with and without scale packing:
 
 .. image:: /nki/img/deep-dives/mxfp84-matmul-guide-6.drawio.png

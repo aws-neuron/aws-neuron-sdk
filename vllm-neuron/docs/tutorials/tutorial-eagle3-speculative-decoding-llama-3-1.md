@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Deploy EAGLE3 speculative decoding with vLLM Neuron using Llama 3.1 8B Instruct and a public EAGLE3 draft checkpoint from Hugging Face."
+    keywords: "vLLM, Neuron, EAGLE3, speculative decoding, Llama 3.1, Trainium, tutorial, throughput, acceptance rate"
+    date-modified: "2026-11-03"
+---
+
 # Tutorial: Deploy EAGLE3 speculative decoding with vLLM Neuron using Llama 3.1 8B Instruct
 
-<!-- meta: description: Deploy EAGLE3 speculative decoding with vLLM Neuron
-using Llama 3.1 8B Instruct and a public EAGLE3 draft checkpoint from Hugging
-Face. -->
-<!-- meta: keywords: vLLM, Neuron, EAGLE3, speculative decoding, Llama 3.1,
-Trainium, tutorial, throughput, acceptance rate -->
-<!-- meta: date_updated: 2026-06-11 -->
 <!-- Content type: procedural-tutorial -->
 <!-- Jira: NDOC-187 -->
 
@@ -14,7 +16,7 @@ on Neuron using a public EAGLE3 draft checkpoint from Hugging Face. When you hav
 completed it, you will have a vLLM Neuron server running Llama 3.1 8B Instruct
 accelerated with an EAGLE3 draft model, observed the draft acceptance rate, and
 measured the throughput improvement over the non-speculative baseline on the
-public `sonnet` dataset.
+public ShareGPT dataset.
 
 ## Overview
 
@@ -103,12 +105,15 @@ PY
 If the script prints `OK`, you are ready. If it returns `403 Forbidden`, update
 your token permissions at <https://huggingface.co/settings/tokens> and retry.
 
-Download the public `sonnet` dataset, used for the throughput benchmarks in Step 1
-and Step 2:
+Download the ShareGPT dataset for the throughput benchmarks in Step 1 and
+Step 2. The file is about 670 MB.
 
 ```bash
-wget -O sonnet.txt https://raw.githubusercontent.com/vllm-project/vllm/main/benchmarks/sonnet.txt
+wget https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/main/ShareGPT_V3_unfiltered_cleaned_split.json
 ```
+
+`vllm bench serve` samples 100 conversations from this file with its default
+seed and sends the first user turn of each as a prompt.
 
 ## Step 1: Run the non-speculative baseline
 
@@ -152,15 +157,25 @@ Run the baseline benchmark:
 vllm bench serve \
     --base-url http://localhost:8000 \
     --model meta-llama/Llama-3.1-8B-Instruct \
-    --dataset-name sonnet \
-    --dataset-path ./sonnet.txt \
-    --sonnet-input-len 512 \
-    --sonnet-output-len 128 \
-    --num-prompts 50 \
+    --backend openai-chat \
+    --endpoint /v1/chat/completions \
+    --dataset-name sharegpt \
+    --dataset-path ./ShareGPT_V3_unfiltered_cleaned_split.json \
+    --sharegpt-output-len 256 \
+    --temperature 0 \
+    --num-prompts 100 \
     --max-concurrency 2 \
     --save-result \
     --result-filename baseline.json
 ```
+
+`--backend openai-chat` with `--endpoint /v1/chat/completions` sends each prompt
+as a chat message, so the server applies the model's chat template.
+`--sharegpt-output-len 256` caps each response at 256 tokens; a response ends
+earlier when the model emits its end-of-sequence token.
+`--temperature 0` makes every request greedy.
+Without it, `vllm bench serve` leaves sampling to the server, which uses the
+model's `generation_config.json` defaults (temperature 0.6, top_p 0.9).
 
 When the benchmark finishes, stop the baseline server with `Ctrl+C`. Both servers
 require all 8 Neuron devices for `--tensor-parallel-size 8`, so the EAGLE3 server
@@ -218,11 +233,13 @@ Run the EAGLE3 benchmark:
 vllm bench serve \
     --base-url http://localhost:8000 \
     --model meta-llama/Llama-3.1-8B-Instruct \
-    --dataset-name sonnet \
-    --dataset-path ./sonnet.txt \
-    --sonnet-input-len 512 \
-    --sonnet-output-len 128 \
-    --num-prompts 50 \
+    --backend openai-chat \
+    --endpoint /v1/chat/completions \
+    --dataset-name sharegpt \
+    --dataset-path ./ShareGPT_V3_unfiltered_cleaned_split.json \
+    --sharegpt-output-len 256 \
+    --temperature 0 \
+    --num-prompts 100 \
     --max-concurrency 2 \
     --save-result \
     --result-filename eagle3.json
@@ -231,19 +248,20 @@ vllm bench serve \
 When the benchmark runs against an EAGLE3 server, `vllm bench serve` prints a
 Speculative Decoding block with the draft acceptance metrics. This is the headline
 signal for whether EAGLE3 is helping on your workload — the higher the acceptance
-rate, the more tokens each target step produces.
+rate, the more tokens each target step produces. Representative output on
+`trn2.48xlarge`:
 
 ```text
 ---------------Speculative Decoding---------------
-Acceptance rate (%):                     74.14
-Acceptance length:                       3.22
-Drafts:                                  1976
-Draft tokens:                            5928
-Accepted tokens:                         4395
+Acceptance rate (%):                     54.72
+Acceptance length:                       2.64
+Drafts:                                  8884
+Draft tokens:                            26652
+Accepted tokens:                         14585
 Per-position acceptance (%):
-  Position 0:                            86.49
-  Position 1:                            72.47
-  Position 2:                            63.46
+  Position 0:                            72.76
+  Position 1:                            53.25
+  Position 2:                            38.16
 ```
 
 Key fields:
@@ -274,11 +292,11 @@ the baseline. Representative numbers for this pairing on `trn2.48xlarge` at
 `--max-concurrency 2`:
 
 ```text
-output_throughput     baseline=184.44  eagle3=288.63
-median_tpot_ms        baseline=10.52   eagle3=6.41
-median_ttft_ms        baseline=51.07   eagle3=63.65
+output_throughput     baseline=275.33  eagle3=536.02
+median_tpot_ms        baseline=7.14    eagle3=3.55
+median_ttft_ms        baseline=27.66   eagle3=35.00
 
-EAGLE3 output throughput speedup: 1.57x
+EAGLE3 output throughput speedup: 1.95x
 ```
 
 Time-to-first-token is slightly higher under EAGLE3 because the draft model adds a
@@ -309,8 +327,8 @@ The two settings that have the biggest impact are the draft/target pair and
 
 You have launched a baseline server and an EAGLE3 server, verified they produce
 equivalent greedy output, observed the draft acceptance rate, and measured the
-throughput improvement on the sonnet dataset. If you encountered any issues, see
-the **Common issues** section below.
+throughput improvement on the ShareGPT dataset. If you encountered any issues,
+see the **Common issues** section below.
 
 ---
 
@@ -324,16 +342,16 @@ represents your workload before committing to an EAGLE3 configuration.
 
 | Platform | Metric | Baseline | EAGLE3 (num_speculative_tokens=3) |
 | --- | --- | --- | --- |
-| trn2.48xlarge, TP8 | output_throughput (tok/s) | 184.4 | 288.6 |
-| trn2.48xlarge, TP8 | median_tpot_ms | 10.52 | 6.41 |
-| trn2.48xlarge, TP8 | Avg draft acceptance rate | n/a | 74.1% |
-| trn2.48xlarge, TP8 | Mean acceptance length | n/a | 3.22 |
-| trn2.48xlarge, TP8 | Per-position acceptance (pos 0 / 1 / 2) | n/a | 86.5% / 72.5% / 63.5% |
+| trn2.48xlarge, TP8 | output_throughput (tok/s) | 275.3 | 536.0 |
+| trn2.48xlarge, TP8 | median_tpot_ms | 7.14 | 3.55 |
+| trn2.48xlarge, TP8 | Avg draft acceptance rate | n/a | 54.7% |
+| trn2.48xlarge, TP8 | Mean acceptance length | n/a | 2.64 |
+| trn2.48xlarge, TP8 | Per-position acceptance (pos 0 / 1 / 2) | n/a | 72.8% / 53.3% / 38.2% |
 
-Measured with the EAGLE3 `vllm bench serve` command in Step 2
-(`--sonnet-input-len 512 --sonnet-output-len 128 --num-prompts 50 --max-concurrency 2`).
-This represents a 1.57× output-throughput speedup over the non-speculative
-baseline.
+Measured with vLLM 0.32.0 and the Step 1 and Step 2 commands: 100 ShareGPT
+prompts (147 tokens at the median and 836 at most after the chat template), up
+to 256 output tokens, greedy requests, `--max-concurrency 2`. EAGLE3 delivered a
+1.95× output-throughput speedup over the non-speculative baseline.
 
 ## Common issues
 

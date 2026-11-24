@@ -35,8 +35,6 @@ The diagram below shows the detailed compilation flow inside the Neuron compiler
         # this is kernel code
 
 
-If you set ``NKI_COMPILER_FRONTEND=custom``, NKI uses the NKI meta-programming language from releases before 0.7. This language is a limited subset of Python. Using a Python feature that this language does not support will result in a compile error. This will be removed in a future version of NKI. For more information, see :ref:`nki-migrate-0-6-to-0-7`.
-
 How the NKI Compiler Works with the Graph Compiler
 --------------------------------------------------
 

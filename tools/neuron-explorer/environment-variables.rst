@@ -1,6 +1,6 @@
 .. meta::
     :description: Complete reference of environment variables for Neuron Explorer profiling, capture, and configuration.
-    :date-modified: 10/26/2026
+    :date-modified: 11/19/2026
 
 .. _neuron-explorer-env-vars:
 
@@ -17,8 +17,8 @@ Runtime variables, see :ref:`nrt-env-profiling` in the Neuron Runtime reference.
 
 Environment variables are read at two different times:
 
-* **Compile time.** ``NKI_DEBUG_INFO``, ``XLA_IR_DEBUG``, and ``XLA_HLO_DEBUG`` change what
-  the compiler writes into the NEFF. See :ref:`neuron-explorer-env-vars-debug-info`.
+* **Compile time.** ``NKI_DEBUG_INFO`` changes what the compiler writes into the NEFF.
+  See :ref:`neuron-explorer-env-vars-debug-info`.
 * **Run time.** ``NEURON_RT_*`` variables control whether the Neuron Runtime captures a
   profile and what it captures. Set them before the workload starts.
 
@@ -151,15 +151,19 @@ doesn't have the debug info.
        ``kernel_debug_info.json`` in the NEFF. This file provides both the
        instruction-to-NKI-source mapping and the kernel-level NKI Call Stack
        shown in Event Details. Without it, the Source Code Viewer, NKI Call
-       Stack, and NKI regions show nothing for your kernels. Off by default
-       because it increases compile time and memory consumption.
+       Stack, and NKI regions show nothing for your kernels, and the
+       Hierarchy Viewer shows no NKI kernel nodes. Off by default because it
+       increases compile time and memory consumption.
      - ``False``
    * - ``XLA_IR_DEBUG``
-     - Enables XLA IR debug info for richer operation names in profiles.
+     - PyTorch/XLA workloads only. Enables XLA IR debug info for richer
+       operation names in profiles. Has no effect on native PyTorch
+       workloads.
      - ``0`` (off)
    * - ``XLA_HLO_DEBUG``
-     - Enables XLA HLO debug info for descriptive layer names in the
-       hierarchy view.
+     - PyTorch/XLA workloads only. Enables XLA HLO debug info for
+       descriptive layer names in the hierarchy view. Has no effect on
+       native PyTorch workloads.
      - ``0`` (off)
 
 
@@ -290,8 +294,6 @@ Quick reference: recommended combinations
    # Set BEFORE compiling the kernel. Capturing with neuron-explorer capture
    # afterward needs no run-time variables.
    export NKI_DEBUG_INFO=True
-   export XLA_IR_DEBUG=1
-   export XLA_HLO_DEBUG=1
 
 For the full workflow, see :doc:`/nki/guides/use-neuron-profile`.
 
@@ -317,8 +319,6 @@ For the full workflow, see :doc:`/nki/guides/use-neuron-profile`.
    # Set BEFORE compilation
    export NEURON_FRAMEWORK_DEBUG=1
    export NKI_DEBUG_INFO=True
-   export XLA_IR_DEBUG=1
-   export XLA_HLO_DEBUG=1
 
    # Set BEFORE execution
    export NEURON_RT_INSPECT_ENABLE=1

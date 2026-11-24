@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the Neuron Containers component across all AWS Neuron SDK versions.
     :keywords: neuron containers, dlc, kubernetes, k8s, release notes, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-10-21
 
 .. _containers_rn:
 
@@ -9,6 +9,22 @@ Component Release Notes for Neuron Containers
 ==============================================
 
 The release notes for the Neuron Containers component. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _containers-2-34-0-rn:
+
+Neuron Containers (Neuron 2.34.0 Release)
+-----------------------------------------
+
+Date of Release: 11/30/2026
+
+Updates
+~~~~~~~
+
+* The ``pytorch-inference-vllm-neuronx`` DLC has been upgraded to vLLM 0.32.0 and ``vllm-neuron 0.32.0.1.3.0``, with related dependencies.
+* The ``pytorch-inference-vllm-omni-neuronx`` DLC (``vllm-omni-neuron 0.32.0.0.3.0``, Beta) has been upgraded to vLLM Omni 0.32.0, with related dependencies, for diffusion and multimodal inference on Trn2 and Trn3. See :doc:`vLLM Omni Neuron documentation </vllm-omni-neuron/docs/index>`.
+* The ``jax-training-neuronx`` DLC has been upgraded to JAX 0.11.2, with upgraded dependencies.
+* The ``torch-neuronx`` DLC has been upgraded to ``torch-neuronx 2.14.3.1``, with related dependencies, including TorchTitan for native PyTorch distributed training. See :ref:`native-pytorch-trainium`.
+* All Neuron packages and their dependencies have been upgraded to support AWS Neuron SDK version 2.34.0.
 
 .. _containers-2-33-0-rn:
 

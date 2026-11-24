@@ -161,7 +161,7 @@ Read More
 
 **Architecture and Hardware**
 
-* :doc:`AWS Inferentia Architecture </about-neuron/arch/neuron-hardware/inferentia>` - Inf1 hardware architecture
+* :doc:`AWS Inferentia Architecture </archive/arch/neuron-hardware/inferentia>` - Inf1 hardware architecture
 * :doc:`AWS Inferentia2 Architecture </about-neuron/arch/neuron-hardware/inferentia2>` - Inf2 hardware architecture
 * :doc:`AWS Trainium Architecture </about-neuron/arch/neuron-hardware/trainium>` - Trn1 hardware architecture
 * :doc:`AWS Trainium2 Architecture </about-neuron/arch/neuron-hardware/trainium2>` - Trn2 hardware architecture

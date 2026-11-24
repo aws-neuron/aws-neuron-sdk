@@ -1,16 +1,27 @@
 .. meta::
     :description: Complete release notes for the JAX NeuronX component across all AWS Neuron SDK versions.
     :keywords: jax neuronx, jax, release notes, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-11-13
 
 .. _jax_rn:
 
 Component Release Notes for JAX NeuronX
 ========================================
 
-**Maximum supported version of JAX (in 2.33.0)**: ``0.10.0``.
+**Maximum supported version of JAX (in 2.34.0)**: ``0.11.2``.
 
 The release notes for the JAX NeuronX component. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _jax-2-34-0-rn:
+
+JAX NeuronX (Neuron 2.34.0 Release)
+-----------------------------------
+
+Date of Release: 11/30/2026
+
+* This Neuron release introduces support for JAX version ``0.11.2``. To access this version you must have ``libneuronxla`` version ``3.*`` in your environment.
+* This Neuron release no longer supports JAX versions older than ``0.10.0``. We recommend that all customers upgrade to the latest supported version ``0.11.2``.
+* For known issues with the supported JAX versions, see :ref:`jax-neuron-known-issues`.
 
 .. _jax-2-33-0-rn:
 

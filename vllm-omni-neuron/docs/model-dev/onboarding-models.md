@@ -1,14 +1,14 @@
+---
+myst:
+  html_meta:
+    description: "Onboard a new diffusion / omni model to the vLLM-Omni Neuron plugin so it runs on AWS Trainium. Implement the Neuron pipeline and model components, let the registry auto-discover them, compile, validate accuracy, and benchmark — using Wan2.2-T2V-A14B as the worked reference blueprint."
+    keywords: "vLLM-Omni, Neuron, Trainium, model onboarding, diffusion, video generation, DiT, VAE, text encoder, pipeline registry, tensor parallelism, context parallelism, CFG parallelism, torch.compile, NEFF"
+    content_type: "procedural-how-to"
+    date-modified: "2026-11-05"
+---
+
 # How to onboard a model to vLLM-Omni Neuron
 
-<!-- meta: description: Onboard a new diffusion / omni model to the vLLM-Omni Neuron
-plugin so it runs on AWS Trainium. Implement the Neuron pipeline and model
-components, let the registry auto-discover them, compile, validate accuracy, and
-benchmark — using Wan2.2-T2V-A14B as the worked reference blueprint. -->
-<!-- meta: keywords: vLLM-Omni, Neuron, Trainium, model onboarding, diffusion,
-video generation, DiT, VAE, text encoder, pipeline registry, tensor parallelism,
-context parallelism, CFG parallelism, torch.compile, NEFF -->
-<!-- meta: content_type: procedural-how-to -->
-<!-- meta: date_updated: 2026-09-11 -->
 
 ## Introduction
 
@@ -29,8 +29,8 @@ copy from; read those files rather than a prose description of them.
 
 ## Prerequisites
 
-- A Trainium instance with the plugin installed editable (`pip install -e ".[test]"`) — see
-  the [README](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/README.md) for setup and usage. `Dockerfile.plugin` is the
+- A Trainium instance with the plugin installed editable from a source checkout, as
+  described in the [setup guide](../getting-started/setup-guide.md). `Dockerfile.plugin` is the
   source of truth for the runtime image.
 - Ideally, an upstream `vllm_omni.diffusion` pipeline for your model to subclass; note the
   architecture key it registers under. If there is none, contribute one upstream or carry
@@ -214,7 +214,8 @@ Two things that are easy to get wrong:
   legalized at compile time (see [Common issues](#common-issues) for the failure it causes).
 
 For context parallelism, split the token sequence across the SP ranks before the blocks and
-`all_gather` it back after, guarded on `cp_size > 1`. The algorithm and its configuration
+`all_gather` it back after, guarded on `cp_size > 1`. Split with `shard_select`, not a
+rank-indexed slice; the slice compiles one NEFF per rank. The algorithm and its configuration
 are in [Context parallelism design](../design/context_parallelism.md).
 
 #### 1c. VAE

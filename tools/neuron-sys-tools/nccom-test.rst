@@ -151,8 +151,8 @@ Required Arguments:
             - ``reduce_scatter`` / ``redsct``: Reduce-Scatter
             - ``reduce_scatter_v`` / ``redsctv``: Reduce-ScatterV (Currently only supported for single Trainium device replica groups)
             - ``sendrecv``: Send-Receive
-            - ``alltoall``: All-to-All
-            - ``alltoallv``: All-to-AllV (currently supported only with one rank per node)
+            - ``all_to_all`` / ``alltoall``: All-to-All
+            - ``all_to_all_v`` / ``alltoallv``: All-to-AllV
             - ``permute``: Permute
     * - ``-r, --nworkers``
       - N/A, required argument
@@ -277,11 +277,12 @@ Input/Output Data:
       - For the CC operation, use a single, shared, HBM output buffer between 2 neuron cores in the same HBM domain.
     * - ``--variable-size-op-metadata``
       - N/A
-      - For ``alltoallv``, ``all_gather_v``, and ``reduce_scatter_v`` collective operations, a ``json`` file containing send counts, send displacements, receive counts, and receive displacements for the collective operation.
+      - For ``all_to_all_v``, ``all_gather_v``, and ``reduce_scatter_v`` collective operations, a ``json`` file containing send counts, send displacements, receive counts, and receive displacements for the collective operation.
         Counts specify the number of elements to send or receive, and displacements specify element offsets within the input or output buffer.
-        If one metadata entry is provided, it applies to all ranks, otherwise, specify one entry per rank.
+        If one metadata entry is provided, it applies to all ranks, otherwise, specify one entry per rank. If no metadata is provided, default metadata that mimics the data
+        transfers of the operation's non-variable counterpart (e.g. ``all_gather_v`` -> ``all_gather``) will be used.
 
-        ``alltoallv`` (replica group size N):
+        ``all_to_all_v`` (replica group size N):
 
         * ``send_counts`` contains N values specifying the number of elements to send to each rank.
         * ``send_displs`` contains N values specifying the input-buffer offset of each chunk.
@@ -916,11 +917,11 @@ Multiple Instances Example
 
 .. _AlltoAllV Example:
 
-- Specify variable-size-op-metadata as JSON for ``alltoallv`` operation.
+- Specify variable-size-op-metadata as JSON for ``all_to_all_v`` operation.
 
 .. code-block::
 
-    NEURON_RT_ROOT_COMM_ID=172.32.137.79:44444 nccom-test -r 2 -N 2 -d fp32 alltoallv -b 1MB -e 1MB --hosts 127.0.0.1 172.32.253.16 --variable-size-op-metadata alltoallv_metadata.json
+    NEURON_RT_ROOT_COMM_ID=172.32.137.79:44444 nccom-test -r 2 -N 2 -d fp32 all_to_all_v -b 1MB -e 1MB --hosts 127.0.0.1 172.32.253.16 --variable-size-op-metadata alltoallv_metadata.json
     size(B)    count(elems)    type    time:avg(us)    algbw(GB/s)    busbw(GB/s)
     1048608          262152    fp32          955.05           1.10           0.55
     Avg bus bandwidth:	0.5490GB/s

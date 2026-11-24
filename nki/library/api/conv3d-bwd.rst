@@ -19,7 +19,7 @@ The ``conv3d_bwd`` kernel computes any subset of the input, weight, and bias gra
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `conv3d_bwd.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/conv/conv3d_bwd.py>`_
+**Source code for this kernel API can be found at**: `conv3d_bwd.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/conv/conv3d_bwd.py>`_
 
 conv3d_bwd
 ^^^^^^^^^^

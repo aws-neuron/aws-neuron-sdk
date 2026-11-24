@@ -1,8 +1,12 @@
-# Component-Level DP Sharding
+---
+myst:
+  html_meta:
+    description: "Component DP sharding design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-09-01"
+---
 
-<!-- meta: description: Component DP sharding design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-09-01 -->
+# Component-Level DP Sharding
 
 ## Overview
 

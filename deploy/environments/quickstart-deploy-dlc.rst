@@ -50,7 +50,7 @@ Get the latest vLLM Docker image from Neuron's ECR public gallery `pytorch-infer
 
    docker pull public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:<image_tag>
 
-For example, replace ``<image_tag>`` with an SDK 2.33.0 released DLC image tag such as ``0.29.0.1.2.0-neuronx-py314-sdk2.33.0-ubuntu26.04``
+For example, replace ``<image_tag>`` with an SDK 2.34.0 released DLC image tag such as ``0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04``
 
 .. _quickstart_vllm_dlc_step2:
 
@@ -83,12 +83,27 @@ Run the container interactively with access to Neuron devices:
    --cap-add SYS_ADMIN \
    --cap-add IPC_LOCK \
    -p 8080:8080 \
+   -e VLLM_CACHE_ROOT=/var/cache/vllm-neuron \
+   -v /path/on/host/vllm-neuron-cache:/var/cache/vllm-neuron \
+   -v /path/on/host/huggingface:/root/.cache/huggingface \
    --name <server_name> \
    <image_uri> \
    bash
 
 .. note::
    The trn2.48xlarge instance provides 16 Neuron devices. Adjust the number of Neuron devices (``--device=/dev/neuronX``) based on your instance type and requirements.
+
+.. note::
+   The ``-e`` and ``-v`` flags keep the caches on the host, so a new container does not repeat slow work. Create the host directories before you run the container.
+
+   * The first ``-v`` flag keeps the compile cache. The first start of a model compiles it, and this can take many minutes. The plugin writes the compiled artifacts below ``VLLM_CACHE_ROOT``. Without the mount, this directory is in the container filesystem, and a new container compiles the model again.
+   * The second ``-v`` flag keeps the Hugging Face cache, so a new container does not download the model weights again.
+
+   For the compile cache:
+
+   * Use the same container path for ``VLLM_CACHE_ROOT`` in each run. The cache key contains this path, so a different path gives a cold start.
+   * Use a local disk (NVMe) for the host directory. Do not use NFS or Lustre, because the cache uses file locks.
+   * A different image version changes the cache key. The first start after an image upgrade compiles again.
 
 Step 3: Start the vLLM server
 ------------------------------

@@ -1,7 +1,7 @@
 .. meta::
    :description: Best practices for optimizing PyTorch workloads on AWS Trainium with TorchNeuron. Covers eager mode, torch.compile, distributed training, mixed precision, and NKI integration.
-   :keywords: TorchNeuron, best practices, optimization, performance, PyTorch, Trainium, eager mode, torch.compile, FSDP, NKI, mixed precision
-   :date-modified: 2026-10-15
+   :keywords: TorchNeuron, best practices, optimization, performance, PyTorch, Trainium, eager mode, torch.compile, FSDP, NKI, mixed precision, in-place operations, views
+   :date-modified: 2026-11-02
 
 .. _best-practices-pytorch-neuron:
 
@@ -20,7 +20,7 @@ These practices help you maximize throughput, reduce compilation time, and avoid
 problems when running PyTorch on Trainium. They apply to both training and inference workloads on
 TorchNeuron's native PyTorch backend.
 
-This guidance targets the TorchNeuron public beta in Neuron SDK 2.33.0: PyTorch 2.14.0, ``torch-neuronx`` 2.14.3.0, Python 3.10–3.14, on Trainium2 and Trainium3.
+This guidance targets the TorchNeuron public beta in Neuron SDK 2.34.0: PyTorch 2.14.0, ``torch-neuronx`` 2.14.3.1, Python 3.10–3.14, on Trainium2 and Trainium3.
 
 TorchNeuron registers a ``neuron`` device with PyTorch through the PrivateUse1 mechanism. Supported ATen ops on a ``neuron`` tensor are lowered to StableHLO, compiled to a NEFF by ``neuronx-cc``, and cached. Unsupported ops fall back to CPU by default, which is convenient for bring-up but costs performance (see practice 1). ``torch.compile(backend="neuron")`` follows the same path, but compiles a whole FX graph at a time instead of one op at a time:
 
@@ -120,7 +120,7 @@ Execution mode best practices
 
 In plain eager mode every op is its own compile and launch, so per-op overhead dominates for small ops. Adaptive eager execution buffers consecutive eligible ops and compiles and executes them as one fused unit. Buffered ops are flushed by a timeout, by ``torch.neuron.synchronize()``, or by an op that cannot be fused. You keep the eager programming model and reduce the number of separate compiles and launches.
 
-Adaptive eager execution is **experimental and off by default** in 2.33.0.
+Adaptive eager execution is **experimental and off by default**.
 
 **How to apply:** set the variable before Python starts. It is read once, when the execution engine is created.
 
@@ -130,12 +130,18 @@ Adaptive eager execution is **experimental and off by default** in 2.33.0.
    python train.py
 
 
-Inspect what was fused:
+Inspect what was fused. Turn on the concatenation records first: call
+``torch_neuronx.metrics.set_concatenation_metrics_enabled(True)``, or set
+``TORCH_NEURONX_METRICS_ENABLED=1`` or ``TORCH_NEURONX_CONCATENATION_METRICS_ENABLED=1``.
+Without the records, ``get_concatenated_ops()`` and ``get_concatenated_op_execution_counts()``
+return an empty mapping. An empty mapping does not prove that no operations were fused.
 
 .. code-block:: python
 
    import torch_neuronx
 
+   torch_neuronx.metrics.set_concatenation_metrics_enabled(True)
+   # ... run the eager steps ...
    print(torch_neuronx.get_concatenation_status())
    print(torch_neuronx.get_concatenated_ops())              # fused group -> original ops
    print(torch_neuronx.get_concatenated_op_execution_counts())
@@ -159,12 +165,18 @@ Each graph break splits the model into separate NEFFs. The compiler cannot fuse 
 
    * - Op
      - Breaks when
-   * - ``torch.sort``, ``torch.argsort``
-     - The sorted dimension is longer than 16384
+   * - ``torch.sort``, ``torch.argsort``, ``torch.msort``
+     - The sorted dimension is longer than 16384 and the device sort does not fit it, or ``int32``/``int64`` keys the device sort does not serve
    * - ``torch.topk``
-     - ``k`` ≥ 16384
+     - ``k`` ≥ 16384 and the device sort does not fit it, or ``int32``/``int64`` input the device sort does not serve
+   * - ``torch.median``, ``torch.nanmedian``, ``torch.kthvalue``
+     - ``int32``/``int64`` input the device sort does not serve
    * - ``torch.nn.functional.grouped_mm``, ``torch._grouped_mm``
-     - Always
+     - The call cannot run on the ragged NKI kernels in the graph (on by
+       default; they take ``bfloat16``/``float16``, static shapes, no ``bias``,
+       kernel shape constraints). With
+       ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0``: always, unless
+       ``TORCH_NEURONX_USE_TILED_GROUPED_MM_KERNELS=1`` (tiled NKI kernels) is set
    * - Ops with no Neuron lowering
      - Always (the list is collected at import from the installed torch, torch-mlir, and Neuron decompositions)
 
@@ -205,7 +217,7 @@ Distributed training best practices
 
 * Follow this practice when: Combining distributed training with torch.compile
 
-DDP and FSDP2 (``fully_shard``) are the supported distributed APIs in 2.33.0, and both work with eager execution. FSDP1 (``FullyShardedDataParallel``) also runs. However, FSDP's runtime hooks and parameter swapping are hard for the compiler to see through. SimpleFSDP, available in TorchTitan as the ``simple_fsdp`` module rather than as a ``torch.distributed`` API, expresses sharding as DTensor parametrizations with collectives in the traced graph. This lets the Neuron backend compile communication and compute together.
+DDP and FSDP2 (``fully_shard``) are the supported distributed APIs, and both work with eager execution. FSDP1 (``FullyShardedDataParallel``) also runs. However, FSDP's runtime hooks and parameter swapping are hard for the compiler to see through. SimpleFSDP, available in TorchTitan as the ``simple_fsdp`` module rather than as a ``torch.distributed`` API, expresses sharding as DTensor parametrizations with collectives in the traced graph. This lets the Neuron backend compile communication and compute together.
 
 **How to apply (TorchTitan, Llama3-8B, trn2.48xlarge, TP4 × FSDP16):**
 
@@ -344,6 +356,53 @@ TorchNeuron plugs into ``torch.profiler`` and produces three aligned traces: the
 - **Profile memory as well.** ``torch_neuronx.memory_summary()`` and ``torch_neuronx.memory_stats()`` report current and peak allocation, allocation counts, and OOM counts. After recording memory history, ``NeuronProfiler.export_snapshot()`` writes a memory snapshot next to the runtime trace, so Neuron Explorer can load both together. ``torch_neuronx.empty_cache()`` releases cached blocks without freeing live tensors.
 
 
+Tensor semantics best practices
+-------------------------------
+
+**8:** Rely on PyTorch in-place semantics, and keep in-place destinations contiguous
+
+* Follow this practice when: Writing into existing tensors with in-place ops (``add_``, ``copy_``, ``index_put_``, slice assignment), ``out=`` arguments, or NKI kernels that write into their inputs
+
+TorchNeuron keeps the PyTorch contract for in-place operations. An in-place op mutates the tensor you call it on, the mutation is visible through every view of the same storage, and autograd applies its usual version-counter checks. What changes on Neuron is the cost, which depends on the destination's memory layout.
+
+**What holds on the ``neuron`` device:**
+
+- **Views share storage.** ``view``, ``reshape`` (when no copy is needed), slicing, ``transpose``, ``permute``, ``unfold``, and ``as_strided`` return views of the base tensor's device memory, with the same storage offset and stride rules as on CPU. An in-place write through a view updates the base and every other view of it.
+- **In-place ops write into the existing buffer.** In eager mode, the kernel's output buffer is the caller's tensor. For ``x.add_(y)`` the output aliases ``x``; for ``torch.add(x, y, out=z)`` it is ``z``, as long as ``z`` has the result dtype and is either contiguous or already the result shape. An ``out=`` tensor with the wrong shape is resized, with PyTorch's usual resize warning.
+- **CPU fallback still mutates your tensor.** When an op has no Neuron lowering, or hits a case the lowering does not handle, TorchNeuron runs it on CPU and copies the result back into the tensor the op is declared to write (``self`` of an in-place op, or ``out=``). The result is correct; the cost is a host round-trip.
+- **Under ``torch.compile``**, AOTAutograd turns in-place ops inside the graph into functional ops plus a write-back to the input. The Neuron backend removes that write-back from the graph and binds the mutated result to the input's device buffer, so a parameter update or a KV-cache write inside a compiled region lands in place without an extra copy.
+
+**Where the layout matters:**
+
+- A **contiguous destination** gets the fast path in both modes.
+- A **non-contiguous destination** in eager mode (a transposed or sliced view, a ``channels_last`` tensor) is still mutated correctly, but by one of three slower routes: the kernel fuses the scatter into the NEFF, or writes a contiguous temporary that is scattered back into the view, or the op falls back to CPU. The `torch-neuronx API compatibility table <https://github.com/aws-neuron/torch-neuronx/blob/main/docs/torch_api_compatibility.md>`__ marks ops in the last group with notes such as "non-contiguous inputs round-trip via CPU".
+- Inside a ``torch.compile`` region the compiler handles layout changes between ops, and graph inputs are made contiguous at the boundary (see :ref:`Additional recommendations <additional-recommendations>`).
+
+**How to apply:**
+
+1. Keep the tensors you update in place contiguous: optimizer states, KV caches, accumulators, and ``out=`` buffers. Allocate them in the layout the writes use, rather than writing through a transposed view each step.
+2. When you write a slice of a large buffer, write a block that is contiguous in memory, such as one sequence's cache entry (``cache[b, pos] = k``), rather than a pattern that strides across the leading dimensions.
+3. Treat the same anti-patterns as on GPU: do not modify in place a tensor that autograd saved for backward, and do not depend on an in-place op to change the ``dtype`` or ``device`` of a tensor.
+4. When an in-place op is slower than expected, check ``t.is_contiguous()`` on the destination, and look for the op in ``torch_neuronx.get_fallback_ops()``.
+5. In NKI kernels that write into an input, declare the input in ``mutates_args`` so PyTorch tracks the mutation (see :ref:`Additional recommendations <additional-recommendations>`).
+
+.. code-block:: python
+
+   import torch
+
+   buf = torch.zeros(4096, 1024, device="neuron")   # contiguous buffer
+   y = torch.randn(4096, 1024, device="neuron")
+
+   # Fast: contiguous destination, the kernel writes into buf's storage
+   buf.add_(y)
+
+   # Correct but slower: the destination is a non-contiguous view of buf
+   buf.t().add_(y.t())
+
+   torch.neuron.synchronize()   # eager ops run asynchronously
+
+
+
 .. _additional-recommendations:
 
 Additional recommendations
@@ -388,7 +447,7 @@ Additional recommendations
 
   - NEFF cache keys are built from the lowered HLO plus the compiler config (``TORCH_NEURONX_NEFF_KEY_FROM_HLO=1`` is the default). Python edits that don't change the lowered graph still hit the cache, and entries carry across sessions. Changing the target, the LNC setting, the compiler version, or compiler flags produces a new key.
   - Fill the cache ahead of time with ``torch_neuronx.compiler.compile_only()`` (or ``TORCH_NEURONX_COMPILE_ONLY=1``). This compiles NEFFs without running them. On a host without a Neuron device, also set ``NEURON_RT_FAKE_INSTANCE_TYPE``. The outputs are placeholders, so don't use this mode to check results.
-  - If a compiler process crashes, it can leave a stale lock at ``{local_cache_dir}/{hash}/locks/compile.lock``, which blocks other processes for up to ``TORCH_NEURONX_NEFF_CACHE_LOCK_TIMEOUT`` seconds (default 1200). Delete it if that happens.
+  - A live compile holds a lock at ``{local_cache_dir}/{hash}/locks/compile.lock``; another process waits up to ``TORCH_NEURONX_NEFF_CACHE_LOCK_TIMEOUT`` seconds for it (default 1200 on this path). Do not delete the lock file. A crashed process releases its lock automatically, so a leftover file blocks nobody, and deleting the file while a compile is running lets two processes compile the same key at once.
 
 - **Consider NKI kernels for performance-critical operations that standard PyTorch operators cannot express efficiently.** Write the kernel with ``@nki.jit`` and call it on Neuron tensors. The call works in eager mode and inside ``torch.compile`` without a graph break. To train through the kernel, or to call it as a named PyTorch operator, wrap the call with ``@torch_neuronx.nki_op`` and register a backward pass:
 
@@ -418,7 +477,13 @@ Additional recommendations
 
   For the full workflow, see :ref:`torchneuron-how-to-work-with-nki`.
 
-  The built-in NKI flash-attention path for ``scaled_dot_product_attention`` is enabled by default when ``seqlen % 2048 == 0``. Set ``TORCH_NEURONX_ENABLE_NKI_SDPA=0`` to disable it. Pass any value that changes the kernel's control flow as a kernel argument; otherwise the NKI trace cache can return a stale kernel.
+  The built-in NKI flash-attention path for ``scaled_dot_product_attention`` is on by default. Under ``torch.compile``, the query sequence length must be a multiple of 128. A causal mask or a causal sliding-window mask also uses it if the model builds it inside the compiled function from literal values, not as an input or a module buffer. For a sliding-window mask, the query and key lengths must match, and the length must be 128, 256, or a multiple of 512. Set ``TORCH_NEURONX_ENABLE_NKI_SDPA=0`` to disable it. Pass any value that changes the kernel's control flow as a kernel argument; otherwise the NKI trace cache can return a stale kernel.
+
+  ``flex_attention`` also runs on NKI attention kernels, with no code change, for ``bfloat16`` calls with no ``score_mod``, equal query and key lengths, and a head dimension of 128 or less. In eager mode and under ``torch.compile``, a block mask that is causal within packed documents (the TorchTitan and attention-gym document masks) runs on them, also with a head dimension of 192 for the query and key and 128 for the value, as in multi-head latent attention. Under ``torch.compile``, these also run on them: a causal sliding window, with or without a document mask (windows of up to 257 keys run on dedicated small-window kernels); and attention sinks applied through the returned log-sum-exp, with a causal mask or a sliding window. Document boundaries stay on the device, so a new packing does not trigger a recompilation. Other ``flex_attention`` calls use the default lowering.
+
+  ``torch.nn.attention.varlen.varlen_attn`` runs on Neuron attention kernels in eager mode and under ``torch.compile`` for attention over packed documents, including causal sliding windows (``window_size=(W - 1, 0)``) and ``num_splits=1``, which TorchTitan passes. ``seqused_k``, ``block_table``, ALiBi, and dropout are not supported.
+
+  Set ``TORCH_NEURONX_FLEX_VARLEN_FAST_PATH=0`` to turn off the newer ``flex_attention`` and ``varlen_attn`` kernel routes.
 
 .. include:: /includes/torch/trn3-sizing-note.txt
 

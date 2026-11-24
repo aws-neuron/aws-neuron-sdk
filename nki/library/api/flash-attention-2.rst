@@ -19,7 +19,7 @@ The ``flash_attention_2`` kernel implements the FlashAttention-2 forward pass, `
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `flash_attention_2.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/attention/flash_attention2_trn3/flash_attention_2.py>`_
+**Source code for this kernel API can be found at**: `flash_attention_2.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/attention/flash_attention2_trn3/flash_attention_2.py>`_
 
 flash_attention_2
 ^^^^^^^^^^^^^^^^^

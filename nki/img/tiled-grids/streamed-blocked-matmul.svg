@@ -1,0 +1,320 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1330" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Streamed blocked matrix multiplication</title>
+  <desc id="diagram-description">A blue lhsT block column remains resident while a green RHS block column streams in reduction order. The current blocks expand into interior tile grids and accumulate into a dark purple four by two PSUM tile grid. The completed result moves through a light purple SBUF tile grid before one coalesced DMA stores the selected HBM output block.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1280" height="1330"/>
+  <text x="35" y="45" class="heading">Streamed blocked matmul</text>
+  <text x="35" y="78" class="label">One resident lhsT column and one streamed RHS column produce one output block.</text>
+  <text x="205" y="112" class="subheading" text-anchor="middle">lhsT block grid [K, M]</text>
+  <text x="105" y="136" class="code-small" text-anchor="middle">m=0</text>
+  <text x="205" y="136" class="code-small" text-anchor="middle">m=1</text>
+  <text x="305" y="136" class="code-small" text-anchor="middle">m=2</text>
+  <text x="41" y="181" class="code-small" text-anchor="end">k=0</text>
+  <rect x="55" y="150" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="105" y="181" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="155" y="150" width="100" height="52" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="205" y="181" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="255" y="150" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="305" y="181" class="code-small" text-anchor="middle">(0,2)</text>
+  <text x="41" y="233" class="code-small" text-anchor="end">k=1</text>
+  <rect x="55" y="202" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="105" y="233" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="155" y="202" width="100" height="52" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="205" y="233" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="255" y="202" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="305" y="233" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="41" y="285" class="code-small" text-anchor="end">k=2</text>
+  <rect x="55" y="254" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="105" y="285" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="155" y="254" width="100" height="52" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="205" y="285" class="code-small" text-anchor="middle">(2,1)</text>
+  <rect x="255" y="254" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="305" y="285" class="code-small" text-anchor="middle">(2,2)</text>
+  <text x="41" y="337" class="code-small" text-anchor="end">k=3</text>
+  <rect x="55" y="306" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="105" y="337" class="code-small" text-anchor="middle">(3,0)</text>
+  <rect x="155" y="306" width="100" height="52" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="205" y="337" class="code-small" text-anchor="middle">(3,1)</text>
+  <rect x="255" y="306" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="305" y="337" class="code-small" text-anchor="middle">(3,2)</text>
+  <text x="1075" y="112" class="subheading" text-anchor="middle">RHS block grid [K, N]</text>
+  <text x="975" y="136" class="code-small" text-anchor="middle">n=0</text>
+  <text x="1075" y="136" class="code-small" text-anchor="middle">n=1</text>
+  <text x="1175" y="136" class="code-small" text-anchor="middle">n=2</text>
+  <text x="911" y="181" class="code-small" text-anchor="end">k=0</text>
+  <rect x="925" y="150" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="975" y="181" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="1025" y="150" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="1075" y="181" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="1125" y="150" width="100" height="52" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1175" y="181" class="code-small" text-anchor="middle">(0,2)</text>
+  <text x="911" y="233" class="code-small" text-anchor="end">k=1</text>
+  <rect x="925" y="202" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="975" y="233" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="1025" y="202" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="1075" y="233" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="1125" y="202" width="100" height="52" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1175" y="233" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="911" y="285" class="code-small" text-anchor="end">k=2</text>
+  <rect x="925" y="254" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="975" y="285" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="1025" y="254" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="1075" y="285" class="code-small" text-anchor="middle">(2,1)</text>
+  <rect x="1125" y="254" width="100" height="52" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1175" y="285" class="code-small" text-anchor="middle">(2,2)</text>
+  <text x="911" y="337" class="code-small" text-anchor="end">k=3</text>
+  <rect x="925" y="306" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="975" y="337" class="code-small" text-anchor="middle">(3,0)</text>
+  <rect x="1025" y="306" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="1075" y="337" class="code-small" text-anchor="middle">(3,1)</text>
+  <rect x="1125" y="306" width="100" height="52" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1175" y="337" class="code-small" text-anchor="middle">(3,2)</text>
+  <text x="220" y="385" class="label" text-anchor="middle">column m=1 is hoisted once into SBUF</text>
+  <text x="1090" y="385" class="label" text-anchor="middle">column n=2 streams in k order</text>
+  <line x1="1275" y1="160" x2="1275" y2="348" class="arrow" marker-end="url(#arrow)"/>
+  <text x="640" y="420" class="subheading" text-anchor="middle">Current k=1 block pair, exposed by nl.tiles()</text>
+  <text x="195" y="465" class="subheading" text-anchor="middle">Current lhsT tiles [p, i]</text>
+  <text x="1090" y="465" class="subheading" text-anchor="middle">Current RHS tiles [p, j]</text>
+  <text x="640" y="455" class="subheading" text-anchor="middle">PSUM tile grid [i, j]</text>
+  <text x="640" y="482" class="small" text-anchor="middle">active accumulation for output block (m=1, n=2)</text>
+  <text x="90" y="497" class="code-small" text-anchor="middle">i=0</text>
+  <text x="160" y="497" class="code-small" text-anchor="middle">i=1</text>
+  <text x="230" y="497" class="code-small" text-anchor="middle">i=2</text>
+  <text x="300" y="497" class="code-small" text-anchor="middle">i=3</text>
+  <text x="43" y="537" class="code-small" text-anchor="end">p=0</text>
+  <rect x="55" y="510" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="90" y="537" class="code-small" text-anchor="middle">L[0,0]</text>
+  <rect x="125" y="510" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="160" y="537" class="code-small" text-anchor="middle">L[0,1]</text>
+  <rect x="195" y="510" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="230" y="537" class="code-small" text-anchor="middle">L[0,2]</text>
+  <rect x="265" y="510" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="300" y="537" class="code-small" text-anchor="middle">L[0,3]</text>
+  <text x="43" y="581" class="code-small" text-anchor="end">p=1</text>
+  <rect x="55" y="554" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="90" y="581" class="code-small" text-anchor="middle">L[1,0]</text>
+  <rect x="125" y="554" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="160" y="581" class="code-small" text-anchor="middle">L[1,1]</text>
+  <rect x="195" y="554" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="230" y="581" class="code-small" text-anchor="middle">L[1,2]</text>
+  <rect x="265" y="554" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="300" y="581" class="code-small" text-anchor="middle">L[1,3]</text>
+  <text x="43" y="625" class="code-small" text-anchor="end">p=2</text>
+  <rect x="55" y="598" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="90" y="625" class="code-small" text-anchor="middle">L[2,0]</text>
+  <rect x="125" y="598" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="160" y="625" class="code-small" text-anchor="middle">L[2,1]</text>
+  <rect x="195" y="598" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="230" y="625" class="code-small" text-anchor="middle">L[2,2]</text>
+  <rect x="265" y="598" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="300" y="625" class="code-small" text-anchor="middle">L[2,3]</text>
+  <text x="43" y="669" class="code-small" text-anchor="end">p=3</text>
+  <rect x="55" y="642" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="90" y="669" class="code-small" text-anchor="middle">L[3,0]</text>
+  <rect x="125" y="642" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="160" y="669" class="code-small" text-anchor="middle">L[3,1]</text>
+  <rect x="195" y="642" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="230" y="669" class="code-small" text-anchor="middle">L[3,2]</text>
+  <rect x="265" y="642" width="70" height="44" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <text x="300" y="669" class="code-small" text-anchor="middle">L[3,3]</text>
+  <text x="1037.5" y="497" class="code-small" text-anchor="middle">j=0</text>
+  <text x="1142.5" y="497" class="code-small" text-anchor="middle">j=1</text>
+  <text x="973" y="537" class="code-small" text-anchor="end">p=0</text>
+  <rect x="985" y="510" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1037.5" y="537" class="code-small" text-anchor="middle">R[0,0]</text>
+  <rect x="1090" y="510" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1142.5" y="537" class="code-small" text-anchor="middle">R[0,1]</text>
+  <text x="973" y="581" class="code-small" text-anchor="end">p=1</text>
+  <rect x="985" y="554" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1037.5" y="581" class="code-small" text-anchor="middle">R[1,0]</text>
+  <rect x="1090" y="554" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1142.5" y="581" class="code-small" text-anchor="middle">R[1,1]</text>
+  <text x="973" y="625" class="code-small" text-anchor="end">p=2</text>
+  <rect x="985" y="598" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1037.5" y="625" class="code-small" text-anchor="middle">R[2,0]</text>
+  <rect x="1090" y="598" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1142.5" y="625" class="code-small" text-anchor="middle">R[2,1]</text>
+  <text x="973" y="669" class="code-small" text-anchor="end">p=3</text>
+  <rect x="985" y="642" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1037.5" y="669" class="code-small" text-anchor="middle">R[3,0]</text>
+  <rect x="1090" y="642" width="105" height="44" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="1142.5" y="669" class="code-small" text-anchor="middle">R[3,1]</text>
+  <rect x="500" y="510" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="570" y="537" class="code-small" text-anchor="middle">P[0,0]</text>
+  <rect x="640" y="510" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="710" y="537" class="code-small" text-anchor="middle">P[0,1]</text>
+  <rect x="500" y="554" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="570" y="581" class="code-small" text-anchor="middle">P[1,0]</text>
+  <rect x="640" y="554" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="710" y="581" class="code-small" text-anchor="middle">P[1,1]</text>
+  <rect x="500" y="598" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="570" y="625" class="code-small" text-anchor="middle">P[2,0]</text>
+  <rect x="640" y="598" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="710" y="625" class="code-small" text-anchor="middle">P[2,1]</text>
+  <rect x="500" y="642" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="570" y="669" class="code-small" text-anchor="middle">P[3,0]</text>
+  <rect x="640" y="642" width="140" height="44" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="710" y="669" class="code-small" text-anchor="middle">P[3,1]</text>
+  <line x1="335" y1="598" x2="500" y2="598" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="985" y1="598" x2="780" y2="598" class="arrow" marker-end="url(#arrow)"/>
+  <text x="418" y="584" class="small" text-anchor="middle">reduce p</text>
+  <text x="882" y="584" class="small" text-anchor="middle">reduce p</text>
+  <text x="640" y="760" class="subheading" text-anchor="middle">SBUF output tile grid [i, j]</text>
+  <text x="640" y="787" class="small" text-anchor="middle">completed result with the same 4 x 2 geometry</text>
+  <rect x="500" y="815" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="570" y="842" class="code-small" text-anchor="middle">out_sbuf[0,0]</text>
+  <rect x="640" y="815" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="710" y="842" class="code-small" text-anchor="middle">out_sbuf[0,1]</text>
+  <rect x="500" y="859" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="570" y="886" class="code-small" text-anchor="middle">out_sbuf[1,0]</text>
+  <rect x="640" y="859" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="710" y="886" class="code-small" text-anchor="middle">out_sbuf[1,1]</text>
+  <rect x="500" y="903" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="570" y="930" class="code-small" text-anchor="middle">out_sbuf[2,0]</text>
+  <rect x="640" y="903" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="710" y="930" class="code-small" text-anchor="middle">out_sbuf[2,1]</text>
+  <rect x="500" y="947" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="570" y="974" class="code-small" text-anchor="middle">out_sbuf[3,0]</text>
+  <rect x="640" y="947" width="140" height="44" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="710" y="974" class="code-small" text-anchor="middle">out_sbuf[3,1]</text>
+  <path d="M 640 686 L 430 686 L 430 800 L 500 800 L 500 815" class="arrow" marker-end="url(#arrow)"/>
+  <text x="300" y="745" class="label" text-anchor="middle">tensor_copy per tile</text>
+  <text x="640" y="1050" class="subheading" text-anchor="middle">HBM output block grid [M, N]</text>
+  <rect x="490" y="1085" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="540" y="1116" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="590" y="1085" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="640" y="1116" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="690" y="1085" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="740" y="1116" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="490" y="1137" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="540" y="1168" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="590" y="1137" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="640" y="1168" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="690" y="1137" width="100" height="52" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="740" y="1168" class="code-small" text-anchor="middle">(1,2)</text>
+  <rect x="490" y="1189" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="540" y="1220" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="590" y="1189" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="640" y="1220" class="code-small" text-anchor="middle">(2,1)</text>
+  <rect x="690" y="1189" width="100" height="52" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <text x="740" y="1220" class="code-small" text-anchor="middle">(2,2)</text>
+  <path d="M 780 903 L 900 903 L 900 1163 L 790 1163" class="arrow" marker-end="url(#arrow)"/>
+  <text x="1040" y="1010" class="label" text-anchor="middle">one coalesced DMA</text>
+  <text x="1040" y="1039" class="code-small" text-anchor="middle">writes out_blocks[1,2]</text>
+  <rect x="35" y="1267" width="28" height="22" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="75" y="1285" class="label">hoisted</text>
+  <rect x="245" y="1267" width="28" height="22" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="285" y="1285" class="label">streamed</text>
+  <rect x="690" y="1267" width="28" height="22" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="730" y="1285" class="label">active PSUM</text>
+  <rect x="975" y="1267" width="28" height="22" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1015" y="1285" class="label">completed result</text>
+  <rect x="430" y="1267" width="18" height="22" fill="#78b9dc" stroke="#3c739e" stroke-width="2"/>
+  <rect x="452" y="1267" width="18" height="22" fill="#82c995" stroke="#3f7d55" stroke-width="2"/>
+  <text x="482" y="1285" class="label">current k pair</text>
+</svg>

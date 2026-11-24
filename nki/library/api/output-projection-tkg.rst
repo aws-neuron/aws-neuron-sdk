@@ -1,6 +1,6 @@
 .. meta::
     :description: Output Projection TKG kernel computes output projection optimized for Token Generation.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.core.output_projection.output_projection_tkg
 
@@ -31,12 +31,12 @@ The input layouts expected for this kernel are different from those for the CTE 
 API Reference
 ----------------
 
-**Source code for this kernel API can be found at**: `output_projection_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/core/output_projection/output_projection_tkg.py>`_
+**Source code for this kernel API can be found at**: `output_projection_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/core/output_projection/output_projection_tkg.py>`_
 
 output_projection_tkg
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: output_projection_tkg(attention: nl.ndarray, weight: nl.ndarray, bias: Optional[nl.ndarray] = None, quantization_type: QuantizationType = QuantizationType.NONE, weight_scale: Optional[nl.ndarray] = None, input_scale: Optional[nl.ndarray] = None, TRANSPOSE_OUT: bool = False, OUT_IN_SB: bool = False, sbm: Optional[BufferManager] = None, dtype_mode: DtypeMode = DtypeMode.NON_OCP) -> nl.ndarray
+.. py:function:: output_projection_tkg(attention: nl.NkiTensor, weight: nl.NkiTensor, bias: nl.NkiTensor | None=None, quantization_type: QuantizationType=QuantizationType.NONE, weight_scale: nl.NkiTensor | None=None, input_scale: nl.NkiTensor | None=None, TRANSPOSE_OUT: bool=False, OUT_IN_SB: bool=False, sbm: BufferManager | None=None, dtype_mode: DtypeMode=DtypeMode.NON_OCP, lora_o_A: nl.NkiTensor | None=None, lora_o_B: nl.NkiTensor | None=None, adapter_ids: nl.NkiTensor | None=None) -> nl.NkiTensor
 
    Output Projection Kernel optimized for Token Generation (Decode) use cases.
 
@@ -60,6 +60,12 @@ output_projection_tkg
    :type TRANSPOSE_OUT: ``bool``
    :param OUT_IN_SB: If ``True``, output is in SBUF. Else, it is written out to HBM.
    :type OUT_IN_SB: ``bool``
+   :param lora_o_A: LoRA A in HBM. Slot 0 is the reserved all-zero base adapter. Rows past N * D (padding) are ignored. Shape: [num_slots, N * D (or padded), rank] Indexing: [slot, n * D + d, r]
+   :type lora_o_A: ``Optional[nl.NkiTensor]``
+   :param lora_o_B: LoRA B in HBM, full H; each LNC program reads its H shard. Shape: [num_slots, rank, H]
+   :type lora_o_B: ``Optional[nl.NkiTensor]``
+   :param adapter_ids: Adapter slot per token in HBM. Required with LoRA. Shape: [B * S, 1] Dtype: nl.int32
+   :type adapter_ids: ``Optional[nl.NkiTensor]``
    :return: Output tensor in HBM or SBUF. Shape depends on ``TRANSPOSE_OUT`` parameter.
    :rtype: ``nl.ndarray``
 

@@ -1,7 +1,7 @@
 .. meta::
    :description: Conceptual overview of TorchTitan running on AWS Neuron with TorchNeuron. Covers the support matrix, architecture, supported models, and distributed strategies.
    :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, PyTorch, FSDP, DTensor, Llama, DeepSeek, GPT-OSS, pre-training
-   :date-modified: 2026-04-28
+   :date-modified: 2026-11-24
 
 .. _about-torchtitan-on-neuron:
 
@@ -43,18 +43,19 @@ Support matrix
    * - Component
      - Supported version or value
    * - Neuron SDK
-     - 2.33.0 (TorchNeuron public beta)
+     - 2.34.0 (TorchNeuron public beta)
    * - PyTorch
      - 2.14.0
    * - ``torch-neuronx``
-     - 2.14.3.0 package family
+     - 2.14.3.1 package family
    * - Python
      - 3.12, 3.13, 3.14 (Linux x86_64)
    * - TorchTitan
      - Use `<https://github.com/aws-neuron/torchtitan-neuron>`_, the Neuron fork of upstream ``pytorch/torchtitan`` commit `7cdf0aa9 <https://github.com/pytorch/torchtitan/commit/7cdf0aa9>`_
    * - Instance types
-     - Trn2 and Trn3. The TorchTitan tutorials use a single ``trn2.48xlarge``
-       with 64 logical NeuronCores (one process per NeuronCore).
+     - Trn2 and Trn3. Most TorchTitan tutorials use a single ``trn2.48xlarge``
+       with 64 logical NeuronCores (one process per NeuronCore). The Llama3-70B,
+       Llama3-8B HSDP, and Qwen3-235B-A22B tutorials use four nodes.
    * - Execution modes
      - Eager, and ``torch.compile`` with ``--compile.backend neuron``
        (static shapes only)
@@ -73,8 +74,8 @@ Support matrix
        ``all_gather`` and ``reduce_scatter``.
    * - SimpleFSDP
      - Supported with ``jit`` backend
-     - Compiler-friendly FSDP for ``torch.compile``. Available for Llama3 and
-       DeepSeek-V3.
+     - Compiler-friendly FSDP for ``torch.compile``. Available for Llama3,
+       Qwen3, DeepSeek-V3, and GPT-OSS.
    * - Tensor parallel (TP)
      - Supported
      - DTensor ``ColwiseParallel``, ``RowwiseParallel``, and
@@ -87,9 +88,10 @@ Support matrix
      - Uneven ``all_to_all_single`` token dispatch through a native NKI
        all-to-all-v collective.
    * - Pipeline parallel (PP)
-     - Supported by TorchNeuron
-     - The Neuron backend implements point-to-point ``send`` and ``recv``.
-       Not covered by the TorchTitan tutorials.
+     - Supported
+     - The Neuron backend implements point-to-point ``send`` and ``recv``
+       with RDMA over EFA. Use ``1F1B`` or ``Interleaved1F1B``. See
+       :doc:`/training/torchtitan/tutorials/tutorial-pipeline-parallel-training`.
    * - DDP
      - Supported
      - Standard ``DistributedDataParallel``.
@@ -167,7 +169,8 @@ Supported models
 
 TorchTitan's model families run on TorchNeuron through the same model
 definitions used on other hardware. The following configurations have
-TorchNeuron tutorials:
+tutorials in the `torchtitan-neuron repository
+<https://github.com/aws-neuron/torchtitan-neuron/tree/main/torchtitan_neuron/docs>`__:
 
 .. list-table::
    :header-rows: 1
@@ -179,25 +182,58 @@ TorchNeuron tutorials:
    * - Llama3-8B
      - Pre-training
      - TP4 × FSDP16 on one ``trn2.48xlarge``. Eager, ``torch.compile``, and
-       SimpleFSDP + ``torch.compile``.
+       SimpleFSDP + ``torch.compile``. Also TP4 × FSDP16 × HSDP4 on four
+       nodes with ``torch.compile``.
+   * - Llama3-70B
+     - Pre-training
+     - TP4 × FSDP64 on four nodes, full activation checkpointing. Eager,
+       ``torch.compile``, and SimpleFSDP + ``torch.compile``.
    * - Qwen3-32B (dense)
      - Pre-training
-     - TP4 × FSDP16, full activation checkpointing. Eager and ``torch.compile``.
-   * - DeepSeek-V3
+     - TP4 × FSDP16, full activation checkpointing. Eager, ``torch.compile``,
+       and SimpleFSDP + ``torch.compile``.
+   * - Qwen3-8B (dense)
      - Pre-training
-     - Mixture of experts (MoE) with multi-head latent attention.
-       SimpleFSDP + ``torch.compile``.
-   * - GPT-OSS
+     - MXFP8 ``Linear`` layers on Trn3 through torchao
+       (``qwen3_8b_mxfp8``).
+   * - Qwen3-30B-A3B (MoE)
      - Pre-training
-     - MoE with grouped experts.
+     - TP4 × FSDP16, stock ``grouped_mm`` (TorchTitan's own MoE code) with
+       selective activation checkpointing. Eager, or SimpleFSDP +
+       ``torch.compile``.
+   * - Qwen3-235B-A22B (MoE)
+     - Pre-training
+     - All 94 layers on a four-node Trn3 UltraServer: EP128 × TP4 × FSDP64,
+       full activation checkpointing, ``torch.compile``.
+   * - DeepSeek-V3-16B (MoE)
+     - Pre-training
+     - Mixture of experts (MoE) with multi-head latent attention. TP4 × FSDP16,
+       stock ``grouped_mm`` (TorchTitan's own MoE code) with selective
+       activation checkpointing. Eager, or SimpleFSDP + ``torch.compile``.
+   * - GPT-OSS-20B (MoE)
+     - Pre-training
+     - MoE with grouped experts. TP4 × FSDP16, stock ``grouped_mm``
+       (TorchTitan's own MoE code) with selective activation checkpointing.
+       Eager, or SimpleFSDP + ``torch.compile``.
    * - Qwen3-8B
      - Inference
      - Hugging Face ``transformers`` model with DTensor tensor parallelism and
        ``torch.compile(backend="neuron")``.
 
-Other TorchTitan models (for example Llama4 and the Qwen3 MoE variants) use the
-same building blocks. They are expected to run, but they don't have a
-validated TorchNeuron configuration yet.
+The stock ``grouped_mm`` recipes run TorchTitan's own MoE code on the
+TorchNeuron dynamic NKI kernels, so upstream MoE models train without
+Neuron-specific model changes. They also use TorchTitan's own attention:
+FlexAttention with document masking for Qwen3-30B-A3B and DeepSeek-V3-16B, and
+``varlen`` attention with attention sinks and a 128-token sliding window for
+GPT-OSS-20B. Each model also has a fused-combine eager recipe
+(``*_stock_gmm_fused_combine_tp4_fsdp16``) that runs the MoE combine as one NKI
+kernel. The NKI blockwise MoE recipes are still available for advanced use. See
+``torchtitan_neuron/docs/moe-tutorials.md``.
+
+MXFP8 on Trn3 applies to ``Linear`` layers and to the NKI MoE kernels.
+
+Other TorchTitan models use the same building blocks and are expected to run,
+but they do not have a validated TorchNeuron configuration.
 
 
 Distributed strategies
@@ -230,6 +266,15 @@ otherwise.
 uneven split sizes. TorchNeuron implements this as a native NKI all-to-all-v
 collective that sends exactly the requested per-rank counts without dynamic
 shapes. Set ``NEURON_USE_NKI_ALLTOALLV=0`` to use the padding-based fallback.
+The MoE combine (weighting the expert outputs by their routing scores and
+scattering them back to the token positions) also has a fused NKI kernel:
+the stock fused-combine recipes
+(``qwen3_30b_a3b_stock_gmm_fused_combine_tp4_fsdp16``,
+``deepseek_v3_16b_stock_gmm_fused_combine_tp4_fsdp16``, and
+``gpt_oss_20b_stock_gmm_fused_combine_tp4_fsdp16``) run it through
+``NeuronTokenDispatcher`` in eager mode with EP=1. Other configurations use the
+stock TorchTitan combine. The Qwen3 EP recipes use the Neuron EP backend
+(``neuron_ep``) instead, which runs on Trn3; see :ref:`torchtitan-how-to-use-ep`.
 
 **Mapping onto NeuronCores.** Collective cost depends on where the ranks of a
 group sit. Ranks on the same Trainium device communicate fastest, then ranks
@@ -279,13 +324,29 @@ general TorchNeuron constraints (operator coverage, data types, and
   can't lower in a compiled graph, and under ``fullgraph=True`` each of those
   becomes an error. This affects:
 
-  - ``torch._grouped_mm`` / ``grouped_mm``, used by MoE grouped experts. It
-    always forces a graph break; it runs on Neuron in eager mode.
-  - ``sort`` / ``argsort`` on a dimension longer than 16,384, and ``topk``
-    with ``k`` ≥ 16,384.
+  - ``torch._grouped_mm`` / ``grouped_mm``, used by MoE grouped experts, when
+    a call cannot run on the ragged NKI kernels inside the graph (``bfloat16``
+    or ``float16`` inputs, static shapes, no ``bias``, kernel shape
+    constraints). The dynamic NKI kernels are on by default. With
+    ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0`` every call forces a graph
+    break, unless ``TORCH_NEURONX_USE_TILED_GROUPED_MM_KERNELS=1`` is also
+    set; a call that breaks runs on Neuron in eager mode.
+  - ``sort``, ``argsort``, and ``topk``, only when neither the compiler TopK
+    nor the TorchNeuron device sort can serve the call: a floating-point
+    ``sort`` over more than 16,384 elements, or a ``topk`` with ``k`` ≥ 16,384,
+    that the device sort does not fit, and an ``int32`` or ``int64`` call that
+    the device sort does not serve. The MoE dispatch argsort stays in the
+    graph.
 
-  For MoE models, keep the expert computation out of the compiled region, or
-  run without ``--compile.enable``.
+  For MoE models, use the stock ``grouped_mm`` recipes and leave
+  ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS`` at its default. The whole MoE
+  layer, including ``grouped_mm``, the dispatch argsort, and the combine, then
+  stays in the compiled graph.
+
+- **Attention backends.** SDPA, FlexAttention, and ``varlen_attn`` run on the
+  NKI attention kernels in eager mode and with ``torch.compile``.
+  ``varlen_attn`` does not support ``seqused_k``, ``block_table``, ALiBi, or
+  dropout.
 - **64-bit types.** ``float64`` and ``int64`` are computed as 32-bit types on
   the device. Keep training in ``bfloat16`` / ``float32``.
 - **Pinned TorchTitan revision.** The tutorials are validated against

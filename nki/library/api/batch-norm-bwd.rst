@@ -1,6 +1,6 @@
 .. meta::
     :description: Backward pass of batch normalization over the channel dimension.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.batch_norm
 
@@ -19,12 +19,12 @@ The ``batch_norm_bwd`` kernel computes the backward pass of batch normalization 
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `batch_norm_bwd.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/batch_norm/batch_norm_bwd.py>`_
+**Source code for this kernel API can be found at**: `batch_norm_bwd.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/batch_norm/batch_norm_bwd.py>`_
 
 batch_norm_bwd
 ^^^^^^^^^^^^^^
 
-.. py:function:: batch_norm_bwd(dy: nl.NkiTensor, x_in: nl.NkiTensor, means: nl.NkiTensor, variances: nl.NkiTensor, gamma: nl.NkiTensor, beta: nl.NkiTensor, eps: float = 1e-05, fuse_relu: Optional[bool] = False, relu_mask: Optional[nl.NkiTensor] = None) -> tuple
+.. py:function:: batch_norm_bwd(dy: nl.NkiTensor, x_in: nl.NkiTensor, means: nl.NkiTensor, variances: nl.NkiTensor, gamma: nl.NkiTensor, beta: nl.NkiTensor, eps: float=1e-05, fuse_relu: Optional[bool]=False, relu_mask: Optional[nl.NkiTensor]=None, residuals_in: Optional[nl.NkiTensor]=None, compute_dresidual: bool=False) -> tuple
 
    Backward pass of batch normalization over the channel dimension.
 
@@ -47,6 +47,10 @@ batch_norm_bwd
    :type fuse_relu: ``Optional[bool]``
    :param relu_mask: [B, C, D, H, W], uint8 mask of the fused ReLU (1 where the forward ReLU passed its input through, 0 where it clipped). Optional even when fuse_relu is True: leaving it None makes the kernel recompute the batchnorm forward output from x_in and the saved statistics and mask on its sign, trading HBM traffic (a whole [B, C, D, H, W] tensor no longer read) for one extra activation per tile. Ignored when fuse_relu is False.
    :type relu_mask: ``Optional[nl.NkiTensor]``
+   :param residuals_in: Optional [B, C, D, H, W] residual added before ReLU. Must match dy's dtype and requires fuse_relu=True.
+   :type residuals_in: ``Optional[nl.NkiTensor]``
+   :param compute_dresidual: Whether to return the residual gradient. Requires residuals_in.
+   :type compute_dresidual: ``bool``
    :return: [B, C, D, H, W], gradient w.r.t. x_in, same dtype as dy.
    :rtype: ``nl.NkiTensor``
    :return: [C, 1], float32 gradient w.r.t. gamma.

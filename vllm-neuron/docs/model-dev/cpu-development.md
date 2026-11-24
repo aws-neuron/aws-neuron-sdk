@@ -1,8 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "Set up CPU-mode development, compilation, debugging, and NKI simulation workflows for vLLM Neuron without Neuron hardware."
+    date-modified: "2026-06-09"
+---
+
 # How to develop and test vLLM Neuron in CPU mode
 
-<!-- meta: description: Set up CPU-mode development, compilation, debugging,
-and NKI simulation workflows for vLLM Neuron without Neuron hardware. -->
-<!-- meta: date_updated: 2026-06-09 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: NDOC-186 -->
 
@@ -172,6 +176,8 @@ a fatal `RuntimeError`, ensuring production never silently compiles.
 #### CPU compilation limitations
 
 - Speculative decoding is not supported in CPU compile mode
+- With structured outputs and asynchronous scheduling, the sampler graphs compile
+  at warmup on the Neuron instance, not in CPU compile mode
 - Cannot validate numerical outputs — only confirms compilation
   succeeds
 

@@ -19,7 +19,7 @@ The ``bwmm_block_mx`` kernel implements a blockwise MXFP4/MXFP8 Mixture of Exper
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `bwmm_block_mx.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseek_v32/moe_cte/bwmm_block_mx.py>`_
+**Source code for this kernel API can be found at**: `bwmm_block_mx.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseek_v32/moe_cte/bwmm_block_mx.py>`_
 
 bwmm_block_mx
 ^^^^^^^^^^^^^

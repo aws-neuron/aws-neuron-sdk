@@ -19,10 +19,10 @@ a specific task with step-by-step instructions.
       :link-type: doc
       :class-card: sd-border-2
 
-      **Work with NKI kernels from torch-neuronx**
+      **Work with NKI kernels from TorchNeuron**
       :bdg-primary:`how-to`
       ^^^
-      Integrate NKI kernels into torch-neuronx workflows with ``@nki_op``, autograd, and
+      Integrate NKI kernels into TorchNeuron workflows with ``@nki_op``, autograd, and
       ``torch.compile``.
 
    .. grid-item-card::
@@ -51,7 +51,7 @@ a specific task with step-by-step instructions.
       :link-type: doc
       :class-card: sd-border-2
 
-      **Profile memory usage in torch-neuronx**
+      **Profile memory usage in TorchNeuron**
       :bdg-primary:`how-to`
       ^^^
       Use ``torch_neuronx.memory_*`` APIs and Neuron Explorer to measure and fix memory
@@ -68,14 +68,11 @@ a specific task with step-by-step instructions.
       JIT-compile your model with ``backend="neuron"``. Covers the compilation
       pipeline, optimization, compiling without hardware, and the backend reference.
 
-.. TODO: Add cards for additional guides as they are created:
-   - How to use mixed precision training
-
 .. toctree::
    :maxdepth: 1
    :hidden:
 
-   Work with NKI kernels from torch-neuronx </torch/guides/how-to-work-with-nki>
+   Work with NKI kernels from TorchNeuron </torch/guides/how-to-work-with-nki>
    Use torch.distributed on Neuron </torch/guides/torch-distributed>
-   Profile memory usage in torch-neuronx </torch/guides/memory-profiling-guide>
+   Profile memory usage in TorchNeuron </torch/guides/memory-profiling-guide>
    torch.compile on Neuron </torch/compile/index>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Carry a partial index tile through gather</title>
+  <desc id="diagram-description">A full 128-entry index tile and a partial 72-entry index tile produce gathered data views with matching partition extents.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1080" height="500"/>
+  <text x="35" y="45" class="heading">Partial index tiles preserve gather extent</text>
+  <text x="185" y="105" class="subheading" text-anchor="middle">Index tiles</text>
+  <text x="855" y="105" class="subheading" text-anchor="middle">Gathered data views</text>
+  <rect x="70" y="145" width="230" height="140" fill="#cde8f6" stroke="#147d9a" stroke-width="2"/>
+  <text x="185" y="203" class="label" text-anchor="middle">index tile 0</text>
+  <text x="185" y="237" class="code-small" text-anchor="middle">128 valid indices</text>
+  <rect x="70" y="345" width="230" height="78" fill="#f8d477" stroke="#a96800" stroke-width="2"/>
+  <text x="185" y="376" class="label" text-anchor="middle">index tile 1</text>
+  <text x="185" y="404" class="code-small" text-anchor="middle">72 valid indices</text>
+  <rect x="700" y="145" width="300" height="140" fill="#cde8f6" stroke="#147d9a" stroke-width="2"/>
+  <text x="850" y="203" class="label" text-anchor="middle">resident data view</text>
+  <text x="850" y="237" class="code" text-anchor="middle">128 x 512</text>
+  <rect x="700" y="345" width="300" height="78" fill="#f8d477" stroke="#a96800" stroke-width="2"/>
+  <text x="850" y="376" class="label" text-anchor="middle">resident data view</text>
+  <text x="850" y="404" class="code" text-anchor="middle">72 x 512</text>
+  <line x1="315" y1="215" x2="685" y2="215" class="arrow" marker-end="url(#arrow)"/>
+  <text x="505" y="200" class="code" text-anchor="middle">K = 128</text>
+  <line x1="315" y1="384" x2="685" y2="384" class="arrow" marker-end="url(#arrow)"/>
+  <text x="505" y="365" class="code" text-anchor="middle">K = 72</text>
+</svg>

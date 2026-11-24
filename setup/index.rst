@@ -61,7 +61,7 @@ Instance Comparison
      - Inference
      - Current
    * - Inf1
-     - :doc:`v1 </about-neuron/arch/neuron-hardware/neuron-core-v1>`
+     - :doc:`v1 </archive/arch/neuron-hardware/neuron-core-v1>`
      - Legacy inference
      - Legacy
 
@@ -91,7 +91,7 @@ Installation by Framework
       
       **For JAX users**
       
-      - JAX 0.7.0 - 0.10.0 with Neuron backend
+      - JAX 0.10.0 - 0.11.2 with Neuron backend
       - XLA compilation
       - Supports: Inf2, Trn1, Trn2, Trn3
 
