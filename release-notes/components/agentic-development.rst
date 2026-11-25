@@ -124,6 +124,19 @@ New and updated documentation
   :ref:`Profile Analysis <neuron-framework-profile-analysis-vllm-neuron>` developer guides and
   tutorials for disaggregated captures.
 
+Known issues
+~~~~~~~~~~~~
+
+* **The MXFP8 MoE tuning skill's standalone kernel search fails**: With Neuron 2.34, the
+  ``neuron-nki-mxfp8-moe-config-tuning`` skill's standalone kernel search fails on every candidate
+  config with ``AttributeError: module 'nkilib.experimental.moe_mxfp8.bwd.config' has no attribute
+  '_default_matmul_config'``, even though ``kct.py doctor`` passes. The skill's MoE plugin calls a
+  helper that NKI Library 2.34 removed. The dense ``neuron-nki-mxfp8-matmul-config-tuning`` skill
+  is not affected. To work around it, apply the change in
+  :ref:`the MXFP8 auto-tuning tutorial's Common issues <torchtitan-neuron-tutorial-mxfp8-autotuning-common-issues>` to the skill's
+  ``scripts/plugins/moe_mxfp8.py``, or ask the agent to apply it. This issue will be addressed in a
+  future Neuron Agentic Development release.
+
 ----
 
 .. _agentic-development-2-33-0-rn:

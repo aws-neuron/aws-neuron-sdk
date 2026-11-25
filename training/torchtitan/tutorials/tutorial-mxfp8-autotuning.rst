@@ -651,6 +651,33 @@ Things to know about the block-size keys:
 Common issues
 -------------
 
+- **MoE: the standalone kernel search fails on every candidate config with** ``AttributeError:
+  module 'nkilib.experimental.moe_mxfp8.bwd.config' has no attribute '_default_matmul_config'``:
+  this is a known issue in Neuron 2.34; ``kct.py doctor`` still passes. The MoE skill's plugin calls
+  a helper that NKI Library 2.34 removed. Open the skill's
+  `scripts/plugins/moe_mxfp8.py <https://github.com/aws-neuron/neuron-agentic-development/blob/main/skills/neuron-nki-mxfp8-moe-config-tuning/scripts/plugins/moe_mxfp8.py>`_
+  in the copy your agent loads, for example
+  ``~/.kiro/skills/neuron-nki-mxfp8-moe-config-tuning/scripts/plugins/moe_mxfp8.py``, and find
+  these lines in ``_phase_default``:
+
+  .. code-block:: python
+
+     ph = {n: bc._default_matmul_config() for n in ("phase1_config", "phase2_config", "phase3_config", "phase4_config")}
+     for p in ph.values():
+         p.quant_scheme = s
+     cfg = bc.MXFP8MOEBwdConfig(**ph)
+
+  Replace them with the following, keeping the indentation, then run the search again. You can
+  also ask the agent to make this change. The dense linears skill is not affected.
+
+  .. code-block:: python
+
+     cfg = bc.MXFP8MOEBwdConfig()
+     cfg.resolve_phase_defaults()
+     for n in ("phase1_config", "phase2_config", "phase3_config", "phase4_config"):
+         getattr(cfg, n).quant_scheme = s
+     cfg.quant_scheme = s
+
 - **No speedup, and keys log** ``hit=False`` (dense linears): the JSON was tuned for a different
   model, recipe, local batch size, sequence length or TP degree, or for the other backward (fused
   versus two-GEMM). A miss is silent apart from the hit log. Re-tune on the current setup.
