@@ -105,10 +105,10 @@ New agents
 New and updated documentation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* Added :ref:`Framework Optimization developer guide <neuron-framework-optimization>` — deep dive
+* Added :ref:`Model Optimization developer guide <neuron-framework-optimization>` — deep dive
   on the scope boundary, the two decision gates, the stage machine, the evidence rules, and the
   verdict vocabulary.
-* Added :ref:`Framework Optimization tutorial <framework-optimization-tutorial>` — step-by-step
+* Added :ref:`Model Optimization tutorial <framework-optimization-tutorial>` — step-by-step
   walkthrough of driving a served model to a joint latency and throughput target on one Trn2
   instance.
 * Updated :ref:`Autoport vLLM Neuron developer guide <neuron-framework-autoport-vllm-neuron>` and

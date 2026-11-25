@@ -5,8 +5,8 @@
 
 .. _framework-optimization-tutorial:
 
-Tutorial: Meet a latency and throughput SLA using the Framework Optimization skill
-===================================================================================
+Tutorial: Optimize a model to meet a latency and throughput SLA using the Framework Optimization skill
+======================================================================================================
 
 This tutorial walks you through optimizing a served model until it meets a joint latency and
 throughput target on a single trn2.48xlarge instance. You give the Framework Optimization
@@ -294,7 +294,7 @@ Next steps
 ----------
 
 - To understand the gates, the stage machine, and the evidence rules in depth, read the
-  :ref:`Framework Optimization deep dive <neuron-framework-optimization>`.
+  :ref:`Model Optimization deep dive <neuron-framework-optimization>`.
 - To choose a serving config without hardware, see the
   :ref:`Parallelism Planner tutorial <parallelism-planner-tutorial>`.
 - To localize the binding operator for one config, see the

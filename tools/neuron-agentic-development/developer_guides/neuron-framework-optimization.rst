@@ -5,8 +5,8 @@
 
 .. _neuron-framework-optimization:
 
-Deep dive: Drive a model to its SLA with the Framework Optimization skill
-=========================================================================
+Deep dive: Optimize a model to meet its SLA with the Framework Optimization skill
+=================================================================================
 
 **Why read this guide?** This guide is for engineers who own a served model's latency or
 throughput number and need to move it. It explains the Framework Optimization skill, an
@@ -425,7 +425,7 @@ Next steps
 ----------
 
 - Walk the workflow end to end in the
-  :ref:`Framework Optimization tutorial <framework-optimization-tutorial>`.
+  :ref:`Model Optimization tutorial <framework-optimization-tutorial>`.
 - Understand the recipe this skill starts from in the
   :ref:`Parallelism Planner deep dive <neuron-parallelism-planner>`.
 - Understand the floors it gates on in the

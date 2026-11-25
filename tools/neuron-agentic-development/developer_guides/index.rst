@@ -29,7 +29,7 @@ agents use.
    Profile Analysis vLLM Neuron Deep Dive </tools/neuron-agentic-development/developer_guides/neuron-framework-profile-analysis-vllm-neuron>
    Parallelism Planner Deep Dive </tools/neuron-agentic-development/developer_guides/neuron-parallelism-planner>
    Hardware Entitlement Deep Dive </tools/neuron-agentic-development/developer_guides/neuron-hardware-entitlement>
-   Framework Optimization Deep Dive </tools/neuron-agentic-development/developer_guides/neuron-framework-optimization>
+   Model Optimization Deep Dive </tools/neuron-agentic-development/developer_guides/neuron-framework-optimization>
 
 .. grid:: 1
    :gutter: 3
@@ -80,7 +80,7 @@ agents use.
       How the Hardware Entitlement skill computes per-operator compute and HBM floors for a
       chosen config, and attributes a deployed graph's resident HBM back to those floors.
 
-   .. grid-item-card:: Deep dive: Drive a model to its SLA with the Framework Optimization skill
+   .. grid-item-card:: Deep dive: Optimize a model to meet its SLA with the Framework Optimization skill
       :link: /tools/neuron-agentic-development/developer_guides/neuron-framework-optimization
       :link-type: doc
 

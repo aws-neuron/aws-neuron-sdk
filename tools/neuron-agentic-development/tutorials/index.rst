@@ -27,7 +27,7 @@ Step by step guides for using Neuron Agentic Development agents and skills on re
    Analyze a profile with Profile Analysis </tools/neuron-agentic-development/tutorials/profile-analysis-vllm-neuron-tutorial>
    Plan a serving config with the Parallelism Planner </tools/neuron-agentic-development/tutorials/parallelism-planner-tutorial>
    Find the binding operator with Hardware Entitlement </tools/neuron-agentic-development/tutorials/hardware-entitlement-tutorial>
-   Meet an SLA with Framework Optimization </tools/neuron-agentic-development/tutorials/framework-optimization-tutorial>
+   Optimize a model to meet a performance SLA </tools/neuron-agentic-development/tutorials/framework-optimization-tutorial>
 
 .. grid:: 1
    :gutter: 3
@@ -81,7 +81,7 @@ Step by step guides for using Neuron Agentic Development agents and skills on re
       the Hardware Entitlement agent. Covers decode and prefill floors, how the binding moves
       with batch and context, and actual-versus-floor HBM attribution.
 
-   .. grid-item-card:: Tutorial: Meet a latency and throughput SLA using the Framework Optimization skill
+   .. grid-item-card:: Tutorial: Optimize a model to meet a latency and throughput SLA using the Framework Optimization skill
       :link: /tools/neuron-agentic-development/tutorials/framework-optimization-tutorial
       :link-type: doc
 
