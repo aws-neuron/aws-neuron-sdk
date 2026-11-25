@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the Neuron PyTorch framework component across all AWS Neuron SDK versions.
     :keywords: pytorch, torch-neuronx, torch-neuron, transformers-neuronx, release notes, aws neuron sdk
-    :date-modified: 2026-10-21
+    :date-modified: 2026-11-24
 
 .. _pytorch_rn:
 
@@ -27,6 +27,27 @@ This release includes ``torch-neuronx`` 2.9.0.2.15.32035, the XLA-based PyTorch 
    PyTorch NeuronX build, which is deprecated. Neuron 2.33.0 also ships ``torch-neuronx``
    2.14.3.0 and 2.13.3.0, the native TorchNeuron backend for Trn2 and Trn3. For those
    release notes, see :doc:`/release-notes/components/torchneuron`.
+
+torch-neuronx
+~~~~~~~~~~~~~
+
+Known Issues
+^^^^^^^^^^^^
+* **torch.cumsum does not promote bool and integer inputs to int64**: When you call ``torch.cumsum`` without ``dtype`` on an XLA device, the output keeps the input dtype for bool inputs and for integer inputs narrower than ``int64``. PyTorch on CPU returns ``torch.int64`` for these inputs. For bool inputs, the running sum saturates to ``True``. For ``uint8`` and ``int8`` inputs, the running sum wraps around when it exceeds the range of the type. Models that compute position IDs with ``attention_mask.cumsum(-1) - 1`` get incorrect position IDs and produce incorrect outputs, with no compile or runtime error. This issue comes from PyTorch/XLA.
+
+  This issue is fixed in ``torch-neuronx`` 2.13 and later (the native TorchNeuron backend, see :doc:`/release-notes/components/torchneuron`). Inf2 is only compatible with ``torch-neuronx`` 2.9, which is in maintenance mode. On Inf2, use the workaround below.
+
+  **How to check if affected**: If your model calls ``torch.cumsum`` or ``Tensor.cumsum`` without ``dtype`` on a bool, ``uint8``, ``int8``, ``int16``, or ``int32`` tensor, you are affected.
+
+  **Workaround**: On ``torch-neuronx`` 2.9, cast the mask to ``torch.int64`` before you call ``torch.cumsum``, or set ``dtype=torch.long`` explicitly:
+
+  .. code-block:: python
+
+      position_ids = attention_mask.to(torch.long).cumsum(-1) - 1
+      # or
+      position_ids = torch.cumsum(attention_mask, dim=-1, dtype=torch.long) - 1
+
+  See `GitHub issue #1415 <https://github.com/aws-neuron/aws-neuron-sdk/issues/1415>`_ for updates.
 
 .. _pytorch-2-29-0-rn:   
 
