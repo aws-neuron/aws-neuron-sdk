@@ -26,6 +26,13 @@ Updates
 * The single-framework JAX AMI and multi-framework DLAMIs have been upgraded to JAX 0.11.2, with related dependencies.
 * The single-framework torch-neuronx AMI and multi-framework virtual environment have been upgraded to ``torch-neuronx 2.14.3.1``, with related dependencies, including TorchTitan for native PyTorch distributed training. See :ref:`TorchNeuron overview <about-pytorch-neuron>`.
 * All Neuron packages and their dependencies have been upgraded to support AWS Neuron SDK version 2.34.0.
+* The vLLM and vLLM Omni virtual environments in the single-framework and multi-framework DLAMIs no longer include libraries for other accelerators. Ubuntu DLAMIs also no longer install an operating system profiling package for other accelerators. See :ref:`neuron-dlami-other-accelerator-libraries`.
+
+Callouts
+~~~~~~~~~
+
+.. important::
+    Starting with Neuron SDK 2.34.0, the vLLM and vLLM Omni virtual environments in Neuron DLAMIs no longer include libraries for other accelerators. Neuron workloads are not affected, and the implementation code of every package is unchanged. If your workload needs the original packages, install them in the virtual environment. For details, see :ref:`neuron-dlami-other-accelerator-libraries`.
 
 .. _dlami-2-33-0-rn:
 

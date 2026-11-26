@@ -33,6 +33,10 @@ All Neuron DLAMIs support automated discovery through AWS Systems Manager (SSM) 
   Starting with version 2.26.1, Neuron DLAMIs no longer support ``Inf1`` instance types due to an incompatibility with the Neuron driver.  
   If you'd like to run ``Inf1`` workloads, use previous DLAMIs released up to SDK version 2.26.
 
+.. note::
+  Starting with Neuron 2.34.0, the vLLM and vLLM Omni virtual environments no longer include libraries for other accelerators.
+  See :ref:`neuron-dlami-other-accelerator-libraries`.
+
 ----
 
 Neuron Multi Framework DLAMI
@@ -239,6 +243,61 @@ Base DLAMIs supported
 .. important::
    Ubuntu 22.04 has reached end-of-support on Neuron. Neuron no longer provides Ubuntu 22.04 DLAMIs or container images. New deployments should use Ubuntu 24.04. See :ref:`announce-eos-ubuntu-22-04-dlami-dlc`.
 
+
+----
+
+.. _neuron-dlami-other-accelerator-libraries:
+
+Libraries for other accelerators
+--------------------------------
+
+Starting with Neuron 2.34.0, the vLLM and vLLM Omni virtual environments in the single-framework and multi-framework DLAMIs no longer include libraries for other accelerators. Neuron doesn't use these libraries, so removing them doesn't affect Neuron workloads. They were dependencies of the default builds of upstream packages.
+
+The implementation code of every package is unchanged. The changes are limited to which build of each package is installed, the build options, and the NIXL packaging.
+
+Inference virtual environments
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+    :widths: auto
+    :header-rows: 1
+    :align: left
+    :class: table-smaller-font-size
+
+    * - Package
+      - What the vLLM and vLLM Omni virtual environments include
+    * - PyTorch
+      - The CPU builds of ``torch``, ``torchvision``, ``torchaudio``, and ``torchcodec`` that PyTorch publishes, instead of the default builds from PyPI. Neuron support comes from ``libtorch-neuronx-lite`` and the ``vllm-neuron`` and ``vllm-omni-neuron`` plugins.
+    * - vLLM
+      - vLLM built from its upstream release without kernels for other accelerators. Packages needed only by those kernels are not installed.
+    * - NIXL
+      - A wheel with only the LIBFABRIC plugin, which transfers the KV cache over EFA for disaggregated inference. It is built from the upstream NIXL release with packaging changes, and installed as the ``nixl`` package. The NIXL implementation code is unchanged.
+    * - ``triton`` and ``fa3-fwd``
+      - ``triton`` is not installed. The vLLM Omni virtual environments also don't install ``fa3-fwd``. Neuron does not use either package.
+    * - ``numba``
+      - The upstream package without two header files for its target for other accelerators.
+
+Because ``triton`` and ``fa3-fwd`` are not installed, ``pip check`` reports these missing dependencies. These messages are expected:
+
+* ``xgrammar`` requires ``triton``, in vLLM and vLLM Omni.
+* ``openai-whisper`` requires ``triton``, in vLLM Omni.
+* ``vllm-omni`` requires ``fa3-fwd``, in vLLM Omni.
+
+Training virtual environment
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The torch-neuronx virtual environment installs the CPU build of ``torch`` that PyTorch publishes. Neuron support comes from ``torch-neuronx``.
+
+Other changes
+^^^^^^^^^^^^^
+
+* The two ``numba`` header files for its target for other accelerators are removed in every virtual environment.
+* Ubuntu DLAMIs no longer install an operating system profiling package for other accelerators.
+
+Installing the original packages
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+If your workload needs the original packages, install them in the virtual environment from their usual sources, such as PyPI. Installing them can replace the package versions that Neuron tested with the DLAMI, so test your workload after you install them.
 
 .. _ssm-parameter-neuron-dlami:
 

@@ -25,6 +25,13 @@ Updates
 * The ``jax-training-neuronx`` DLC has been upgraded to JAX 0.11.2, with upgraded dependencies.
 * The ``torch-neuronx`` DLC has been upgraded to ``torch-neuronx 2.14.3.1``, with related dependencies, including TorchTitan for native PyTorch distributed training. See :ref:`native-pytorch-trainium`.
 * All Neuron packages and their dependencies have been upgraded to support AWS Neuron SDK version 2.34.0.
+* The ``pytorch-inference-vllm-neuronx`` and ``pytorch-inference-vllm-omni-neuronx`` DLCs no longer include libraries for other accelerators. This extends to inference the change that the ``torch-neuronx`` DLC made in Neuron 2.33.1, when it moved to the CPU build of PyTorch. See :ref:`neuron-dlc-other-accelerator-libraries`.
+
+Callouts
+~~~~~~~~~
+
+.. important::
+    Starting with Neuron SDK 2.34.0, the ``pytorch-inference-vllm-neuronx`` and ``pytorch-inference-vllm-omni-neuronx`` DLCs no longer include libraries for other accelerators. Neuron workloads are not affected, and the implementation code of every package is unchanged. If your workload needs the original packages, install them on top of the image. For details, see :ref:`neuron-dlc-other-accelerator-libraries`.
 
 .. _containers-2-33-0-rn:
 
