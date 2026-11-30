@@ -51,10 +51,10 @@ Neuron Scheduler Extension Flow Diagram
    3. POD Request for neuron cores/devices [Kube-Scheduler picks up the POD creation request]
    4. kube-scheduler calls the neuron-scheduler-extn filter function with list of nodes and POD Specification
    5. neuron-scheduler-extn scans through the nodes and filters out nodes with non
-   contiguous cores/devices and returns the nodes that are capable of supporing the given POD specification
+   contiguous cores/devices and returns the nodes that are capable of supporting the given POD specification
    6. kube-scheduler calls the neuron-scheduler-extn bind function with pod and node
    7. neuron-scheduler-extn updates the POD annotation with allocated neuron core/device Ids (contiguous)
    8. neuron-scheduler-extn sends the bind request to kubelet of the selected node
    9. Kubelet calls the Alloc function of the neuron-device-plugin
    10. neuron-device-plugin queries the POD Annotation for allocated core/device Ids
-   11. neuron-device-plugin exports the devices & visisble cores to container runtime
+   11. neuron-device-plugin exports the devices & visible cores to container runtime
