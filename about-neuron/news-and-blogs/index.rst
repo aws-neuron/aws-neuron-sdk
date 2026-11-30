@@ -1,6 +1,6 @@
 .. meta::
     :description: Links to external news and blog articles about AWS Neuron and Trainium/Inferentia ML accelerators.
-    :date-modified: 10/19/2026
+    :date-modified: 2026-11-16
 
 .. _neuron-news:
 
@@ -100,11 +100,9 @@ Explore the latest news, press releases, and industry coverage about AWS Neuron,
          return;
        }
        
-       console.log('Filter and News & Blogs grid found successfully');
        
        // Get all article cards
        const articleCards = Array.from(articlesGrid.querySelectorAll('.sd-col'));
-       console.log('Total article cards found:', articleCards.length);
        
        // Extract locale from each card
        const cardLocales = articleCards.map((card, index) => {
@@ -124,13 +122,11 @@ Explore the latest news, press releases, and industry coverage about AWS Neuron,
          
          // Convert "article-locale-ja-jp" to "JA-JP"
          const locale = localeClass.replace('article-locale-', '').toUpperCase();
-         console.log('Card', index, 'locale:', locale);
          return locale;
        });
        
        // Function to apply filter
        function applyFilter(selectedLocale) {
-         console.log('=== Applying filter:', selectedLocale, '===');
          
          let visibleCount = 0;
          
@@ -142,15 +138,12 @@ Explore the latest news, press releases, and industry coverage about AWS Neuron,
              card.style.setProperty('display', 'flex', 'important');
              card.style.setProperty('visibility', 'visible', 'important');
              visibleCount++;
-             console.log('Showing card', index, '(', cardLocale, ')');
            } else {
              card.style.setProperty('display', 'none', 'important');
              card.style.setProperty('visibility', 'hidden', 'important');
-             console.log('Hiding card', index, '(', cardLocale, ')');
            }
          });
          
-         console.log('Total visible cards:', visibleCount);
          
          // Remove existing "no results" message
          const existingMsg = document.querySelector('.no-results-message');
@@ -178,7 +171,6 @@ Explore the latest news, press releases, and industry coverage about AWS Neuron,
        const initialLocale = filter.value.toUpperCase();
        applyFilter(initialLocale);
        
-       console.log('Filter initialized successfully!');
      }
      
      // Initialize when DOM is ready

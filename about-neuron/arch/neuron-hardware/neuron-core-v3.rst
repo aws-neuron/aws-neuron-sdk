@@ -1,3 +1,8 @@
+.. meta::
+   :description: Architecture overview of NeuronCore-v3, the NeuronCore of AWS Trainium2 (Trn2).
+   :keywords: NeuronCore-v3, Trainium2, Trn2, Tensor Engine, Vector Engine, Scalar Engine, AWS Neuron
+   :date-modified: 2026-11-16
+
 .. _neuroncores-v3-arch:
 
 NeuronCore-v3 Architecture
@@ -39,7 +44,7 @@ Vector Engine
 """"""""""""""
 
 Optimized for vector computations, in which every element of the output is dependent on multiple input elements. Examples include 
-axpi operations (Z=aX+Y), Layer Normalization, and Pooling operations. 
+axpy operations (Z=aX+Y), Layer Normalization, and Pooling operations. 
 
 Vector Engines are highly parallelized, and deliver a total of 1 TFLOPS of FP32 computations. NeuronCore-v3 Vector Engines can handle 
 various data-types, including cFP8, FP16, BF16, TF32, FP32, INT8, INT16, and INT32. 

@@ -200,15 +200,15 @@ Abbreviations
 
    * - .. glossary::
           NxD Core
-     - NeuronX Distributed Core Library
+     - NeuronX Distributed Core Library (maintenance mode)
 
    * - .. glossary::
           NxD Training
-     - NeuronX Distributed Training Library
+     - NeuronX Distributed Training Library (maintenance mode)
 
    * - .. glossary::
           NxD Inference
-     - NeuronX Distributed Inference Library
+     - NeuronX Distributed Inference Library (maintenance mode)
 
    * - .. glossary::
           NC

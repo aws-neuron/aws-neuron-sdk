@@ -59,7 +59,7 @@ The following table summarizes the key differences between Neuron Profiler/Profi
 Update CLI Commands
 --------------------
 
-Replace ``neuron-profile`` with ``neuron-explorer`` in your scripts and workflows. The following commands are subject to change before GA:
+Replace ``neuron-profile`` with ``neuron-explorer`` in your scripts and workflows:
 
 .. list-table::
    :widths: 50 50

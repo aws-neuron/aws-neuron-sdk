@@ -1,14 +1,14 @@
-# vLLM Neuron Plugin (Beta) Documentation
+# vLLM Neuron Plugin Documentation
 
 The vLLM Neuron plugin brings the full vLLM serving stack to AWS Trainium
 accelerators. It supports continuous batching, speculative decoding
-(EAGLE3), disaggregated inference, structured outputs, multimodal models, and
+(EAGLE3 and DFlash), disaggregated inference, structured outputs, multimodal models, and
 more — all accessible through the standard `vllm serve` command and
 OpenAI-compatible API.
 
 For a high-level overview of inference on Neuron and help choosing the right
 inference solution, see
-[Inference on Neuron](/inference). The
+[Inference on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference.html). The
 source code for the vLLM Neuron plugin is hosted in the
 [vLLM Neuron GitHub repository](https://github.com/vllm-project/vllm-neuron).
 
@@ -82,11 +82,11 @@ Capture Neuron Runtime profiles via built-in profiler endpoints.
 Understand the Precompile Cache, confirm a warm hit, and know what invalidates it.
 :::
 
-:::{grid-item-card} Compilation route
-:link: guides/how-to-choose-compilation-route
+:::{grid-item-card} CPU KV offloading
+:link: guides/how-to-cpu-kv-offloading
 :link-type: doc
 
-Keep the default native route, go back to the XLA route, and confirm which route runs.
+Add a host-memory tier to the prefix cache, size it, and choose a copy mode.
 :::
 
 :::{grid-item-card} Model recipes
@@ -124,7 +124,7 @@ Model recipe for GPT-OSS 20B and 120B (MoE) on Trn2/Trn3.
 Model recipe for Qwen3-32B (dense) on Trn2/Trn3.
 :::
 
-:::{grid-item-card} Deploy Qwen3-VL
+:::{grid-item-card} Deploy Qwen3-VL 32B
 :link: model-recipes/qwen3-vl
 :link-type: doc
 
@@ -152,6 +152,13 @@ Model recipe for Qwen3-ASR 1.7B speech recognition on Trn2.
 ::::{grid} 1 1 2 2
 :gutter: 3
 
+:::{grid-item-card} Deploy Llama 3.3 70B (FP8)
+:link: tutorials/tutorial-llama3-70b
+:link-type: doc
+
+Deploy Llama 3.3 70B in static FP8 on a single Trn2/Trn3 instance.
+:::
+
 :::{grid-item-card} EAGLE3 speculative decoding (Llama 3.1)
 :link: tutorials/tutorial-eagle3-speculative-decoding-llama-3-1
 :link-type: doc
@@ -166,7 +173,14 @@ Run Llama 3.1 8B with an EAGLE3 draft model for higher throughput.
 Run GPT-OSS-120B with an EAGLE3 draft model for higher throughput.
 :::
 
-:::{grid-item-card} GPT-OSS deployment tutorial
+:::{grid-item-card} DFlash speculative decoding
+:link: tutorials/tutorial-dflash-speculative-decoding
+:link-type: doc
+
+Run Llama 3.1 8B with a block-parallel DFlash draft model.
+:::
+
+:::{grid-item-card} Deploy gpt-oss
 :link: tutorials/tutorial-gpt-oss
 :link-type: doc
 
@@ -180,11 +194,18 @@ End-to-end deployment of GPT-OSS on Trn2/Trn3.
 Serve GPT-OSS 120B at 8K/1K on two Trn3 instances, with the decode megakernel.
 :::
 
-:::{grid-item-card} Qwen3-VL multimodal tutorial
+:::{grid-item-card} Deploy Qwen3-VL-32B
 :link: tutorials/tutorial-qwen3-vl-32b
 :link-type: doc
 
 Deploy Qwen3-VL 32B for multimodal inference.
+:::
+
+:::{grid-item-card} Multi-LoRA serving (Llama 3.1 8B)
+:link: tutorials/tutorial-multi-lora-llama-3-1-8b
+:link-type: doc
+
+Serve several LoRA adapters on one Llama 3.1 8B base model.
 :::
 
 :::{grid-item-card} Disaggregated inference: 1P1D and xPyD
@@ -192,6 +213,13 @@ Deploy Qwen3-VL 32B for multimodal inference.
 :link-type: doc
 
 Configure disaggregated inference topologies.
+:::
+
+:::{grid-item-card} Production serving with llm-d
+:link: tutorials/tutorial-llmd-production-serving
+:link-type: doc
+
+Serve vLLM Neuron on Amazon EKS behind llm-d, with disaggregated prefill and decode and KV-cache-aware routing.
 :::
 
 :::{grid-item-card} Disaggregated encoder: 1E1PD and xEyPD
@@ -215,7 +243,7 @@ Measure TTFT improvement from prefix caching with GPT-OSS.
 Serve embeddings via `/v1/embeddings` with a pooling model.
 :::
 
-:::{grid-item-card} Qwen3-ASR transcription tutorial
+:::{grid-item-card} Deploy Qwen3-ASR-1.7B
 :link: tutorials/tutorial-qwen3-asr-1-7b
 :link-type: doc
 
@@ -305,13 +333,15 @@ Run the automated debugger pipeline and interpret results.
 
 | Topic | Description |
 |---|---|
-| [Speculative decoding](design/speculation/speculative_decoding_design.md) | EAGLE3 internals on Neuron |
+| [Speculative decoding (EAGLE3)](design/speculation/speculative_decoding_design.md) | EAGLE3 autoregressive drafter internals on Neuron |
+| [Speculative decoding (DFlash)](design/speculation/dflash_speculative_decoding_design.md) | DFlash block-parallel drafter internals on Neuron |
 
 ### Multimodal
 
 | Topic | Description |
 |---|---|
 | [Block packing attention](design/multimodal/block_packing_attention.md) | FFD block packing for multi-image attention efficiency |
+| [Vision block bucket planner](design/multimodal/vision_block_bucket_planner.md) | Choosing an attention block ladder for a mixed-resolution workload |
 | [On-Device Encoder Cache](design/multimodal/on_device_encoder_cache.md) | Block-based on-device cache for encoder outputs |
 | [Encoder Cache Metrics](design/multimodal/encoder_cache_metrics.md) | mm / prefix / encoder cache layers and their Prometheus metrics |
 | [M-RoPE](design/multimodal/mrope.md) | Spatial position embeddings for VLMs |
@@ -334,16 +364,20 @@ Run the automated debugger pipeline and interpret results.
 | [Prefill processing and prefix caching](design/vllm/prefix-caching.md) | Prefill segmentation and KV reuse |
 | [Pooling models](design/vllm/pooling-models.md) | Pooling model execution on Neuron |
 | [Prompt embeddings](design/vllm/prompt-embeddings.md) | Prompt embedding support |
+| [Multi-LoRA serving](design/vllm/multi-lora.md) | Adapter slots, per-token routing, LoRA kernels |
 | [Structured outputs and tool calling](design/vllm/structured-outputs-and-tool-calling.md) | JSON, regex, grammar-constrained generation |
 | [Disaggregated inference](design/vllm/disaggregated-inference.md) | DI architecture, NIXL transport, hybrid TP, DCP |
+| [CPU KV offloading](design/vllm/cpu-kv-offloading.md) | Host tier of the prefix cache, copy modes, ordering against executions |
+| [GPT-OSS-120B decode megakernel](design/vllm/gpt-oss-gk-decode.md) | Single-NEFF decode for the whole GPT-OSS-120B decoder stack |
 
 ### Framework
 
 | Topic | Description |
 |---|---|
 | [Async execution](design/framework/async_execution.md) | Async execution double buffering |
-| [Checkpoint loading](design/framework/checkpoint_loading.md) | Weight loading with parallelism |
+| [Checkpoint loading](design/framework/checkpoint_loading.md) | Multi-process weight loading from SafeTensors |
 | [Model factory](design/framework/model_factory_design.md) | Model registry and factory pattern |
+| [Per-graph compiler arguments](design/framework/per_bucket_compiler_args.md) | Per-graph neuronx-cc arguments through a model method |
 
 ### Compilation
 
@@ -356,12 +390,16 @@ Run the automated debugger pipeline and interpret results.
 | [Aliasing output rewrite pass](design/compilation/aliasing_output_rewrite_pass.md) | Aliasing output rewrite pass |
 | [Device rewriting FX pass](design/compilation/device_rewriting_fx_pass.md) | Device rewriting FX pass |
 | [Inplace to out-of-place pass](design/compilation/inplace_to_outofplace_pass.md) | Inplace to out-of-place rewrite |
+| [SPMD compilation](design/compilation/spmd_compilation.md) | Collapse per-rank compiles into a single shared NEFF |
+| [Compile-artifact manifest](design/compilation/compile_artifact_manifest.md) | The per-engine `manifest.json` — compiled graphs, the config that produced them, and how it's laid out on disk |
 
 ### Accuracy
 
 | Topic | Description |
 |---|---|
 | [Accuracy debugging design](design/accuracy/accuracy_debugging_design.md) | Accuracy debugging framework |
+| [Dataset evaluation](design/accuracy/dataset_eval_design.md) | How task-level lm_eval dataset runners work |
+| [Input snapshot](design/accuracy/input_snapshot_design.md) | How NRT-boundary input tensors are captured for off-chip replay |
 | [KV cache analysis](design/accuracy/kv_cache_analysis_design.md) | KV cache analysis |
 | [Logit validation](design/accuracy/logit_validation_design.md) | Logit validation |
 | [Module test guidelines](design/accuracy/module_test_guidelines.md) | Module test guidelines |

@@ -87,7 +87,7 @@ How to Contribute to Neuron Open Source
 
 Contributions via pull requests are appreciated! Before sending us a pull request, please ensure that:
 
-1. You are working against the latest source on the `main`` branch.
+1. You are working against the latest source on the ``main`` branch.
 2. You check existing open and recently merged pull requests and GitHub Issues to make sure someone else hasn't addressed the problem already.
 3. You open a GitHub Issue for the repo to discuss any significant work.
 

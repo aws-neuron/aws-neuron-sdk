@@ -18,7 +18,7 @@ AWS Neuron provides a comprehensive suite of developer tools for optimizing, mon
       :link-type: doc
       :class-header: sd-bg-primary sd-text-white
 
-      AI agents and skills for developing on Trainium and Inferentia. Write NKI kernels, debug compilation errors, profile performance, and port HuggingFace models to NxD Inference using natural language.
+      AI agents and skills for developing on AWS Trainium. Write NKI kernels, debug compilation errors, profile performance, and port Hugging Face models to vLLM Neuron using natural language.
 
    .. grid-item-card:: Neuron Explorer
       :link: /tools/neuron-explorer/index

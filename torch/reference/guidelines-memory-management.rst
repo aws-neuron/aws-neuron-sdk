@@ -9,7 +9,7 @@
 Guidelines for memory management
 ====================================
 
-This page explains how ``torch-neuronx`` manages host and device memory and
+This page explains how TorchNeuron manages host and device memory and
 recommends practices for managing it. Use it to understand what the memory
 counters mean, tune the caching allocator, and keep host memory local to each
 Neuron device.
@@ -17,10 +17,10 @@ Neuron device.
 Applies to
 ----------
 
-- ``torch-neuronx`` (native TorchNeuron), eager mode and ``torch.compile``
+- TorchNeuron (the ``torch-neuronx`` package), eager mode and ``torch.compile``
 - Trn2 and Trn3 Trainium instances
 
-How torch-neuronx manages device memory
+How TorchNeuron manages device memory
 ----------------------------------------
 
 Device memory is managed by a **caching segment allocator**. It allocates large
@@ -81,7 +81,7 @@ footprints. It synchronizes the devices first.
 Tune the Neuron caching allocator
 ---------------------------------
 
-``torch-neuronx`` also provides ways to tune the caching allocator behavior.
+TorchNeuron also provides ways to tune the caching allocator behavior.
 The defaults are tuned from training-workload experiments. Override them only
 if you know the effects of these knobs. To check fragmentation, use
 ``segment_pool_analysis_summary()`` (see
@@ -203,6 +203,6 @@ See :doc:`/torch/reference/env-vars` for the complete cache variable list.
 Related reference
 -----------------
 
-- :doc:`/torch/guides/memory-profiling-guide` — Profile memory usage in torch-neuronx.
+- :doc:`/torch/guides/memory-profiling-guide` — Profile memory usage in TorchNeuron.
 - :doc:`/torch/reference/env-vars` — TorchNeuron environment variables.
 - :doc:`/torch/reference/best-practices-pytorch-neuron` — Best practices for TorchNeuron.

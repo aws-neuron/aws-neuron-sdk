@@ -33,6 +33,7 @@ Collective operations for multi-rank communication.
    collective_permute_implicit_reduce
    collective_permute_implicit_current_processing_rank_id
    rank_id
+   self_index_in_replica_group
 
 
 Constants

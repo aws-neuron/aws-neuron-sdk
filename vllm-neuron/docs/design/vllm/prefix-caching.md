@@ -1,8 +1,12 @@
-# Prefill Processing and Prefix Caching
+---
+myst:
+  html_meta:
+    description: "Prefix caching design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Prefix caching design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Prefill Processing and Prefix Caching
 
 ## Overview
 

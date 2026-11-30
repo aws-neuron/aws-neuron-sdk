@@ -308,6 +308,32 @@ Collective communication timeout
     - For single-node issues, verify NeuronCore count matches the distributed configuration
     - Increase the timeout value if the operation is expected to take longer
 
+Neuron operation timed out
+----------------------------
+
+- **Symptom:** The job fails with ``RuntimeError: Neuron operation timed out after 600s: ...``
+  instead of hanging. The error is raised where your code next waits for the device (e.g.,
+  ``torch.neuron.synchronize()``, ``tensor.item()``, ``tensor.cpu()``).
+
+  **Possible Causes:**
+    - A peer rank exited, failed, or is stuck before it reached the collective
+    - Ranks call different collectives, or call them in a different order
+    - A peer rank takes longer than the timeout to reach the collective, for example while it
+      compiles a large graph for the first time
+    - An operation with no collective runs longer than the timeout. The message then ends with
+      ``No peer dependency is known for this operation.``
+
+  **Solutions:**
+    - Check the logs of all ranks for an earlier error or exit, and check that every rank calls
+      the same collectives in the same order
+    - If the long wait is expected, set ``TORCH_NEURONX_STALL_TIMEOUT`` to more seconds on every
+      rank before the job starts. If a rank failed, a larger timeout only delays the error
+    - Keep the ``timeout`` argument of ``torch.distributed.init_process_group()`` at least as
+      long as ``TORCH_NEURONX_STALL_TIMEOUT``. If it is shorter, the collective times out first,
+      but its stream fails only when the stall timeout runs out. The default ``timeout`` is 30
+      minutes, which already covers the default stall timeout
+    - Restart the job after the error; the failed stream does not accept new work
+
 FSDP configuration issues
 ---------------------------
 

@@ -241,12 +241,6 @@ def all_gather_v_prepare(srcs: List, dsts: List, replica_group: ReplicaGroup, me
     All arguments match :func:`all_gather_v`; see it for their meaning and
     current restrictions.
 
-    **Current restrictions:**
-
-    NeuronSwitch-based instances (the :ref:`Trn3 Ultraserver <aws-trn3-arch>`)
-    do not currently support the prepare/trigger split. Use plain
-    :func:`all_gather_v` on those instance types.
-
     :return: The :class:`~nki.isa.NkiInstruction` to pass to the paired
         :func:`all_gather_v_trigger`."""
     ...
@@ -320,21 +314,12 @@ def all_to_all_v(srcs: List[NkiTensor], dsts: List[NkiTensor], replica_group: Re
 
     **Current restrictions:**
 
-    On instances with a NeuronSwitch fabric (see :ref:`Trn3 architecture <aws-trn3-arch>`),
-    ``all_to_all_v`` requires LNC=2 and more than one participating
-    device. Multiple ranks per device are supported, but for every
-    replica-group rank-list, every device participating in that
-    rank-list must have all of its ranks (4 under LNC=2) included in
-    the same rank-list — each rank-list is a set of sequential ranks
-    in the world (e.g. ``[[1, 2, 3, 4], [5, 6, 7, 8]]``). To exclude a
-    rank, keep it in the replica group and set its ``send_count`` to 0.
-
-    On other instances, ``has_rdispls=True`` is currently only
-    supported on inter-node replica groups: each rank-list contains
-    same-indexed ranks from different nodes (a node refers to a
-    different Trn EC2 instance). For example, on a trn2.48xlarge (64
-    LNCs per node with LNC degree of 2, see `Logical NeuronCore
-    configuration
+    On instances without a NeuronSwitch fabric (see
+    :ref:`Trn3 architecture <aws-trn3-arch>`), such as Trn2,
+    ``has_rdispls=True`` requires an inter-node replica group: each rank-list
+    contains same-indexed ranks from different nodes (a node is one Trn EC2
+    instance). For example, on a trn2.48xlarge (64 LNCs per node with LNC
+    degree of 2, see `Logical NeuronCore configuration
     <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_;
     ranks ``0-63`` on node 0, ``64-127`` on node 1), an inter-node
     replica group of 16 ranks per node at stride 4 pairs each rank
@@ -413,15 +398,9 @@ def all_to_all_v_prepare(srcs: List, dsts: List, replica_group: ReplicaGroup, me
     with no other prepare in between. Prepares share a single slot, so an
     intervening prepare of any kind is rejected.
 
-    All arguments match :func:`all_to_all_v`; see it for their meaning. The
-    trigger reuses them from this call, so :func:`all_to_all_v_trigger` takes
-    only the instruction this call returns.
-
-    **Current restrictions:**
-
-    NeuronSwitch-based instances (the :ref:`Trn3 Ultraserver <aws-trn3-arch>`)
-    do not currently support the prepare/trigger split. Use plain
-    :func:`all_to_all_v` on those instance types.
+    All arguments match :func:`all_to_all_v`; see it for their meaning and
+    current restrictions. The trigger reuses them from this call, so
+    :func:`all_to_all_v_trigger` takes only the instruction this call returns.
 
     :return: The :class:`~nki.isa.NkiInstruction` to pass to the paired
         :func:`all_to_all_v_trigger`."""
@@ -585,4 +564,18 @@ def rank_id(name: Optional[str]=None):
 
     :param name: (optional) name for the instruction.
     :return: The rank ID of the current rank within the collective group"""
+    ...
+
+def self_index_in_replica_group(replica_group: ReplicaGroup, name: Optional[str]=None):
+    r"""Get the caller's index within its own rank list of ``replica_group``.
+
+    With ``replica_group = [[0, 1, 2, 3], [4, 5, 6, 7]]``, the caller on global
+    rank 6 sits at position 2 of its rank list, so the API returns 2.
+
+    It is an error if the caller appears in no rank list of ``replica_group``.
+
+    :param replica_group: the replica group to resolve the caller's index within
+    :param name: (optional) name for the instruction.
+    :return: The caller's index within its own rank list, as an
+        :class:`~nki.isa.NkiScalar`"""
     ...

@@ -1,6 +1,6 @@
 .. meta::
     :description: Standalone sparse latent + RoPE attention (S-sharded across cores).
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.mla.deepseek
 
@@ -19,12 +19,12 @@ The ``mla_sparse_attention_cte_kernel`` kernel performs standalone sparse latent
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mla_sparse_attention_cte.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/mla/deepseek/mla_sparse_attention_cte.py>`_
+**Source code for this kernel API can be found at**: `mla_sparse_attention_cte.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/mla/deepseek/mla_sparse_attention_cte.py>`_
 
 mla_sparse_attention_cte_kernel
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: mla_sparse_attention_cte_kernel(q_lift_hbm: nl.NkiTensor, q_pe_hbm: nl.NkiTensor, c_kv_hbm: nl.NkiTensor, k_pe_hbm: nl.NkiTensor, softmax_scale: float, topk_indices_hbm: nl.NkiTensor = None, topk_tiled: bool = False, dense: bool = False, q_pos_offset_hbm: nl.NkiTensor = None, precision: MlaPrecision = MlaPrecision.MX, use_sbuf_indirect: bool = False) -> nl.NkiTensor
+.. py:function:: mla_sparse_attention_cte_kernel(q_lift_hbm: nl.NkiTensor, q_pe_hbm: nl.NkiTensor, c_kv_hbm: nl.NkiTensor, k_pe_hbm: nl.NkiTensor, softmax_scale: float, topk_indices_hbm: nl.NkiTensor=None, topk_tiled: bool=False, dense: bool=False, prior_tokens_hbm: nl.NkiTensor=None, cp_rank_hbm: nl.NkiTensor=None, cp_world_size: int=1, cp_kv_cache_interleave_size: int=1, precision: MlaPrecision=MlaPrecision.MX, use_sbuf_indirect: bool=False, kv_cache_packed: bool=None, kv_cache_fp8_dtype=nl.float8_e4m3) -> nl.NkiTensor
 
    Standalone sparse latent + RoPE attention (S-sharded across cores).
 
@@ -44,12 +44,22 @@ mla_sparse_attention_cte_kernel
    :type topk_tiled: ``bool``
    :param dense: When True, attend over all keys with a causal mask instead of the indexer-selected top-k keys (no indexer inputs required). Default: False.
    :type dense: ``bool``
-   :param q_pos_offset_hbm: [1, 1] int32/float32 GLOBAL sequence offset of this rank's query shard (``cp_rank * S_local`` under Context Parallelism), used by the causal mask. A TENSOR rather than a Python int so the framework traces ONE graph for every CP rank instead of specializing (and recompiling) per rank. None (the default) means offset 0 -- the non-CP case.
-   :type q_pos_offset_hbm: ``nl.NkiTensor``
    :param precision: precision of the DOWNSTREAM V-up + o_proj kernel (kernel B). This kernel's arithmetic is bf16 regardless; ``precision`` selects only the ``out_attn`` latent COLUMN LAYOUT so it matches what kernel B reads. ``MX`` (default) pre-permutes each head's latent into 4-pack order; ``BF16`` emits NATURAL order (the bf16 o_proj transposes on the Tensor Engine and has no MX layout to feed). See :func:`_mm2_out_aps`. Every GLM-MoE-DSA dim this kernel constrains (L == 512, R == 64, H == 64, topk K == 2048) is already legal, so this layout switch is the only change GLM needs here.
    :type precision: ``MlaPrecision``
    :param use_sbuf_indirect: select how the topk-selected KV rows are gathered.
    :type use_sbuf_indirect: ``bool``
+   :param prior_tokens_hbm: [1, 1] int32 LOCAL prior/cached token count on this rank (``= global_prior / cp_world_size``), used by the causal mask to place this chunk's queries in their rank's owned-token stream. A TENSOR (runtime) so ONE graph serves every CP rank/step. None (default) = 0 (first chunk / non-CP).
+   :type prior_tokens_hbm: ``nl.NkiTensor``
+   :param cp_rank_hbm: [1, 1] int32 this rank's CP index, used to convert owned-token indices to GLOBAL sequence positions for the causal mask. A TENSOR so one graph serves all ranks. None (default) = rank 0.
+   :type cp_rank_hbm: ``nl.NkiTensor``
+   :param cp_world_size: CP degree W (static). 1 (default) = non-CP: the KV cache is in natural order and physical index == global position, so no interleave conversion is done and the fast masks are used. > 1: the cache is rank-major INTERLEAVED and topk indices are physical slots; the mask converts them (and the query rows) to global positions via ``(p // I) % W`` ownership. Must be a power of two.
+   :type cp_world_size: ``int``
+   :param cp_kv_cache_interleave_size: interleave granularity I (static, == block_size); whole-block round-robin. Must be a power of two dividing S_kv // W. Only used when cp_world_size > 1.
+   :type cp_kv_cache_interleave_size: ``int``
+   :param kv_cache_packed: Override the detected latent KV-cache layout (a packed cache is 2-D ``[S_kv, kv_row]``, the unpacked pair is 3-D ``[B, S_kv, L]``).
+   :type kv_cache_packed: ``bool``
+   :param kv_cache_fp8_dtype: fp8 format for the latent span: ``nl.float8_e4m3`` (max 240, default) or OCP ``nl.float8_e4m3fn`` (max 448).
+   :type kv_cache_fp8_dtype: ``nl.DType``
    :return: [B, S, H * L] bf16 latent attention output, row-major h * L + l. Each head's latent columns are pre-permuted into MX 4-pack order when ``precision`` is MX, or left in natural order when BF16.
    :rtype: ``nl.NkiTensor``
 

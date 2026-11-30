@@ -1,8 +1,12 @@
-# Accuracy Debugging Design
+---
+myst:
+  html_meta:
+    description: "Accuracy debugging framework design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Accuracy debugging framework design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Accuracy Debugging Design
 
 ## Overview
 

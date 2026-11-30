@@ -17,7 +17,7 @@ The ``gpt_oss_tail_chunked_megakernel`` kernel implements the GPT-OSS decode sam
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `tail_chunked_megakernel.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/gpt_oss_tail/tail_chunked_megakernel.py>`_
+**Source code for this kernel API can be found at**: `tail_chunked_megakernel.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/gpt_oss_tail/tail_chunked_megakernel.py>`_
 
 gpt_oss_tail_chunked_megakernel
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

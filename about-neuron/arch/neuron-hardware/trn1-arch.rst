@@ -1,3 +1,8 @@
+.. meta::
+   :description: Architecture overview of the Amazon EC2 Trn1 and Trn1n instances and their Trainium chips. Trn3 and Trn2 are the latest Trainium platforms.
+   :keywords: Trn1, Trn1n, Trainium, EC2 Trn1, architecture, previous generation, AWS Neuron
+   :date-modified: 2026-11-16
+
 .. _aws-trn1-arch:
 
 Amazon EC2 Trn1/Trn1n Architecture
@@ -6,6 +11,12 @@ Amazon EC2 Trn1/Trn1n Architecture
 On this page, we provide an architectural overview of the AWS Trn1/Trn1n
 instances, and the corresponding :ref:`Trainium <trainium-arch>` NeuronChips that power them
 (Trainium chips from here on).
+
+.. note::
+
+   Trn1/Trn1n is a previous-generation platform. Trn3 and Trn2 are the latest platforms for
+   training and inference. See :ref:`Trn3 architecture <aws-trn3-arch>` and
+   :ref:`Trn2 architecture <aws-trn2-arch>`.
 
 .. contents::  Table of contents
    :local:

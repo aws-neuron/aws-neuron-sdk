@@ -2,6 +2,7 @@
 
 .. meta::
    :description: AWS Neuron SDK Graph Compiler error code documentation for error EMOD025.
+   :date-modified: 2026-11-16
 
 NCC_EMOD025
 ===========
@@ -24,13 +25,13 @@ Erroneous code example:
 
     # A dynamic batch dimension produces a dynamically-sized shape, which the
     # Neuron compiler cannot compile.
-    compiled = torch.compile(model, backend="neuronx", dynamic=True)
+    compiled = torch.compile(model, backend="neuron", dynamic=True)
 
 To fix this error, recompile the model with fully static input shapes. When compiling via PyTorch ``torch.compile``, set ``dynamic=False`` to disable dynamic shape specialization:
 
 .. code-block:: python
 
     # Disable dynamic shape specialization so all tensor dimensions are static.
-    compiled = torch.compile(model, backend="neuronx", dynamic=False)
+    compiled = torch.compile(model, backend="neuron", dynamic=False)
 
 If your model inherently varies an input dimension (for example a variable sequence length), pad or bucket the inputs to a fixed size before compilation so that every tensor dimension is statically known.

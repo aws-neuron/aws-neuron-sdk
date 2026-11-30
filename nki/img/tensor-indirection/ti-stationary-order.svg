@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="600" viewBox="0 0 1060 600" role="img" aria-labelledby="title desc">
+  <title id="title">A gathered stationary operand is read in the opposite order</title>
+  <desc id="desc">Top: the index holds 5, 1, 7, 3, so dst rows 0 to 3 use stationary columns 3, 7, 1, 5. Bottom: the index holds the reversed list 3, 7, 1, 5, so dst rows 0 to 3 use stationary columns 5, 1, 7, 3.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #202020; }
+      .name { font-size: 23px; font-weight: 600; }
+      .small { font-size: 18px; fill: #505050; }
+      .cell { font-size: 15px; }
+      .big { font-size: 21px; }
+      .note { font-size: 24px; }
+      .bigname { font-size: 24px; font-weight: 600; }
+      .outline { fill: none; stroke: #242424; stroke-width: 1.6; }
+      .thin { fill: none; stroke: #b8c1c8; stroke-width: 0.8; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#242424"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f7f7f7"/>
+      <path d="M 0 8 L 8 0" stroke="#d5d5d5" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="1060" height="600" fill="#fff"/>
+
+  <text class="name" x="36" y="32">Index holds 5, 1, 7, 3</text>
+  <text class="small" x="84" y="66">stationary · 16 × 10</text>
+  <rect x="84" y="112" width="380" height="128" fill="#f7f7f7"/>
+  <rect x="122" y="112" width="38" height="128" fill="#bfd4e7"/>
+  <rect x="198" y="112" width="38" height="128" fill="#cde1c1"/>
+  <rect x="274" y="112" width="38" height="128" fill="#d3c5df"/>
+  <rect x="350" y="112" width="38" height="128" fill="#ead4b3"/>
+  <rect class="outline" x="84" y="112" width="380" height="128"/>
+  <path class="outline" d="M 122 112 V 240 M 160 112 V 240 M 198 112 V 240 M 236 112 V 240 M 274 112 V 240 M 312 112 V 240 M 350 112 V 240 M 388 112 V 240 M 426 112 V 240"/>
+  <text x="103" y="99" text-anchor="middle">0</text>
+  <text x="141" y="99" text-anchor="middle">1</text>
+  <text x="179" y="99" text-anchor="middle">2</text>
+  <text x="217" y="99" text-anchor="middle">3</text>
+  <text x="255" y="99" text-anchor="middle">4</text>
+  <text x="293" y="99" text-anchor="middle">5</text>
+  <text x="331" y="99" text-anchor="middle">6</text>
+  <text x="369" y="99" text-anchor="middle">7</text>
+  <text x="407" y="99" text-anchor="middle">8</text>
+  <text x="445" y="99" text-anchor="middle">9</text>
+  <path class="outline" d="M 60 112 H 70 M 60 240 H 70 M 65 115 V 237" style="stroke:#505050;stroke-width:1.2"/>
+  <text class="small" x="0" y="0" text-anchor="middle" transform="translate(37 176.0) rotate(-90)">16 partitions</text>
+  <text class="small" x="560" y="66" text-anchor="middle">index · 16 × 1</text>
+  <rect x="538" y="112" width="44" height="24" fill="#d3c5df"/>
+  <text x="560" y="130" text-anchor="middle">5</text>
+  <text class="small" x="530" y="129" text-anchor="end">0</text>
+  <rect x="538" y="136" width="44" height="24" fill="#bfd4e7"/>
+  <text x="560" y="154" text-anchor="middle">1</text>
+  <text class="small" x="530" y="153" text-anchor="end">1</text>
+  <rect x="538" y="160" width="44" height="24" fill="#ead4b3"/>
+  <text x="560" y="178" text-anchor="middle">7</text>
+  <text class="small" x="530" y="177" text-anchor="end">2</text>
+  <rect x="538" y="184" width="44" height="24" fill="#cde1c1"/>
+  <text x="560" y="202" text-anchor="middle">3</text>
+  <text class="small" x="530" y="201" text-anchor="end">3</text>
+  <rect x="538" y="208" width="44" height="32" fill="url(#hatch)"/>
+  <text class="small" x="530" y="229" text-anchor="end">4–15</text>
+  <path class="outline" d="M 538 136 H 582 M 538 160 H 582 M 538 184 H 582 M 538 208 H 582"/>
+  <rect class="outline" x="538" y="112" width="44" height="128"/>
+  <path d="M 600 176 H 712" fill="none" stroke="#242424" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <text class="small" x="760" y="66">dst · 4 × N</text>
+  <rect x="760" y="112" width="150" height="32" fill="#cde1c1"/>
+  <text class="small" x="748" y="134" text-anchor="end">0</text>
+  <text class="small" x="922" y="134">from column 3</text>
+  <rect x="760" y="144" width="150" height="32" fill="#ead4b3"/>
+  <text class="small" x="748" y="166" text-anchor="end">1</text>
+  <text class="small" x="922" y="166">from column 7</text>
+  <rect x="760" y="176" width="150" height="32" fill="#bfd4e7"/>
+  <text class="small" x="748" y="198" text-anchor="end">2</text>
+  <text class="small" x="922" y="198">from column 1</text>
+  <rect x="760" y="208" width="150" height="32" fill="#d3c5df"/>
+  <text class="small" x="748" y="230" text-anchor="end">3</text>
+  <text class="small" x="922" y="230">from column 5</text>
+  <rect class="outline" x="760" y="112" width="150" height="128"/>
+  <path class="outline" d="M 760 144 H 910 M 760 176 H 910 M 760 208 H 910"/>
+  <text class="small" x="748" y="99" text-anchor="end">Row</text>
+  <path class="thin" d="M 36 292 H 1024"/>
+  <text class="name" x="36" y="332">Index holds the reversed list 3, 7, 1, 5</text>
+  <text class="small" x="84" y="366">stationary · 16 × 10</text>
+  <rect x="84" y="412" width="380" height="128" fill="#f7f7f7"/>
+  <rect x="122" y="412" width="38" height="128" fill="#bfd4e7"/>
+  <rect x="198" y="412" width="38" height="128" fill="#cde1c1"/>
+  <rect x="274" y="412" width="38" height="128" fill="#d3c5df"/>
+  <rect x="350" y="412" width="38" height="128" fill="#ead4b3"/>
+  <rect class="outline" x="84" y="412" width="380" height="128"/>
+  <path class="outline" d="M 122 412 V 540 M 160 412 V 540 M 198 412 V 540 M 236 412 V 540 M 274 412 V 540 M 312 412 V 540 M 350 412 V 540 M 388 412 V 540 M 426 412 V 540"/>
+  <text x="103" y="399" text-anchor="middle">0</text>
+  <text x="141" y="399" text-anchor="middle">1</text>
+  <text x="179" y="399" text-anchor="middle">2</text>
+  <text x="217" y="399" text-anchor="middle">3</text>
+  <text x="255" y="399" text-anchor="middle">4</text>
+  <text x="293" y="399" text-anchor="middle">5</text>
+  <text x="331" y="399" text-anchor="middle">6</text>
+  <text x="369" y="399" text-anchor="middle">7</text>
+  <text x="407" y="399" text-anchor="middle">8</text>
+  <text x="445" y="399" text-anchor="middle">9</text>
+  <path class="outline" d="M 60 412 H 70 M 60 540 H 70 M 65 415 V 537" style="stroke:#505050;stroke-width:1.2"/>
+  <text class="small" x="0" y="0" text-anchor="middle" transform="translate(37 476.0) rotate(-90)">16 partitions</text>
+  <text class="small" x="560" y="366" text-anchor="middle">index · 16 × 1</text>
+  <rect x="538" y="412" width="44" height="24" fill="#cde1c1"/>
+  <text x="560" y="430" text-anchor="middle">3</text>
+  <text class="small" x="530" y="429" text-anchor="end">0</text>
+  <rect x="538" y="436" width="44" height="24" fill="#ead4b3"/>
+  <text x="560" y="454" text-anchor="middle">7</text>
+  <text class="small" x="530" y="453" text-anchor="end">1</text>
+  <rect x="538" y="460" width="44" height="24" fill="#bfd4e7"/>
+  <text x="560" y="478" text-anchor="middle">1</text>
+  <text class="small" x="530" y="477" text-anchor="end">2</text>
+  <rect x="538" y="484" width="44" height="24" fill="#d3c5df"/>
+  <text x="560" y="502" text-anchor="middle">5</text>
+  <text class="small" x="530" y="501" text-anchor="end">3</text>
+  <rect x="538" y="508" width="44" height="32" fill="url(#hatch)"/>
+  <text class="small" x="530" y="529" text-anchor="end">4–15</text>
+  <path class="outline" d="M 538 436 H 582 M 538 460 H 582 M 538 484 H 582 M 538 508 H 582"/>
+  <rect class="outline" x="538" y="412" width="44" height="128"/>
+  <path d="M 600 476 H 712" fill="none" stroke="#242424" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <text class="small" x="760" y="366">dst · 4 × N</text>
+  <rect x="760" y="412" width="150" height="32" fill="#d3c5df"/>
+  <text class="small" x="748" y="434" text-anchor="end">0</text>
+  <text class="small" x="922" y="434">from column 5</text>
+  <rect x="760" y="444" width="150" height="32" fill="#bfd4e7"/>
+  <text class="small" x="748" y="466" text-anchor="end">1</text>
+  <text class="small" x="922" y="466">from column 1</text>
+  <rect x="760" y="476" width="150" height="32" fill="#ead4b3"/>
+  <text class="small" x="748" y="498" text-anchor="end">2</text>
+  <text class="small" x="922" y="498">from column 7</text>
+  <rect x="760" y="508" width="150" height="32" fill="#cde1c1"/>
+  <text class="small" x="748" y="530" text-anchor="end">3</text>
+  <text class="small" x="922" y="530">from column 3</text>
+  <rect class="outline" x="760" y="412" width="150" height="128"/>
+  <path class="outline" d="M 760 444 H 910 M 760 476 H 910 M 760 508 H 910"/>
+  <text class="small" x="748" y="399" text-anchor="end">Row</text>
+  <text class="small" x="36" y="586">dst row m uses offset[M − 1 − m]. Reverse the list to get row m from column c[m] = 5, 1, 7, 3.</text>
+</svg>

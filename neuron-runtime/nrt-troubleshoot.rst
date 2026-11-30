@@ -811,12 +811,7 @@ Example GPSIMD exception:
 Solution
 ^^^^^^^^
 
-If you see either error and ``NEURON_RT_RESET_CORES`` is set to 0, either unset
-it or set it to 1. This enables the default runtime behavior of resetting
-NeuronCores when initializing applications. See :ref:`nrt-configuration` and
-:ref:`nrt-env-var-reference` for more information.
-
-You can also change the timeout period by setting ``NEURON_RT_EXEC_TIMEOUT``.
+You can change the timeout period by setting ``NEURON_RT_EXEC_TIMEOUT``.
 See :ref:`nrt-configuration` and :ref:`nrt-env-var-reference` for more
 information.
 

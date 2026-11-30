@@ -1,7 +1,7 @@
 .. meta::
     :description: Release notes for the Neuron Kernel Interface (NKI) component across all Neuron SDK versions
     :keywords: NKI, Neuron Kernel Interface, release notes, nki.language, nki.isa, kernels
-    :date-modified: 10/19/2026
+    :date-modified: 2026-11-13
 
 .. _nki_rn:
 
@@ -9,6 +9,321 @@ Release Notes for Neuron Component: Neuron Kernel Interface (NKI)
 ==================================================================
 
 The release notes for the Neuron Kernel Interface (NKI) component. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _nki-2-34-0-rn:
+
+Neuron Kernel Interface (NKI) [0.8.0] (Neuron 2.34.0 Release)
+----------------------------------------------------------------------------
+
+Date of Release: 11/30/2026
+
+AWS Neuron SDK 2.34.0 introduces NKI 0.8.0. :func:`nki.execute` runs a kernel on Neuron hardware
+without a machine learning framework. :func:`nki.multi_rank_simulate` runs a multi-rank kernel in
+the CPU simulator. The custom NKI language is removed, so all kernels are specialized by Python
+tracing.
+
+This release adds dynamic control flow. :func:`~nki.language.if_else` and
+:func:`~nki.language.while_loop` take a condition that the kernel computes on the device.
+:func:`~nki.isa.scalar_alu` adds arithmetic and comparisons on device scalars, including
+``nl.uint32`` scalars. A dynamic access pattern reads its stride or count at run time.
+
+NKI can now allocate memory and schedule instructions in place of ``neuronx-cc``. Both are
+experimental and off by default, and a kernel that does not turn them on compiles as in NKI 0.7.0.
+To use NKI allocation, pass ``compile_config=CompileConfig(allocation=Allocation.LINEAR)`` to
+``@nki.jit``. To also use NKI scheduling, add ``scheduling=True``. NKI scheduling is at an earlier
+stage and does not yet improve performance for every kernel. See
+:ref:`nki-compile-config-compile-flow`.
+
+New Features
+~~~~~~~~~~~~
+
+* **Standalone execution**: :func:`nki.execute` specializes a kernel into a NEFF and runs it on
+  Neuron hardware without a machine learning framework. :func:`nki.multi_rank_execute` does the same
+  across ranks: pass ``world_size`` and ``per_rank_inputs``, one ``(args, kwargs)`` pair per rank,
+  and get back one result per rank.
+  If any rank fails, it raises ``nki.MultiRankExecutionError`` with each failing rank's exception.
+* **Multi-rank CPU simulation**: New :func:`nki.multi_rank_simulate` (experimental) runs a kernel
+  across ranks in one CPU process, with the same arguments as :func:`nki.multi_rank_execute`.
+  :func:`~nki.simulate` now also runs the variable-size and permute collectives, such as
+  :func:`~nki.collectives.all_to_all_v` and :func:`~nki.collectives.collective_permute`, at LNC1 and
+  LNC2. In 0.7.0 these ran only on hardware.
+* **nki.lnc**: New :doc:`nki.lnc </nki/api/nki.lnc>` module with :func:`~nki.lnc.sendrecv`,
+  :func:`~nki.lnc.sendrecv_compute` and :func:`~nki.lnc.core_barrier`, for the two physical
+  NeuronCores that share an HBM stack. ``sendrecv`` and ``sendrecv_compute`` add ``priority``, from
+  0 (highest) to 3, for DMA quality of service on NeuronCore-v4.
+* **nl.if_else**: :func:`~nki.language.if_else` runs ``then_fn`` when a scalar condition is nonzero,
+  and otherwise runs ``else_fn`` if one is given. The condition can be a 32-bit
+  :class:`~nki.isa.NkiScalar`, including a comparison result. A Python ``bool`` or ``int`` condition
+  is resolved at compile time.
+* **nl.while_loop scalar condition**: :func:`~nki.language.while_loop` accepts an ``nl.int32``
+  :class:`~nki.isa.NkiScalar` or a Python ``int`` as ``init``. The body receives a ``NkiScalar`` and
+  can return the next condition directly, for example ``r - 1``. In 0.7.0 the condition had to be a
+  ``VirtualRegister``.
+* **nl.fori_loop unroll**: :func:`~nki.language.fori_loop` adds ``unroll``. ``None`` (default) lets
+  the compiler decide, and for now the loop stays rolled as before. ``False`` always keeps a rolled
+  loop. ``True`` fully unrolls a loop whose bounds are known at compile time.
+* **Scalar arithmetic, unsigned scalars and sequencer binding**: New :func:`~nki.isa.scalar_alu`
+  applies ``nl.add``, ``nl.subtract``, ``nl.multiply``, ``nl.divide`` (rounds toward zero),
+  ``nl.fmod``, ``nl.maximum``, ``nl.minimum`` and the six comparisons to NkiScalar or ``int``
+  operands, and NkiScalar operators call it. A comparison returns an ``nl.int32`` 0 or 1 that works
+  in arithmetic, :func:`~nki.isa.scalar_store`, loop bounds and access-pattern offsets. ``nl.int64``
+  scalars support add, subtract and multiply. :func:`~nki.isa.scalar_load` accepts ``nl.uint32``
+  tiles: unsigned arithmetic wraps modulo ``2**32``, comparisons use unsigned order. An unsigned
+  scalar cannot be combined with a signed one, or be a loop bound or an access-pattern offset,
+  stride or count. :func:`~nki.isa.scalar_load` and :func:`~nki.isa.scalar_store` add ``engine=``,
+  for example ``nisa.engine.sync``, which binds the result to that sequencer (see
+  ``NkiScalar.engine``). The :ref:`NKI scalars <nki-scalar>` deep dive shows where each kind of
+  scalar can be used.
+* **Dynamic access patterns**: An access pattern built with :meth:`~nki.language.NkiTensor.ap` can
+  hold a :class:`~nki.isa.NkiScalar` in a ``stride`` or ``count`` slot, which the instruction reads
+  at runtime. One compiled kernel can then step through a window whose length or step is known only
+  when it runs. Dynamic access patterns work on NeuronCore-v3 and NeuronCore-v4 with 23
+  instructions, including :func:`~nki.isa.dma_copy`, :func:`~nki.isa.nc_matmul`,
+  :func:`~nki.isa.tensor_tensor`, :func:`~nki.isa.tensor_copy` and :func:`~nki.isa.activation`, and
+  GpSimd runs them for six of these. The compiler cannot bounds-check a runtime ``stride`` or
+  ``count``, so the kernel must keep each access inside its tensor. See
+  :meth:`~nki.language.NkiTensor.ap` for the full list.
+* **Multi-row partitions**: :meth:`~nki.language.NkiTensor.ap` adds ``partition_axes``, so the
+  partition dimension of an SBUF view can span several pattern rows, for example 4 groups of 16
+  partitions with gaps between them. :func:`~nki.isa.dma_copy` accepts such views, and
+  :func:`~nki.isa.dma_transpose` accepts one as ``src``, with ``dge_mode=nki.isa.dge_mode.hwdge``.
+* **DMA engine mask**: :func:`~nki.isa.dma_copy` adds keyword-only ``dma_engines``, a nonzero 16-bit
+  mask of the DMA engines that the copy can use. See the API page for the supported ``dge_mode``
+  and NeuronCore versions.
+* **Pre-allocation instruction scheduling**: :meth:`~nki.isa.NkiInstruction.schedule_after` and
+  :meth:`~nki.isa.NkiInstruction.schedule_before` move an instruction right after or before another
+  in program order before tensor allocation, so they can change tensor live ranges. Both take an
+  optional ``add_dependency`` argument that also adds a post-allocation scheduling dependency
+  between the two instructions. With ``carry_cone=True``, the instructions in between that it
+  depends on, or that depend on it, move with it. Both work on instructions in the same block.
+* **Instruction references**: New :func:`~nki.isa.instruction` references an instruction by name or
+  by tensor debug name. In an :func:`~nki.language.fori_loop` with ``unroll=True``, fixed names get
+  loop-index suffixes (``load_0``, ``load_1``, ...), and in a ``range`` or ``nl.affine_range`` loop,
+  give each iteration its own name, such as ``f"load_{i}"``. ``iterations=`` selects one of them.
+  References work with ``depends_on``, ``schedule_after``, ``schedule_before`` and
+  ``Kernel.with_schedule``. ``with_schedule`` also accepts ``(mover, "after" | "before", anchor)``
+  reorder entries.
+* **Runtime tiled-grid indexing and sharding**: :class:`~nki.language.NkiGrid` indexing accepts a
+  runtime key: a :class:`~nki.isa.NkiScalar`, an ``int32`` or ``uint32`` SBUF scalar tile, a
+  ``VirtualRegister``, or a ``(K, 1)`` index tensor that selects ``K`` rows from HBM.
+  :func:`~nki.language.grid_element_offset` marks a key given in source elements.
+  :func:`~nki.language.contiguous_indices` and :func:`~nki.language.interleaved_indices` return the
+  coordinates one shard owns, for example from ``nl.program_id``.
+* **Stream buffers**: :func:`~nki.language.alloc_stream_buffers` allocates ``num_slots`` SBUF or
+  PSUM slots for stepping through one dimension of a tensor or grid. ``buffers[k]`` returns slot ``k
+  % num_slots`` as the same kind of view, clamped if the last step is partial. ``k`` is a
+  compile-time integer. The compiler enforces the dependencies between uses of one slot.
+* **nl.is_finite**: New :func:`~nki.language.is_finite` returns 1 for finite values and 0 for
+  infinities and NaN, using the Scalar Engine. ``op=nl.is_finite`` also works in
+  :func:`~nki.isa.activation` (constant ``scale=1``, ``bias=0``) and :func:`~nki.isa.activate2`.
+* **GpSimd activation on NeuronCore-v3**: :func:`~nki.isa.activation` with
+  ``engine=nki.isa.engine.gpsimd``, and :func:`~nki.language.log1p`, now run on NeuronCore-v3
+  (Trn2). In 0.7.0 they needed NeuronCore-v4.
+* **Exact GpSimd integer reductions**: :func:`~nki.isa.tensor_reduce` adds a keyword-only
+  ``engine``. On NeuronCore-v3 and v4, ``engine=nki.isa.engine.gpsimd`` runs ``add``, ``multiply``,
+  ``minimum``, ``maximum``, ``abs_min`` and ``abs_max`` on matching ``int32`` or ``uint32`` SBUF tiles
+  without a float32 conversion. ``add`` and ``multiply`` wrap modulo ``2**32``. Without ``engine``,
+  results do not change. ``engine=nki.isa.engine.vector`` uses float32 math.
+* **nki.collectives.self_index_in_replica_group**: New
+  :func:`~nki.collectives.self_index_in_replica_group` returns the caller's position within its own
+  rank list of a replica group as an :class:`~nki.isa.NkiScalar`.
+* **Per-kernel compile flow (experimental)**: :class:`~nki.compiler.CompileConfig` adds
+  ``allocation``, ``scheduling`` and ``opt_level``, so one kernel can opt in to a new, experimental
+  allocation and scheduling flow. Options for the new flow cover copy and dead-write elimination,
+  element widening, buffer splitting, allocation strategy, out-of-memory fallback, engine balancing,
+  register-load reuse and scheduling heuristics. A kernel that sets no ``allocation`` compiles as
+  before. See :ref:`nki-compile-config-compile-flow`.
+* **Prefetch placement hint**: :func:`~nki.language.ndarray` adds ``prefetch=True``, which places an
+  SBUF tensor with the DMA prefetch tensors (see ``CompileConfig.prefetch_auto``). It applies to
+  SBUF tensors placed by the compiler. ``prefetch_auto``, which acts only with
+  ``allocation=Allocation.LINEAR``, can now be combined with ``NKI_PREFETCH_RING_SIZE``, which 0.7.0
+  rejected. A new :ref:`NKI Compile Configuration <nki-compile-config>` page explains the compile
+  options.
+
+Improvements
+~~~~~~~~~~~~
+
+* Earlier and clearer errors: NKI now rejects at trace time many inputs that ``neuronx-cc`` rejected
+  later, and names the cause. Examples are an explicit ``engine=`` that the engine cannot run (such
+  as a float ``tensor_tensor`` ``max`` on GpSimd, or Vector :func:`~nki.isa.tensor_reduce`
+  ``abs_min`` and ``abs_max`` before NeuronCore-v4), GpSimd ``tensor_scalar`` operators the GpSimd
+  ISA lacks, bitvec ``tensor_scalar`` with different ``data`` and ``dst`` dtypes, operands above
+  rank 4 or rank 3 depending on the instruction, mismatched partition dimensions with a runtime
+  count or stride, an invalid :func:`~nki.isa.activation` ``reduce_op`` or ``reduce_res``, and a
+  dynamic access pattern below NeuronCore-v3. :func:`~nki.isa.nc_transpose` names an unsupported
+  dtype, the register-conversion ``TypeError`` points to :func:`~nki.language.while_loop`, and
+  reorder errors name the instructions involved.
+* :func:`~nki.simulate` rejects ``tensor_scalar`` and ``tensor_tensor`` forms that the compiler
+  rejects, so they no longer pass in simulation and then fail to compile. These are an arithmetic
+  ``tensor_scalar`` with a non-float32 tile operand; ``divide``, ``mod`` or ``fmod`` in
+  ``tensor_scalar``; a tile operand whose partition count differs from ``dst``; and a
+  ``tensor_tensor`` divide of float tiles.
+* :func:`~nki.isa.range_select` checks ISA rules during tracing and in :func:`~nki.simulate`, so an
+  input that would not compile fails early with a clear message.
+* :func:`~nki.isa.memset` warns when it fills a ``float8_e8m0fnu`` tile with a value that type
+  cannot encode, such as 0. Before, it silently stored a different value.
+* :func:`~nki.isa.exponential` returns an :class:`~nki.isa.NkiInstruction` handle, so it can take
+  scheduling dependencies.
+* :func:`~nki.simulate` runs scan instructions faster and frees PSUM accumulation history with the
+  tensor, which lowers peak memory on large simulations. Tracing no longer keeps dead inputs alive
+  after a kernel exits. Tracing time no longer grows with block size on each ``depends_on`` call.
+* The default compile cache is now private to each user, at
+  ``/var/tmp/nki-intermediate-cache-uid<uid>``, and NKI raises ``UnsafeCacheDirError`` if another
+  user can write to it. An explicit ``NKI_COMPILE_CACHE_URL`` is used as given. The trace cache
+  checks its default directory the same way and reuses an entry only with the NKI version that
+  wrote it.
+* Documentation: a new tiled-grid tutorial series (fundamentals, selection, blocks, streaming, and
+  an MLP CTE kernel) and a tensor indirection deep dive. Guides and API pages also document Trn2
+  SBUF port sharing between the Vector and GpSimd engines, GpSimdE activation cycles, and how each
+  math operation lowers.
+
+Deprecated and Removed APIs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* **Custom NKI language and nl.dynamic_range**: Removed after the deprecation in NKI 0.7.0.
+  ``NKI_COMPILER_FRONTEND=custom`` now raises an error. Kernels that use ``nl.dynamic_range``
+  for-loops or ``while reg:`` must move to :func:`~nki.language.fori_loop` and
+  :func:`~nki.language.while_loop`. The known issue for nested ``nl.dynamic_range`` loops no
+  longer applies.
+* **nki.isa LNC entry points**: ``nki.isa.sendrecv``, ``nki.isa.sendrecv_compute`` and
+  ``nki.isa.core_barrier`` are deprecated. When you use them, NKI raises a ``DeprecationWarning``,
+  which Python shows only when deprecation warnings are enabled. Use the same functions in
+  :doc:`nki.lnc </nki/api/nki.lnc>`. ``nki.isa.sendrecv`` now ignores ``pipe_id`` and pairs calls
+  across ranks by program order. ``nki.lnc.sendrecv`` has no ``pipe_id``.
+* **VirtualRegister APIs**: ``nisa.register_alloc``, ``register_move``, ``register_load``,
+  ``register_store`` and :class:`~nki.isa.VirtualRegister` are deprecated. When you use them, NKI
+  raises a ``DeprecationWarning``, which Python shows only when deprecation warnings are enabled.
+  Use :func:`~nki.isa.scalar_load` and :func:`~nki.isa.scalar_store` with
+  :class:`~nki.isa.NkiScalar`.
+* **local_gather without num_valid_indices**: Omitting ``num_valid_indices`` in
+  :func:`~nki.isa.local_gather` is deprecated and gives undefined results, and NKI warns. Pass it
+  explicitly. In a future release, the default becomes ``dst_free_size / num_elem_per_idx``, and a
+  ``num_valid_indices`` above ``index_free_size * 16``, or one whose product with
+  ``num_elem_per_idx`` is not the ``dst`` free size, becomes an error. It warns in 0.8.0.
+* **Non-Vector engine for bitvec operators**: With a bitvec operator,
+  ``engine=nki.isa.engine.gpsimd`` for :func:`~nki.isa.tensor_tensor`, and ``nki.isa.engine.scalar``
+  or ``nki.isa.engine.gpsimd`` for :func:`~nki.isa.tensor_scalar`, are deprecated. The instruction
+  runs on the Vector Engine, as before, and NKI raises a ``DeprecationWarning``, which Python shows
+  only when deprecation warnings are enabled. A future release rejects these engines. Pass
+  ``engine=nki.isa.engine.vector`` or remove the ``engine`` argument.
+
+Breaking Changes
+~~~~~~~~~~~~~~~~
+
+* **NkiGrid.data for a single tile**: A selection that covers exactly one tile now keeps axes of
+  length one, so ``data.shape == element_shape``. For example, a ``(128, 1, 4)`` cell is now
+  ``(128, 1, 4)`` instead of ``(128, 4)``. Update code that indexes ``data`` with the old shape.
+* :func:`~nki.isa.nc_matmul_mx` and :func:`~nki.isa.quantize_mx` reject an MX scale view whose
+  partition extent is shorter than the data needs, during tracing and in :func:`~nki.simulate`.
+  Before, such a view compiled. When it was a slice of a larger buffer, the results were correct.
+  When the scale buffer itself was too short, quadrants past the first read or wrote the wrong
+  scales. To migrate, make the scale view cover at least ``(P//32 - 1)*32 + 4`` partitions, where
+  ``P`` is the data tile's partition count. NKI now also rejects a bad scale start position, which
+  ``neuronx-cc`` already rejected.
+* :func:`~nki.isa.nc_matmul` rejects a dynamic access pattern on ``stationary``. Before, a runtime
+  stride on a free dimension of ``stationary`` compiled, and ``dst`` came back with its rows
+  reversed.
+* :func:`~nki.isa.nc_stream_shuffle` rejects a ``shuffle_mask`` entry that makes a lane read a
+  ``src`` partition outside the ``src`` access, an entry outside ``[0, 31]`` other than 255, and a
+  mask without 32 entries. Before, such masks compiled, and the compiler could order the shuffle
+  wrongly against writes to those partitions. Make ``src`` cover every partition the mask reads.
+* Slicing, indexing, reshaping or re-patterning a view from :meth:`~nki.language.NkiTensor.indirect`
+  is now rejected. Before, a slice of such a view compiled and gave wrong results, and other
+  re-views failed later with unclear errors. Slice the data and index tensors before ``indirect()``
+  at a multiple of 32 partitions, or copy the view to a tile first.
+* :func:`~nki.language.store` now requires an HBM destination and an SBUF or PSUM value. Calls
+  with any other destination or value are rejected.
+* :class:`~nki.compiler.CompileConfig` options are now keyword-only. Code that passes them by
+  position, for example ``CompileConfig(AddressRotation.AUTO)``, must name each one.
+* Tensor indexing rejects index types it does not support. Before, ``None``, floats, strings, lists,
+  NumPy integers and other objects were treated as ``...`` and selected whole dimensions. Use
+  ``expand_dim()`` instead of ``None``, and ``int(value)`` for a NumPy integer. A second ``...`` in
+  one index now raises ``IndexError``.
+* For the int32 :func:`~nki.isa.tensor_scalar` multiply or multiply-add form, an explicit Vector or
+  Scalar ``engine`` now runs on that engine in float32 math. Before, it ran on GpSimd with integer
+  math.
+* :func:`~nki.isa.tensor_tensor` on GpSimd rejects packed ``x4`` dtypes during compilation. Before,
+  on NeuronCore-v3, such a call compiled, but the hardware computed only the first quarter of the
+  packed values. On NeuronCore-v4, ``neuronx-cc`` already rejected it.
+* :func:`~nki.isa.tensor_scalar` rejects ``reverse1=True`` without an ``op1``, on every engine.
+  Before, such a call compiled on the Vector and GpSimd engines, but the hardware wrote 0 instead of
+  the ``op0`` result (:func:`~nki.simulate` ignored ``reverse1``). Remove ``reverse1`` when there is
+  no ``op1``.
+
+Bug Fixes
+~~~~~~~~~
+
+* :func:`~nki.language.store` accepts a PSUM value and copies it through SBUF. Before, you had to
+  copy it to SBUF yourself (a known issue since NKI 0.3.0).
+* :func:`~nki.simulate` fixes: SBUF tiles with overlapping explicit addresses now share storage, as
+  on hardware. ``nc_matmul_mx`` accepts mixed ``uint8`` and ``float8_e8m0fnu`` scales. ``nl.bypass``
+  works as ``tensor_scalar`` ``op0``. Indirect DMAs check indices before adding the shard offset, so
+  an out-of-bounds skip no longer corrupts a neighboring row. ``nl.reciprocal`` and
+  ``activation(op=nl.reciprocal)`` return the Scalar Engine's fixed values outside
+  ``2^-42 <= |x| < 2^42``, as hardware does, and the docs describe that range.
+  ``tensor_copy_predicated`` with an integer ``src`` that does not fit ``dst`` keeps the low bits
+  instead of failing.
+* :func:`~nki.isa.activation` fixes: ``reduce_op=nl.bypass`` traces as an activation without a
+  reduction. Before, it raised ``KeyError``. An integer ``bias`` tile compiles. Before, it failed
+  verification.
+* Indirect access fixes: :meth:`~nki.language.NkiTensor.indirect` defaults ``num_elem`` to one
+  partition group of the index. Before, the default failed for an index with more than 16
+  partitions. The compiler tracks every element an indirect DMA (``vector_offset``) touches when its
+  access pattern has an offset or 3 or 4 dimensions. Before, it could miss some and order other
+  instructions wrongly around the DMA.
+* :func:`~nki.isa.tensor_scalar` fixes: an int32 add of an integer immediate with
+  ``engine=nki.isa.engine.gpsimd`` and no ``op1`` is exact for tiles with at most two free
+  dimensions and no tensor indirection. Before, the immediate was converted to float32, so results
+  above ``2**24`` in magnitude rounded. A float scalar such as ``0.5`` in the int32 multiply form
+  uses float32 math. Before, it failed to compile, and :func:`~nki.simulate` truncated it to an
+  integer.
+* A runtime index on a view whose stride does not divide the buffer's free size is no longer
+  rejected with "stride S doesn't divide free elements F".
+* Loop fixes: a generator function passed as a ``fori_loop`` or ``while_loop`` body is rejected.
+  Before, it compiled to an empty loop without an error. A :func:`~nki.language.while_loop` with a
+  constant initial condition compiles. Before, it failed with "Could not find register", although
+  :func:`~nki.simulate` ran it. A second ``while_loop`` that starts from the same value as an
+  earlier one runs its body. Before, the first loop left that value at 0 and skipped the second
+  body. A kernel that already has one shared constant and first needs another inside a loop, such as
+  the identity matrix of a Tensor Engine ``nc_transpose``, compiles. Before, it failed with "operand
+  #N does not dominate this use".
+* :func:`~nki.isa.tensor_copy` with a runtime ``scalar_offset`` uses the value that was loaded into
+  the register. Before, the compiled kernel read the offset again from the SBUF tile it was loaded
+  from, so a write to that tile between ``register_load`` and the copy moved where the copy read or
+  wrote.
+* Tracing and compile cache fixes: kernels traced on several threads at once, or concurrent
+  :func:`~nki.simulate` calls, no longer fail with "No active NKI context" or "No backend set". The
+  in-process cache for framework kernel calls keys on NumPy scalar values and argument names.
+  Before, ``np.float32(2.0)`` could reuse the kernel compiled for ``np.float32(3.0)``, and
+  ``kernel(x, scale=2.0)`` the one for ``kernel(x, bias=2.0)``. The disk cache writes each file
+  atomically, so hosts that share ``NKI_COMPILE_CACHE_URL`` no longer fail with
+  "CacheIntegrityError: Empty NKI kernel artifact". Very large kernels no longer fail with "colz:
+  body blob exceeds uint32 offset range".
+* NKI kernels called from JAX 0.11 now lower.
+* :func:`~nki.language.shared_constant` embeds the right values for arrays and ``.npy`` files
+  that are not in native byte order.
+* The packed ``x4`` fp8 NumPy dtypes such as ``float8_e4m3fn_x4`` support item assignment,
+  ``byteswap()`` and pickling. Before, item assignment raised ``TypeError`` and the other two
+  crashed.
+* :func:`~nki.language.matmul` works without ``transpose_x=True``. Before, ``nl.matmul(x, y)``
+  failed unless ``transpose_x=True`` was set. (Fixed in NKI 0.7.0.)
+* :func:`~nki.language.copy` uses a Vector Engine tensor copy. Integer values above ``2**23``
+  are copied exactly, and cross-buffer copies such as PSUM to SBUF work. Before, it cast through
+  float32 on the Scalar Engine. (Fixed in NKI 0.6.0.)
+* Address rotation can be disabled with :class:`nki.compiler.AddressRotation` ``DISABLE``. Before,
+  it was always on. (Fixed in NKI 0.7.0.)
+
+Known Issues
+~~~~~~~~~~~~
+
+* :func:`~nki.isa.tensor_tensor` with a packed ``x4`` dtype on the Vector Engine compiles on
+  NeuronCore-v3, but the hardware computes only the first quarter of the packed values. On
+  NeuronCore-v4 it fails in ``neuronx-cc`` (``NCC_IBIR286``).
+* :func:`~nki.simulate` computes an ``int32`` :func:`~nki.isa.tensor_tensor` ``divide`` without
+  ``engine``, and ``nl.divide`` of ``int32`` tiles, in float32 and rounds to the nearest integer:
+  ``7 / 2`` gives ``4``. The device truncates toward zero and gives ``3``. Pass
+  ``engine=nki.isa.engine.gpsimd`` to get the device result in simulation.
+* Known issues carried forward from NKI 0.7.0 still apply unless noted above.
 
 .. _nki-2-33-0-rn:
 
@@ -509,7 +824,7 @@ Bug Fixes
 
 * Fixed hardware race conditions in dynamic loop kernels when loop-body memory accesses overlapped with pre-loop accesses. Cross-scope memory dependencies are now tracked correctly across loop boundaries.
 
-* Fixed silent, undefined behavior when writing to the induction variable of an ``nl.dynamic_range`` loop. Writing to the induction variable (e.g., to try to break out of the loop early) had no effect but did not surface any error. Such writes now raise ``AssertionError`` at trace time. Additionally, the induction variable is now a ``VirtualRegister`` (previously a bare scalar), so it can be used as a ``scalar_offset`` in access patterns (e.g., ``nisa.dma_copy`` with a per-iteration dynamic offset) — resolving a 0.3.0 known issue. See :doc:`nki.language.dynamic_range </nki/api/generated/nki.language.dynamic_range>`.
+* Fixed silent, undefined behavior when writing to the induction variable of an ``nl.dynamic_range`` loop. Writing to the induction variable (e.g., to try to break out of the loop early) had no effect but did not surface any error. Such writes now raise ``AssertionError`` at trace time. Additionally, the induction variable is now a ``VirtualRegister`` (previously a bare scalar), so it can be used as a ``scalar_offset`` in access patterns (e.g., ``nisa.dma_copy`` with a per-iteration dynamic offset) — resolving a 0.3.0 known issue.
 
 * Fixed ``nki.isa.nc_transpose`` silently ignoring the ``engine`` argument. An explicit ``engine=engine.vector`` or ``engine=engine.tensor`` is now honored; ``engine=engine.unknown`` (the default) continues to auto-select based on the destination buffer. See :doc:`nki.isa.nc_transpose </nki/api/generated/nki.isa.nc_transpose>`.
 
@@ -585,8 +900,6 @@ Deprecated and Removed APIs
 * ``nki.isa.tensor_copy_dynamic_src`` / ``nki.isa.tensor_copy_dynamic_dst`` — Deprecated and scheduled for removal. Use ``nisa.tensor_copy()`` with ``.ap()`` and ``scalar_offset`` instead.
 
 * ``nki.jit(platform_target=...)`` — Deprecated. Set the target platform via the ``NEURON_PLATFORM_TARGET_OVERRIDE`` environment variable instead. This is a breaking change.
-
-.. TODO: Create an NKI environment variables reference page and link from here.
 
 * ``nki.jit(mode=...)`` — Deprecated and ignored. The NKI Compiler now auto-detects the framework from kernel arguments. This is a breaking change.
 

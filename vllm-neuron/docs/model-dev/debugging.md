@@ -1,8 +1,12 @@
-# Debugging model code
+---
+myst:
+  html_meta:
+    description: "Debugging techniques for vLLM Neuron"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Debugging techniques for vLLM Neuron -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Debugging model code
 
 <!-- REVIEW: 
      This doc should be the single debugging reference for both CPU and device.

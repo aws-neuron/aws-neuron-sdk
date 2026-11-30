@@ -15,7 +15,7 @@ Install TorchNeuron, the native PyTorch backend for AWS Trainium, for training a
 
 **Supported Instances**: Trn2, Trn3
 
-**PyTorch Version**: 2.13 or 2.14 (``torch-neuronx`` 2.13.3.0 or 2.14.3.0)
+**PyTorch Version**: 2.13 or 2.14 (``torch-neuronx`` 2.13.3.0 or 2.14.3.1)
 
 Choose installation method
 ---------------------------
@@ -137,7 +137,7 @@ Version Information
    * - PyTorch
      - 2.13.0 or 2.14.0
    * - torch-neuronx
-     - 2.13.3.0 or 2.14.3.0
+     - 2.13.3.0 or 2.14.3.1
    * - neuronx-cc
      - 2.28.0+
    * - Python

@@ -164,9 +164,9 @@ class dma_engine(Enum):
     ...
 
 class NkiInstruction(NKIObject):
-    r"""Opaque handle to a traced NKI instruction.
+    r"""Handle or named reference to a NKI instruction.
 
-    Returned by nki.isa operations during tracing. Use
+    Returned by nki.isa operations and ``nisa.instruction()``. Use
     ``.depends_on(*producers, kind=...)`` to add runtime or scheduling-only
     dependencies."""
 
@@ -176,28 +176,92 @@ class NkiInstruction(NKIObject):
     def depends_on(self, *producers: NkiInstruction, kind: dependency | None=None) -> NkiInstruction:
         r"""Run this instruction after each producer.
 
-        ``kind`` takes a :class:`nki.isa.dependency` member.
+        ``depends_on()`` creates a post-allocation scheduling dependency. Each
+        producer must appear before this instruction in program order. Use
+        ``schedule_after()`` or ``schedule_before()`` to create a pre-allocation
+        scheduling dependency.
 
-        Returns self, so the two forms compose::
+        ``kind=dependency.runtime`` adds a hardware semaphore wait. The producer
+        must be in the same control-flow block as this instruction, or in an
+        enclosing block.
 
-            c.depends_on(b, a, kind=dependency.runtime)
-            c.depends_on(b, kind=dependency.runtime).depends_on(
-                a, kind=dependency.runtime
-            )
+        ``kind=dependency.schedule`` adds a compiler scheduling constraint
+        without hardware synchronization.
 
-        Omitting ``kind`` preserves the previous release's behavior and is
-        deprecated; a future release will require it. Pass
-        ``kind=dependency.runtime`` or ``kind=dependency.schedule`` to choose.
+        Omitting ``kind`` currently adds a hardware semaphore wait. This form
+        is deprecated.
 
-        ``kind=dependency.runtime`` lowers to a hardware
-        semaphore wait that orders the pair across engines. Because that wait
-        fires unconditionally, both instructions must sit at the same
-        dynamic-loop nesting (or the producer in an enclosing scope).
+        Returns this instruction."""
+        ...
 
-        ``kind=dependency.schedule`` adds an ordering constraint for the
-        compiler schedulers but emits no hardware synchronization. It
-        constrains instruction issue order; instructions on different engines
-        may still overlap."""
+    def schedule_after(self, target: NkiInstruction, *, add_dependency: dependency | None=None, carry_cone: bool=False) -> NkiInstruction:
+        r"""Move the ``self`` instruction immediately after the ``target``
+        instruction in program order.
+
+        Unlike ``depends_on()``, which creates a post-allocation scheduling
+        dependency, ``schedule_after()`` creates a pre-allocation scheduling
+        dependency. It changes program order before tensor allocation and can
+        affect tensor live ranges and allocation. The ``target`` instruction
+        stays in place.
+
+        Example::
+
+            # Before: op_a, op_b
+            op_a.schedule_after(op_b)
+            # After: op_b, op_a
+
+        By default, no additional post-allocation scheduling dependency is
+        added. Set ``add_dependency`` to also make ``self`` depend on ``target``.
+        Set ``carry_cone=True`` to also move every instruction between ``self``
+        and ``target`` that ``self`` transitively depends on (when moving earlier)
+        or that transitively depends on ``self`` (when moving later). Carried
+        producers land immediately before ``self`` and carried consumers
+        immediately after it, in their current relative order.
+
+        Both instructions must be in the same block. For example, an instruction
+        inside a compiled loop or branch cannot move outside that loop or branch.
+        An instruction also cannot move across a compiled loop or branch.
+        The compiler checks the final instruction order after applying all
+        pre-allocation scheduling changes. Compilation fails if the final order
+        breaks a data dependency. Add ``schedule_before()`` or
+        ``schedule_after()`` calls for any other instructions that must move.
+
+        Returns this instruction."""
+        ...
+
+    def schedule_before(self, target: NkiInstruction, *, add_dependency: dependency | None=None, carry_cone: bool=False) -> NkiInstruction:
+        r"""Move the ``self`` instruction immediately before the ``target``
+        instruction in program order.
+
+        Unlike ``depends_on()``, which creates a post-allocation scheduling
+        dependency, ``schedule_before()`` creates a pre-allocation scheduling
+        dependency. It changes program order before tensor allocation and can
+        affect tensor live ranges and allocation. The ``target`` instruction
+        stays in place.
+
+        Example::
+
+            # Before: op_a, op_b
+            op_b.schedule_before(op_a)
+            # After: op_b, op_a
+
+        By default, no additional post-allocation scheduling dependency is
+        added. Set ``add_dependency`` to also make ``target`` depend on ``self``.
+        Set ``carry_cone=True`` to also move every instruction between ``self``
+        and ``target`` that ``self`` transitively depends on (when moving earlier)
+        or that transitively depends on ``self`` (when moving later). Carried
+        producers land immediately before ``self`` and carried consumers
+        immediately after it, in their current relative order.
+
+        Both instructions must be in the same block. For example, an instruction
+        inside a compiled loop or branch cannot move outside that loop or branch.
+        An instruction also cannot move across a compiled loop or branch.
+        The compiler checks the final instruction order after applying all
+        pre-allocation scheduling changes. Compilation fails if the final order
+        breaks a data dependency. Add ``schedule_before()`` or
+        ``schedule_after()`` calls for any other instructions that must move.
+
+        Returns this instruction."""
         ...
 
     ...
@@ -208,11 +272,12 @@ class NkiScalar(NKIObject):
     of an access pattern, and as a bound of :func:`nki.language.fori_loop`.
 
     NkiScalars are instantiated from values in a NkiTensor where dtype is either
-    ``nl.int32`` or ``nl.int64``, via :func:`nki.isa.scalar_load`.
+    ``nl.int32``, ``nl.uint32`` or ``nl.int64``, via :func:`nki.isa.scalar_load`.
 
     A NkiScalar can be used almost anywhere a Python ``int`` literal is used, and
     the other operand of an arithmetic operator may be a Python ``int`` or another
-    NkiScalar **so long as the dtypes match**. Every operator returns a new NkiScalar.
+    NkiScalar **so long as the dtypes match**. Operators call
+    :func:`nki.isa.scalar_alu` and return a new NkiScalar.
 
     **Width is fixed at creation.** A 32-bit scalar is never widened, so
     arithmetic that outgrows 32 bits **wraps** rather than promoting: ``100000 *
@@ -225,38 +290,65 @@ class NkiScalar(NKIObject):
 
     .. list-table::
        :header-rows: 1
-       :widths: 34 33 33
+       :widths: 34 22 22 22
 
        * - Operation
          - ``nl.int32``
+         - ``nl.uint32``
          - ``nl.int64``
        * - ``+``, ``-`` (binary and unary), ``*``
          - Supported
          - Supported
+         - Supported
        * - ``<``, ``<=``, ``>``, ``>=``, ``==``, ``!=``
-         - Traced, but the result cannot be used
+         - Returns a ``nl.int32`` scalar containing 0 or 1
+         - Returns a ``nl.int32`` scalar containing 0 or 1
+         - Rejected at compile time
+       * - :func:`nki.isa.scalar_alu` with ``nl.divide``, ``nl.fmod``,
+           ``nl.maximum`` or ``nl.minimum``
+         - Supported
+         - Supported
          - Rejected at compile time
        * - Bound of :func:`nki.language.fori_loop`
          - Supported, including an arithmetic expression
+         - Not supported
          - Not supported; the trip-count comparison has no 64-bit form
        * - ``scalar_offset`` on an HBM access pattern
          - Supported
+         - Not supported
          - Supported, including offsets beyond 4GB
        * - ``scalar_offset`` on an SBUF or PSUM access pattern
          - Supported
+         - Not supported
          - Not supported; an on-chip offset must be 32 bits
+       * - ``stride`` or ``count`` slot of an access pattern
+         - Supported
+         - Not supported
+         - Not supported; a pattern slot becomes a 32-bit index in the IR
 
     **A scalar has no Python value.** ``bool(s)``, ``int(s)``, ``float(s)``, using
     a scalar as a Python index (``range(s)``, ``some_list[s]``), and using one in
-    an ``if``, ``while``, or ``assert`` condition are all rejected, under the CPU
-    simulator as well as the tracer, because the value arrives only when the
+    an ``if``, ``while``, or ``assert`` condition are all rejected, including
+    under :func:`nki.simulate`, because the value is only resolved when the
     kernel runs.
     Indexing a *tensor* with a scalar works through
     :func:`nki.language.ds`: ``t[nl.ds(s, 8)]`` and
     :func:`~nki.language.NkiTensor.select` both take one, as does
     ``scalar_offset``. A slice bound cannot be a scalar, because a slice needs
     both bounds while the kernel is built. :func:`nki.language.fori_loop` takes a
-    scalar bound directly.
+    scalar bound directly. :func:`nki.language.if_else` takes a scalar condition,
+    including a comparison result.
+
+    Comparison results are ordinary ``nl.int32`` scalars. They support
+    arithmetic, :func:`nki.isa.scalar_store`, loop bounds and access pattern
+    offsets.
+
+    Unsigned arithmetic wraps modulo ``2**32`` and comparisons use unsigned
+    ordering. Signed and unsigned scalars cannot be combined in one operation.
+    A Python integer operand must fit the scalar's dtype. ``nl.uint32`` supports
+    every arithmetic and comparison operation listed for ``nl.int32``.
+    Unsigned scalars cannot be used as loop bounds, access-pattern offsets,
+    strides or counts.
 
     **Choosing a width for addressing.** ``scalar_offset`` counts elements of the
     access pattern's indirect dimension, not bytes, and neuronx-cc scales that
@@ -266,15 +358,34 @@ class NkiScalar(NKIObject):
     value itself passes ``2**31`` -- when element-indexing a tensor of more than
     ``2**31`` elements, for instance.
 
+    **Which engines a scalar is available on.** A scalar is either available on all
+    engines or bound to a single one. A constant, a loop variable and the result of
+    :func:`nki.isa.scalar_load` without ``engine`` are available on all engines.
+    An operation with at least one single-engine operand produces a single-engine
+    result, mixing two different engines is an error, and a single-engine value
+    cannot serve as a loop bound, a loop-carried value, a condition or an access
+    pattern's ``scalar_offset``, stride or count.
+
+    A scalar can select a runtime grid coordinate directly or be marked as a
+    source-element offset with :func:`nki.language.grid_element_offset`.
+    HBM grids accept ``nl.int32`` and ``nl.int64`` scalars; SBUF grids require
+    ``nl.int32``. Runtime PSUM grid indexing is not supported.
+
     Create scalars via :func:`nki.isa.scalar_load`. See :ref:`nki-scalar` for a
     walkthrough with runnable examples."""
 
-    def __init__(self, state, dtype=None, is_comparison=False):
+    def __init__(self, state, dtype=None, engine=None):
         ...
 
     @property
     def dtype(self):
         r"""The NKI dtype name, e.g. ``"int32"``."""
+        ...
+
+    @property
+    def engine(self):
+        r"""The sequencer this value is bound to, e.g. ``nisa.engine.sync``, or
+        None when available on all engines."""
         ...
 
     def __add__(self, other):
@@ -332,6 +443,14 @@ class NkiValidationError(Exception):
 class VirtualRegister(NKIObject):
     r"""A virtual register on engine.
 
+    .. warning::
+
+        This class is deprecated, along with ``nisa.register_alloc``,
+        ``nisa.register_move``, ``nisa.register_load`` and
+        ``nisa.register_store``. Use :func:`nki.isa.scalar_load` and a
+        :class:`~nki.isa.NkiScalar`, which supports arithmetic and carries a
+        dtype.
+
     Allocated via ``nisa.register_alloc()`` and manipulated via
     ``nisa.register_move()``, ``nisa.register_load()``, ``nisa.register_store()``.
 
@@ -339,19 +458,16 @@ class VirtualRegister(NKIObject):
     such as loading and storing constants from tensors, as the return value of
     ``nki.collective`` and ``nki.isa`` APIs, and for dynamic addressing.
 
-    In addition to NKI APIs, virtual registers can be used to represent dynamic
-    loop bounds for for loops using :doc:`dynamic_range <nki.language.dynamic_range>`,
-    and while loops.
+    In addition to NKI APIs, virtual registers can represent dynamic bounds for
+    :func:`nki.language.fori_loop` and conditions for :func:`nki.language.while_loop`.
 
     .. note::
 
-        ``nl.dynamic_range`` and bare ``while reg:`` are supported by the **parser**
-        frontend. Under the **tracer** frontend a register's value is not known while
-        the kernel is being built, so using a register in Python control flow
-        (``if``/``while``) or converting it with ``int()`` / ``range()`` raises
-        ``TypeError``. For the tracer, use
+        A register's value is not known while the kernel is being compiled, so
+        using a register in Python control flow (``if``/``while``) or converting
+        it with ``int()`` / ``range()`` will raise ``TypeError``. Use
         :doc:`nl.fori_loop <nki.language.fori_loop>` for counted loops and
-        ``nki.experimental.while_loop`` for data-dependent loops.
+        :doc:`nl.while_loop <nki.language.while_loop>` for data-dependent loops.
 
     .. code-block:: python
 
@@ -360,10 +476,13 @@ class VirtualRegister(NKIObject):
 
         # Using a register in a dynamic for loop.
         reg = nisa.register_alloc(5)
-        for _ in nl.dynamic_range(reg):
+
+        def body(_):
             tile = nl.load(input_tensor[0:128, 0:512])
             result = nl.multiply(tile, tile)
             nl.store(out_tensor[0:128, 0:512], result)
+
+        nl.fori_loop(0, reg, body)
 
     .. code-block:: python
 
@@ -402,7 +521,33 @@ def get_nc_version():
     r"""Returns the nc_version of the current target context."""
     ...
 
-def dma_copy(dst: NkiTensor, src: NkiTensor, priority=None, oob_mode=oob_mode.error, dge_mode=dge_mode.unknown, engine=engine.unknown, name=None):
+def instruction(name=None, *, input_name=None, output_name=None, iterations=None):
+    r"""Reference an instruction by its name or tensor debug names.
+
+    Each supplied name is matched exactly. ``input_name`` selects readers and
+    ``output_name`` selects writers. All supplied selectors must match one
+    instruction; missing and ambiguous references fail compilation.
+
+    References are resolved after loop unrolling, so ``instruction("load_3")``
+    can select an instruction named ``"load"`` in iteration 3. Fixed names gain
+    loop index suffixes automatically; explicit formatted names such as
+    ``f"load_{i}"`` retain their format. Use the returned handle with
+    ``depends_on``, ``schedule_after``, ``schedule_before``, or
+    ``nki.Kernel.with_schedule``. For example, after a loop with ``unroll=True``::
+
+        nisa.instruction("load", iterations=[3]).schedule_before(
+            nisa.instruction("load", iterations=[0])
+        )
+
+    ``iterations`` accepts a list or tuple of integer loop index values,
+    ordered outermost to innermost. It appends decimal suffixes to ``name``:
+    ``instruction("load", iterations=[i, j])`` is equivalent to
+    ``instruction(f"load_{i}_{j}")``. Indices may be compiled loop variables
+    that become constant after unrolling. An empty sequence leaves ``name``
+    unchanged. Tensor selectors are matched as supplied, without suffixes."""
+    ...
+
+def dma_copy(dst: NkiTensor, src: NkiTensor, priority=None, oob_mode=oob_mode.error, dge_mode=dge_mode.unknown, engine=engine.unknown, name=None, *, dma_engines: int | None=None):
     r"""Copy data from ``src`` to ``dst`` using DMA engines.
 
     This instruction performs data movement between memory locations (SBUF or HBM) using DMA engines.
@@ -416,7 +561,8 @@ def dma_copy(dst: NkiTensor, src: NkiTensor, priority=None, oob_mode=oob_mode.er
     - ``nisa.dge_mode.hwdge``: Sync Engine or Scalar Engine sequencers invoke DGE hardware block to generate DMA
       descriptors as part of the ``nisa.dma_copy`` instruction during NEFF execution.
 
-    See `Trainium2 arch guide` and `Introduction to DMA with NKI` for more discussion.
+    See :doc:`Descriptor Generation Engine (DGE) Reference </nki/deep-dives/nki-dge>` and
+    :doc:`Introduction to DMA with NKI </nki/get-started/about/nki-dma-overview>` for more discussion.
 
     When either ``sw_dge`` or ``hw_dge`` mode is used, the ``src`` and ``dst`` tensors can have a dynamic start address
     which depends on a variable that cannot be resolved at compile time. When ``sw_dge`` is selected, ``nisa.dma_copy``
@@ -452,11 +598,55 @@ def dma_copy(dst: NkiTensor, src: NkiTensor, priority=None, oob_mode=oob_mode.er
 
     ``src`` and ``dst`` may each carry a dynamic access pattern built with
     :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
-    :class:`nki.isa.VirtualRegister` read at runtime.
+    :class:`nki.isa.NkiScalar` read at runtime.
 
     The innermost (last) dimension is the exception, and both its ``stride`` and its
     ``count`` must be Python ``int`` values. Put the dynamic slots on the partition
     or a middle dimension.
+
+    A copy with a dynamic ``src`` or ``dst`` runs on software DGE. Set
+    ``dge_mode`` to ``nki.isa.dge_mode.swdge`` or leave it as
+    ``nki.isa.dge_mode.unknown``; ``dma_copy`` rejects
+    ``nki.isa.dge_mode.hwdge`` and ``nki.isa.dge_mode.none``.
+
+    **Multi-row partitions.**
+
+    An SBUF ``src`` or ``dst`` can be a view from
+    :meth:`ap(partition_axes=...) <nki.language.NkiTensor.ap>` whose partition
+    spans several leading AP rows, e.g. 4 groups of 16 partitions with a gap
+    between groups. Such a copy requires:
+
+    #. ``dge_mode=nki.isa.dge_mode.hwdge``.
+    #. The other operand in HBM or SBUF.
+    #. Integer counts and steps on both operands, and no ``vector_offset``.
+    #. When the other operand is in HBM, the partition rows listed by descending
+       step. An SBUF to SBUF copy accepts any order, which sets the partition
+       walk order.
+    #. No ``scalar_offset`` on an SBUF operand. Put it on the HBM operand.
+
+    **Multi-row partition example** (4 groups of 16 partitions, 32 apart):
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def dma_copy_partition_axes_kernel(in_tensor):
+            # in_tensor has shape (64, F). Load it into 4 groups of 16 partitions,
+            # 32 partitions apart: in_tensor[16 * i + j] -> sb[32 * i + j].
+            _, F = in_tensor.shape
+            sb = nl.ndarray((128, F), dtype=in_tensor.dtype, buffer=nl.sbuf)
+            nisa.memset(dst=sb, value=0)
+            nisa.dma_copy(
+                dst=sb.ap([[32 * F, 4], [F, 16], [1, F]], partition_axes=[0, 1]),
+                src=in_tensor.ap([[16 * F, 4], [F, 16], [1, F]]),
+                dge_mode=nisa.dge_mode.hwdge,
+            )
+            out_tensor = nl.ndarray((128, F), dtype=in_tensor.dtype, buffer=nl.shared_hbm)
+            nisa.dma_copy(dst=out_tensor, src=sb)
+            return out_tensor
 
     **Indirect addressing (gather/scatter).**
 
@@ -553,7 +743,7 @@ def dma_copy(dst: NkiTensor, src: NkiTensor, priority=None, oob_mode=oob_mode.er
     :param dst: the destination tensor to copy data into
     :param src: the source tensor to copy data from
     :param priority: (optional): DMA quality-of-service priority level 0-3 where lower is higher priority (NeuronCore-v4+ only)
-    :param dge_mode: (optional) specify which Descriptor Generation Engine (DGE) mode to use for DMA descriptor generation: ``nki.isa.dge_mode.none`` (turn off DGE) or ``nki.isa.dge_mode.swdge`` (software DGE) or ``nki.isa.dge_mode.hwdge`` (hardware DGE)  or ``nki.isa.dge_mode.unknown`` (by default, let compiler select the best DGE mode). Hardware based DGE is only supported for NeuronCore-v3 or newer. See `Trainium2 arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium2_arch.html>`__ for more information.
+    :param dge_mode: (optional) specify which Descriptor Generation Engine (DGE) mode to use for DMA descriptor generation: ``nki.isa.dge_mode.none`` (turn off DGE) or ``nki.isa.dge_mode.swdge`` (software DGE) or ``nki.isa.dge_mode.hwdge`` (hardware DGE)  or ``nki.isa.dge_mode.unknown`` (by default, let compiler select the best DGE mode). Hardware based DGE is only supported for NeuronCore-v3 or newer. See :doc:`Descriptor Generation Engine (DGE) Reference </nki/deep-dives/nki-dge>` and :ref:`Trainium2 arch guide <dge_arch>` for more information.
     :param oob_mode: (optional) Specifies how to handle out-of-bounds (oob) array indices during indirect access operations. Valid modes are:
 
         - ``oob_mode.error``: (Default) Raises an error when encountering out-of-bounds indices.
@@ -562,7 +752,21 @@ def dma_copy(dst: NkiTensor, src: NkiTensor, priority=None, oob_mode=oob_mode.er
         For example, when using indirect gather/scatter operations, out-of-bounds indices can occur if the index array contains values that exceed the dimensions of the target array.
 
     :param engine: (optional) the engine to use for HWDGE descriptor generation: ``nki.isa.engine.sync`` or ``nki.isa.engine.scalar``.
-                   Only valid when ``dge_mode=nisa.dge_mode.hwdge``. ``nki.isa.engine.unknown`` by default."""
+                   Only valid when ``dge_mode=nisa.dge_mode.hwdge``. ``nki.isa.engine.unknown`` by default.
+    :param dma_engines: (optional) nonzero 16-bit bitmask
+                         selecting which NeuronCore-local DMA engines are
+                         eligible for this operation. Bit ``i`` represents DMA
+                         engine ``i``. By default, all engines are eligible
+                         (no restriction). Supported with:
+
+                         - ``dge_mode=nisa.dge_mode.swdge`` on NeuronCore-v3 and
+                           NeuronCore-v4
+                         - ``dge_mode=nisa.dge_mode.hwdge`` on NeuronCore-v3
+
+                         Copies with vector indirection always use SWDGE, so
+                         they may leave ``dge_mode`` unset. Other copies must
+                         set ``dge_mode`` to one of the modes above; the
+                         default ``nisa.dge_mode.unknown`` is rejected."""
     ...
 
 def tensor_copy(dst: NkiTensor, src: NkiTensor, engine=engine.unknown, name=None):
@@ -595,7 +799,9 @@ def tensor_copy(dst: NkiTensor, src: NkiTensor, engine=engine.unknown, name=None
 
     On NeuronCore-v4 and later, both ``dst`` and ``src`` support tensor indirection
     (gather/scatter) by passing a view created with ``.indirect(index)``. When tensor
-    indirection is used, the operation must run on the Vector or Scalar engine.
+    indirection is used, pass ``engine=nki.isa.engine.vector`` or
+    ``engine=nki.isa.engine.scalar``. Other engines, including the default
+    ``nki.isa.engine.unknown``, are rejected.
 
     When operands are manually allocated, their base partitions must satisfy:
 
@@ -610,6 +816,16 @@ def tensor_copy(dst: NkiTensor, src: NkiTensor, engine=engine.unknown, name=None
       ``src``'s ``index``.
 
     In addition, on the Scalar engine a scattered ``dst`` cannot be in PSUM.
+
+    **Dynamic access patterns.**
+
+    ``src`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
 
     :param dst: a tile with the same content and partition axis size as the ``src`` tile.
     :param src: the source of copy, must be a tile in SBUF or PSUM.
@@ -631,7 +847,13 @@ def memset(dst: NkiTensor, value, engine=engine.unknown, name=None):
 
     .. note::
         For x4 packed types (``float8_e4m3fn_x4``, ``float8_e5m2_x4``,
-        ``float4_e2m1fn_x4``), only ``value=0`` is supported."""
+        ``float4_e2m1fn_x4``), only ``value=0`` is supported.
+
+    .. note::
+        ``float8_e8m0fnu`` only encodes powers of two from ``2**-127`` to
+        ``2**127`` and NaN. A warning is raised when ``value`` is anything
+        else, such as zero, a negative number, infinity, or a non-power of
+        two."""
     ...
 
 def tensor_copy_predicated(dst: NkiTensor, src: float | NkiTensor, predicate: NkiTensor, reverse_pred=False, name=None):
@@ -650,7 +872,11 @@ def tensor_copy_predicated(dst: NkiTensor, src: float | NkiTensor, predicate: Nk
     3. ``src`` and ``dst`` must share the same data type.
     4. ``dst``, ``predicate``, and a tensor ``src`` can have at most three free
        dimensions (maximum rank 4, including the partition dimension).
-    5. if ``src`` is a scalar, i.e. a Python ``int`` or ``float``, only the *kind* must match ``dst``: a Python ``float`` requires a float ``dst`` dtype and a Python ``int`` requires an integer ``dst`` dtype. The bit widths need **not** match -- the scalar is materialized in ``dst``'s dtype, so e.g. a Python ``int`` may be copied into an ``int8``.
+    5. If ``src`` is a scalar, i.e. a Python ``int`` or ``float``, only the *kind*
+       must match ``dst``: a Python ``float`` requires a float ``dst`` dtype and a
+       Python ``int`` requires an integer ``dst`` dtype. The scalar is materialized
+       in ``dst``'s dtype before copying. Integer narrowing retains the low bits,
+       for example, copying ``300`` into ``int8`` stores ``44``.
 
     **Behavior:**
 
@@ -675,6 +901,16 @@ def tensor_copy_predicated(dst: NkiTensor, src: float | NkiTensor, predicate: Nk
       ``.indirect()``, ``dst``'s ``index`` starts on the same partition as
       ``predicate``'s ``index``.
 
+    **Dynamic access patterns.**
+
+    ``src``, ``predicate`` and ``dst`` may each carry a dynamic access pattern
+    built with :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count``
+    slots hold a :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param ``src``: The source tile or number to copy elements from when ``predicate`` is True
     :param ``dst``: The destination tile to copy elements to
     :param ``predicate``: A tile that determines which elements to copy
@@ -688,7 +924,7 @@ def nc_matmul(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, is_stati
     to ``nisa.nc_matmul`` on Tensor Engine. The stationary tensor is loaded into the systolic array first and
     stays in place, while the moving tensor streams through the array during computation.
     For more detailed discussion of Tensor Engine capabilities, see
-    `Trainium arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium_inferentia2_arch.html>`_.
+    :ref:`Trainium arch guide <arch_guide_tensor_engine>`.
 
     .. figure:: ../../img/arch_images/matmul.png
       :align: center
@@ -700,7 +936,7 @@ def nc_matmul(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, is_stati
 
     Tensor Engine supports FP8 double performance mode, enabled by setting
     performance mode to ``double_row``.
-    See `Trainium2 arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium2_arch.html>`_
+    See :ref:`Trainium2 arch guide <arch-trn2-double-fp8>`
     for more details.
     ``double_row`` performance mode cannot be combined with Tensor Engine column tiling mode (details below).
 
@@ -763,7 +999,7 @@ def nc_matmul(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, is_stati
     as the moving tile.
     Turning on transpose mode by setting ``is_transpose=True`` enables bit-accurate
     data transpose, which can transpose tensors with NaN/Inf values properly.
-    See `Trainium2 arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium2_arch.html>`_
+    See :ref:`Trainium2 arch guide <arch-trn2-builtin-transpose>`
     for more details.
 
     **Memory types.**
@@ -864,15 +1100,14 @@ def nc_matmul(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, is_stati
 
     **Dynamic access patterns.**
 
-    ``stationary``, ``moving`` and ``dst`` may each carry a dynamic access pattern
-    built with :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots
-    hold a :class:`nki.isa.VirtualRegister` read at runtime.
+    ``moving`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. Every ``stride`` and ``count`` of
+    ``stationary`` must be a Python ``int``.
 
-    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
-    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
-    dimension. ``stationary``'s free dimension ``count`` must be static as well,
-    because that count becomes the partition dimension of ``dst``. A dynamic access
-    pattern is also unsupported with ``is_transpose=True`` and with
+    The partition dimension (dim 0) of ``moving`` and ``dst`` must also be static,
+    so put the dynamic slots on a free dimension. A dynamic access pattern is also
+    unsupported with ``is_transpose=True`` and with
     ``perf_mode=nki.isa.matmul_perf_mode.double_row``.
 
     :param dst: the matmul output
@@ -891,7 +1126,7 @@ def nc_matmul(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, is_stati
                        Not exposed for ``nc_transpose``.
     :param tile_position: a 2D tuple (start_row, start_column) to control starting row and column in Tensor Engine tiling mode
     :param tile_size: a 2D tuple (row_size, column_size) setting the row and column tile sizes in Tensor Engine tiling mode
-    :param perf_mode: controls Tensor Engine FP8 double performance mode on/off: ``matmul_perf_mode.none`` (default) disables double FP8 mode; ``matmul_perf_mode.double_row`` enables double FP8 mode which achieves 2x matmul throughput by packing two FP8 weight/ifmap element pairs and computing two multiplications in parallel per cycle; cannot be combined with column tiling mode. See the `Trainium2 arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium2_arch.html>`__ for more information.
+    :param perf_mode: controls Tensor Engine FP8 double performance mode on/off: ``matmul_perf_mode.none`` (default) disables double FP8 mode; ``matmul_perf_mode.double_row`` enables double FP8 mode which achieves 2x matmul throughput by packing two FP8 weight/ifmap element pairs and computing two multiplications in parallel per cycle; cannot be combined with column tiling mode. See the :ref:`Trainium2 arch guide <arch-trn2-double-fp8>` for more information.
 
     Examples:
 
@@ -939,7 +1174,7 @@ def nc_matmul_mx(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, stati
     This instruction performs matrix multiplication between quantized ``stationary`` and ``moving`` matrices while
     applying dequantization scales during computation. The micro-scaling group size is 32 elements in groups of
     8 partitions × 4 elements per partition of both ``stationary`` and ``moving`` tensors.
-    See `Trainium3 arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/about/trainium3_arch.html>`_
+    See :ref:`Trainium3 arch guide <arch-trn3-quad-mxfp>`
     for more detailed discussion.
 
     **Tiling Mode.**
@@ -996,7 +1231,8 @@ def nc_matmul_mx(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, stati
     dimension of the output ``dst`` tile in size, while the free dimension of the ``moving`` tile
     matches the free dimension of the ``dst`` tile in size.
 
-    The scale tensors follow a special layout requirement. See more details in ``nisa.quantize_mx`` API doc.
+    The scale tensors must follow the layout described in
+    :doc:`nisa.quantize_mx <nki.isa.quantize_mx>`.
 
     *Tile size*
 
@@ -1004,8 +1240,10 @@ def nc_matmul_mx(dst: NkiTensor, stationary: NkiTensor, moving: NkiTensor, stati
     - The free dimension size of ``stationary`` must be even and not exceed 128.
     - The free dimension size of ``moving`` must not exceed 4096 when ``dst`` is in float32 or 8192 when ``dst`` is in
       bfloat16, matching the size of 8x PSUM banks (the entire PSUM).
-    - The scale tensors have partition dimensions that depend on whether the data tensors span multiple quadrants.
-      See more details in ``nisa.quantize_mx`` API doc.
+    - Each scale view must start at offset 0, 4, 8, or 12 within its data's
+      starting 32-partition quadrant and span at least ``(P // 32 - 1) * 32 + 4``
+      partitions, where ``P`` is the data tile's partition dimension size.
+      This covers all four scale rows in the last quadrant used by the data tile.
     - ``dst`` can have at most three free dimensions (maximum rank 4). Each of
       ``stationary``, ``moving``, ``stationary_scale``, and ``moving_scale`` must be
       contiguous in memory (multiple free dimensions are allowed if they collapse to a
@@ -1076,7 +1314,11 @@ def nc_transpose(dst: NkiTensor, data: NkiTensor, engine=engine.unknown, name=No
 
     **Data types.**
 
-    The input ``data`` tile can be any valid NKI data type (see :ref:`nki-dtype` for more information).
+    Vector Engine ``nc_transpose`` accepts any valid NKI data type (see :ref:`nki-dtype` for
+    more information).
+    Tensor Engine ``nc_transpose`` invokes :doc:`nisa.nc_matmul <nki.isa.nc_matmul>` against an
+    identity matrix with ``is_transpose=True``, so ``data`` is limited to the data types that
+    matmul accepts.
     The output ``dst`` tile must have the same data type as that of ``data``.
 
     **Layout.**
@@ -1089,13 +1331,13 @@ def nc_transpose(dst: NkiTensor, data: NkiTensor, engine=engine.unknown, name=No
     Vector Engine supports up to four free dimensions in ``data`` (maximum rank 5, including the partition dimension).
     Tensor Engine supports up to three free dimensions in ``data`` (maximum rank 4).
     ``dst`` supports up to one free dimension (maximum rank 2).
-    If no ``engine`` is specified, Neuron Compiler will automatically select an engine
-    based on the input shape.
 
     :param dst: the transpose output
     :param data: the input tile to be transposed
     :param engine: specify which engine to use for transpose: ``nki.isa.engine.tensor`` or ``nki.isa.engine.vector``;
-                   by default, the best engine will be selected for the given input tile shape"""
+                   by default, the engine follows the ``dst`` buffer, where an SBUF ``dst`` selects the
+                   Vector Engine and a PSUM ``dst`` selects the Tensor Engine. A transpose larger than
+                   [32, 32] therefore needs a PSUM ``dst``."""
     ...
 
 def dma_transpose(dst: NkiTensor, src: NkiTensor, axes=None, priority=None, dge_mode=dge_mode.unknown, oob_mode=oob_mode.error, name=None):
@@ -1117,6 +1359,46 @@ def dma_transpose(dst: NkiTensor, src: NkiTensor, axes=None, priority=None, dge_
        and ``(src.shape[0] * src.shape[-2]) % 16 == 0``.
     2. ``src.shape[-1] <= 128``
     3. ``src.dtype`` is 2 bytes
+
+    **Multi-row partition src**
+
+    An SBUF ``src`` can be a view from
+    :meth:`ap(partition_axes=...) <nki.language.NkiTensor.ap>`, e.g. to
+    transpose a ``(128, 64)`` tile as 8 blocks of 16 partitions without changing
+    its layout. Let ``F`` be the tensor's free size. The first row of its
+    pattern must be ``[F, n]`` with ``n`` in ``{2, 4, 8, 16}``: it selects ``n``
+    consecutive partitions, the rows of each block. The hwdge restrictions above
+    apply with ``src.shape[0] == n``. The other partition rows select which
+    blocks to transpose, and may leave gaps between them. This requires
+    ``dge_mode=nki.isa.dge_mode.hwdge``, integer counts and steps on both
+    operands, no ``scalar_offset`` on either operand, and no ``vector_offset``
+    on ``src``. The ``dst`` does not support ``ap(partition_axes=...)``.
+
+    **Multi-row partition src example** (8 blocks of 16 partitions):
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def dma_transpose_partition_axes_kernel(in_tensor):
+            # in_tensor has shape (128, 64), so F = 64. Transpose it as 8 blocks of
+            # 16 partitions: [64, 16] selects the 16 partitions of a block and
+            # [1024, 8] the 8 blocks. dst[c, 16 * i + j] = src[16 * i + j, c].
+            src_sb = nl.ndarray((128, 64), dtype=in_tensor.dtype, buffer=nl.sbuf)
+            nisa.dma_copy(dst=src_sb, src=in_tensor)
+            dst_sb = nl.ndarray((64, 128), dtype=in_tensor.dtype, buffer=nl.sbuf)
+            nisa.dma_transpose(
+                dst=dst_sb.ap([[128, 64], [16, 8], [1, 16]]),
+                src=src_sb.ap([[64, 16], [1024, 8], [1, 64]], partition_axes=[0, 1]),
+                axes=(2, 1, 0),
+                dge_mode=nisa.dge_mode.hwdge,
+            )
+            out_tensor = nl.ndarray((64, 128), dtype=in_tensor.dtype, buffer=nl.shared_hbm)
+            nisa.dma_copy(dst=out_tensor, src=dst_sb)
+            return out_tensor
 
     **DMA Indirect Transpose Constraints**
 
@@ -1240,7 +1522,7 @@ def dma_transpose(dst: NkiTensor, src: NkiTensor, axes=None, priority=None, dge_
     :param axes: transpose axes where the i-th axis of the transposed tile will correspond to the axes[i] of the source.
                  Supported axes are ``(1, 0)``, ``(2, 1, 0)``, and ``(3, 1, 2, 0)``.
     :param priority: (optional): DMA quality-of-service priority level 0-3 where lower is higher priority (NeuronCore-v4+ only)
-    :param dge_mode: (optional) specify which Descriptor Generation Engine (DGE) mode to use for DMA descriptor generation: ``nki.isa.dge_mode.none`` (turn off DGE) or ``nki.isa.dge_mode.swdge`` (software DGE) or ``nki.isa.dge_mode.hwdge`` (hardware DGE)  or ``nki.isa.dge_mode.unknown`` (by default, let compiler select the best DGE mode). Hardware based DGE is only supported for NeuronCore-v3 or newer. See `Trainium2 arch guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium2_arch.html>`__ for more information.
+    :param dge_mode: (optional) specify which Descriptor Generation Engine (DGE) mode to use for DMA descriptor generation: ``nki.isa.dge_mode.none`` (turn off DGE) or ``nki.isa.dge_mode.swdge`` (software DGE) or ``nki.isa.dge_mode.hwdge`` (hardware DGE)  or ``nki.isa.dge_mode.unknown`` (by default, let compiler select the best DGE mode). Hardware based DGE is only supported for NeuronCore-v3 or newer. See :doc:`Descriptor Generation Engine (DGE) Reference </nki/deep-dives/nki-dge>` and :ref:`Trainium2 arch guide <dge_arch>` for more information.
     :param oob_mode: (optional) Specifies how to handle runtime out-of-bounds (oob) array indices during indirect access operations. Valid modes are:
 
         - ``oob_mode.error``: (Default) Raises an error when encountering runtime out-of-bounds indices.
@@ -1258,8 +1540,11 @@ def tensor_tensor(dst: NkiTensor, data1: NkiTensor, data2: NkiTensor, op, engine
     2. ``nl.power``. (Which runs on the GpSimd engine.)
 
     For bitvec operators, the input/output data types must be integer types and Vector Engine treats
-    all input elements as bit patterns without any data type casting. For arithmetic operators, the behavior
-    depends on the data types:
+    all input elements as bit patterns without any data type casting. Bitvec operators run only on
+    Vector Engine, so set ``engine`` to ``nki.isa.engine.vector`` or ``nki.isa.engine.unknown``.
+    ``nki.isa.engine.gpsimd`` is deprecated for bitvec operators: the instruction runs on Vector
+    Engine and NKI gives a ``DeprecationWarning``. A later release will reject it.
+    For arithmetic operators, the behavior depends on the data types:
 
     - **Float types**: The engine casts input data types to float32 and performs the element-wise operation
       in float32 math. The float32 results are cast to ``dst.dtype`` at no additional performance cost.
@@ -1292,31 +1577,30 @@ def tensor_tensor(dst: NkiTensor, data1: NkiTensor, data2: NkiTensor, op, engine
 
     On NeuronCore-v4 and later, ``dst`` and ``data1`` support tensor indirection
     (gather/scatter) by passing a view created with ``.indirect(index)``. ``data2``
-    does **not** support tensor indirection. When tensor indirection is used, the
-    operation must run on the Vector or GpSimd engine.
+    does **not** support tensor indirection. When tensor indirection is used,
+    pass ``engine=nki.isa.engine.vector``. Other engines, including the default
+    ``nki.isa.engine.unknown``, are rejected.
 
-    When operands are manually allocated, their base partitions must satisfy:
+    When tensor indirection is used and operands are manually allocated, these
+    start at partition 0:
 
-    - the ``index`` of every ``.indirect()`` view starts on a quadrant boundary
-      (a multiple of 32);
-    - if ``data1`` uses ``.indirect()``, ``data1`` starts on the same partition
-      as its ``index``;
-    - if ``dst`` uses ``.indirect()`` and ``data1`` is in SBUF, ``dst``'s
-      ``index`` starts on the same partition as ``data1``;
-    - if ``dst`` uses ``.indirect()`` and ``data1`` is in PSUM and uses
-      ``.indirect()``, ``dst``'s ``index`` starts on the same partition as
-      ``data1``'s ``index``.
+    - ``data1`` and ``data2`` in SBUF, and ``data1`` in PSUM when it uses
+      ``.indirect()``;
+    - the ``index`` of ``data1``, when ``data1`` uses ``.indirect()``;
+    - the ``index`` of ``dst``, when ``dst`` uses ``.indirect()``. The exception
+      is a ``data1`` in PSUM that does not use ``.indirect()``. Then the
+      ``index`` of ``dst`` only has to start on a quadrant boundary (a multiple
+      of 32).
 
     **Dynamic access patterns.**
 
     ``data1``, ``data2`` and ``dst`` may each carry a dynamic access pattern built
     with :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold
-    a :class:`nki.isa.VirtualRegister` read at runtime.
+    a :class:`nki.isa.NkiScalar` read at runtime.
 
     The partition dimension (dim 0) is the exception, and both its ``stride`` and its
     ``count`` must be Python ``int`` values, so put the dynamic slots on a free
-    dimension. A dynamic access pattern is also unsupported when ``engine`` selects
-    the GpSimd engine.
+    dimension.
 
     :param dst: an output tile of the element-wise operation
     :param data1: lhs input operand of the element-wise operation
@@ -1347,8 +1631,12 @@ def tensor_scalar(dst: NkiTensor, data: NkiTensor, op0, operand0: float | NkiTen
     See :ref:`nki-aluop` for the full list of supported operators.
     The two operators, ``op0`` and ``op1``, in a ``tensor_scalar`` instruction must be of the same type
     (both bitvec or both arithmetic).
-    If bitvec operators are used, the ``tensor_scalar`` instruction must run on Vector Engine. Also, the input/output
-    data types must be integer types, and input elements are treated as bit patterns without any data type casting.
+    Bitvec operators run only on Vector Engine, so set ``engine`` to ``nki.isa.engine.vector`` or
+    ``nki.isa.engine.unknown``. ``nki.isa.engine.scalar`` and ``nki.isa.engine.gpsimd`` are
+    deprecated for bitvec operators: the instruction runs on Vector Engine and NKI gives a
+    ``DeprecationWarning``. A later release will reject them.
+    Bitvec operators treat elements as raw bit patterns,
+    and require ``data`` and ``dst`` to have the same integer dtype.
 
     If arithmetic operators are used, the ``tensor_scalar`` instruction can run on Vector or Scalar or GpSimd Engine.
     However, each engine supports limited arithmetic operators (see :ref:`tbl-aluop`). The Scalar Engine on trn2 only
@@ -1358,6 +1646,15 @@ def tensor_scalar(dst: NkiTensor, data: NkiTensor, op0, operand0: float | NkiTen
       - ``op0=nl.multiply`` and ``op1=None``
       - ``op0=nl.add`` and ``op1=None``
 
+    The GpSimd Engine supports these arithmetic operators, depending on the NeuronCore version:
+
+      - NeuronCore-v2+: ``nl.rsqrt``, only as ``op0`` with ``op1`` and ``operand1`` set to ``None``
+      - NeuronCore-v3+: ``nl.add`` and ``nl.multiply``, as ``op0`` or ``op1``
+      - NeuronCore-v4+: ``nl.subtract``, ``nl.maximum``, ``nl.minimum``, ``nl.equal``,
+        ``nl.greater``, ``nl.greater_equal``, ``nl.less_equal`` and ``nl.less``, as ``op0`` or ``op1``
+
+    ``nl.rsqrt`` is only supported on the GpSimd Engine.
+
     Also, arithmetic operators impose no restriction on the data types of input tensor ``data`` and output tensor ``dst``,
     but the operand0 and operand1 (if used) must be float32.
     The compute engine automatically casts ``data.dtype`` to float32
@@ -1365,14 +1662,29 @@ def tensor_scalar(dst: NkiTensor, data: NkiTensor, op0, operand0: float | NkiTen
     The float32 computation results are cast to ``dst.dtype`` at no additional performance cost.
     See :ref:`nki-type-casting` for more information about type casting behavior.
 
+    **Integer arithmetic for int32.**
+
+    Float32 math cannot represent every int32 value above ``2**24`` in magnitude.
+    When ``data`` and ``dst`` are int32 and the operands are integer scalars, these forms use
+    32-bit integer math on the GpSimd Engine instead:
+
+      - ``op0=nl.multiply`` and ``op1=nl.add``, or ``op0=nl.multiply`` and ``op1=None``,
+        with ``engine`` set to ``nki.isa.engine.gpsimd`` or ``nki.isa.engine.unknown``
+      - ``op0=nl.add`` and ``op1=None``, with ``engine=nki.isa.engine.gpsimd``. This form
+        requires ``operand0`` in the int32 range, at most two free dimensions, and no
+        tensor indirection. Otherwise, it uses float32 math.
+
+    An explicit ``engine=nki.isa.engine.vector`` or ``engine=nki.isa.engine.scalar`` keeps
+    float32 math.
+
     **Tensor indirection.**
 
     On NeuronCore-v4 and later, ``dst`` and ``data`` support tensor indirection
     (gather/scatter) by passing a view created with ``.indirect(index)``. ``operand0``
     and ``operand1`` do **not** support tensor indirection. When tensor indirection is
-    used, the operation must run on the Vector, Scalar, or GpSimd engine. Tensor
-    indirection is **not** supported when the op matches the int32/uint32
-    address-arithmetic pattern (``tensor_scalar_addr``).
+    used, pass ``engine=nki.isa.engine.vector``, ``engine=nki.isa.engine.scalar``, or
+    ``engine=nki.isa.engine.gpsimd``. Tensor indirection is **not** supported when
+    the op matches the int32/uint32 address-arithmetic pattern.
 
     When operands are manually allocated, their base partitions must satisfy:
 
@@ -1396,12 +1708,12 @@ def tensor_scalar(dst: NkiTensor, data: NkiTensor, op0, operand0: float | NkiTen
 
     ``data`` and ``dst`` may each carry a dynamic access pattern built with
     :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
-    :class:`nki.isa.VirtualRegister` read at runtime.
+    :class:`nki.isa.NkiScalar` read at runtime.
 
     The partition dimension (dim 0) is the exception, and both its ``stride`` and its
     ``count`` must be Python ``int`` values, so put the dynamic slots on a free
-    dimension. A dynamic access pattern is also unsupported when ``engine`` selects
-    the GpSimd engine.
+    dimension. A tile ``operand0`` or ``operand1`` does not support a dynamic access
+    pattern.
 
     :param dst: an output tile of ``(data <op0> operand0) <op1> operand1`` computation
     :param data: the input tile
@@ -1418,12 +1730,12 @@ def tensor_scalar(dst: NkiTensor, data: NkiTensor, op0, operand0: float | NkiTen
     :param reverse1: reverse ordering of inputs to ``op1``; if false, ``operand1`` is the rhs of ``op1``;
                      if true, ``operand1`` is the lhs of ``op1``
     :param engine: (optional) the engine to use for the operation: `nki.isa.engine.vector`, `nki.isa.engine.scalar`,
-                   `nki.isa.engine.gpsimd` (only allowed for rsqrt) or `nki.isa.engine.unknown` (default, let
-                   compiler select best engine based on the input tile shape)."""
+                   `nki.isa.engine.gpsimd` (supports the subset of arithmetic operators listed above) or
+                   `nki.isa.engine.unknown` (default, let compiler select best engine based on the input tile shape)."""
     ...
 
-def tensor_reduce(dst: NkiTensor, op, data: NkiTensor, axis, negate=False, keepdims=False, name=None):
-    r"""Apply a reduction operation to the free axes of an input ``data`` tile using Vector Engine.
+def tensor_reduce(dst: NkiTensor, op, data: NkiTensor, axis, negate=False, keepdims=False, name=None, *, engine=engine.unknown):
+    r"""Apply a reduction operation to the free axes of an input ``data`` tile.
 
     The reduction operator is specified in the ``op`` input field
     (see :ref:`nki-aluop` for a list of supported reduction operators).
@@ -1440,23 +1752,74 @@ def tensor_reduce(dst: NkiTensor, op, data: NkiTensor, axis, negate=False, keepd
     - ``axis=(2, 3)`` reduces ``D2`` and ``D3``
     - ``axis=(1, 2, 3)`` reduces ``D1``, ``D2``, and ``D3``
 
-    When the reduction ``op`` is an arithmetic operator, the instruction can also multiply the output reduction
-    results by ``-1.0`` before writing into the output tile, at no additional performance cost. This behavior is
-    controlled by the ``negate`` input field.
+    On Vector Engine, when the reduction ``op`` is an arithmetic operator, the
+    instruction can also multiply the output reduction results by ``-1.0``
+    before writing into the output tile, at no additional performance cost.
+    This behavior is controlled by the ``negate`` input field.
 
     **Memory types.**
 
-    Both the input ``data`` and ``dst`` tiles can be in SBUF or PSUM.
+    Both the input ``data`` and ``dst`` tiles can be in SBUF or PSUM on Vector
+    Engine. GpSimd requires both tiles in SBUF.
 
     **Data types.**
 
     For bitvec operators, the input/output data types must be integer types and Vector Engine treats
-    all input elements as bit patterns without any data type casting. For arithmetic operators,
+    all input elements as bit patterns without any data type casting. On Vector Engine, for arithmetic operators,
     the input/output data types can be any supported NKI data types, but the engine automatically casts
     input data types to float32
     and performs the reduction operation in float32 math. The float32 reduction results are cast to the
     data type of ``dst``.
     See :ref:`nki-type-casting` for more information about type casting behavior.
+
+    On NeuronCore-v3/v4, ``engine=nki.isa.engine.gpsimd`` supports ``nl.add``,
+    ``nl.multiply``, ``nl.minimum``, ``nl.maximum``, ``nl.abs_min``, and
+    ``nl.abs_max`` with matching ``int32`` or matching ``uint32`` input/output
+    tiles in SBUF. GpSimd does not support ``negate``, tensor indirection, or
+    scalar/vector offset indirection for this instruction.
+
+    GpSimd performs these reductions without converting the inputs to float32:
+
+    - ``add`` and ``multiply`` are exact modulo ``2**32``. Overflow wraps, and
+      the result is interpreted in the input/output dtype.
+    - ``minimum`` and ``maximum`` use signed ordering for ``int32`` and
+      unsigned ordering for ``uint32``.
+    - For ``int32``, ``abs_min`` and ``abs_max`` compare signed int32
+      absolute-value keys, where the key wraps on overflow. They return the
+      original signed input value, not its magnitude.
+      In particular, ``key(-2**31) = -2**31``; all other keys are
+      ``abs(x)``. The accumulator starts with the first real input, and equal
+      keys retain the first original value in reduction order. Thus, for
+      ``[-2**31, 1]``, ``abs_min`` returns ``-2**31`` and ``abs_max`` returns
+      ``1``. Both operations return ``-7`` for ``[-7, 7]`` and preserve a
+      singleton input unchanged.
+    - For ``uint32`` on GpSimd, ``abs_min`` and ``abs_max`` are aliases of
+      ``minimum`` and ``maximum``, respectively.
+
+    Neither engine supports ``int64`` or ``uint64`` input/output tiles for
+    ``tensor_reduce``.
+
+    **Engine selection.**
+
+    Omitting ``engine`` is equivalent to ``engine=nki.isa.engine.unknown``.
+    The public API resolves automatic selection before dispatching to a
+    compiler or simulator backend. On NeuronCore-v3/v4, eligible ``int32``
+    calls for all six operations above, and eligible ``uint32`` calls for
+    ``add``, ``multiply``, ``minimum``, and ``maximum``, select GpSimd.
+    Eligibility requires matching input/output dtypes, both tiles in SBUF,
+    ``negate=False``, and no tensor or scalar/vector offset indirection.
+    Other automatic calls use Vector Engine, subject to its existing
+    operator, dtype, buffer, and addressing restrictions.
+
+    Automatic ``uint32`` ``abs_min`` and ``abs_max`` remain on Vector Engine
+    with float32 arithmetic. The unsigned aliases are applied only after
+    GpSimd has been selected; request ``engine=nki.isa.engine.gpsimd`` for
+    exact unsigned extrema. Vector ``abs_min`` and ``abs_max`` require
+    NeuronCore-v4 or later; explicit Vector and automatic unsigned-absolute
+    calls are rejected on earlier targets. Vector ``add``, ``multiply``,
+    ``minimum``, and ``maximum`` remain available on NeuronCore-v2/v3/v4.
+    Explicit ``engine=nki.isa.engine.vector`` retains Vector's float32
+    arithmetic even for matching ``int32`` or ``uint32`` tiles.
 
     **Layout.**
 
@@ -1496,6 +1859,16 @@ def tensor_reduce(dst: NkiTensor, op, data: NkiTensor, axis, negate=False, keepd
       ``.indirect()``, ``dst``'s ``index`` starts on the same partition as
       ``data``'s ``index``.
 
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param dst: output tile of the reduction result
     :param op: the reduction operator (see :ref:`nki-aluop` for supported reduction operators)
     :param data: the input tile to be reduced
@@ -1504,9 +1877,14 @@ def tensor_reduce(dst: NkiTensor, op, data: NkiTensor, axis, negate=False, keepd
                  For example, for a 4D tile ``(P, D1, D2, D3)``: valid values are
                  ``(3,)``, ``(2, 3)``, or ``(1, 2, 3)``. Axis 0 (partition dim) cannot be reduced.
     :param negate: if True, reduction result is multiplied by ``-1.0``;
-                   only applicable when op is an arithmetic operator
+                   only applicable to arithmetic operators on Vector Engine.
+                   Must be False on GpSimd.
     :param keepdims: If this is set to True, the axes which are reduced are left in the result as dimensions with size one.
-                     With this option, the result will broadcast correctly against the input array."""
+                     With this option, the result will broadcast correctly against the input array.
+    :param name: optional instruction name
+    :param engine: keyword-only engine selection. ``unknown`` preserves automatic
+                   selection; ``vector`` selects Vector Engine; ``gpsimd`` supports
+                   the matching int32/uint32 reductions described above."""
     ...
 
 def tensor_partition_reduce(dst: NkiTensor, op, data: NkiTensor, name=None):
@@ -1561,6 +1939,8 @@ def tensor_scalar_cumulative(dst: NkiTensor, src: NkiTensor, op0, op1, imm0: flo
         - INT32/UINT32 are not supported as input/output dtypes (ISA limitation)
     - ``src`` and ``dst`` can have at most three free dimensions (maximum rank 4,
       including the partition dimension)
+    - ``src`` and ``dst`` must have the same partition dimension size and the same
+      number of elements per partition
 
     **Accumulator behavior:**
 
@@ -1597,6 +1977,17 @@ def tensor_scalar_cumulative(dst: NkiTensor, src: NkiTensor, op0, op1, imm0: flo
       ``.indirect()``, ``dst``'s ``index`` starts on the same partition as
       ``src``'s ``index``.
 
+    **Dynamic access patterns.**
+
+    ``src`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. A tile ``imm0`` or ``imm1`` must be
+    static, with no register-bound ``stride`` or ``count``.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param dst: The destination tensor to write cumulative results to
     :param src: The source tensor to process
     :param op0: Scalar arithmetic operation to apply to each element
@@ -1610,7 +2001,7 @@ def tensor_scalar_cumulative(dst: NkiTensor, src: NkiTensor, op0, op1, imm0: flo
 
 def activation(dst: NkiTensor, op, data: NkiTensor, bias: float | NkiTensor | None=None, scale: float | NkiTensor=1.0, reduce_op=None, reduce_res: NkiTensor | None=None, reduce_cmd=reduce_cmd.idle, engine: engine=engine.scalar, name=None):
     r"""Apply an activation function on every element of the input tile using Scalar Engine
-    or GpSIMD Engine (on NeuronCore-v4+),
+    or GpSIMD Engine (on NeuronCore-v3+),
     with an optional scale/bias operation before the activation and an optional reduction
     operation after the activation in the same instruction (on Scalar Engine).
 
@@ -1619,6 +2010,10 @@ def activation(dst: NkiTensor, op, data: NkiTensor, bias: float | NkiTensor | No
 
     ``nisa.activation`` can optionally multiply the input ``data`` by a scalar or vector ``scale``
     and then add another vector ``bias`` before the activation function is applied.
+
+    ``op=nl.is_finite`` is supported on the Scalar Engine on NeuronCore-v2 and
+    newer. It requires constant ``scale=1`` and ``bias=0`` (or their defaults);
+    tensor-valued scale and bias are not supported.
 
     **Accumulator behavior:**
 
@@ -1733,12 +2128,12 @@ def activation(dst: NkiTensor, op, data: NkiTensor, bias: float | NkiTensor | No
 
     ``data`` and ``dst`` may each carry a dynamic access pattern built with
     :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
-    :class:`nki.isa.VirtualRegister` read at runtime.
+    :class:`nki.isa.NkiScalar` read at runtime.
 
     The partition dimension (dim 0) is the exception, and both its ``stride`` and its
     ``count`` must be Python ``int`` values, so put the dynamic slots on a free
-    dimension. A dynamic access pattern is also unsupported when ``engine`` selects
-    the GpSimd engine.
+    dimension. ``bias``, ``scale`` and ``reduce_res`` do not support a dynamic access
+    pattern.
 
     :param dst: the activation output
     :param op: an activation function (see :ref:`nki-act-func` for supported functions).
@@ -1747,7 +2142,9 @@ def activation(dst: NkiTensor, op, data: NkiTensor, bias: float | NkiTensor | No
     :param bias: a scalar (NeuronCore-v3 or newer) or a vector for addition
     :param reduce_op: the reduce operation to perform on the free dimension of the activated data.
         Must be ``nl.add``.
-    :param reduce_res: a tile of shape ``(data.shape[0], 1)`` to hold the final state of ``reduce_regs``.
+    :param reduce_res: a tile of shape ``(data.shape[0], 1)`` to hold the final state of
+        ``reduce_regs``; one element per partition, of dtype float32, float16, bfloat16
+        or tfloat32.
 
         Pass ``None`` to keep the reduction result in the Scalar Engine's internal
         accumulator without writing it out. This is useful when chaining multiple
@@ -1755,7 +2152,7 @@ def activation(dst: NkiTensor, op, data: NkiTensor, bias: float | NkiTensor | No
         pass a tile to retrieve the accumulated result.
     :param reduce_cmd: an enum member from ``nisa.reduce_cmd`` to control the state of ``reduce_regs``.
     :param engine: the engine to execute on. Supported engines: ``nki.isa.engine.scalar``
-        (default), ``nki.isa.engine.gpsimd`` (NeuronCore-v4+ limited activation functions only).
+        (default), ``nki.isa.engine.gpsimd`` (NeuronCore-v3+ limited activation functions only).
         ``nki.isa.engine.unknown`` is not supported."""
     ...
 
@@ -1824,14 +2221,26 @@ def activation_reduce(dst: NkiTensor, op, data: NkiTensor, reduce_op, reduce_res
         have limited valid input ranges. See :ref:`nki-act-func` for their
         ranges and out-of-range behavior.
 
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension. ``scale``, ``bias`` and ``reduce_res`` do not support a dynamic access
+    pattern.
+
     :param dst: output tile of the activation instruction; layout: same as input ``data`` tile
     :param op: an activation function (see :ref:`nki-act-func` for supported functions).
     :param data: the input tile; layout: (partition axis <= 128, free axis)
     :param reduce_op: the reduce operation to perform on the free dimension of the activation result.
         Must be ``nl.add``.
     :param reduce_res: a tile of shape ``(data.shape[0], 1)``, where data.shape[0]
-                    is the partition axis size of the input ``data`` tile. The result of ``sum(ReductionResult)``
-                    is written into the tensor.
+                    is the partition axis size of the input ``data`` tile, of dtype
+                    float32, float16, bfloat16 or tfloat32. The result of
+                    ``sum(ReductionResult)`` is written into the tensor.
 
                     Pass ``None`` to keep the reduction result in the Scalar Engine's internal
                     accumulator without writing it out. This is useful when chaining multiple
@@ -1873,6 +2282,11 @@ def activate2(dst: NkiTensor, op, data: NkiTensor, imm0: float | NkiTensor, imm1
     at no additional performance cost.
     See :ref:`nki-type-casting` for more information about type casting behavior.
 
+    With ``op=nl.is_finite``, the Scalar Engine classifies the FP32 result of
+    ``op0``/``op1`` preprocessing. The identity-coefficient restriction of
+    :doc:`nisa.activation <nki.isa.activation>` does not apply. Set
+    ``op0=nl.bypass`` and ``op1=nl.bypass`` to classify the original input.
+
     **Constraints**
 
     - Supported engines: Scalar (default) or GpSIMD (on NeuronCore-v4+).
@@ -1911,6 +2325,15 @@ def activate2(dst: NkiTensor, op, data: NkiTensor, imm0: float | NkiTensor, imm1
         ``sin``, ``arctan``, ``log``, ``sqrt``, ``rsqrt``, and ``reciprocal``
         have limited valid input ranges. See :ref:`nki-act-func` for their
         ranges and out-of-range behavior.
+
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. ``imm0``, ``imm1``, ``relu_param``
+    and ``reduce_res`` must be static. The partition dimension (dim 0) is also an
+    exception: both its ``stride`` and its ``count`` must be Python ``int`` values,
+    so put the dynamic slots on a free dimension.
 
     :param dst: the activation output tile. Supported buffers: SBUF, PSUM
         (SBUF only on GpSIMD).
@@ -2166,17 +2589,22 @@ def local_gather(dst: NkiTensor, src_buffer: NkiTensor, index: NkiTensor, num_el
 
     During execution of the instruction, each GpSimd core reads a 16-partition slice from ``index``, flattens
     all indices into a 1D array ``indices_1d`` (along the partition dimension first).
-    By default with no ``num_valid_indices`` specified, each GpSimd core
-    will treat all indices from its corresponding 16-partition ``index`` slice as valid indices.
-    However, when the number of valid indices per core
-    is not a multiple of 16, users can explicitly specify the valid index count per core in ``num_valid_indices``.
-    Note, ``num_valid_indices`` must not exceed the total element count in each 16-partition ``index`` slice
-    (i.e., ``num_valid_indices <= index.size / (index.shape[0] / 16)``).
+    Each core consumes the first ``num_valid_indices`` entries of ``indices_1d``.
 
     Next, each GpSimd core uses the flattened ``indices_1d`` indices as *partition offsets* to gather from
     the connected 16-partition slice of ``src_buffer``. Optionally, this API also allows gathering of multiple
     contiguous elements starting at each index to improve gather throughput, as indicated by ``num_elem_per_idx``.
     Behavior of out-of-bound index access is undefined.
+
+    In the constraints below, ``index_free_size`` and ``dst_free_size`` are the per-partition element counts of
+    ``index`` and ``dst`` (the product of their free dimensions).
+
+    ``num_valid_indices`` must satisfy
+    ``num_valid_indices <= index_free_size * 16``,
+    ``num_valid_indices * num_elem_per_idx == dst_free_size``, and
+    ``num_valid_indices <= 4096`` (hardware limit). Exceeding 4096 raises an error. Violating
+    either of the other two produces undefined results; it emits a ``FutureWarning`` in 0.8.0
+    and raises an error in 0.9.0.
 
     Even though all eight GpSimd cores can gather with completely different indices, a common use case for
     this API is to make all cores gather with the same set of indices (i.e., partition offsets). In this case,
@@ -2199,10 +2627,6 @@ def local_gather(dst: NkiTensor, src_buffer: NkiTensor, index: NkiTensor, num_el
         index_hw = index * num_elem_per_idx
         num_valid_indices = 64
         output_shape = (128, 4, 16, 4)
-
-        num_active_cores = index.shape[0] / num_partitions_per_core
-        num_valid_indices = num_valid_indices if num_valid_indices \
-          else index.size / num_active_cores
 
         output_np = np.ndarray(shape=(128, num_valid_indices, num_elem_per_idx),
                                dtype=src_buffer.dtype)
@@ -2231,12 +2655,22 @@ def local_gather(dst: NkiTensor, src_buffer: NkiTensor, index: NkiTensor, num_el
     #. ``src_buffer`` and ``dst`` can have at most four free dimensions (maximum
        rank 5, including the partition dimension).
 
+    .. deprecated:: 0.8.0
+        Omitting ``num_valid_indices`` yields **undefined behavior** and emits a
+        ``FutureWarning``. In 0.9.0 the default becomes
+        ``dst_free_size / num_elem_per_idx``. Pass ``num_valid_indices``
+        explicitly to get well-defined behavior and silence the warning.
+
     :param dst: an output tile of the gathered data
     :param src_buffer: an input tile for gathering.
     :param index: an input tile with indices used for gathering.
     :param num_elem_per_idx: an optional integer value to read multiple contiguous elements per index per partition; default is 1.
-    :param num_valid_indices: an optional integer value to specify the number of valid indices per GpSimd core; default is
-                              ``index.size / (index.shape[0] / 16)``.
+    :param num_valid_indices: an optional integer value to specify the number of valid indices per GpSimd core.
+                              Must equal ``dst_free_size / num_elem_per_idx`` and must not exceed
+                              ``index_free_size * 16`` or 4096 (see the constraints above). When omitted,
+                              a ``FutureWarning`` is emitted and the result is undefined; the default
+                              becomes ``dst_free_size / num_elem_per_idx`` in 0.9.0 (see the deprecation
+                              note above).
 
     Click :download:`here <../../test/test_nki_isa_local_gather.py>` to download the
     full NKI code example with equivalent numpy implementation."""
@@ -2329,6 +2763,14 @@ def bn_stats(dst: NkiTensor, data: NkiTensor, name=None):
     can have at most two free dimensions (maximum rank 3). These ranks include the
     partition dimension.
 
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`. On both tiles, only the ``stride`` slots
+    and a runtime ``scalar_offset`` may hold a :class:`nki.isa.NkiScalar`; every
+    ``count`` must be a Python ``int``. The partition dimension (dim 0) of both
+    tiles must be static.
+
     :param dst: an output tile with 6-element statistics per partition
     :param data: the input tile (up to 512 elements per partition)"""
     ...
@@ -2355,6 +2797,17 @@ def bn_aggr(dst: NkiTensor, data: NkiTensor, name=None):
     ``data`` can have at most four free dimensions (maximum rank 5), while ``dst``
     can have at most two free dimensions (maximum rank 3). These ranks include the
     partition dimension.
+
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` slots and runtime
+    ``scalar_offset`` hold a :class:`nki.isa.NkiScalar` read at runtime. ``data``
+    counts may be dynamic too; every ``dst`` count must be a Python ``int``.
+    The partition dimension (dim 0) of both tiles must be static. When a
+    ``data`` count is register-bound, the multiple-of-3 element count is not
+    checked at compile time; the caller must make sure the runtime count is a
+    multiple of 3.
 
     :param dst: an output tile with two elements per partition: a mean followed by a variance
     :param data: an input tile with results of one or more :doc:`bn_stats <nki.isa.bn_stats>`"""
@@ -2406,6 +2859,17 @@ def tensor_tensor_scan(dst: NkiTensor, data0: NkiTensor, data1: NkiTensor, initi
     The ``data0``, ``data1``, and ``dst`` tiles can have at most two free dimensions
     (maximum rank 3, including the partition dimension).
 
+    **Dynamic access patterns.**
+
+    ``data0``, ``data1`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. A tile ``initial`` must be static, with
+    no register-bound ``stride`` or ``count``.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param dst: an output tile of the scan operation
     :param data0: lhs input operand of the scan operation
     :param data1: rhs input operand of the scan operation
@@ -2432,7 +2896,7 @@ def nc_stream_shuffle(dst: NkiTensor, src: NkiTensor, shuffle_mask, name=None):
     and the same ``shuffle_mask`` is used for each quadrant. For more information about the cross-partition data movement,
     see :ref:`arch_guide_cross_partition_data_movement`.
 
-    This API has 4 constraints on ``src`` and ``dst``:
+    This API has 5 constraints on ``src`` and ``dst``:
 
     #. ``dst`` must have same data type as ``src``.
     #. ``dst`` must have the same number of elements per partition as ``src``.
@@ -2451,9 +2915,18 @@ def nc_stream_shuffle(dst: NkiTensor, src: NkiTensor, shuffle_mask, name=None):
 
       * If ``num_active_partitions`` is 32, ``src_start_partition``/``dst_start_partition`` must be 0/32/64/96.
 
+    #. In each active quadrant ``q``, every lane ``i < dst_num_partitions`` whose
+       ``shuffle_mask[i]`` is not 255 reads ``src`` partition
+       ``32 * q + shuffle_mask[i]``, counted from ``src_start_partition``. That
+       partition must lie inside the partitions ``src`` accesses. Lanes at or past
+       a ``dst`` of fewer than 32 partitions are disabled and are not checked. For
+       example, broadcasting one ``src`` partition with ``shuffle_mask=[0] * 32``
+       works only for a ``dst`` of at most 32 partitions.
+
     :param dst: the destination tile
     :param src: the source tile
-    :param shuffle_mask: a 32-element list that specifies the shuffle source and destination partition"""
+    :param shuffle_mask: a 32-element list that specifies the shuffle source and destination partition
+        Each entry must be in [0, 31] or be 255."""
     ...
 
 def rng(dst: NkiTensor, engine=engine.vector, name=None):
@@ -2519,6 +2992,16 @@ def dropout(dst: NkiTensor, data: NkiTensor, prob: float | NkiTensor, name=None)
     The output data type ``dst.dtype`` must match the input data type ``data.dtype``.
     The ``data`` and ``dst`` tiles can have at most three free dimensions (maximum
     rank 4, including the partition dimension).
+
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension. ``prob`` does not support a dynamic access pattern.
 
     :param dst: an output tile of the dropout result
     :param data: the input tile
@@ -2723,6 +3206,9 @@ def exponential(dst: NkiTensor, src: NkiTensor, max_value: float | NkiTensor=0.0
         pass a tile to retrieve the accumulated result.
     :param reduce_cmd: Control the state of reduction registers for accumulating exponential results. Supported: ``idle``, ``reset_reduce``, ``reduce``, ``load_reduce``.
     :param reduce_init: Initial value for reduction when using ``reduce_cmd.load_reduce``. Supported dtypes: float32.
+    :returns: A ``NkiInstruction`` handle for the exponential computation,
+        excluding the separate accumulator read emitted when ``reduce_res``
+        is provided.
 
     **Accumulator behavior:**
 
@@ -2794,6 +3280,16 @@ def reciprocal(dst: NkiTensor, data: NkiTensor, name=None):
     Both tiles can have at most four free dimensions (maximum rank 5, including
     the partition dimension).
 
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param dst: the output tile
     :param data: the input tile"""
     ...
@@ -2815,6 +3311,15 @@ def max8(dst: NkiTensor, src: NkiTensor, name=None):
 
     - source: [par_dim, ...]
     - output: [par_dim, 8]
+
+    **Dynamic access patterns.**
+
+    ``src`` may carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. ``dst`` must be static, with no
+    register-bound ``stride`` or ``count``. The partition dimension (dim 0) of
+    ``src`` is also an exception: both its ``stride`` and its ``count`` must be
+    Python ``int`` values, so put the dynamic slots on a free dimension.
 
     :param dst: a 2D tile containing the 8 largest values per partition in descending order with shape [par_dim, 8]
     :param src: the source tile to find maximum values from"""
@@ -2899,9 +3404,10 @@ def scalar_tensor_tensor(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
     The scalar broadcasting in the first operation is performed at no additional performance cost,
     making this instruction have approximately the same latency as a regular ``tensor_tensor`` instruction.
 
-    Both ``op0`` and ``op1`` must be arithmetic operators (see :ref:`nki-aluop` for supported operators).
-    Bitvec operators are not supported. When the operators are non-commutative (e.g., subtract),
-    operand ordering can be reversed using ``reverse0`` and ``reverse1`` flags.
+    Both ``op0`` and ``op1`` must be arithmetic operators, or both must be bitvec
+    operators (see :ref:`nki-aluop` for supported operators). When the operators are
+    non-commutative (e.g., subtract), operand ordering can be reversed using
+    ``reverse0`` and ``reverse1`` flags.
 
     **Memory types.**
 
@@ -2912,10 +3418,15 @@ def scalar_tensor_tensor(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
 
     **Data types.**
 
-    All input tiles can be any supported NKI data type (see :ref:`nki-dtype` for more information).
-    The Vector Engine automatically casts input data types to float32 and performs all computations
-    in float32 math. The float32 results are cast to the data type of output ``dst``.
-    See :ref:`nki-type-casting` for more information about type casting behavior.
+    For arithmetic operators, all input tiles can be any supported NKI data type (see
+    :ref:`nki-dtype` for more information). The Vector Engine automatically casts input
+    data types to float32 and performs all computations in float32 math. The float32
+    results are cast to the data type of output ``dst``. See :ref:`nki-type-casting` for
+    more information about type casting behavior.
+
+    For bitvec operators, all tiles must have the same integer data type, and a scalar
+    ``operand0`` must be an integer. The Vector Engine works on the raw bits and does
+    not cast data types.
 
     **Layout.**
 
@@ -2936,8 +3447,8 @@ def scalar_tensor_tensor(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
     reduction along the free dimension(s) of the elementwise result using Vector Engine,
     at a small additional performance cost. The reduction result is written into
     ``reduce_res``, which must be a SBUF/PSUM tile with the same partition axis size as
-    the input tile ``data`` and one element per partition. ``reduce_op`` must be ``nl.add``;
-    bitvec operators do not support accumulation.
+    the input tile ``data`` and one element per partition. ``reduce_op`` must be
+    ``nl.add``. With bitvec operators, you cannot use ``reduce_res``.
 
     .. math::
       dst = (data <op0> operand0) <op1> operand1 \\
@@ -2960,6 +3471,17 @@ def scalar_tensor_tensor(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
       :func:`~nki.isa.tensor_scalar_cumulative`, and
       :func:`~nki.isa.tensor_scalar_reduce`.
 
+    **Dynamic access patterns.**
+
+    ``data``, ``operand1`` and ``dst`` may each carry a dynamic access pattern built
+    with :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. ``operand0`` and ``reduce_res`` must be
+    static, with no register-bound ``stride`` or ``count``.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param dst: the output tile
     :param data: the input tile
     :param op0: the first math operator used with operand0 (see :ref:`nki-aluop` for supported operators)
@@ -2977,7 +3499,8 @@ def scalar_tensor_tensor(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
     :param reduce_res: (optional) ``(data.shape[0], 1)`` SBUF/PSUM tile that receives the DVE accumulator
                        value after ``reduce_cmd`` is applied, via a fused non-destructive read out
                        (the accumulator is preserved, so a following DVE reduction continues to accumulate into it).
-                       Pass ``None`` to skip the read out when chaining multiple instructions."""
+                       Pass ``None`` to skip the read out when chaining multiple instructions.
+                       Must be ``None`` when ``op0`` or ``op1`` is a bitvec operator."""
     ...
 
 def tensor_scalar_reduce(dst: NkiTensor, data: NkiTensor, op0, operand0: float | NkiTensor, reduce_op, reduce_res: NkiTensor | None=None, reverse0=False, reduce_cmd: reduce_cmd=reduce_cmd.reset_reduce, reduce_init: float | NkiTensor | None=None, reduce_res_negate=False, name=None):
@@ -3045,6 +3568,17 @@ def tensor_scalar_reduce(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
       ``.indirect()``, ``dst``'s ``index`` starts on the same partition as
       ``data``'s ``index``.
 
+    **Dynamic access patterns.**
+
+    ``data`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension. ``operand0``, ``reduce_res`` and ``reduce_init`` do not support a
+    dynamic access pattern.
+
     :param dst: an output tile of ``(data <op0> operand0)`` computation
     :param data: the input tile
     :param op0: the math operator used with operand0 (any arithmetic operator in :ref:`nki-aluop` is allowed).
@@ -3071,57 +3605,72 @@ def tensor_scalar_reduce(dst: NkiTensor, data: NkiTensor, op0, operand0: float |
     ...
 
 def core_barrier(data: NkiTensor, cores, engine=engine.gpsimd, name=None):
-    r"""Synchronize execution across multiple NeuronCores by implementing a barrier mechanism.
+    r"""Synchronize execution across physical NeuronCores sharing an HBM stack.
+
+    .. warning::
+
+        This API is deprecated. Use :func:`nki.lnc.core_barrier` instead.
 
     .. note::
       Available only on NeuronCore-v3 or newer.
 
-    This instruction creates a synchronization point where all specified NeuronCores must
-    reach before any can proceed. The barrier is implemented using a semaphore-based protocol
-    where each NeuronCore writes a semaphore to each other core (remote semaphore update)
-    and then waits for the other cores' semaphores before continuing execution (local semaphore wait).
+    This instruction creates a synchronization point where all specified NeuronCores
+    must reach before any can proceed. The barrier is implemented using a
+    semaphore-based protocol where each NeuronCore writes a semaphore to each other
+    core (remote semaphore update) and then waits for the other cores' semaphores
+    before continuing execution (local semaphore wait).
 
     The use case is when two NeuronCores both need to write to disjoint portions of a
-    shared HBM tensor (``data``) and they both need to consume the tensor after both cores
-    have finished writing into the tensor. In this case, both cores can perform the write to
-    ``data`` in HBM using ``nisa.dma_copy``, and then signal to each other when the write operation is complete
-    using ``nisa.core_barrier``.
+    shared HBM tensor (``data``) and they both need to consume the tensor after both
+    cores have finished writing into the tensor. In this case, both cores can
+    perform the write to ``data`` in HBM using ``nki.isa.dma_copy``, and then signal
+    to each other when the write operation is complete using ``nki.lnc.core_barrier``.
 
-    Currently only ``cores=(0, 1)`` is supported, synchronizing exactly two NeuronCores that share the same HBM
-    stack. This applies at LNC degree 1 and 2.
+    Currently only ``cores=(0, 1)`` is supported, synchronizing exactly two physical
+    NeuronCores that share the same HBM stack. This applies at LNC degree 1 and 2.
+    At LNC degree 1, each physical core forms a separate Logical NeuronCore, but
+    the pair can still access shared HBM and use the barrier to wait for each
+    other's writes.
 
-    The ``data`` parameter represents the shared data that all cores need to synchronize on.
-    This must be data in shared HBM that multiple cores are accessing.
+    The ``data`` parameter represents the shared data that all cores need to synchronize
+    on. This must be data in shared HBM that multiple cores are accessing.
 
-    The ``engine`` parameter allows specifying which engine inside the NeuronCores should execute the barrier
-    instruction (that is, the remote semaphore update and local semaphore wait). The barrier will block
-    execution on this engine, other engines will not be blocked. The DMA Engine
+    The ``engine`` parameter allows specifying which engine inside the NeuronCores
+    should execute the barrier instruction (that is, the remote semaphore update and
+    local semaphore wait). The barrier will block execution on this engine, other
+    engines will not be blocked. The DMA Engine
     (``nki.isa.engine.dma``) cannot execute the barrier instruction and is rejected.
 
-    :param data: the shared data that all cores need to synchronize on; must be data in shared HBM
+    :param data: the shared data that all cores need to synchronize on; must be data in
+        shared HBM
     :param cores: a tuple of core indices to synchronize; only ``(0, 1)`` is supported
-    :param engine: the engine to execute the barrier instruction on; defaults to GpSimd Engine
+    :param engine: the engine to execute the barrier instruction on; defaults to GpSimd
+        Engine
+    :param name: (optional) name for the instruction.
 
     Example:
 
+    Run the kernel with LNC degree 2 and input shape ``(2, 128, 64)``.
+
     .. code-block:: python
 
-        # Synchronize between two cores after each core writes to half of shared tensor
-        shared_tensor = nl.ndarray((batch_size, hidden_dim), dtype=nl.float32, buffer=nl.shared_hbm)
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+        import nki.lnc as lnc
 
-        # Each core writes to half of the tensor
-        if core_id == 0:
-            # Core 0 writes to first half
-            core0_data = nl.ndarray((batch_size // 2, hidden_dim), dtype=nl.float32, buffer=nl.sbuf)
-            nisa.dma_copy(dst=shared_tensor[:batch_size // 2, :], src=core0_data)
-        else:
-            # Core 1 writes to second half
-            core1_data = nl.ndarray((batch_size // 2, hidden_dim), dtype=nl.float32, buffer=nl.sbuf)
-            nisa.dma_copy(dst=shared_tensor[batch_size // 2:, :], src=core1_data)
-
-        core_barrier(data=shared_tensor, cores=(0, 1))
-
-        # Now both cores can safely read the complete tensor"""
+        @nki.jit
+        def core_barrier_kernel(src):
+            rank = nl.program_id(0)
+            tile = nl.ndarray(src.shape[1:], dtype=src.dtype, buffer=nl.sbuf)
+            shared = nl.ndarray(src.shape, dtype=src.dtype, buffer=nl.shared_hbm)
+            out = nl.ndarray(src.shape, dtype=src.dtype, buffer=nl.shared_hbm)
+            nisa.dma_copy(dst=tile, src=src[rank])
+            nisa.dma_copy(dst=shared[rank], src=tile)
+            lnc.core_barrier(shared, (0, 1))
+            nisa.dma_copy(dst=tile, src=shared[1 - rank])
+            nisa.dma_copy(dst=out[rank], src=tile)
+            return out"""
     ...
 
 def dma_compute(dst: NkiTensor, srcs: list[NkiTensor], reduce_op, scales=None, unique_indices=True, oob_mode=oob_mode.error, name=None):
@@ -3161,13 +3710,16 @@ def dma_compute(dst: NkiTensor, srcs: list[NkiTensor], reduce_op, scales=None, u
       - ``unique_indices`` must be ``True`` (non-unique indices not yet supported)
 
     The only supported DGE mode for read-modify-write (scatter/gather) is SW DGE.
-    For ``dma_compute`` without ``vector_offset``, the only supported DGE mode is None (static DMA).
+    For a static ``dma_compute`` without ``vector_offset``, the only supported DGE mode
+    is None (static DMA).
     The compiler automatically assigns the correct DGE mode.
 
     **Memory types.**
 
     Both input ``srcs`` tensors and output ``dst`` tensor can be in HBM or SBUF.
-    Both ``srcs`` and ``dst`` tensors must have compile-time known addresses (unless using vector_offset for indirect access).
+    Both ``srcs`` and ``dst`` tensors must have compile-time known addresses,
+    unless they use ``vector_offset`` for indirect access or a dynamic access
+    pattern (see **Dynamic access patterns**).
 
     **Data types.**
 
@@ -3185,7 +3737,20 @@ def dma_compute(dst: NkiTensor, srcs: list[NkiTensor], reduce_op, scales=None, u
     **Tile size.**
 
     The element count of each tensor in ``srcs`` and ``dst`` must match exactly.
-    The max number of source tensors in ``srcs`` is 16.
+    The max number of source tensors in ``srcs`` is 16 (1 with a dynamic access pattern).
+
+    **Dynamic access patterns.**
+
+    ``dst`` and the source may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. A dynamic ``dma_compute`` requires:
+
+      - Exactly 1 source tensor in ``srcs``
+      - All ``scales`` must be ``1.0`` (or ``None``)
+      - No ``vector_offset`` on ``dst`` or the source
+      - ``dst`` and the source have the same rank
+      - A static innermost (last) dimension: both its ``stride`` and its ``count``
+        must be Python ``int`` values
 
     :param dst: the output tensor to store the computed results
     :param srcs: a list of input tensors to be scaled and reduced
@@ -3251,6 +3816,12 @@ def quantize_mx(dst: NkiTensor, src: NkiTensor, dst_scale: NkiTensor, name=None)
     - Quantized FP8 data in ``dst``
     - One shared scale value in ``dst_scale`` per group
 
+    ``dst_scale`` stores groups of four consecutive scale rows, one group for
+    each 32-partition quadrant used by ``dst``. Each group must occupy the
+    matching SBUF quadrant at the same relative offset. The ``dst_scale`` view
+    must start at offset 0, 4, 8, or 12 within the SBUF quadrant containing
+    the first row of ``dst``.
+
     **Tile size.**
 
     - The partition dimension size of ``src`` must be a multiple of 32 and must not exceed 128.
@@ -3258,6 +3829,10 @@ def quantize_mx(dst: NkiTensor, src: NkiTensor, dst_scale: NkiTensor, name=None)
       partition.
     - The ``dst`` tile has the same partition dimension size as ``src`` but a free dimension size
       that is 1/4 of ``src`` free dimension size due to the special 4-packed FP8 data types.
+    - The partition dimension size of the ``dst_scale`` view must be at least
+      ``(P // 32 - 1) * 32 + 4``, where ``P`` is the partition dimension size
+      of ``src``, so that it covers all four scale rows in the last quadrant.
+    - The ``dst_scale`` tile has the same free dimension size as ``dst``.
     - ``src`` can have at most three free dimensions (maximum rank 4). ``dst`` and
       ``dst_scale`` must each be contiguous in memory (multiple free dimensions are
       allowed if they collapse to a single contiguous run). These ranks include the
@@ -3337,6 +3912,18 @@ def range_select(dst: NkiTensor, on_true_tile: NkiTensor, comp_op0, comp_op1, bo
     - ``on_true_tile`` must be one of the FP dtypes, and ``bound0/bound1`` must be FP32 types.
     - ``on_true_tile`` and ``dst`` can have at most two free dimensions (maximum rank 3,
       including the partition dimension).
+    - ``dst`` must have the same number of elements per partition as ``on_true_tile``
+      (their free-dim shapes may differ).
+
+    Other rules:
+
+    - **Memory:** ``on_true_tile``, ``dst``, ``bound0`` and ``bound1`` can be in SBUF
+      or PSUM, but at most one of ``on_true_tile``, ``bound0`` and ``bound1`` can be
+      in PSUM.
+    - **Accumulator:** ``reduce_cmd`` must be ``reduce_cmd.idle``,
+      ``reduce_cmd.reset_reduce`` or ``reduce_cmd.reduce``.
+    - **Fill value:** ``on_false_value`` must round to the most negative finite float32,
+      ``np.finfo(np.float32).min``.
 
     The comparison with ``bound0``, ``bound1``, and free dimension index is done in FP32.
     Make sure ``range_start`` + free dimension index is within 2^24 range.
@@ -3361,17 +3948,30 @@ def range_select(dst: NkiTensor, on_true_tile: NkiTensor, comp_op0, comp_op1, bo
         select_out_tile = np.where(mask, on_true_tile, on_false_value)
         reduce_tile = reduce_op(select_out_tile, axis=1, keepdims=True)
 
+    **Dynamic access patterns.**
+
+    ``on_true_tile`` and ``dst`` may each carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension. ``bound0``, ``bound1`` and ``reduce_res`` do not support a dynamic
+    access pattern.
+
     :param dst: output tile with selected elements
     :param on_true_tile: input tile containing elements to select from
     :param on_false_value: constant value to use when selection condition is False.
-      Due to hardware constraints, this must be ``FP32_MIN`` (``-3.4028235e+38``).
+      Due to hardware constraints, this must be ``FP32_MIN`` (``-3.4028235e+38``,
+      ``np.finfo(np.float32).min``).
       See the numerical stability note above for guidance on output dtype selection.
     :param comp_op0: first comparison operator
     :param comp_op1: second comparison operator
     :param bound0: tile with one element per partition for first comparison
     :param bound1: tile with one element per partition for second comparison
     :param reduce_op: reduction operator to apply on across the selected output. Currently only ``nl.maximum`` is supported.
-    :param reduce_cmd: controls the state of the Vector Engine accumulator registers.
+    :param reduce_cmd: controls the state of the Vector Engine accumulator registers:
+      ``reduce_cmd.idle``, ``reduce_cmd.reset_reduce`` or ``reduce_cmd.reduce``.
       Defaults to ``reduce_cmd.reset_reduce``.
     :param reduce_res: optional tile to store reduction results.
 
@@ -3445,6 +4045,17 @@ def select_reduce(dst: NkiTensor, predicate: NkiTensor, on_true: NkiTensor, on_f
       :func:`~nki.isa.tensor_scalar_cumulative`, and
       :func:`~nki.isa.tensor_scalar_reduce`.
 
+    **Dynamic access patterns.**
+
+    ``on_true``, ``predicate`` and ``dst`` may each carry a dynamic access pattern built
+    with :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. ``on_false`` and ``reduce_res`` must be
+    static, with no register-bound ``stride`` or ``count``.
+
+    The partition dimension (dim 0) is the exception, and both its ``stride`` and its
+    ``count`` must be Python ``int`` values, so put the dynamic slots on a free
+    dimension.
+
     :param dst: The destination tile to write the selected values to
     :param predicate: Tile that determines which value to select (on_true or on_false)
     :param on_true: Tile to select from when predicate is True
@@ -3460,39 +4071,49 @@ def select_reduce(dst: NkiTensor, predicate: NkiTensor, on_true: NkiTensor, on_f
     :param reverse_pred: (optional) Reverse the meaning of the predicate condition, defaults to False"""
     ...
 
-def sendrecv(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, pipe_id, dma_engine=dma_engine.dma, name=None):
-    r"""Perform point-to-point communication between NeuronCores by sending and receiving data
-    simultaneously using DMA engines.
+def sendrecv(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, pipe_id=None, dma_engine=dma_engine.dma, name=None, priority=None):
+    r"""Perform point-to-point communication between NeuronCores by sending and receiving
+    data simultaneously using DMA engines.
+
+    .. warning::
+
+        This API is deprecated. Use :func:`nki.lnc.sendrecv` instead.
+
+    When migrating to ``nki.lnc.sendrecv``, remove the ignored ``pipe_id`` argument.
 
     .. note::
       Available only on NeuronCore-v3 or newer.
 
-    This instruction enables bidirectional data exchange between two NeuronCores within a
-    Logical NeuronCore (LNC) configuration.
+    This instruction enables bidirectional data exchange between two NeuronCores
+    within a Logical NeuronCore (LNC) configuration.
     The current NeuronCore sends its ``src`` tile to the ``dst`` location of the target
     NeuronCore specified by ``send_to_rank``,
-    while simultaneously receiving data from ``recv_from_rank`` into its own ``dst`` tile.
+    while simultaneously receiving data from ``recv_from_rank`` into its own ``dst``
+    tile.
 
-    The use case is when NeuronCores need to exchange data for distributed computation patterns,
-    such as all-gather communication or other collective operations where cores need to
-    coordinate their computations by exchanging tiles.
+    The use case is when NeuronCores need to exchange data for distributed computation
+    patterns, such as all-gather communication or other collective operations where
+    cores need to coordinate their computations by exchanging tiles.
 
     This instruction is only allowed in NeuronCore-v3 or newer when
     `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
-    is enabled. The communication occurs between NeuronCores that share the same HBM stack within the LNC configuration.
-    Therefore, ``send_to_rank`` and ``recv_from_rank`` must be either 0 or 1.
+    degree 2 is enabled. The communication occurs between NeuronCores that share
+    the same HBM stack within the LNC configuration. Therefore, ``send_to_rank``
+    and ``recv_from_rank`` must be either 0 or 1.
 
-    The ``pipe_id`` parameter provides synchronization control by grouping sendrecv operations. Operations with the same
-    ``pipe_id`` form a logical group where all operations in the group must complete before any can proceed. Operations
-    with different ``pipe_id`` values can progress independently without blocking each other.
+    Sendrecv messages are paired across NeuronCore ranks positionally by program
+    order: the Nth ``sendrecv`` on one rank rendezvous with the Nth ``sendrecv``
+    on the peer rank. The compiler can reorder ``sendrecv`` ops, but applies
+    the same order on every rank, so the pairing is unchanged.
 
     The ``dma_engine`` parameter specifies which DMA transfer mechanism to use:
 
-    - ``nisa.dma_engine.dma`` (default): Uses the standard DMA engine with CoreBarrier synchronization.
+    - ``nki.isa.dma_engine.dma`` (default): Uses the standard DMA engine with
+      CoreBarrier synchronization.
       Can be triggered from any engine.
-    - ``nisa.dma_engine.gpsimd_dma``: Uses the GPSIMD's internal DMA engine for low-latency
-      SB-to-SB swaps in LNC=2. Implies GPSIMD as the trigger engine. This mode restricts the data size
-      per partition to not exceed:
+    - ``nki.isa.dma_engine.gpsimd_dma``: Uses the GpSimd Engine's internal DMA engine
+      for low-latency SBUF-to-SBUF swaps in LNC=2. Implies GpSimd as the trigger
+      engine. This mode restricts the data size per partition to not exceed:
 
        - 1024 bytes for 32-bit types
        - 512 bytes for 16-bit types
@@ -3501,66 +4122,83 @@ def sendrecv(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, pipe_
     **Constraints.**
 
     - ``src`` and ``dst`` tiles must both be in SBUF.
-    - ``src`` and ``dst`` must have the same data type, but they can be any supported data types in NKI.
+    - ``src`` and ``dst`` must have the same data type, but they can be any supported
+      data types in NKI.
     - ``src`` and ``dst`` must have the same shape and layout.
-    - ``src`` and ``dst`` must have the same partition dimension size and the same number of elements per partition.
+    - ``src`` and ``dst`` must have the same partition dimension size and the same
+      number of elements per partition.
 
-    :param src: the source tile on the current NeuronCore to be sent to the target NeuronCore
-    :param dst: the destination tile on the current NeuronCore where received data will be stored
+    :param src: the source tile on the current NeuronCore to be sent to the target
+        NeuronCore
+    :param dst: the destination tile on the current NeuronCore where received data
+        will be stored
     :param send_to_rank: rank ID of the target NeuronCore to send data to
     :param recv_from_rank: rank ID of the source NeuronCore to receive data from
-    :param pipe_id: synchronization identifier that groups sendrecv operations; operations with the same pipe_id are synchronized
-    :param dma_engine: the DMA transfer mode; defaults to ``nisa.dma_engine.dma``
+    :param pipe_id: deprecated and ignored; exists only for backward compatibility.
+    :param dma_engine: the DMA transfer mode; defaults to ``nki.isa.dma_engine.dma``
+    :param name: (optional) name for the instruction.
+    :param priority: DMA quality-of-service priority from 0 (highest) to 3 (lowest).
+        Available on NeuronCore-v4 or newer. ``None`` uses the compiler default.
+        Must be ``None`` when ``dma_engine=nki.isa.dma_engine.gpsimd_dma``.
 
     Example:
 
+    Run the kernel with LNC degree 2 and input shape ``(2, 128, 64)``.
+    On NeuronCore-v4 or newer, pass ``priority=0`` to select the highest priority.
+
     .. code-block:: python
 
-        # Exchange data between two cores in a ring pattern
-        num_cores = 2
-        current_rank = nl.program_id()
-        next_rank = (current_rank + 1) % num_cores
-        prev_rank = (current_rank - 1) % num_cores
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+        import nki.lnc as lnc
 
-        # Data to send and buffer to receive
-        send_data = nl.ndarray((batch_size, hidden_dim), dtype=nl.float32, buffer=nl.sbuf)
-        recv_buffer = nl.ndarray((batch_size, hidden_dim), dtype=nl.float32, buffer=nl.sbuf)
-
-        # Perform bidirectional exchange
-        sendrecv(
-            src=send_data,
-            dst=recv_buffer,
-            send_to_rank=next_rank,
-            recv_from_rank=prev_rank,
-            pipe_id=0
-        )
-
-        # Now recv_buffer contains data from the previous core"""
+        @nki.jit
+        def sendrecv_kernel(src, priority=None, dma_engine=nisa.dma_engine.dma):
+            rank = nl.program_id(0)
+            tile = nl.ndarray(src.shape[1:], dtype=src.dtype, buffer=nl.sbuf)
+            nisa.dma_copy(dst=tile, src=src[rank])
+            received = nl.ndarray(src.shape[1:], dtype=src.dtype, buffer=nl.sbuf)
+            out = nl.ndarray(src.shape, dtype=src.dtype, buffer=nl.shared_hbm)
+            lnc.sendrecv(
+                src=tile,
+                dst=received,
+                send_to_rank=1 - rank,
+                recv_from_rank=1 - rank,
+                dma_engine=dma_engine,
+                priority=priority,
+            )
+            nisa.dma_copy(dst=out[rank], src=received)
+            return out"""
     ...
 
-def sendrecv_compute(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, reduce_op, name=None):
+def sendrecv_compute(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, reduce_op, name=None, priority=None):
     r"""Perform point-to-point communication between NeuronCores and reduce the local
     and received tiles into a single result, using the DMA engine's reduction
     capability.
 
-    .. note::
-      Available only when running with
-      `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
-      degree greater than 1.
+    .. warning::
 
-    This instruction combines a bidirectional data exchange (like ``nisa.sendrecv``)
+        This API is deprecated. Use :func:`nki.lnc.sendrecv_compute` instead.
+
+    .. note::
+      Available only on NeuronCore-v3 or newer, when running with
+      `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
+      degree 2.
+
+    This instruction combines a bidirectional data exchange (like ``nki.lnc.sendrecv``)
     with a reduction. The current NeuronCore sends its ``src`` tile to the target
     NeuronCore specified by ``send_to_rank``, simultaneously receives the peer
     tile from ``recv_from_rank``, and writes ``reduce_op(src, peer)`` to ``dst``.
 
     The use case is fusing an inter-core exchange with an element-wise reduction,
     such as cross-core all-reduce-style accumulation, without a separate
-    ``nisa.tensor_tensor`` step after ``nisa.sendrecv``.
+    ``nki.isa.tensor_tensor`` step after ``nki.lnc.sendrecv``.
 
     The communication is between the physical NeuronCores that make up the same
-    Logical NeuronCore (LNC), so this instruction requires an LNC degree greater
-    than 1, and ``send_to_rank`` / ``recv_from_rank`` must be a valid rank within
-    the LNC (0 or 1 for LNC degree 2).
+    Logical NeuronCore (LNC) and share an HBM stack, so this instruction requires
+    an LNC degree of 2, and ``send_to_rank`` / ``recv_from_rank`` must be a valid
+    rank within the LNC (0 or 1).
 
     The ``reduce_op`` parameter selects the reduction applied to the local ``src``
     and the peer tile. Supported operations are ``nl.add``, ``nl.maximum``,
@@ -3568,40 +4206,63 @@ def sendrecv_compute(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_ran
 
     **Constraints.**
 
-    - ``src`` and ``dst`` tiles must be in the same memory space: both in SBUF or both in private HBM (mixing SBUF and HBM, or using shared HBM, is not supported).
+    - ``src`` and ``dst`` tiles must be in the same memory space: both in SBUF or both
+      in private HBM (mixing SBUF and HBM, or using shared HBM, is not supported).
     - ``src`` and ``dst`` must have the same data type.
     - ``src`` and ``dst`` must have the same shape and layout.
-    - ``src`` and ``dst`` must have the same partition dimension size and the same number of elements per partition.
+    - ``src`` and ``dst`` must have the same partition dimension size and the same
+      number of elements per partition.
 
     :param src: the source tile on the current NeuronCore to be sent and reduced
-    :param dst: the destination tile on the current NeuronCore where the reduced result is stored
+    :param dst: the destination tile on the current NeuronCore where the reduced
+        result is stored
     :param send_to_rank: rank ID of the target NeuronCore to send data to
     :param recv_from_rank: rank ID of the source NeuronCore to receive data from
-    :param reduce_op: the reduction operation to apply: ``nl.add``, ``nl.maximum``, or ``nl.minimum``
+    :param reduce_op: the reduction operation to apply: ``nl.add``, ``nl.maximum``, or
+        ``nl.minimum``
+    :param name: (optional) name for the instruction.
+    :param priority: DMA quality-of-service priority from 0 (highest) to 3 (lowest).
+        Available on NeuronCore-v4 or newer. ``None`` uses the compiler default.
 
     Example:
 
+    Run the kernel with LNC degree 2 and input shape ``(2, 128, 64)``.
+    On NeuronCore-v4 or newer, pass ``priority=0`` to select the highest priority.
+
     .. code-block:: python
 
-        # All-reduce-style accumulation across two cores in an LNC
-        current_rank = nl.program_id()
-        peer_rank = 1 - current_rank
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+        import nki.lnc as lnc
 
-        send_data = nl.ndarray((batch_size, hidden_dim), dtype=nl.float32, buffer=nl.sbuf)
-        result = nl.ndarray((batch_size, hidden_dim), dtype=nl.float32, buffer=nl.sbuf)
-
-        # result = send_data + peer's send_data
-        sendrecv_compute(
-            src=send_data,
-            dst=result,
-            send_to_rank=peer_rank,
-            recv_from_rank=peer_rank,
-            reduce_op=nl.add,
-        )"""
+        @nki.jit
+        def sendrecv_compute_kernel(src, reduce_op=nl.add, priority=None):
+            rank = nl.program_id(0)
+            tile = nl.ndarray(src.shape[1:], dtype=src.dtype, buffer=nl.sbuf)
+            nisa.dma_copy(dst=tile, src=src[rank])
+            reduced = nl.ndarray(src.shape[1:], dtype=src.dtype, buffer=nl.sbuf)
+            out = nl.ndarray(src.shape, dtype=src.dtype, buffer=nl.shared_hbm)
+            lnc.sendrecv_compute(
+                src=tile,
+                dst=reduced,
+                send_to_rank=1 - rank,
+                recv_from_rank=1 - rank,
+                reduce_op=reduce_op,
+                priority=priority,
+            )
+            nisa.dma_copy(dst=out[rank], src=reduced)
+            return out"""
     ...
 
 def register_alloc(x: int | None=None):
     r"""Allocate a virtual register and optionally initialize it with a value.
+
+    .. warning::
+
+        This API is deprecated. Use :func:`nki.isa.scalar_load` and a
+        :class:`~nki.isa.NkiScalar`, which supports arithmetic and carries a
+        dtype.
 
     Each engine sequencer (Tensor/Scalar/Vector/GpSimd/Sync Engine) within a NeuronCore maintains its own set of
     physical registers for scalar operations (64x 32-bit registers per engine sequencer in NeuronCore v2-v4).
@@ -3618,9 +4279,10 @@ def register_alloc(x: int | None=None):
 
     In the current NKI release, these registers are primarily used to specify dynamic loop boundaries and
     while loop conditions. The NKI compiler compiles such dynamic looping constructs to branching instructions
-    executed by engine sequencers. For additional details, see ``nl.dynamic_range``. For more information
-    on engine sequencer and its capabilities, see
-    `Trainium/Inferentia2 architecture guide <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/arch/trainium_inferentia2_arch.html>`_.
+    executed by engine sequencers. For additional details, see
+    :func:`nki.language.fori_loop` and :func:`nki.language.while_loop`. For more
+    information on engine sequencer and its capabilities, see
+    :doc:`Trainium/Inferentia2 architecture guide </nki/guides/architecture/trainium_inferentia2_arch>`.
 
     :param x: optional initialization value. Can be one of:
 
@@ -3644,6 +4306,12 @@ def register_alloc(x: int | None=None):
 
 def register_move(dst, src):
     r"""Move a value into a virtual register.
+
+    .. warning::
+
+        This API is deprecated. Use :func:`nki.isa.scalar_load` and a
+        :class:`~nki.isa.NkiScalar`, which supports arithmetic and carries a
+        dtype.
 
     This instruction loads a value into the specified virtual register. The source can be
     either a compile-time constant integer or another virtual register.
@@ -3672,6 +4340,12 @@ def register_move(dst, src):
 
 def register_load(dst, src: NkiTensor):
     r"""Load a scalar value from memory (HBM or SBUF) into a virtual register.
+
+    .. warning::
+
+        This API is deprecated. Use :func:`nki.isa.scalar_load` and a
+        :class:`~nki.isa.NkiScalar`, which supports arithmetic and carries a
+        dtype.
 
     This instruction reads a single scalar value (up to 32-bit) from a memory location (HBM or SBUF)
     and stores it in the specified virtual register. The source must be a NKI tensor with exactly
@@ -3703,6 +4377,12 @@ def register_load(dst, src: NkiTensor):
 def register_store(dst: NkiTensor, src):
     r"""Store the value from a virtual register into memory (HBM/SBUF).
 
+    .. warning::
+
+        This API is deprecated. Use :func:`nki.isa.scalar_load` and
+        :func:`nki.isa.scalar_store`. :class:`~nki.isa.NkiScalar` supports
+        arithmetic and carries a dtype.
+
     This instruction writes the scalar value (up to 32-bit) stored in a virtual register to a memory location
     (HBM or SBUF). The destination must be a tensor with exactly one element (shape [1] or [1, 1]).
     This enables saving register values back to memory for later use or for output purposes.
@@ -3730,18 +4410,25 @@ def register_store(dst: NkiTensor, src):
         nisa.register_store(result_tensor, counter_reg)"""
     ...
 
-def scalar_load(src: NkiTensor) -> NkiScalar:
+def scalar_load(src: NkiTensor, engine=None) -> NkiScalar:
     r"""Load a scalar value from a 1x1 tensor.
 
-    Returns an :class:`~nki.isa.NkiScalar`, whose ``dtype`` matches ``src`` and
+    Returns a :class:`~nki.isa.NkiScalar`, whose ``dtype`` matches ``src`` and
     fixes the width of every value derived from it. See that class for which
     operations each width supports, and :ref:`nki-scalar` for a walkthrough.
 
-    The source tensor must use ``nl.int32`` or ``nl.int64`` dtype. Unsigned
-    dtypes are not accepted; use the signed dtype of the same width.
+    Scalar loads operate on internal tiles in SBUF and HBM. You cannot use
+    kernel input or output tensors with this API. For an input tile, use
+    :func:`nki.isa.dma_copy` to copy the value into an internal tile before
+    loading it. Kernel arguments and returned tensors cannot be used directly
+    as ``src``; the same restriction applies to slices and views on such tiles.
 
-    Only the tracer frontend supports this. The parser frontend rejects the
-    call.
+    PSUM cannot be used with ``scalar_load`` either. Use
+    :func:`nki.isa.tensor_copy` to copy a value from PSUM to SBUF before
+    loading it.
+
+    The source tensor must use ``nl.int32``, ``nl.uint32`` or ``nl.int64`` dtype.
+    Unsigned scalars use unsigned comparisons and arithmetic modulo ``2**32``.
 
     Unlike the compute instructions, ``scalar_load`` accepts ``nl.int64``, and
     the value is not truncated. An int64 scalar can be written back with
@@ -3750,14 +4437,34 @@ def scalar_load(src: NkiTensor) -> NkiScalar:
     cannot bound an :func:`nki.language.fori_loop`, because the loop's
     trip-count comparison has no 64-bit form.
 
-    A scalar of either dtype can be used as a ``scalar_offset`` argument to
+    A signed scalar can be used as a ``scalar_offset`` argument to
     access-pattern methods for dynamic addressing, with one restriction: on an
     SBUF or PSUM operand the offset must be ``nl.int32``. On-chip buffers are
     megabytes, so a 64-bit offset there is rejected rather than silently
     narrowed.
 
+    ``src`` must name exactly one element on one partition, which a 1x1 tile
+    does, as does a 1x1 slice of a larger tile such as ``tile[0:1, 3:4]`` or an
+    ``ap()`` whose counts are both 1. A source of several elements, or one
+    spanning several partitions, will be rejected at this call.
+
+    A ``scalar_offset`` on ``src`` is not supported, so the element to read is
+    fixed while the kernel is built. Pass the offset to the access pattern of the
+    instruction that consumes the scalar instead.
+
+    By default the load runs on every engine and its result is available on all
+    of them, which is what makes it the way to broadcast a value: one engine
+    publishes with ``nisa.scalar_store(..., engine=...)`` and every engine reads
+    it back. ``engine`` opts out of that -- the load runs on that one sequencer
+    and the result is bound to it, so it can feed further scalar arithmetic and
+    stores there, but not a loop bound, a loop-carried value, a condition, or an
+    access pattern's ``scalar_offset``, stride or count.
+
     Args:
-        src: A 1x1 tensor in SBUF or HBM with dtype ``nl.int32`` or ``nl.int64``.
+        src: An internal SBUF or HBM tile naming one element on one partition,
+            with dtype ``nl.int32``, ``nl.uint32`` or ``nl.int64``.
+        engine: the sequencer to run the load on, e.g. ``nisa.engine.sync``.
+            Defaults to ``None``, meaning every engine.
 
     Returns:
         NkiScalar: The loaded scalar, with ``dtype`` matching ``src``.
@@ -3770,33 +4477,125 @@ def scalar_load(src: NkiTensor) -> NkiScalar:
         idx = idx + 1  # arithmetic on the scalar"""
     ...
 
-def scalar_store(dst: NkiTensor, value: NkiScalar) -> None:
+def scalar_store(dst: NkiTensor, value: NkiScalar, engine=None) -> None:
     r"""Store a scalar value to a 1x1 tensor in memory.
 
+    Scalar stores operate on internal tiles in SBUF and HBM. You cannot use
+    kernel input or output tensors with this API. For an output tile, store
+    the scalar in an internal tile and then use :func:`nki.isa.dma_copy` to
+    copy the result to the output tensor. Kernel arguments and returned
+    tensors cannot be used directly as ``dst``; the same restriction applies
+    to slices and views on such tiles.
+
+    PSUM cannot be used with ``scalar_store`` either. Use
+    :func:`nki.isa.tensor_copy` to copy a stored value from SBUF to PSUM.
+
     Like :func:`nki.isa.scalar_load`, this accepts ``nl.int64`` as well as
-    ``nl.int32``, and a 64-bit value is written back without truncation.
+    ``nl.int32`` and ``nl.uint32``.
 
-    ``dst`` must have the same width as ``value``. A 32-bit scalar cannot be
+    ``dst`` must have the same dtype as ``value``. A 32-bit scalar cannot be
     stored into an ``nl.int64`` tile, nor a 64-bit scalar into an ``nl.int32``
-    one; store at the scalar's own width and convert in memory if needed.
+    one, so store at the scalar's own width.
 
-    Only the tracer frontend supports this, matching
-    :func:`nki.isa.scalar_load`.
+    ``value`` must be a :class:`~nki.isa.NkiScalar`.
 
-    ``value`` must be an :class:`~nki.isa.NkiScalar`. A Python ``int`` is not
-    accepted: it stored nothing on the tracer, where the instruction needs a
-    register, and only appeared to work under :func:`nki.simulate`. Use
-    :func:`nki.isa.memset` to write a compile-time constant into a tile.
+    ``dst`` must name exactly one element, as ``src`` must for
+    :func:`nki.isa.scalar_load`, so a 1x1 slice such as ``tile[0:1, 2:3]`` works
+    and a wider destination will be rejected at this call.
+
+    Always pass ``engine``; storing without it is discouraged. Without
+    ``engine`` the store is replicated onto every sequencer the kernel uses:
+    each one writes the same value to ``dst``, the next instruction that reads
+    ``dst`` waits for all of those writes, and ``value`` has to be available on
+    every engine, so a value bound to one sequencer is rejected.
+
+    With ``engine`` only that sequencer writes ``dst``, and ``value`` only has
+    to exist there: it may be bound to that engine or available on all of
+    them, and a value bound to a different engine is an error.
 
     Args:
-        dst: A 1x1 tensor in SBUF or HBM with dtype ``nl.int32`` or ``nl.int64``,
-            matching the width of ``value``.
-        value: An :class:`~nki.isa.NkiScalar` to store.
+        dst: An internal SBUF or HBM tile naming one element, with dtype
+            ``nl.int32``, ``nl.uint32`` or ``nl.int64``, matching the dtype
+            of ``value``.
+        value: A :class:`~nki.isa.NkiScalar` to store.
+        engine: the sequencer to run the store on, e.g. ``nisa.engine.sync``.
+            Defaults to ``None``, meaning every engine, which is discouraged;
+            see above.
 
     Example::
 
         out_buf = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
-        nisa.scalar_store(out_buf, result)"""
+        nisa.scalar_store(out_buf, result, engine=nisa.engine.sync)"""
+    ...
+
+def scalar_alu(data1: NkiScalar | int, data2: NkiScalar | int, op, name=None):
+    r"""Apply a binary integer operation to two scalar values.
+
+    Each operand is a :class:`~nki.isa.NkiScalar` or a Python ``int``.
+    Arithmetic preserves the scalar's dtype. When both operands
+    are Python ints, the operation is evaluated at compile time and returns a
+    Python ``int`` for arithmetic or ``bool`` for a comparison, without emitting
+    an instruction.
+
+    Overloaded Python operators on NkiScalars are equivalent to this API and
+    are preferred when available. For example, ``a + b`` is equivalent to
+    ``nisa.scalar_alu(a, b, op=nl.add)``.
+
+    Supported arithmetic operations are ``nl.add``, ``nl.subtract``, ``nl.multiply``,
+    ``nl.divide``, ``nl.fmod``, ``nl.maximum`` and ``nl.minimum``.
+    ``nl.divide`` performs integer division rounded toward zero; ``nl.fmod``
+    returns the remainder with the sign of ``data1``. For example, dividing
+    ``-17`` by ``4`` gives ``-4``, with remainder ``-1``.
+
+    Comparison operations are ``nl.less``, ``nl.less_equal``, ``nl.greater``,
+    ``nl.greater_equal``, ``nl.equal`` and ``nl.not_equal``. A comparison involving
+    a NkiScalar returns a ``nl.int32`` NkiScalar containing 1 when true or 0 when
+    false. The result supports scalar arithmetic, stores, loop bounds and access
+    pattern offsets. It cannot be used as a Python ``if`` or ``while`` condition.
+
+    **Data types.**
+
+    Scalars must have the same width and signedness. ``nl.int32`` and
+    ``nl.uint32`` support every operation;
+    ``nl.int64`` supports only add, subtract and multiply. A Python int
+    combined with a NkiScalar must fit the scalar's dtype. Add, subtract and
+    multiply wrap at the scalar's width; arithmetic on two Python ints is
+    unbounded.
+
+    **Constraints.**
+
+    Tensor operands are not supported. Division and remainder require a nonzero
+    divisor; signed division overflow is unsupported for NkiScalar operands.
+    Operands are evaluated in the order ``data1 op data2``. This API is
+    available with the tracer frontend and :func:`nki.simulate`.
+
+    **Engines.**
+
+    The result is bound to the sequencer an operand is bound to, if any (see
+    :class:`~nki.isa.NkiScalar`). Operands bound to two different sequencers
+    are an error.
+
+    :param data1: Left operand, a NkiScalar or Python int.
+    :param data2: Right operand, a NkiScalar or Python int.
+    :param op: One of the supported ``nki.language`` binary operations.
+    :param name: Optional instruction name. Ignored when both operands are
+        Python ints.
+    :return: A new NkiScalar, or a Python int or bool when both operands are ints.
+
+    Examples:
+
+    .. code-block:: python
+
+        value = nisa.scalar_load(buf, engine=nisa.engine.sync)
+        # Prefer overloaded Python operators when available.
+        incremented = value + 1
+        scaled = incremented * 3
+        # Equivalent explicit ISA calls:
+        # incremented = nisa.scalar_alu(value, 1, op=nl.add)
+        # scaled = nisa.scalar_alu(incremented, 3, op=nl.multiply)
+        out_buf = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
+        # scaled is bound to sync, like value.
+        nisa.scalar_store(out_buf, scaled, engine=nisa.engine.sync)"""
     ...
 
 def nc_find_index8(dst: NkiTensor, data: NkiTensor, vals: NkiTensor, name=None):
@@ -3804,7 +4603,9 @@ def nc_find_index8(dst: NkiTensor, data: NkiTensor, vals: NkiTensor, name=None):
 
     This instruction first loads the 8 values,
     then loads the data tensor and outputs the indices (starting at 0) of the first
-    occurrence of each value in the data tensor, for each partition.
+    occurrence of each value in the data tensor, for each partition. Each index is a
+    position in the iteration order of the access pattern: 0 is the first element
+    that the pattern visits, not column 0 of the tile.
 
     The ``data`` tensor can have at most four free dimensions (maximum rank 5),
     while ``dst`` and ``vals`` can have at most two free dimensions (maximum rank 3).
@@ -3818,6 +4619,15 @@ def nc_find_index8(dst: NkiTensor, data: NkiTensor, vals: NkiTensor, name=None):
     ``0xFFFF`` for uint16).
 
     If provided, a mask is applied only to the data tensor.
+
+    **Dynamic access patterns.**
+
+    ``data`` may carry a dynamic access pattern built with
+    :meth:`nki.language.NkiTensor.ap`, whose ``stride`` and ``count`` slots hold a
+    :class:`nki.isa.NkiScalar` read at runtime. ``dst`` and ``vals`` must be static,
+    with no register-bound ``stride`` or ``count``. The partition dimension (dim 0)
+    of ``data`` is also an exception: both its ``stride`` and its ``count`` must be
+    Python ``int`` values, so put the dynamic slots on a free dimension.
 
     :param dst: a 2D tile containing indices (uint16 or uint32) of the 8 values in each partition with shape [par_dim, 8]
     :param data: the data tensor to find indices from

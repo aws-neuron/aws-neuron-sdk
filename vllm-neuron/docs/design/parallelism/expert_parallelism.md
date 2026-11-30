@@ -1,8 +1,12 @@
-# Expert Parallelism (EP)
+---
+myst:
+  html_meta:
+    description: "Expert parallelism for MoE"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Expert parallelism for MoE -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Expert Parallelism (EP)
 
 ## Overview
 

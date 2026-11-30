@@ -1,8 +1,12 @@
-# KV Caching with vLLM
+---
+myst:
+  html_meta:
+    description: "KV cache integration points with vLLM"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: KV cache integration points with vLLM -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# KV Caching with vLLM
 
 ## Overview
 

@@ -1,8 +1,12 @@
-# M-RoPE (Multimodal Rotary Position Embedding)
+---
+myst:
+  html_meta:
+    description: "Multimodal RoPE (M-RoPE) design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Multimodal RoPE (M-RoPE) design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# M-RoPE (Multimodal Rotary Position Embedding)
 
 ## Overview
 

@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1035" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Static tile-grid indexing options</title>
+  <desc id="diagram-description">Six four by four tile grids compare scalar, row, column, rectangular, negative-index, and stepped selections.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1120" height="1035"/>
+  <text x="35" y="45" class="heading">Static tile-grid indexing</text>
+  <text x="35" y="75" class="label">Each expression creates a zero-copy view over the highlighted tiles.</text>
+  <rect x="35" y="105" width="510" height="280" class="panel"/>
+  <text x="55" y="139" class="code">grid[1, 2]</text>
+  <text x="55" y="165" class="small">One tile; both dimensions consumed</text>
+  <rect x="147" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="387" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="227" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="227" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="227" width="80" height="40" class="tile-selected"/>
+  <rect x="387" y="227" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="387" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="307" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="307" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="307" width="80" height="40" class="tile-muted"/>
+  <rect x="387" y="307" width="80" height="40" class="tile-muted"/>
+  <text x="133" y="212" class="code-small" text-anchor="end">0</text>
+  <text x="133" y="252" class="code-small" text-anchor="end">1</text>
+  <text x="133" y="292" class="code-small" text-anchor="end">2</text>
+  <text x="133" y="332" class="code-small" text-anchor="end">3</text>
+  <text x="187" y="369" class="code-small" text-anchor="middle">0</text>
+  <text x="267" y="369" class="code-small" text-anchor="middle">1</text>
+  <text x="347" y="369" class="code-small" text-anchor="middle">2</text>
+  <text x="427" y="369" class="code-small" text-anchor="middle">3</text>
+  <rect x="575" y="105" width="510" height="280" class="panel"/>
+  <text x="595" y="139" class="code">grid[1, :] / grid[1]</text>
+  <text x="595" y="165" class="small">Tile row; one dimension preserved</text>
+  <rect x="687" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="187" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="227" width="80" height="40" class="tile-selected"/>
+  <rect x="767" y="227" width="80" height="40" class="tile-selected"/>
+  <rect x="847" y="227" width="80" height="40" class="tile-selected"/>
+  <rect x="927" y="227" width="80" height="40" class="tile-selected"/>
+  <rect x="687" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="267" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="307" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="307" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="307" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="307" width="80" height="40" class="tile-muted"/>
+  <text x="673" y="212" class="code-small" text-anchor="end">0</text>
+  <text x="673" y="252" class="code-small" text-anchor="end">1</text>
+  <text x="673" y="292" class="code-small" text-anchor="end">2</text>
+  <text x="673" y="332" class="code-small" text-anchor="end">3</text>
+  <text x="727" y="369" class="code-small" text-anchor="middle">0</text>
+  <text x="807" y="369" class="code-small" text-anchor="middle">1</text>
+  <text x="887" y="369" class="code-small" text-anchor="middle">2</text>
+  <text x="967" y="369" class="code-small" text-anchor="middle">3</text>
+  <rect x="35" y="410" width="510" height="280" class="panel"/>
+  <text x="55" y="444" class="code">grid[:, 2]</text>
+  <text x="55" y="470" class="small">Tile column; one dimension preserved</text>
+  <rect x="147" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="492" width="80" height="40" class="tile-selected"/>
+  <rect x="387" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="532" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="532" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="532" width="80" height="40" class="tile-selected"/>
+  <rect x="387" y="532" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="572" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="572" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="572" width="80" height="40" class="tile-selected"/>
+  <rect x="387" y="572" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="612" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="612" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="612" width="80" height="40" class="tile-selected"/>
+  <rect x="387" y="612" width="80" height="40" class="tile-muted"/>
+  <text x="133" y="517" class="code-small" text-anchor="end">0</text>
+  <text x="133" y="557" class="code-small" text-anchor="end">1</text>
+  <text x="133" y="597" class="code-small" text-anchor="end">2</text>
+  <text x="133" y="637" class="code-small" text-anchor="end">3</text>
+  <text x="187" y="674" class="code-small" text-anchor="middle">0</text>
+  <text x="267" y="674" class="code-small" text-anchor="middle">1</text>
+  <text x="347" y="674" class="code-small" text-anchor="middle">2</text>
+  <text x="427" y="674" class="code-small" text-anchor="middle">3</text>
+  <rect x="575" y="410" width="510" height="280" class="panel"/>
+  <text x="595" y="444" class="code">grid[1:3, 1:3]</text>
+  <text x="595" y="470" class="small">Rectangular 2 x 2 tile view</text>
+  <rect x="687" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="492" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="532" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="532" width="80" height="40" class="tile-selected"/>
+  <rect x="847" y="532" width="80" height="40" class="tile-selected"/>
+  <rect x="927" y="532" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="572" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="572" width="80" height="40" class="tile-selected"/>
+  <rect x="847" y="572" width="80" height="40" class="tile-selected"/>
+  <rect x="927" y="572" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="612" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="612" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="612" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="612" width="80" height="40" class="tile-muted"/>
+  <text x="673" y="517" class="code-small" text-anchor="end">0</text>
+  <text x="673" y="557" class="code-small" text-anchor="end">1</text>
+  <text x="673" y="597" class="code-small" text-anchor="end">2</text>
+  <text x="673" y="637" class="code-small" text-anchor="end">3</text>
+  <text x="727" y="674" class="code-small" text-anchor="middle">0</text>
+  <text x="807" y="674" class="code-small" text-anchor="middle">1</text>
+  <text x="887" y="674" class="code-small" text-anchor="middle">2</text>
+  <text x="967" y="674" class="code-small" text-anchor="middle">3</text>
+  <rect x="35" y="715" width="510" height="280" class="panel"/>
+  <text x="55" y="749" class="code">grid[2, ::2]</text>
+  <text x="55" y="775" class="small">Every other tile in row 2</text>
+  <rect x="147" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="387" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="387" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="877" width="80" height="40" class="tile-selected"/>
+  <rect x="227" y="877" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="877" width="80" height="40" class="tile-selected"/>
+  <rect x="387" y="877" width="80" height="40" class="tile-muted"/>
+  <rect x="147" y="917" width="80" height="40" class="tile-muted"/>
+  <rect x="227" y="917" width="80" height="40" class="tile-muted"/>
+  <rect x="307" y="917" width="80" height="40" class="tile-muted"/>
+  <rect x="387" y="917" width="80" height="40" class="tile-muted"/>
+  <text x="133" y="822" class="code-small" text-anchor="end">0</text>
+  <text x="133" y="862" class="code-small" text-anchor="end">1</text>
+  <text x="133" y="902" class="code-small" text-anchor="end">2</text>
+  <text x="133" y="942" class="code-small" text-anchor="end">3</text>
+  <text x="187" y="979" class="code-small" text-anchor="middle">0</text>
+  <text x="267" y="979" class="code-small" text-anchor="middle">1</text>
+  <text x="347" y="979" class="code-small" text-anchor="middle">2</text>
+  <text x="427" y="979" class="code-small" text-anchor="middle">3</text>
+  <rect x="575" y="715" width="510" height="280" class="panel"/>
+  <text x="595" y="749" class="code">grid[-1, -1]</text>
+  <text x="595" y="775" class="small">Final tile in both dimensions</text>
+  <rect x="687" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="797" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="837" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="877" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="877" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="877" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="877" width="80" height="40" class="tile-muted"/>
+  <rect x="687" y="917" width="80" height="40" class="tile-muted"/>
+  <rect x="767" y="917" width="80" height="40" class="tile-muted"/>
+  <rect x="847" y="917" width="80" height="40" class="tile-muted"/>
+  <rect x="927" y="917" width="80" height="40" class="tile-selected"/>
+  <text x="673" y="822" class="code-small" text-anchor="end">0</text>
+  <text x="673" y="862" class="code-small" text-anchor="end">1</text>
+  <text x="673" y="902" class="code-small" text-anchor="end">2</text>
+  <text x="673" y="942" class="code-small" text-anchor="end">3</text>
+  <text x="727" y="979" class="code-small" text-anchor="middle">0</text>
+  <text x="807" y="979" class="code-small" text-anchor="middle">1</text>
+  <text x="887" y="979" class="code-small" text-anchor="middle">2</text>
+  <text x="967" y="979" class="code-small" text-anchor="middle">3</text>
+</svg>

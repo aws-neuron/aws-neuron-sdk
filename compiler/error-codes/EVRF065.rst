@@ -2,6 +2,7 @@
 
 .. meta::
    :description: AWS Neuron SDK Graph Compiler error code documentation for error EVRF065.
+   :date-modified: 2026-11-16
 
 NCC_EVRF065
 ===========
@@ -20,7 +21,7 @@ Common causes
 
 - The NKI kernel was traced with an earlier version of the NKI toolchain and is being compiled with a newer compiler release.
 - A cached or serialized model graph contains stale NKI kernel references from an older environment.
-- The ``neuronxcc`` package was upgraded but the NKI kernels were not retraced.
+- The ``neuronx-cc`` package was upgraded, but the NKI kernels were not compiled again.
 
 Resolution
 -----------
@@ -37,6 +38,6 @@ Resolution
 
       pip show nki
 
-2. **Retrace your model** to regenerate the NKI kernel artifacts with the updated toolchain. For example, re-run your model's compilation or tracing step so that all NKI kernels are recompiled with the current NKI version.
+2. **Recompile your model** to regenerate the NKI kernel artifacts with the updated toolchain. With TorchNeuron, run the model again in eager mode or with ``torch.compile(backend="neuron")`` so that all NKI kernels compile with the current NKI version.
 
 3. **Clear any cached artifacts** from previous runs to ensure stale kernel binaries are not reused.

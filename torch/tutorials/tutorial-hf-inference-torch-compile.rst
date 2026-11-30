@@ -133,10 +133,10 @@ Set these values in ``model.generation_config``:
   with a static cache. A static cache has a fixed length, so the shapes of the
   decoding step do not change.
 - ``CompileConfig(backend="neuron", dynamic=False, mode="default")``:
-  ``backend="neuron"`` selects the torch-neuronx backend for ``torch.compile``.
+  ``backend="neuron"`` selects the TorchNeuron backend for ``torch.compile``.
   The default backend, Inductor, does not support Neuron. ``dynamic=False`` is
-  necessary because torch-neuronx does not compile graphs with dynamic shapes.
-  torch-neuronx supports only the default mode. Set ``mode="default"`` to
+  necessary because TorchNeuron does not compile graphs with dynamic shapes.
+  TorchNeuron supports only the default mode. Set ``mode="default"`` to
   prevent a warning for each compiled graph.
 - ``max_cache_len=128``: the length of the static cache. Set it to the longest
   padded prompt plus ``max_new_tokens`` that you expect. Then calls with a
@@ -176,7 +176,7 @@ than the next calls. Run the same code again: the second call uses the
 compiled programs. A prompt with a different length also uses them, because
 the tokenizer pads it to 64 tokens.
 
-torch-neuronx keeps the compiled programs in a cache on the disk. A later
+TorchNeuron keeps the compiled programs in a cache on the disk. A later
 call with the same shapes uses the cache, even in a new Python process.
 
 Step 4: Change the generation configuration
@@ -477,7 +477,7 @@ Common issues
   See `Step 2: Turn on compilation for generate()`_.
 - ``RuntimeError: Compilation error occurred on Neuron`` with
   ``[NCC_EMOD023] The StableHLO module could not be converted to HLO``: The
-  model compiled again with dynamic shapes, which torch-neuronx does not
+  model compiled again with dynamic shapes, which TorchNeuron does not
   support. This occurs after a call with a new shape when ``dynamic`` is not
   ``False``. Use ``CompileConfig(backend="neuron", dynamic=False, mode="default")``
   and set ``max_cache_len``.

@@ -1,8 +1,12 @@
-# Encoder Parallelism
+---
+myst:
+  html_meta:
+    description: "Encoder parallelism design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Encoder parallelism design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Encoder Parallelism
 
 ## Overview
 
@@ -123,7 +127,7 @@ Step 6 — Construct fat tensor (main + deepstack):
 
 ## Block Padding
 
-`num_blocks` is padded to be divisible by `dp_size` at three points:
+With `encoder_graph_shapes`, the `num_blocks` of each graph is already a multiple of `dp_size`: the server checks it at startup (`check_graph_shapes_dp`). With the deprecated token buckets, `num_blocks` is padded to be divisible by `dp_size` at three points:
 
 1. **Config `__post_init__`**: `num_total_encoder_attention_blocks` padded for compiled graph shapes
 2. **`select_vision_bucket`**: runtime bucket selection pads `num_blocks`

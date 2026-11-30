@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 790" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Retile and group one resident SBUF allocation</title>
+  <desc id="diagram-description">A two by two grid of 128 by 512 tiles is re-viewed as a two by eight grid of 128 by 128 square tiles. Each square-tile row is then grouped into two one-by-four SBUF blocks.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1400" height="790"/>
+  <text x="35" y="45" class="heading">Retile and group the same SBUF allocation</text>
+  <text x="35" y="78" class="label">Example: two tile rows and 1024 elements along the free dimension</text>
+  <text x="700" y="132" class="subheading" text-anchor="middle">Original view: tile_shape = (128, 512)</text>
+  <rect x="250" y="175" width="450" height="78" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="475" y="219" class="code-small" text-anchor="middle">wide[0,0]</text>
+  <rect x="700" y="175" width="450" height="78" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="925" y="219" class="code-small" text-anchor="middle">wide[0,1]</text>
+  <rect x="250" y="253" width="450" height="78" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="475" y="297" class="code-small" text-anchor="middle">wide[1,0]</text>
+  <rect x="700" y="253" width="450" height="78" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="925" y="297" class="code-small" text-anchor="middle">wide[1,1]</text>
+  <text x="225" y="216" class="code-small" text-anchor="end">row i=0</text>
+  <text x="225" y="294" class="code-small" text-anchor="end">row i=1</text>
+  <text x="475" y="160" class="code-small" text-anchor="middle">column 0</text>
+  <text x="925" y="160" class="code-small" text-anchor="middle">column 1</text>
+  <line x1="700" y1="340" x2="700" y2="405" class="arrow" marker-end="url(#arrow)"/>
+  <text x="430" y="378" class="code" text-anchor="middle">nl.tiles(block_sbuf, tile_shape=(128, 128))</text>
+  <text x="770" y="390" class="small">view only</text>
+  <text x="700" y="445" class="subheading" text-anchor="middle">Square-tile view grouped with block_shape = (1, 4)</text>
+  <rect x="220" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="280" y="541" class="code-small" text-anchor="middle">t[0,0]</text>
+  <rect x="340" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="400" y="541" class="code-small" text-anchor="middle">t[0,1]</text>
+  <rect x="460" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="520" y="541" class="code-small" text-anchor="middle">t[0,2]</text>
+  <rect x="580" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="640" y="541" class="code-small" text-anchor="middle">t[0,3]</text>
+  <rect x="700" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="760" y="541" class="code-small" text-anchor="middle">t[0,4]</text>
+  <rect x="820" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="880" y="541" class="code-small" text-anchor="middle">t[0,5]</text>
+  <rect x="940" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1000" y="541" class="code-small" text-anchor="middle">t[0,6]</text>
+  <rect x="1060" y="500" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1120" y="541" class="code-small" text-anchor="middle">t[0,7]</text>
+  <rect x="220" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="280" y="613" class="code-small" text-anchor="middle">t[1,0]</text>
+  <rect x="340" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="400" y="613" class="code-small" text-anchor="middle">t[1,1]</text>
+  <rect x="460" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="520" y="613" class="code-small" text-anchor="middle">t[1,2]</text>
+  <rect x="580" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="640" y="613" class="code-small" text-anchor="middle">t[1,3]</text>
+  <rect x="700" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="760" y="613" class="code-small" text-anchor="middle">t[1,4]</text>
+  <rect x="820" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="880" y="613" class="code-small" text-anchor="middle">t[1,5]</text>
+  <rect x="940" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1000" y="613" class="code-small" text-anchor="middle">t[1,6]</text>
+  <rect x="1060" y="572" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1120" y="613" class="code-small" text-anchor="middle">t[1,7]</text>
+  <text x="195" y="541" class="code-small" text-anchor="end">i=0</text>
+  <text x="195" y="613" class="code-small" text-anchor="end">i=1</text>
+  <text x="460" y="485" class="code-small" text-anchor="middle">block column k=0</text>
+  <text x="940" y="485" class="code-small" text-anchor="middle">block column k=1</text>
+  <rect x="220" y="500" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <rect x="700" y="500" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <rect x="220" y="572" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <rect x="700" y="572" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <text x="700" y="685" class="label" text-anchor="middle">Each outlined 1 × 4 region is one sbuf_banks[i,k] block.</text>
+  <text x="700" y="745" class="subheading" text-anchor="middle">element_shape and the physical SBUF allocation are unchanged</text>
+</svg>

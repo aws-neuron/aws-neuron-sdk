@@ -1,7 +1,7 @@
 .. meta::
    :description: Use the Neuron Hardware Entitlement skill to compute per-operator compute and HBM floors for a chosen LLM inference parallelism config on AWS Trainium, and to attribute a deployed graph's resident HBM back to those floors.
    :keywords: hardware entitlement, operator floor, roofline, compute-bound, memory-bound, HBM, KV cache, Trainium, LLM inference, optimization
-   :date-modified: 2026-10-07
+   :date-modified: 2026-11-13
 
 .. _neuron-hardware-entitlement:
 
@@ -35,7 +35,7 @@ Before you start, you must be familiar with the following:
 - **Roofline analysis:** Arithmetic intensity, the ridge point, and the difference between
   compute-bound and memory-bound work.
 - **Tensor parallelism:** Column-parallel and row-parallel projections, and the collectives
-  between them. See :ref:`nxdi-parallelism-user-guide`.
+  between them. See the parallelism section of :doc:`/vllm-neuron/docs/guides/features-guide`.
 - **Neuron compilation artifacts:** For HBM attribution only. How a compiled graph's HLO ENTRY
   signature lists its parameter inputs.
 
@@ -61,12 +61,12 @@ planner's tensor-engine, weight, and KV totals exactly.
 
 The skill provides three capabilities:
 
-1. **Per-operator floor:** For one ``{TP, PP, CP, bucket, bs, prefill}`` cell, compute the
-   compute floor, HBM floor, arithmetic intensity, and binding constraint for every operator,
-   and the serialized component floors.
-2. **Single-config entitlement:** For one ``{TP, PP, CP}`` config across a whole bucket regime,
-   compute each cell's cost decomposition, binding, decode throughput or prefill latency bound,
-   and peak HBM.
+1. **Per-operator floor:** For one ``{TP, PP, CP, DP, EP, bucket, bs, prefill}`` cell, compute
+   the compute floor, HBM floor, arithmetic intensity, and binding constraint for every
+   operator, and the serialized component floors.
+2. **Single-config entitlement:** For one ``{TP, PP, CP, DP, EP}`` config across a whole bucket
+   regime, compute each cell's cost decomposition, binding, decode throughput or prefill
+   latency bound, and peak HBM.
 3. **Actual-versus-floor HBM attribution:** Attribute every resident tensor in a deployed graph
    to an operator class and rank the classes by how far they exceed their floor.
 
@@ -134,11 +134,11 @@ full restrictions, see :ref:`planner-axes`.
 
 - **TP:** Supported. Caps KV sharding at ``min(TP, n_kv_heads)``.
 - **CP:** Supported. Must divide TP. In decode, it only reclaims KV that TP replicated past
-  ``n_kv_heads``. It has no effect on sliding-window layers, or on prefill unless the run-spec
-  sets ``apply_prefill_dcp``.
-- **EP:** Supported for MoE models through ``--ep``, as full EP across ``TP × EP`` ranks.
-  Only routed experts are EP-sharded, and the router stays replicated.
-- **DP:** Independent replicas do not change per-device floors, so there is no DP option.
+  ``n_kv_heads``; in prefill, it shards the prompt's KV cache (DCP prefill).
+- **EP:** Supported for MoE models (``--ep``). Only routed experts are EP-sharded, and the
+  router stays replicated.
+- **DP:** Supported (``--dp``). For a dense model, DP engines are independent replicas and do
+  not change per-device floors.
 - **PP:** Not supported. ``--pp`` and ``"PP"`` in a regime file must be 1, and any other
   value raises an error.
 
@@ -310,11 +310,14 @@ Capability 1: Per-operator floor
    * - ``--tp`` / ``--cp``
      - 8 / 1
      - Tensor- and context-parallel degrees for the cell. ``--cp`` must divide ``--tp``.
-   * - ``--ep``
+   * - ``--dp``
      - 1
-     - Expert-parallel degree for MoE models. ``--ep E`` models the planner's full-EP
-       config with ``DP = E``: routed experts are sharded across ``TP × E`` ranks.
-       Use the EP degree the planner recommended.
+     - ``data_parallel_size``: the engines whose routed experts form one pool
+       (``world = TP × DP``); ``--bs`` is one engine's batch.
+   * - ``--ep``
+     - engine default
+     - ``expert_parallel_size`` over the world (``ep_tp = TP × DP / EP``); ``off`` keeps the
+       experts replicated per engine.
    * - ``--pp``
      - 1
      - Must be 1. Pipeline parallelism is not supported, and any other value raises an
@@ -359,7 +362,7 @@ Capability 2: Single-config entitlement
 
    python3.12 $SKILL/config_entitlement.py --runspec ./my-model/my-model-run.json
 
-This pins one ``{TP, PP, CP, EP}`` config, taken from the first row of the run-spec's
+This pins one ``{TP, PP, CP, DP, EP}`` config, taken from the first row of the run-spec's
 ``configs`` array, and evaluates every (bucket, batch, regime) cell in that array at the
 pinned config. For each cell it reports:
 
@@ -374,16 +377,15 @@ To evaluate a different config or set of cells, pass a regime file with ``--regi
 .. code-block:: json
 
    {
-     "TP": 8, "PP": 1, "CP": 1, "EP": 1,
+     "TP": 8, "PP": 1, "CP": 1,
      "cells": [
        {"category": "8k_decode",  "bucket": 8192, "bs": 16, "prefill": false},
        {"category": "8k_prefill", "bucket": 8192, "bs": 1,  "prefill": true}
      ]
    }
 
-For MoE models, set ``EP`` to the value the planner recommended. The planner enables EP by
-default for models with routed experts, and evaluating such a config at ``EP=1`` overstates
-the per-device expert weight floor.
+For MoE models, set ``DP`` and ``EP`` to the planner's ``data_parallel_size`` and
+``expert_parallel_size``.
 
 Use ``-o`` to set the output path.
 
@@ -619,7 +621,7 @@ Related resources
 
 - :ref:`neuron-parallelism-planner`: Choose the config this skill analyzes.
 - :ref:`hardware-entitlement-tutorial`: Step-by-step tutorial for this skill.
-- :ref:`nxdi-parallelism-user-guide`: Tensor and sequence parallelism in NxD Inference.
+- :doc:`/vllm-neuron/docs/guides/features-guide`: Tensor, data, and expert parallelism in vLLM Neuron.
 - :doc:`/tools/neuron-explorer/index`: The profiling tool used to validate floors against
   measured time.
 - `Neuron Agentic Development <https://github.com/aws-neuron/neuron-agentic-development>`_: Source for the Hardware Entitlement skill.

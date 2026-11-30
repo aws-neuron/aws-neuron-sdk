@@ -1,6 +1,6 @@
 .. meta::
     :description: Performs matrix multiplication with MXFP8 quantization.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.matmul_mxfp8
 
@@ -19,12 +19,12 @@ The ``matmul_mxfp8`` kernel implements efficient matrix multiplication using MXF
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `matmul_mxfp8_generic_kernel.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/matmul_mxfp8/matmul_mxfp8_generic_kernel.py>`_
+**Source code for this kernel API can be found at**: `matmul_mxfp8_generic_kernel.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/matmul_mxfp8/matmul_mxfp8_generic_kernel.py>`_
 
 matmul_mxfp8
 ^^^^^^^^^^^^
 
-.. py:function:: matmul_mxfp8(lhs, rhs, TILES_IN_BLOCK_M: int = None, TILES_IN_BLOCK_N: int = None, TILES_IN_BLOCK_K: int = None, TILES_IN_LOAD_M: int = None, TILES_IN_LOAD_N: int = None, lhs_matmul_tile_shape_logical: tuple = None, rhs_matmul_tile_shape_logical: tuple = None, block_loop_order: str = 'mnk', tile_loop_order: str = 'mnk', float8_dtype: str = 'float8_e4m3fn', output_dtype = nl.bfloat16, run_with_lnc2: bool = True, lnc_2_shard_rhs = None, lhs_scales = None, rhs_scales = None, use_scale_packing: bool = False, spill_reload: bool = False, lhs_is_swizzled: bool = True, rhs_is_swizzled: bool = True, load_with_PE_swizzle: bool = False, lhs_orientation: Optional[TensorOrientation] = None, rhs_orientation: Optional[TensorOrientation] = None, fast_dma_transpose: bool = False, enable_psum_copy_in = None, quant_scheme: str = 'wrapX', disable_dma_transpose: bool = False) -> nl.NkiTensor
+.. py:function:: matmul_mxfp8(lhs, rhs, TILES_IN_BLOCK_M: int=None, TILES_IN_BLOCK_N: int=None, TILES_IN_BLOCK_K: int=None, TILES_IN_LOAD_M: int=None, TILES_IN_LOAD_N: int=None, lhs_matmul_tile_shape_logical: tuple=None, rhs_matmul_tile_shape_logical: tuple=None, block_loop_order: str='mnk', tile_loop_order: str='mnk', float8_dtype: str='float8_e4m3fn', output_dtype=nl.bfloat16, run_with_lnc2: bool=True, lnc_2_shard_rhs=None, lhs_scales=None, rhs_scales=None, use_scale_packing: bool=False, spill_reload: bool=False, lhs_is_swizzled: bool=True, rhs_is_swizzled: bool=True, load_with_PE_swizzle: bool=False, lhs_orientation: Optional[TensorOrientation]=None, rhs_orientation: Optional[TensorOrientation]=None, fast_dma_transpose: bool=False, quant_scheme: str='wrapX', disable_dma_transpose: bool=False, psum_copy_in_ratio=None, strided_copy_swizzle_1x32_ratio=None) -> nl.NkiTensor
 
    Performs matrix multiplication with MXFP8 quantization.
 
@@ -70,11 +70,14 @@ matmul_mxfp8
    :type rhs_orientation: ``Optional[TensorOrientation]``
    :param fast_dma_transpose: When True, use a direct 4D access pattern on the source tensor for DMA gather-transpose instead of flattening + vector offsets. Avoids allocating vector_offset_pattern buffers in SBUF. Only applies to unswizzled inputs. Default False.
    :type fast_dma_transpose: ``bool``
-   :param enable_psum_copy_in: Optional control for the PSUM copy-in path. Default ``None``.
    :param quant_scheme: MXFP8 quantization scheme, ``'wrapX'`` (default) or ``'1x32'``.
    :type quant_scheme: ``str``
    :param disable_dma_transpose: When True, the 1x32 loader transposes unswizzled K-by-F operands with dma_copy + nc_transpose instead of a DMA transpose. Default False.
    :type disable_dma_transpose: ``bool``
+   :param psum_copy_in_ratio: Fraction of eligible FP32 accumulator copies into PSUM. None disables copy-in unless an explicit cached ratio is selected.
+   :type psum_copy_in_ratio: ``Optional[float]``
+   :param strided_copy_swizzle_1x32_ratio: Fraction of unswizzled 1x32 K-by-F BF16/FP16 logical loads using strided tensor-copy swizzling. None or 0 uses PE; 1 uses strided copy. Other formats ignore it.
+   :type strided_copy_swizzle_1x32_ratio: ``Optional[float]``
 
    **Notes**:
 

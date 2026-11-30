@@ -17,7 +17,7 @@ The ``chunked_topk`` kernel computes top-k over a vocabulary wider than the 65,5
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `chunked_topk.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/topk/chunked_topk.py>`_
+**Source code for this kernel API can be found at**: `chunked_topk.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/topk/chunked_topk.py>`_
 
 chunked_topk
 ^^^^^^^^^^^^

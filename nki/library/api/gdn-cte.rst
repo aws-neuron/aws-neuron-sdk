@@ -19,7 +19,7 @@ The ``gdn_cte`` kernel computes the gated delta-rule (GDN) linear-attention recu
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `gdn_cte.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/gdn/gdn_cte.py>`_
+**Source code for this kernel API can be found at**: `gdn_cte.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/gdn/gdn_cte.py>`_
 
 gdn_cte
 ^^^^^^^

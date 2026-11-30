@@ -1,16 +1,13 @@
-# Tutorial: Deploy Wan2.2-A14B with vLLM Omni Neuron
+---
+myst:
+  html_meta:
+    description: "End-to-end tutorial for deploying the Wan2.2-A14B diffusion video models with vLLM Omni Neuron, covering environment setup (manual or DLC installation), model download, stage configuration, and offline text-to-video (T2V) and image-to-video (I2V) generation at 480P and 720P on Trn2 and Trn3, plus optional FP8 for T2V."
+    keywords: "vLLM Omni, Neuron, Wan2.2, Wan2.2-T2V-A14B, Wan2.2-I2V-A14B, text-to-video, image-to-video, T2V, I2V, diffusion, video generation, MoE, BF16, FP8, tensor parallelism, context parallelism, CFG parallelism, VAE tiling, tutorial, Trn2, Trn3, Trainium"
+    content_type: "procedural-tutorial"
+    date-modified: "2026-09-23"
+---
 
-<!-- meta: description: End-to-end tutorial for deploying the Wan2.2-A14B
-diffusion video models with vLLM Omni Neuron, covering environment setup
-(manual or DLC installation), model download, stage
-configuration, and offline text-to-video (T2V) and image-to-video (I2V)
-generation at 480P and 720P on Trn2 and Trn3, plus optional FP8 for T2V. -->
-<!-- meta: keywords: vLLM Omni, Neuron, Wan2.2, Wan2.2-T2V-A14B, Wan2.2-I2V-A14B,
-text-to-video, image-to-video, T2V, I2V, diffusion, video generation, MoE, BF16,
-FP8, tensor parallelism, context parallelism, CFG parallelism, VAE tiling,
-tutorial, Trn2, Trn3, Trainium -->
-<!-- meta: content_type: procedural-tutorial -->
-<!-- meta: date_updated: 2026-09-23 -->
+# Tutorial: Deploy Wan2.2-A14B with vLLM Omni Neuron
 
 This tutorial walks through deploying the Wan2.2-A14B diffusion video models with the
 vLLM Omni Neuron plugin. It covers environment setup, model download, stage configuration,
@@ -135,15 +132,11 @@ sudo docker exec vllm-omni-neuron python /workspace/plugin/examples/wan22/run_i2
 
 ```bash
 sudo docker exec vllm-omni-neuron python /workspace/plugin/examples/wan22/run_i2v.py \
-  --stage-config /workspace/plugin/examples/wan22/wan22_i2v_stage_tp8cp4cfg1_720p.yaml \
+  --stage-config /workspace/plugin/examples/wan22/wan22_i2v_stage_tp4cp8cfg2_720p.yaml \
   --image /workspace/plugin/examples/wan22/i2v_input.JPG \
   --num-frames 81 --height 720 --width 1280 \
   --output i2v_720P.mp4
 ```
-
-:::{note}
-CFG parallelism (`cfg_parallel_size=2`) is not yet supported for I2V at 720P.
-:::
 
 vLLM Omni Neuron compiles the model on the first run.
 With the DLC flow, copy the output with

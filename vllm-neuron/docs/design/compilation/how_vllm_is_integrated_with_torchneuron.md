@@ -1,7 +1,11 @@
-# How vLLM is integrated with TorchNeuron
+---
+myst:
+  html_meta:
+    description: "How vLLM Neuron uses the TorchNeuron torch.compile lowering to serve models on AWS Trainium, and when to use vLLM Neuron or torch.compile directly."
+    date-modified: "2026-10-13"
+---
 
-<!-- meta: description: How vLLM Neuron uses the TorchNeuron torch.compile lowering to serve models on AWS Trainium, and when to use vLLM Neuron or torch.compile directly. -->
-<!-- meta: date_updated: 2026-10-13 -->
+# How vLLM is integrated with TorchNeuron
 
 This topic explains how vLLM Neuron uses TorchNeuron to serve models on AWS
 Trainium. It also helps you choose between vLLM Neuron and a direct
@@ -16,7 +20,6 @@ same native `torch.compile` lowering that TorchNeuron uses. You do not call
 This concept is applicable to:
 
 - Inference serving with vLLM on Trn2 and Trn3 instances
-- Migration of a serving workload from the PyTorch/XLA route to the native route
 
 ## How vLLM Neuron uses TorchNeuron
 
@@ -54,23 +57,6 @@ backend fallbacks for the same dispatch key PrivateUse1`. PyTorch reads the
 variable only while it imports `torch`, so set it in the environment, not in
 Python code. Processes that use `torch-neuronx` directly do not need the
 variable.
-
-## The native route and the XLA route
-
-vLLM Neuron has two compilation routes:
-
-- **Native route (default).** The route that this topic describes. It uses the
-  TorchNeuron lowering.
-- **XLA route (deprecated).** The earlier route. It lowers the graph through
-  PyTorch/XLA to HLO.
-
-Both routes start from the same FX graph and run on the same Neuron Runtime.
-Your model code and your serving API stay the same. To use the XLA route, set
-`VLLM_NEURON_BACKEND=vllm_neuron` before the server starts.
-
-The native route keeps the vLLM default compiler optimization level, O2. The
-XLA route lowers it to O1. To get the same level on each route, set
-`--optimization-level` explicitly.
 
 ## When to use vLLM Neuron or torch.compile
 

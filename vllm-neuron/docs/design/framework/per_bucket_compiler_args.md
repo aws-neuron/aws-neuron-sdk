@@ -1,8 +1,12 @@
-# Per-Graph Compiler Arguments
+---
+myst:
+  html_meta:
+    description: "Per-graph neuronx-cc arguments resolved by the runner and carried through a libtorch scope"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-09-09"
+---
 
-<!-- meta: description: Per-graph neuronx-cc arguments resolved by the runner and carried through a libtorch scope -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-09-09 -->
+# Per-Graph Compiler Arguments
 
 ## Overview
 

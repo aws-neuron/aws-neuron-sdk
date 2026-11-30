@@ -90,6 +90,11 @@ so this can run on any machine the artifacts can reach.
 Workflow
 --------
 
+For a short serve capture of one large graph, such as a disaggregated prefill or decode
+role, classify each execution as accepted, cold, or truncated before taking a step, and
+split the step per layer at a boundary collective. The skill's ``analysis_multinode.md``
+reference has the procedure.
+
 Stage 1. Ingest to parquet
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 

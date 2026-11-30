@@ -1,7 +1,8 @@
 
 .. _pytorch-neuronx-al2-dlami-update:
 
-.. Update PyTorch NeuronX on Amazon Linux 2 PyTorch DLAMI
+Update PyTorch NeuronX on Amazon Linux 2 PyTorch DLAMI
+======================================================
 
 If you already have a previous Neuron release installed on a PyTorch DLAMI, select the PyTorch version tab below to get the update commands.
 

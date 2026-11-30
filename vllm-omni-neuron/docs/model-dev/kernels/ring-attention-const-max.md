@@ -1,15 +1,13 @@
-# Kernel reference: `ring_attention_const_max_fwd` const-max ring attention
+---
+myst:
+  html_meta:
+    description: "Reference implementation of ring attention with a constant softmax max on Trainium: why dropping the online-max pass buys the K-stationary layout that lets the K/V rotation collective overlap attention compute, how the per-row Cauchy-Schwarz bound keeps that safe on a cross-head-normalized model, and what to reconsider when adapting the pattern."
+    keywords: "NKI, ring attention, context parallelism, const-max, constant max, softmax bound, Cauchy-Schwarz, collective_permute, K-stationary, P-transpose, collective overlap, Wan2.2, DiT, diffusion, Trainium, trn2, trn3"
+    content_type: "kernel-reference"
+    date-modified: "2026-10-22"
+---
 
-<!-- meta: description: Reference implementation of ring attention with a constant
-softmax max on Trainium: why dropping the online-max pass buys the K-stationary
-layout that lets the K/V rotation collective overlap attention compute, how the
-per-row Cauchy-Schwarz bound keeps that safe on a cross-head-normalized model, and
-what to reconsider when adapting the pattern. -->
-<!-- meta: keywords: NKI, ring attention, context parallelism, const-max, constant
-max, softmax bound, Cauchy-Schwarz, collective_permute, K-stationary, P-transpose,
-collective overlap, Wan2.2, DiT, diffusion, Trainium, trn2, trn3 -->
-<!-- meta: content_type: kernel-reference -->
-<!-- meta: date_updated: 2026-09-15 -->
+# Kernel reference: `ring_attention_const_max_fwd` const-max ring attention
 
 This topic documents `ring_attention_const_max_fwd`, the ring-attention kernel the Wan2.2 DiT runs
 under context parallelism on Neuron. It is a reference implementation of one trade: give up
@@ -71,8 +69,8 @@ accumulator. No rank ever materializes the full K/V, so K/V memory stays at `1/c
  step 3: acc_r += attn(Q_r, K_r-3, V_r-3)   then one final o = acc_o / acc_sum
 ```
 
-The kernel is reached from `WanSelfAttention.forward` through `wan_cp_self_attention` in
-[`wan2_2_transformer.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/models/wan2_2/wan2_2_transformer.py).
+The kernel is reached from `WanSelfAttention.forward` through `cp_self_attention` in
+[`cp_attention.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/attention/cp_attention.py).
 
 ## Design
 
@@ -135,7 +133,7 @@ o_prev   += o_curr        (both unnormalized)
 
 One final normalize at the end. No correction factors, no running max, no per-step division. That is
 also what lets the accumulator stay resident in SBUF for the whole ring instead of round-tripping
-through HBM.
+through HBM, where it fits (see [Resident K/V](#resident-k-v-and-where-the-accumulator-lives)).
 
 ### Best practices
 
@@ -270,13 +268,65 @@ the clamp instead of by zero. That floor also sets how far a bound may overshoot
 maximum before it does damage: at roughly 85 nats of overshoot the whole row sum reaches the clamp
 and the row is silently rescaled.
 
+### Resident K/V and where the accumulator lives
+
+At inference, each head's K `[d, Sk]` and `[V|1]` `[128 keys, Sk/128 tiles, d+1]` are loaded into
+SBUF once per head per ring step, and every Q-block of that head reads them there instead of
+re-streaming the head's K/V from HBM (on the rolled path, the static head-start blocks still
+stream). V is DMAed straight into the `[V|1]` layout, whose ones column is written once, so V is
+not copied per tile. `_resident_kv_fits` bounds the pair's size; larger K/V streams as before.
+
+The resident pair competes with the cross-step accumulator for SBUF. The driver keeps the
+accumulator in SBUF only when every owned head's accumulator fits next to the resident pair
+(Wan2.2 480p); otherwise it keeps it in HBM (`_attention_const_max_hbm_acc`), where each fold is a
+DMA read into a staging tile, an add and a DMA write, and the last step normalizes into the output.
+The HBM-accumulator path emits its Q-blocks statically below the instruction budget (Wan2.2 720p)
+and rolls them into a loop above it (1080p, next section). Training (LSE output) keeps the SBUF
+accumulator without resident K/V.
+
+### Long sequences: the rolled Q-block loop
+
+Every loop above is unrolled at trace time, so the emitted program grows as heads × ring steps ×
+Q-blocks × KV tiles, and the serialized BIR body stores its size in a uint32. Wan2.2 1080p (10 heads,
+CP8, 21,105 tokens per rank) emits about 4.4M instructions, a 4.2 GB body at 98% of the 4.29 GB
+limit; a few percent more and compilation fails in BIR emission. Below that, compile time and
+host memory per rank grow with the same count.
+
+`choose_q_group` estimates the unrolled instruction count. Within `_MAX_STATIC_ATTN_INSTRUCTIONS`
+(1M, about 22% of the limit at ~950 bytes per instruction) nothing changes. Above it,
+`_attention_const_max_hbm_acc` runs each head's full Q-blocks in an `nl.fori_loop`, G blocks per
+iteration unrolled inside the body, with the leftover and tail blocks emitted statically. G is the
+largest group that keeps the emitted blocks within the budget. At 1080p G = 3 on trn3 (768-row
+Q-blocks) and G = 5 on trn2 (512-row Q-blocks); on trn2 that brings the body to 16% of the limit
+and the kernel compile from about 23 minutes to 4.
+
+The loop body is traced once, so inside it a Q-block's position is a runtime value (the loop
+register). The per-block DMAs take that value as a scalar offset, and the compute reads fixed SBUF
+tiles. Three things change on this path:
+
+- The cross-step accumulator is in private HBM, as on the static HBM-accumulator path above. Each
+  Q-block's accumulator persists across ring steps, and each fold is a DMA read by the loop offset
+  into a fixed SBUF staging tile, an add, and a DMA write back; the last step normalizes the
+  staged tile and writes the output directly, so there is no separate normalize pass. HBM is used
+  for capacity: at 1080p the accumulators are ~54 MB per core, which would need head chunking to
+  fit in SBUF. With the accumulator out of SBUF, all heads run in one chunk.
+- The loop body reads only private HBM. Each core copies its own heads' Q and bound once, and K/V
+  once per ring step, before the loop; a shared-HBM read inside the loop needs a core barrier.
+- `nl.no_reorder()` is not used inside the loop body.
+
+The collectives stay outside the loop, in the unrolled ring-step code. The path asserts
+`training=False`. It is taken only when `batch × heads` divides evenly across LNC cores: each core
+runs one Q-block loop per head it owns, and on LNC2 both cores must run the same number of loop
+iterations. An uneven split (for example 5 heads per rank, 3 + 2) keeps every Q-block static.
+
 ## Interface
 
 ```python
 ring_attention_const_max_fwd(
     q, k, v,
     replica_groups=None, num_workers=1, softmax_scale=None,
-    training=False, lse_dtype=nl.float32, kv_prefetch_depth=2,
+    training=False, lse_dtype=nl.float32, kv_prefetch_depth=2, num_pad_keys=0,
+    tp_out=False,
 )
 ```
 
@@ -294,21 +344,22 @@ Non-causal ring attention forward. Returns the attention output `o`, plus the lo
 | `training` | bool | Emit `lse = c_i + log(sum_exp)`. The Wan2.2 path passes `False`. |
 | `lse_dtype` | dtype | LSE output dtype, default fp32. |
 | `kv_prefetch_depth` | int | Ring steps ahead to launch the K/V permutes. Clamped to `[1, num_workers - 1]`. |
+| `num_pad_keys` | int | Keys in the whole ring whose K and V the caller zeroed, e.g. sequence padding. Each adds exactly `exp(0 - c_i)` to a row's sum, which the normalization subtracts, so they drop out exactly. Default 0. |
+| `tp_out` | bool | Emit the output d-major, `[b, h, d, seqlen]`, the layout the o-projection kernels consume; the normalize pass transposes each output tile on the PE (one 128x128 `nc_transpose` and a PSUM bank per tile). Default False (token-major). |
 
-Outputs are `o` as `[b, h, seqlen, d]` and, when requested, `lse` as
-`[b, h, 128, ceil(seqlen/128)]`. `seqlen` is the *per-rank* sequence length and may be any value; a
-non-128-multiple tail is peeled and handled. Three constraints are asserted at trace time:
+Outputs are `o` as `[b, h, seqlen, d]` — `[b, h, d, seqlen]` with `tp_out` — and, when requested,
+`lse` as `[b, h, 128, ceil(seqlen/128)]`. `seqlen` is the *per-rank* sequence length and may be any
+value; a non-128-multiple tail is peeled and handled. Three constraints are asserted at trace time:
 `d == 128`, MHA only (`q_h == k_h`, broadcast beforehand), and Trainium2 or later. Attention is
 non-causal because the kernel takes no mask argument, so there is nothing to assert.
 
-**Dispatch and fallback.** The caller is `wan_cp_self_attention`, and its predicate is a capability
+**Dispatch and fallback.** The caller is `cp_self_attention`, and its predicate is a capability
 check only:
 
 ```python
-if cp_size > 1 and can_run_kernel(value):
-    ring_out = _nf_ring_attend(query, key, value, replica_groups=cp_replica_groups,
-                               num_workers=cp_size, scale=scale)
-    return ring_out.transpose(2, 3).contiguous()
+if cp_size > 1 and _can_use_wan_ring_attention_kernel(value):
+    return _nf_ring_attend(query, key, value, replica_groups=cp_replica_groups,
+                           num_workers=cp_size, scale=scale)
 ```
 
 Where the kernel cannot run (CPU mode, fake-tensor tracing, NKI kernels disabled) the fallback
@@ -389,6 +440,18 @@ full partition.
 - **Possible solution**: These three are asserted: `d == 128`, MHA only, and Trainium2 or later.
   There is no fallback for a violation. Broadcast GQA/MQA K/V to full heads before calling, and keep
   the standard attention path for anything else, including any workload that needs a causal mask.
+  At long per-rank sequence lengths two more apply (see
+  [the rolled Q-block loop](#long-sequences-the-rolled-q-block-loop)): `training=False`, and
+  `batch × heads` divisible by the LNC degree.
+
+### `BIR emission failed` / `colz: body blob exceeds uint32 offset range`
+
+- **Possible solution**: The unrolled program is too large. The rolled path should prevent this, so
+  the budget estimate in `choose_q_group` is too optimistic for the shape: lower
+  `_MAX_STATIC_ATTN_INSTRUCTIONS`. To see how close a compile is to the limit, parse the emitted
+  `.colz`: after the `COLZ` magic and a u32 version it is a sequence of
+  `(u32 raw size, u32 zstd size, zstd frame)` sections, and the largest raw size is the body.
+  Source locations are part of the body, so a longer install path makes it slightly larger.
 
 ## Related reference
 
@@ -396,8 +459,8 @@ full partition.
   — the ring driver: prologue, norms, bound assembly, ring loop, normalize
 - [`attention_const_max.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/attention/attention_const_max.py)
   — the per-step K-stationary attention the driver folds into its accumulator
-- [`wan2_2_transformer.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/models/wan2_2/wan2_2_transformer.py)
-  — `wan_cp_self_attention` (dispatch) and `_nf_ring_attend` (the launch wrapper)
+- [`cp_attention.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/attention/cp_attention.py)
+  — `cp_self_attention` (dispatch) and `_nf_ring_attend` (the launch wrapper)
 - [`parallel_state.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/distributed/parallel_state.py)
   — `get_cp_replica_groups`, and how CP groups are registered for SPMD compilation
 - [Context parallelism](../../design/context_parallelism.md) — the CP design this kernel implements

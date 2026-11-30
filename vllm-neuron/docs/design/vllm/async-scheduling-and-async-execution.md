@@ -1,8 +1,12 @@
-# Async Scheduling and Async Execution
+---
+myst:
+  html_meta:
+    description: "Async scheduling and execution design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Async scheduling and execution design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Async Scheduling and Async Execution
 
 ## Table of Contents
 

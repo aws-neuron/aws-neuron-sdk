@@ -1,6 +1,6 @@
 .. meta::
     :description: Learn how to use the Neuron Explorer Summary Viewer to quickly identify performance issues, view key metrics, and get actionable optimization recommendations for your profiles.
-    :date-modified: 07/28/2026
+    :date-modified: 11/18/2026
 
 Summary Viewer
 ================
@@ -97,13 +97,60 @@ Compute Performance Statistics
 * **hfu_estimated_percent** - Hardware FLOPs Utilization reflects the Tensor Engine utilization calculated from all Tensor Engine instructions.
 * **mfu_estimated_percent** - Model FLOPs Utilization reflects the Tensor Engine utilization for useful compute (matrix multiplications from your model definition).
 
-Memory Bandwidth Utilization
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. _neuron-explorer-summary-bandwidth-utilization:
 
-* **total_bandwidth_available** - The total bytes possible to be transferred within the given time region for the current Neuron hardware specification.
-* **mbu_estimated_percent** - Memory Bandwidth Utilization (MBU) shows the achieved (as running on the current Neuron hardware) High Bandwidth Memory (HBM) bandwidth utilization.
-* **average_dma_size** - The average DMA transfer size (higher is better).
-* **useful_read_percent** - The fraction of HBM reads that are useful (``hbm_read_bytes`` - ``hbm_reload_bytes``) / hbm_read_bytes). Note that "useful" is related to an inherent property of the memory itself, but a measurement of how efficiently the memory is being utilized by a specific workload or application. Low numbers may indicate inefficient memory access patterns and suboptimal layouts.
+Bandwidth Utilization
+^^^^^^^^^^^^^^^^^^^^^
+
+This card shows how the bandwidth of the two resources that limit data movement was used: one HBM stack, and the DMA engines of the logical NeuronCore. For each resource it reports two metrics, matching the HFU and MFU split for compute:
+
+* **HBU (Hardware Bandwidth Utilization)** counts every byte the DMA engines move.
+* **MBU (Model Bandwidth Utilization)** counts only the traffic the model needs. The HBM stack value leaves out overhead such as spill saves and reloads, repeated loads of the same inputs and weights, instruction fetches, collective transfers, and DMA descriptor reads. The DMA engine value leaves out only spill saves and reloads.
+
+Compare HBU and MBU to tell whether high bandwidth utilization comes from useful model work or from overhead. Compare the HBM stack values with the DMA engine values to find the limiting resource: whichever is closer to 100% is the one limiting data movement. At LNC=1, one physical NeuronCore's DMA engines can move less than an HBM stack serves, so the HBM stack values can stay low even when the DMA engines are saturated. Use the DMA engine values to see how close the NeuronCore is to its data movement limit. High MBU with low MFU suggests a memory-bound workload, and low MBU with high MFU suggests a compute-bound one.
+
+.. note::
+
+   Before Neuron 2.34, MBU stood for Memory Bandwidth Utilization and counted all HBM traffic. That metric is now called HBU, and its calculation changed: it now uses the bytes the DMA packets report and includes instruction fetch, collective, and DMA descriptor traffic. If your scripts or dashboards read MBU from the ``Summary`` Parquet table, read ``hbm_hbu_estimated_percent`` for the closest equivalent. To reproduce the value reported before Neuron 2.34, compute (``instruction_hbm_read_bytes`` + ``instruction_hbm_write_bytes``) / ``total_time`` / ``hbm_ddr_bandwidth``, using ``hbm_ddr_bandwidth`` from the ``Architecture`` table. See the :ref:`Neuron Developer Tools release notes <dev-tools_rn>`.
+
+The card shows the following metrics, with the HBM stack values on the left and the DMA engine values on the right:
+
+* **Total HBM Bytes Available** - The bytes one HBM stack could serve in the selected region (``hbm_ddr_bandwidth`` × the region's duration). This value is the same for LNC=1 and LNC=2. The HBM stack utilization values divide by it.
+* **Total DMA Bytes Available** - The bytes the logical NeuronCore's DMA engines could move in the selected region (``dma_ddr_bandwidth`` × ``num_physical_cores`` × the region's duration). The DMA engine utilization values divide by it.
+* **HBM Hardware Bandwidth Utilization** (``hbm_hbu_estimated_percent``) - The share of one HBM stack's bandwidth used by every byte the DMA engines read from or wrote to HBM, including spill traffic and DMA descriptor reads. A read and a write each count, so a transfer from HBM to HBM counts twice. The value is capped at 100%: a collective transfer records its size but not which memory it read or wrote, so both ends of each collective transfer count, and the total can exceed what one HBM stack moves in the region.
+* **DMA Hardware Bandwidth Utilization** (``dma_hbu_estimated_percent``) - The share of the DMA engines' bandwidth used, counting each byte they moved once, whatever its source and destination. It includes collective and State Buffer to State Buffer transfers and excludes host-device DMAs. In practice it stays somewhat below 100%.
+* **HBM Model Bandwidth Utilization** (``hbm_mbu_estimated_percent``) - Like HBM Hardware Bandwidth Utilization, but counting only the HBM traffic the model needs. It leaves out spill saves and reloads, traffic to the temp buffers of the other physical NeuronCore in the logical NeuronCore, repeated loads of inputs and weights that the same function call already loaded, instruction fetches, this NeuronCore's collective transfers, and DMA descriptor reads.
+* **DMA Model Bandwidth Utilization** (``dma_mbu_estimated_percent``) - Like DMA Hardware Bandwidth Utilization, but leaving out spill saves and reloads.
+
+The Summary Viewer computes these values from the DMA packets in the selected region, so they change with the selection. It uses each packet's ``contribution_type`` in the ``DmaPacket`` table to tell model traffic from overhead in the HBM stack values. For the **All** region, the HBM stack values and the HBM stack doughnut show the values stored in the ``Summary`` Parquet table instead, so they match ``hbm_hbu_estimated_percent`` and ``hbm_mbu_estimated_percent``. The DMA engine values are always computed from the DMA packets in the region. For field definitions, see the :ref:`Profile Parquet Schema Reference <neuron-explorer-profile-schema-reference>`.
+
+Above the metrics, two doughnut charts break down each resource's bandwidth. Hover over a slice to see its bytes.
+
+**HBM stack** shows how the HBM bandwidth available in the region was used:
+
+* **Model** - Traffic the model needs. This slice alone is HBM Model Bandwidth Utilization.
+* **Spill** - The compiler saving intermediate tensors to HBM and loading them back when they don't fit in the State Buffer.
+* **Remote Temp Buffer** - Traffic to the temp buffers of the other physical NeuronCore in the logical NeuronCore.
+* **Repeated Load** - Inputs and weights read again after the same function call already loaded them.
+* **Instruction Fetch** - The engines reading their instructions.
+* **Collectives** - This NeuronCore's transfers for collective operations.
+* **Descriptor Fetch** - The DMA engines reading their DMA descriptors.
+* **Unused** - The rest of Total HBM Bytes Available.
+
+All the used slices together are HBM Hardware Bandwidth Utilization. When that value is capped at 100%, the Model slice keeps its size and the other used slices shrink to fill the rest of the chart.
+
+**DMA engines** shows the bytes the DMA engines moved:
+
+* **Model Traffic** - All DMA traffic except spill traffic. This slice alone is DMA Model Bandwidth Utilization.
+* **SBUF Spill Reload** - Bytes reloaded from HBM because of State Buffer spills.
+* **SBUF Spill Save** - Bytes saved to HBM because of State Buffer spills.
+* **Unused** - The rest of Total DMA Bytes Available.
+
+Model Traffic and the two spill slices together are DMA Hardware Bandwidth Utilization.
+
+.. note::
+
+   For profiles processed with a Neuron Explorer version earlier than Neuron 2.34, the HBM stack doughnut shows a single **HBM Traffic** slice for the **All** region and no breakdown for other regions. To see the full breakdown, process the profile again with the current version.
 
 FLOPs Utilization
 ^^^^^^^^^^^^^^^^^
@@ -196,17 +243,6 @@ This chart shows how the DMA engines are being utilized, displayed as a percenta
 
 Each category shows two bar segments: a solid bar representing bandwidth utilization and a striped bar representing active time utilization beyond the bandwidth portion. This helps distinguish between time spent transferring data and time the DMA engine is active but not fully utilizing bandwidth.
 
-Memory Bandwidth Breakdown
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Shows how the available HBM memory bandwidth was used as a doughnut chart:
-
-* HBM Read — effective read bytes (excluding spill reloads)
-* HBM Write — effective write bytes (excluding spill saves)
-* SBUF Spill Reload — bytes reloaded from HBM due to state buffer spills
-* SBUF Spill Save — bytes saved to HBM due to state buffer spills
-* Unused — remaining available bandwidth
-
 Collective Operations Duration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -289,7 +325,8 @@ Table columns:
 * **Duration** - Total profiled time for this device profile
 * **MFU** - Model FLOPs Utilization
 * **HFU** - Hardware FLOPs Utilization
-* **MBU** - Memory Bandwidth Utilization
+* **HBU** - Hardware Bandwidth Utilization against one HBM stack (``hbm_hbu_estimated_percent``)
+* **MBU** - Model Bandwidth Utilization against one HBM stack (``hbm_mbu_estimated_percent``). Shows ``-`` for profiles processed with a Neuron Explorer version earlier than Neuron 2.34, which don't store Model Bandwidth Utilization.
 * **CC Active** - Collective communication active time percentage
 
 Device Profile Detail View

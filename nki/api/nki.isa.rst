@@ -59,9 +59,7 @@ NKI ISA
    register_store
    scalar_load
    scalar_store
-   core_barrier
-   sendrecv
-   sendrecv_compute
+   scalar_alu
    rng
    rand2
    rand_set_state
@@ -70,6 +68,24 @@ NKI ISA
    nonzero_with_count
    topk
 
+
+
+LNC compatibility APIs
+----------------------
+
+These entry points are deprecated in favor of the :doc:`nki.lnc <nki.lnc>` APIs.
+They remain available for existing kernels and emit ``DeprecationWarning`` at
+the call site. Migrate to the corresponding ``nki.lnc`` API. The legacy
+``pipe_id`` argument to ``nki.isa.sendrecv`` remains ignored; remove it when
+migrating to ``nki.lnc.sendrecv``.
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   core_barrier
+   sendrecv
+   sendrecv_compute
 
 
 NKI ISA Config Enums
@@ -110,3 +126,13 @@ Constants
    NkiScalar
    VirtualRegister
    NkiInstruction
+
+
+Scheduling references
+---------------------
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   instruction

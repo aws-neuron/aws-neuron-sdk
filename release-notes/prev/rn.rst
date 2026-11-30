@@ -12,7 +12,8 @@ Previous release notes (Neuron 2.x)
    :maxdepth: 1
    :hidden:
 
-   Neuron 2.33.0 </release-notes/2.33.0>
+   Neuron 2.33.1 </release-notes/prev/2.33.1>
+   Neuron 2.33.0 </release-notes/prev/2.33.0>
    Neuron 2.32.0 </release-notes/prev/2.32.0>
    Neuron 2.31.1 </release-notes/prev/2.31.1>
    Neuron 2.31.0 </release-notes/prev/2.31.0>
@@ -28,7 +29,7 @@ Previous release notes (Neuron 2.x)
    Neuron 2.25.0 </release-notes/prev/2.25.0/index>
 
 
-* **The latest Neuron release is 2.33.1, released on 11/11/2026.** Read the :doc:`2.33.1 release notes </release-notes/2.33.1>` or :doc:`the individual Neuron component release notes </release-notes/components/index>` for more details.
+* **The latest Neuron release is 2.34.0, released on 11/30/2026.** Read the :doc:`2.34.0 release notes </release-notes/2.34.0>` or :doc:`the individual Neuron component release notes </release-notes/components/index>` for more details.
 
 ----
   
@@ -47,6 +48,16 @@ Previous release notes (Neuron 2.x)
                 **Neuron component release notes**
                 ^^^
                 Release notes by component for prior Neuron SDK versions.
+
+Neuron 2.33.1 (11/10/2026)
+--------------------------
+
+* Neuron 2.33.1 was released as a patch for 2.33.0 on 11/10/2026. See the :doc:`2.33.1 (patch) release notes <2.33.1>` for details.
+
+Neuron 2.33.0 (10/19/2026)
+--------------------------
+
+See :ref:`neuron-2-33-0-whatsnew` for the full Neuron 2.33.0 release notes or :doc:`the individual Neuron component release notes </release-notes/components/index>`.
 
 Neuron 2.32.0 (08/17/2026)
 --------------------------

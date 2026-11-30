@@ -1,8 +1,12 @@
-# vLLM Metrics Integration
+---
+myst:
+  html_meta:
+    description: "Production metrics design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-10-24"
+---
 
-<!-- meta: description: Production metrics design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# vLLM Metrics Integration
 
 This document describes how vLLM Neuron publishes custom Prometheus metrics alongside vLLM's built-in metrics at the `/metrics` endpoint.
 
@@ -37,7 +41,7 @@ vLLM Neuron reports Neuron-specific metrics under the `vllm_neuron:` prefix. Met
 vLLM Neuron uses labels to characterize metrics according to common dimensions like model. Common labels include:
 
 - `model_name` -- The name of the model for that server process. Present on all metrics.
-- `bucket_name` -- The name of the relevant bucket, such as for compilation or execution metrics. The bucket name follows a format similar to `prefill_s1024`.
+- `bucket_name` -- The bucket for execution metrics, such as `prefill_s1024`.
 - `rank_id` -- The process local rank ID. This rank ID is the local rank (i.e. relative to start rank) rather than the core ID.
 
 ### General Metrics
@@ -53,9 +57,20 @@ vLLM Neuron uses labels to characterize metrics according to common dimensions l
 | Metric Name | Type | Description |
 |----|----|----|
 | `vllm_neuron:startup_time_seconds` | Gauge | Total server startup time from worker spawn to ready, labeled by `model_name`. |
-| `vllm_neuron:compilation_time_seconds` | Gauge | Time spent compiling Neuron graphs (FX trace + neuronxcc compile). Includes compile cache hits. Labeled by `model_name` and `bucket_name`. |
+| `vllm_neuron:compilation_time_seconds` | Gauge | Worker wall time for graph extraction, compilation, and warmup. Includes cache hits and rank barriers. Labeled by `model_name`. |
 | `vllm_neuron:model_load_time_seconds` | Gauge | Time spent loading model weights to device (host to HBM transfer), labeled by `model_name`. |
 | `vllm_neuron:model_load_size_bytes` | Gauge | Size of model weights transferred to device (host to HBM transfer), labeled by `model_name`. |
+
+The compilation gauge reports the maximum worker duration across ranks.
+It measures the phase from warmup setup through the last enabled warmup.
+This includes graph extraction, parallel compilation, adapter preparation,
+and target, draft, and encoder warmup.
+Model loading happens before this phase.
+Tensor capture activation, the final compile-cache package export, cache
+registration, and manifest output happen after this phase.
+These operations are outside the compilation timer.
+
+Compilation time overlaps startup time. Do not add them.
 
 ### Adding New Metrics
 

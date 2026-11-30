@@ -19,7 +19,7 @@ The ``deepseek_v3_router`` kernel computes the DeepSeek-V3.2 group-limited ``noa
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `deepseek_v3_router.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseek_v32/deepseek_v3_router/deepseek_v3_router.py>`_
+**Source code for this kernel API can be found at**: `deepseek_v3_router.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseek_v32/deepseek_v3_router/deepseek_v3_router.py>`_
 
 deepseek_v3_router
 ^^^^^^^^^^^^^^^^^^

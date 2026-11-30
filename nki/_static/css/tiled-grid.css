@@ -1,0 +1,10 @@
+@media (max-width: 767px) {
+    .tiled-grid-doc figure:has(img[src$=".svg"]) {
+        overflow-x: auto;
+    }
+
+    .tiled-grid-doc figure img[src$=".svg"] {
+        max-width: none;
+        min-width: 680px;
+    }
+}

@@ -36,7 +36,7 @@ Select a card below to review detailed release notes for each component of the N
         :gutter: 2
 
         .. grid-item-card:: 
-                :link: /release-notes/components/pytorch
+                :link: /release-notes/archive/pytorch
                 :link-type: doc
 
                 **PyTorch NeuronX** 2.32.0 release notes

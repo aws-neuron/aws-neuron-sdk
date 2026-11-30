@@ -1,8 +1,12 @@
-# Scalable Model Registry Design
+---
+myst:
+  html_meta:
+    description: "Model registry and factory pattern"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Model registry and factory pattern -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Scalable Model Registry Design
 
 ## Overview
 

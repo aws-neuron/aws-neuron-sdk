@@ -1,13 +1,13 @@
-# Quickstart: Offline video generation with Wan2.2 on Neuron
+---
+myst:
+  html_meta:
+    description: "Generate a video clip offline from a text prompt with the Wan2.2-T2V-A14B model on AWS Trainium using the vLLM Omni Neuron plugin. Covers a quick smoke test and a full 480x832, 81-frame generation run."
+    keywords: "vLLM Omni, vLLM Omni Neuron plugin, Wan2.2, Wan2.2-T2V-A14B, text-to-video, video generation, offline, diffusion, AWS Trainium, trn2, trn3, NeuronCores, quickstart"
+    date-modified: "2026-09-04"
+    content_type: "procedural-quickstart"
+---
 
-<!-- meta: description: Generate a video clip offline from a text prompt with the
-Wan2.2-T2V-A14B model on AWS Trainium using the vLLM Omni Neuron plugin. Covers a
-quick smoke test and a full 480x832, 81-frame generation run. -->
-<!-- meta: keywords: vLLM Omni, vLLM Omni Neuron plugin, Wan2.2, Wan2.2-T2V-A14B,
-text-to-video, video generation, offline, diffusion, AWS Trainium, trn2, trn3,
-NeuronCores, quickstart -->
-<!-- meta: date_updated: 2026-09-04 -->
-<!-- meta: content_type: procedural-quickstart -->
+# Quickstart: Offline video generation with Wan2.2 on Neuron
 
 This quickstart shows you how to generate a video from a text prompt on AWS
 Trainium with the vLLM Omni Neuron plugin. When you finish, you have an MP4 clip

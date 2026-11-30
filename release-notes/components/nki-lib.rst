@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the NKI Library component across all AWS Neuron SDK versions.
     :keywords: nki library, nki-lib, release notes, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-11-30
 
 .. _nki-lib_rn:
 
@@ -9,6 +9,92 @@ Release Notes for Neuron Component: NKI Library
 ================================================
 
 The release notes for the NKI Library Neuron component. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _nki-lib-2-34-0-rn:
+
+NKI Library (NKI-Lib) (Neuron 2.34.0 Release)
+---------------------------------------------
+
+Date of Release: 11/30/2026
+
+What's New
+~~~~~~~~~~
+
+This release adds 8 new experimental kernels and brings multi-LoRA serving to the core inference kernels. Highlights include multi-LoRA adapters across QKV, MLP, output projection, and the fused attention block, with per-token adapter routing at any batch size; a set of diffusion- and vision-model kernels (``grid_sample``, multi-scale deformable attention through a quad scratch, and a fused AdaLN + FP8-row-quantization norm); the GLM sparse-attention indexer with an FP8 paged KV cache; the backward pass of the Schur chunked gated delta-rule (GDN) prefill kernel; an out-of-place scatter-add with per-tile index deduplication; and packed-row blockwise MoE forward and backward kernels. Existing kernels gain active-KV append and ``active_mask`` in ``attention_tkg``, a softmax-statistics output and V-head-dim tiling in the MLA decode kernels, fused QKV widths above 4096 and a head-major KV-cache layout in ``qkv_cte``, an output gate in ``output_projection_cte``, a fused residual gradient in ``batch_norm_bwd``, and a low-channel path in ``conv3d`` / ``conv3d_bwd``. The MXFP8 MoE, MLP, and matmul kernels continue moving their tuning knobs into config objects and add gate/up and down biases, Swish activation, per-block-size configs, and a logical-layout quantize path — see Breaking Changes.
+
+New Experimental Kernels
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+* :doc:`AdaLN-Quant </nki/library/api/adaln-quant>` — Fused (Layer|RMS)Norm with per-hidden modulation (``y = norm(x) * mul + add``) and optional FP8 row quantization along the last dimension, for DiT-style diffusion transformer blocks (e.g. Wan2.2).
+* :doc:`Grid Sample </nki/library/api/grid-sample>` — ``torch.nn.functional.grid_sample`` for 4-D input, with bilinear and nearest sampling and the zeros, border, and reflection padding modes; includes a host-side ``grid_sample_supported`` predicate.
+* :doc:`MS Deformable Attention Quad </nki/library/api/ms-deformable-attention-quad>` — Multi-scale deformable attention forward (the same call as ``ms_deformable_attention``) that routes each bilinear sample through an HBM quad scratch holding every pixel's 2x2 neighbourhood.
+* :doc:`GLM Indexer </nki/library/api/glm-indexer>` — GLM sparse-attention indexer: latent Q/K projection, FP8 paged KV-cache write, context-parallel gather, scoring, and per-query top-k selection.
+* :doc:`GDN CTE Backward </nki/library/api/gdn-cte-bwd>` — Reverse-mode gradient (VJP) of the Schur chunked gated delta-rule (GDN) prefill kernel.
+* :doc:`Scatter-Add Dedup </nki/library/api/scatter-add-dedup>` — Out-of-place scatter-add (PyTorch ``index_add``) with on-device deduplication of repeated indices within each 128-index tile.
+* :doc:`Blockwise MM Shard-on-I Packed </nki/library/api/bwmm-shard-on-I-packed>` — Shard-on-I blockwise MoE forward over the packed rows of one or more experts, with optional activation checkpoints for training.
+* :doc:`Blockwise MM Backward Packed </nki/library/api/bwmm-bwd-packed>` — Backward pass of the packed shard-on-I blockwise MoE forward, emitting the hidden-state, affinity, and weight gradients.
+
+Improvements
+~~~~~~~~~~~~
+
+* **Multi-LoRA serving**: Added multi-LoRA adapter support across the core inference kernels, with per-token adapter routing (``adapter_ids``) at any batch size. :doc:`QKV </nki/library/api/qkv>` adds ``lora_q_A``, ``lora_k_A``, ``lora_v_A``, and ``lora_qkv_B`` (also in ``qkv_cte`` and ``qkv_tkg``); :doc:`MLP </nki/library/api/mlp>` adds ``lora_gate_A``/``lora_gate_B``, ``lora_up_A``/``lora_up_B``, ``lora_down_A``/``lora_down_B``, and ``lora_shared_adapter``; :doc:`Output Projection TKG </nki/library/api/output-projection-tkg>` adds ``lora_o_A``/``lora_o_B``; and :doc:`Attention Block TKG </nki/library/api/attention-block-tkg>` adds ``lora_qkv_A``, ``lora_k_A``, ``lora_v_A``, ``lora_qkv_B``, and ``lora_o_A``/``lora_o_B``.
+* :doc:`Attention CTE </nki/library/api/attention-cte>`: Added ``out_dtype`` to select the output dtype.
+* :doc:`Attention TKG </nki/library/api/attention-tkg>`: Added ``active_mask`` and now appends the active KV to the cache instead of overwriting the tail.
+* :doc:`Attention Block TKG </nki/library/api/attention-block-tkg>`: Added ``active_attention_mask``.
+* :doc:`QKV </nki/library/api/qkv>` (``qkv_cte``): Added ``head_split_kv_cache`` (head-major block KV-cache layout) and support for fused QKV widths with ``I > 4096`` via I-group tiling.
+* :doc:`MLP </nki/library/api/mlp>`: Accept a normalization beta bias with fused ``RMS_NORM`` on the CTE path.
+* :doc:`Output Projection CTE </nki/library/api/output-projection-cte>`: Added an ``out_gate`` input (including on the float path).
+* :doc:`Ring Attention Forward </nki/library/api/ring-attention-fwd>`: Added ``out_dtype``.
+* :doc:`Batch Norm Backward </nki/library/api/batch-norm-bwd>`: Added ``residuals_in`` and ``compute_dresidual`` to return the fused residual gradient.
+* :doc:`Permute A2AV </nki/library/api/permute-a2av>` and :doc:`Unpermute A2AV </nki/library/api/unpermute-a2av>`: Added graph-owned packed buffers and received-row copies (``graph_owned_buffers``, ``zero_tail``, ``given_regroup_indices`` / ``regroup_indices``, ``num_local_experts``).
+* :doc:`MLA Decode Attention </nki/library/api/mla-decode-attention>`: Added a ``softmax_stats`` output.
+* :doc:`MLA QKV CTE </nki/library/api/mla-qkv-cte>`: Added FP8 paged KV-cache support (``kv_cache_hbm``, ``slot_mapping_hbm``, ``kv_cache_fp8_dtype``).
+* :doc:`MLA Sparse Attention CTE </nki/library/api/mla-sparse-attention-cte>`: Added context-parallel prior-token gather and an FP8 packed KV cache (``prior_tokens_hbm``, ``cp_rank_hbm``, ``cp_world_size``, ``cp_kv_cache_interleave_size``, ``kv_cache_packed``, ``kv_cache_fp8_dtype``).
+* :doc:`Matmul MXFP8 </nki/library/api/matmul-mxfp8-generic-kernel>`: Added a logical-layout quantize path and caller-owned tuned configs; the forward and :doc:`Matmul MXFP8 Backward </nki/library/api/matmul-mxfp8-generic-backward-kernel>` add ``psum_copy_in_ratio`` and ``strided_copy_swizzle_1x32_ratio`` schedule controls.
+* :doc:`Quantize MXFP8 </nki/library/api/quantize-mxfp8>`: Added ``quant_scheme``, ``src_orientation``, ``logical_layout``, and ``use_fast_dma_transpose``; added ``K % 32`` support with dense scale storage.
+* **MXFP8 MoE (dense/blockwise)**: Added gate/up and down biases, Swish activation, per-block-size configs with any dense block size, and a token-offset window to the MXFP8 MoE forward and backward kernels; the dense kernels can also run several local experts in one call for expert parallelism (one ``token_offset`` entry per expert).
+
+Optimizations
+~~~~~~~~~~~~~
+
+* **MXFP8 matmul**: Autotuned and cached ``matmul_mxfp8`` tilings for Qwen3 (0.6B/1.7B/32B/235B) and Llama3-8B shapes, added orientation-aware cache keys and uncapped / no-DMA-transpose 1x32 sweeps, and sped up MXFP8 quantize with K-by-F 1x32 input.
+* **Blockwise MXFP8 MoE**: Added a dynamic block loop and a row-returning ``bwmm_shard_on_block_mx_v2``, cut token transposes, gathers, and gradient zeroing in the routed path, avoided weight-gradient transposes in the backward, and cached MoE forward/backward configs for Qwen3-235B.
+* **d_head=64 prefill**: Further optimized attention, QKV, and output projection on the d_head=64 prefill path.
+* :doc:`MLA QKV CTE </nki/library/api/mla-qkv-cte>` and :doc:`MLA Sparse Attention CTE </nki/library/api/mla-sparse-attention-cte>`: Grouped the q_nope transposes and widened the weight DMAs; pipelined sparse attention with keys-on-partition scores.
+* :doc:`Permute A2AV </nki/library/api/permute-a2av>` and :doc:`Unpermute A2AV </nki/library/api/unpermute-a2av>`: Partitioned the gather and receive work across LNC cores, restored unpermute rows directly from packed routing indices, and restored graph-owned packed buffers.
+* **Conv3D**: Added a row-banded path for thin 2D convolutions, load each conv3d input row once per h-tile, and reduced data movement in the ``conv3d_bwd`` dW path.
+* **GPT-OSS decode gigakernels**: Tuned the c512 and c128 GPT-OSS decode gigakernels and reordered their DMAs and compute to increase DMA/compute concurrency, cutting the per-step latency.
+
+Breaking Changes
+~~~~~~~~~~~~~~~~
+
+* :doc:`Matmul MXFP8 </nki/library/api/matmul-mxfp8-generic-kernel>`: The ``enable_psum_copy_in`` parameter was removed from ``matmul_mxfp8``, ``matmul_mxfp8_blocks`` (along with ``global_block_tile_k_idx`` and ``inputs_were_prequantized``), and the default config generator. The ``MatrixPrecision`` class and the ``operand_precision`` helper were removed. Callers using these keyword arguments will get a ``TypeError``; the removed tuning knobs are now resolved internally or through the kernel config.
+* **MXFP8 MLP** (``experimental/mlp_mxfp8``): ``mlp_forward_mxfp8_nki`` and ``mlp_backward_mxfp8_nki`` were restructured to take their tensors and tuning through a ``config`` object; the previous long lists of individual tensor and tuning keyword arguments (weights, scales, swizzle flags, tile sizes, ``spill_reload``, ``use_scale_packing``, ``run_with_lnc2``, ``clamp_limits``) and the ``mlp_*_base_nki`` / phase helper functions were removed, and the ``config.py`` modules under ``mlp_fwd_mxfp8/`` and ``mlp_bwd_mxfp8/`` were deleted. Callers must build and pass the new config.
+* **MXFP8 MoE** (``experimental/moe_mxfp8``): ``MXFP8MOECheckpointConfig`` lost ``CheckpointLayout`` and ``checkpoint_block_dims``, and several forward and config helper functions were made private. Pass options through the config objects.
+* :doc:`Quantize MXFP8 </nki/library/api/quantize-mxfp8>`: The ``enable_scale_packing`` parameter and the ``should_store_packed_scales`` helper were removed from ``quantize_block_mxfp8_kernel``; scale packing is now derived from ``quant_scheme``.
+* **Conv3D config classes** (``experimental/conv/conv3d.py``): ``Conv3dConfig``, ``Conv3dTileConfig``, and ``Conv3dMemoryConfig`` were removed without an alias. ``BatchNormMode`` and ``ResidualAddLoc`` were renamed but keep a backward-compatible alias.
+* :doc:`MLA Sparse Attention CTE </nki/library/api/mla-sparse-attention-cte>`: The ``q_pos_offset_hbm`` parameter (added in 2.33) was removed. The ``precision`` argument also shifted later in the signature as the new context-parallel and FP8-cache parameters were inserted before it, so positional callers must switch to keyword arguments.
+* **MXFP8 helper reorganization**: Internal MXFP8 helper modules were made private — ``experimental/mxfp_utils/mxfp8_utils/{common_utils,dyn_blocks,load_apis,load_block,mxfp8_wrappers,quantize_mxfp8_block,quantize_mxfp8_utils}.py`` and ``experimental/matmul_mxfp8/matmul_mxfp8_generic_api.py`` were renamed with a leading underscore, and the ``TileLocation`` class and ``fold_fast_dma`` helper moved out of the public surface. Code importing these internal paths directly must update; the kernel entry points are unaffected.
+
+Bug Fixes
+~~~~~~~~~
+
+* **Attention / Cross-Entropy (training)**: A sharply peaked ("confident") softmax row — one class or key with probability near 1 — previously lost the gradient of that dominant element in reduced precision: it rounded to exactly 0 while the others stayed non-zero, so the gradients no longer summed to zero. Cross-entropy now derives the loss and target gradient from the target's margin (``softplus`` / ``log1p``, per-position state in fp32), and attention backward keeps the recomputed probabilities exact (use a float32 ``O`` / ``out_dtype`` for training). Also in attention backward, check the last Q row before skipping the sliding-window mask.
+* **Attention (prefill/decode)**: Seed the ``attention_cte`` position bias through an identity matmul; assert the K/V head count matches Q in ``attention_const_max``; reintroduce a memset that fixes an ``attention_tkg`` compile failure at batch 8; and align FlashAttention sections to K tiles.
+* **Attention TKG KV cache**: Run the FP8 packed K-update bitvector ops on the Vector engine, write each packed FP8 K row once in multi-token updates, and tile both ``s_prior`` and batch in the QK-swap mask layout so it holds across configs.
+* **MLA decode**: Above 32 heads, the decode-attention softmax tail transposed ``group_size * n_heads`` columns onto the 128 partitions and overflowed them (e.g. 8 tokens x 64 heads, or 3 tokens x 48 heads), so the kernel failed to trace with an out-of-bounds partition index; the softmax group is now sized to fit (``min(4, P_MAX // n_heads)`` tokens), leaving shapes at 32 heads or fewer unchanged.
+* **QKV**: The FP8 QKV output used a different rounding than the reference implementation, causing numerical mismatches against it; the kernel now reproduces the reference's FP8 rounding.
+* **MLP**: Apply the CTE projection biases per core when sharding on I, and derive the two-block MLP sizing in the wrappers.
+* **Multi-LoRA**: Route decode LoRA per token at any batch size and fuse the prefill deltas.
+* **MXFP8 matmul / MoE**: Keep MXFP8 matmul PSUM in FP32 across K blocks; accumulate MXFP8 MoE gradients and top-k outputs in FP32 HBM; take the forward quant scheme from the phase configs; pass each phase's ``TILES_IN_LOAD_K`` to the matmuls; zero partial load blocks with one rule in forward and backward; apply the expert offset on routed weight loads; cover all quadrants with the MM2 V scales in MXFP8 attention TKG.
+* **Blockwise MoE backward**: Preserve FP32 affinity gradients; relanded atomic accumulation with safe SBUF scopes; accumulate hidden and weight gradients with ``dma_compute``; barrier the expert-affinity gradient after zero-init and the shard-on-block accumulation buffer after zeroing.
+* **Conv3D**: Bound ``conv3d_bwd`` SBUF use and matmul width for large shapes; removed the Conv3DBwd non-SSA legalization workaround; round ``batch_norm_bwd`` dx once to keep the conv bias gradient exact; write the exchanged conv3d batch-norm statistics from core 0 only.
+* **Optimizer / norm**: Preserve BF16 states and accept multidimensional buffers in the fused Adam updates (FP16 Adam uses FP32 SBUF); use a correctly rounded reciprocal, first-moment lerp, and sqrt in the fused Adam/AdamW update; handle scalar and vector scale/bias symmetrically in Activation.
+* **Misc**: Choose a ``find_nonzero_indices`` default chunk size that fits SBUF; trace ``indexed_flatten`` at LNC1; reject Fortran-ordered kernel inputs.
+
+Known Issues
+~~~~~~~~~~~~
+
 
 .. _nki-lib-2-33-0-rn:
 

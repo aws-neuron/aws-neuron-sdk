@@ -1,9 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "Use the torch caching-precompile cache on the native route. It is on by default. Confirm a warm reuse, turn it off, and understand what invalidates it."
+    date-modified: "2026-10-01"
+---
+
 # How to use the Precompile Cache
 
-<!-- meta: description: Use the torch caching-precompile cache on the native
-route. It is on when VLLM_NEURON_BACKEND is neuron_native or neuron. Confirm a
-warm reuse, turn it off, and understand what invalidates it. -->
-<!-- meta: date_updated: 2026-10-13 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: No Jira ticket found -->
 
@@ -20,18 +23,15 @@ A warm start then loads the saved trace and skips the trace step, so start-up is
 much faster. The result does not change, because the reused graph is the same
 graph the first start compiled.
 
-Lite (`libtorch-neuronx-lite`) turns the cache on when it imports, but only when
-`VLLM_NEURON_BACKEND` is `neuron_native` or `neuron`. When the variable is not
-set, the server uses the native route, but the cache is **off**. To turn the
-cache off on the native route, set `TORCH_CACHING_PRECOMPILE=0`. The XLA route
-does not use the cache.
+On the native route, the cache is **on by default**. Lite
+(`libtorch-neuronx-lite`) turns it on when it imports, so you need no action to
+use it. To turn it off, set `TORCH_CACHING_PRECOMPILE=0`. The XLA route does not
+use the cache.
 
 ## Prerequisites
 
-- A vLLM Neuron server on the native route, with
-  `VLLM_NEURON_BACKEND=neuron_native` set. The native route is the default when
-  the variable is not set, but the cache is then off. The cache does not apply
-  to the XLA route.
+- A vLLM Neuron server on the native route (`VLLM_NEURON_BACKEND=neuron_native`,
+  which is the default). The cache does not apply to the XLA route.
 - A persistent `VLLM_CACHE_ROOT`. A warm start reads the cache from this path,
   so it must survive between starts.
 - Device mode, not CPU mode. The cache does not apply in CPU mode.
@@ -40,14 +40,8 @@ does not use the cache.
 
 ### 1. Keep the cache on, or turn it off
 
-To keep the cache on, set the route explicitly before you start the server:
-
-```bash
-export VLLM_NEURON_BACKEND=neuron_native
-```
-
-To turn the cache off, export this variable in the shell before you start the
-server:
+On the native route the cache is on, so you need no variable to use it. To turn
+it off, export the variable in the shell before you start the server:
 
 ```bash
 export TORCH_CACHING_PRECOMPILE=0
@@ -142,19 +136,13 @@ cache, the fingerprint changes, and the next start is a cold start.
 
 ## Limitations
 
-- **Enabled in Lite, only for an explicit route value.** Lite turns the cache on
-  when it imports and `VLLM_NEURON_BACKEND` is `neuron_native` or `neuron`. When
-  the variable is not set, the cache is off, although the server uses the native
-  route. No image sets `TORCH_CACHING_PRECOMPILE`; Lite sets it. To opt out, set
-  `TORCH_CACHING_PRECOMPILE=0`.
+- **On by default, enabled in Lite.** The native route turns the cache on when
+  Lite imports. No image sets `TORCH_CACHING_PRECOMPILE`; Lite sets it. To opt
+  out, set `TORCH_CACHING_PRECOMPILE=0`.
 - **Multi-node is uncoordinated.** Each node resolves its own cache. Multi-node
   precompile does not coordinate the saved packages across nodes yet. This is
   the sharpest limit today. On a multi-node deployment, set
   `TORCH_CACHING_PRECOMPILE=0` until the coordination lands.
-- **EPD wants the cache off.** On encoder-disaggregated inference (EPD), the
-  time to first token is lower with the cache off. Set
-  `TORCH_CACHING_PRECOMPILE=0` on each VE and PD engine. The reference launcher
-  (`epd_common.py`) does this for you.
 
 ## Known issues
 

@@ -1,8 +1,12 @@
-# In-Place to Out-of-Place Rewrite Pass
+---
+myst:
+  html_meta:
+    description: "In-place to out-of-place rewrite pass"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: In-place to out-of-place rewrite pass -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# In-Place to Out-of-Place Rewrite Pass
 
 > This pass runs as part of the [FX passes stage](index.md) of the compilation pipeline. It rewrites in-place operations (e.g., `add_`) to out-of-place equivalents (e.g., `add`) because XLA/HLO does not support in-place semantics.
 

@@ -1,7 +1,7 @@
 .. meta::
     :description: Hands-on tutorials for AWS Neuron Kernel Interface (NKI), covering matrix operations, normalization techniques, advanced kernels, and distributed computing patterns.
     :keywords: NKI, AWS Neuron, Tutorials, Matrix Multiplication, Normalization
-    :date-modified: 12/01/2025
+    :date-modified: 2026-10-09
 
 .. _nki-tutorials:
 
@@ -12,6 +12,11 @@ NKI Tutorials
    :maxdepth: 1
    :hidden:
 
+   Tile-grid fundamentals <tiled-grid-fundamentals>
+   Tile-grid indexing and transformations <tiled-grid-selection>
+   Block-grid fundamentals <tiled-grid-blocks>
+   Software pipelining <tiled-grid-streaming>
+   Tiled MLP CTE kernel <tiled-grid-mlp-cte>
    Matrix Multiplication <matrix_multiplication>
    average_pool2d
    transpose2d
@@ -22,6 +27,55 @@ This section provides hands-on tutorials for the Neuron Kernel Interface (NKI), 
 
 The full source code of the following tutorials can be also viewed on the 
 `nki-samples <https://github.com/aws-neuron/nki-samples/tree/main/src/nki_samples/tutorials/>`_ repository on GitHub.
+
+Tiled-grid programming
+----------------------
+
+
+.. grid:: 1 1 2 2
+   :gutter: 2
+
+   .. grid-item-card::
+      :link: tiled-grid-fundamentals
+      :link-type: doc
+
+      **1. Tile-grid fundamentals**
+      ^^^
+      Introduction to Tile grid semantics for writing NKI kernels
+
+   .. grid-item-card::
+      :link: tiled-grid-selection
+      :link-type: doc
+
+      **2. Tile-grid indexing and transformations**
+      ^^^
+      Advanced topics for Tile grids including support for
+      indirect indexing, sharding and transpose
+
+   .. grid-item-card::
+      :link: tiled-grid-blocks
+      :link-type: doc
+
+      **3. Block-grid fundamentals**
+      ^^^
+      Introduction to Block grids
+
+   .. grid-item-card::
+      :link: tiled-grid-streaming
+      :link-type: doc
+
+      **4. Software pipelining**
+      ^^^
+      Writing efficient kernels by overlapping compute with memory transfers
+
+   .. grid-item-card::
+      :link: tiled-grid-mlp-cte
+      :link-type: doc
+
+      **5. Tiled MLP CTE kernel**
+      ^^^
+      End to end MLP kernel using Tile based programming
+
 
 Basic Operations
 ----------------

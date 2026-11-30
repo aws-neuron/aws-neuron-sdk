@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Onboard a new vision-language model (VLM) architecture to vLLM Neuron, adding a vision encoder tower on top of the text-decoder onboarding flow."
+    keywords: "vLLM, Neuron, VLM, vision-language model, multimodal, vision encoder, Qwen3-VL, Trainium, block packing, M-RoPE, encoder cache"
+    date-modified: "2026-07-31"
+---
+
 # How to onboard a Vision-Language Model to vLLM Neuron
 
-<!-- meta: description: Onboard a new vision-language model (VLM) architecture
-to vLLM Neuron, adding a vision encoder tower on top of the text-decoder
-onboarding flow. -->
-<!-- meta: keywords: vLLM, Neuron, VLM, vision-language model, multimodal,
-vision encoder, Qwen3-VL, Trainium, block packing, M-RoPE, encoder cache -->
-<!-- meta: date_updated: 2026-07-31 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: NMI-325 -->
 
@@ -144,8 +146,8 @@ The `EncoderNeuronConfig` dataclass (provided by the plugin at
 `vllm_neuron.model.neuron_config`) is the encoder counterpart to
 `NeuronConfig`. One config class serves every encoder modality. It carries
 encoder settings: parallelism degrees
-(`tp_size`, `dp_size`), encoder bucket configurations
-(`num_encoder_input_buckets`), block-packed attention (`encoder_attention_block_size`),
+(`tp_size`, `dp_size`), the compiled encoder graphs and their block-packed
+attention block sizes (`encoder_graph_shapes`),
 on-device encoder cache sizing (`encoder_cache_num_blocks`,
 `encoder_cache_min_hold_time_ms`). See the
 [configuration reference](../guides/reference-configuration.md#multimodal-encoder-options-encoder_neuron_config)
@@ -197,8 +199,9 @@ size (batch packing) or computing a full `seq_len × seq_len` attention matrix
 First-Fit-Decreasing (FFD) bin packing and processes each block as an
 independent batch element with no cross-block attention. This yields 2×–2.5×
 efficiency on heterogeneous workloads. The block size is a compile-time constant
-(`encoder_attention_block_size`, a multiple of 128) that must be ≥ the largest
-single image's token count. FFD packing, position shuffling, and
+(the `block_size` of each `encoder_graph_shapes` pair, a multiple of 128). The
+largest block size must be ≥ the largest single image's token count. FFD
+packing, position shuffling, and
 `bound_min`/`bound_max` computation happen on CPU in preprocessing before kernel
 dispatch. For the algorithm, block-size tuning, and efficiency analysis, see
 [block packing vision attention](../design/multimodal/block_packing_attention.md).
@@ -246,7 +249,7 @@ class YourVLModelForConditionalGeneration(nn.Module):
 
     def forward(self, input_ids, positions, attn_metadata, sampling_positions,
                 sampling_params, *, encoder_embedding_buffer=None,
-                encoder_block_ids=None, encoder_positions=None, ...):
+                encoder_slot_mapping=None, ...):
         """Text decoder forward, extended to merge vision embeddings.
 
         During prefill, `merge_multimodal_embeddings` scatters the cached vision
@@ -352,11 +355,12 @@ key must match the `architectures` field in the model's `config.json`.
 The [warmup, compilation, and runtime-padding](onboarding-models.md#3-compile-and-run-a-smoke-test)
 mechanics are unchanged, with one addition: a VLM compiles **two sets of NEFFs** —
 the text decoder (bucketed over `num_batched_tokens_buckets` /
-`num_seqs_buckets`) and the vision encoder (bucketed over
-`num_encoder_input_buckets`). Each vision bucket is a discrete padded shape over
-the number of vision patches per encoder forward pass; more buckets mean longer
-warmup but less padding waste. Start with a single vision bucket sized for your
-target workload and add more as needed.
+`num_seqs_buckets`) and the vision encoder (one graph for each
+`[block_size, num_blocks]` pair of `encoder_graph_shapes`). Each vision graph is
+a discrete padded shape that holds `block_size × num_blocks` vision patches per
+encoder forward pass. More graphs mean longer warmup but less padding waste.
+Start with a single vision graph sized for your target workload and add more as
+needed.
 
 A minimal multimodal smoke test passes both text and an image through the
 offline `LLM` API to trigger compilation of both towers. For a runnable
@@ -460,17 +464,21 @@ vllm bench serve \
 - `--random-mm-bucket-config` — a `{(H, W, T): probability}` map that sets the
   sampled media resolutions (`T=1` is an image; `T>1` is a video with that many
   frames). Match these to your target workload — resolution drives the vision
-  token count, and therefore which `num_encoder_input_buckets` and
-  `encoder_attention_block_size` you should compile for.
+  token count, and therefore which `encoder_graph_shapes` you should compile
+  for.
 
 VLM-specific optimization options:
 
-- **`encoder_attention_block_size`** — trade intra-block padding against
-  fully-padded trailing blocks; see the block-size guidance in
+- **`block_size` in `encoder_graph_shapes`** — must hold the largest image or
+  video frame. Trade intra-block padding against fully-padded trailing blocks;
+  see the block-size guidance in
   [block packing vision attention](../design/multimodal/block_packing_attention.md).
-- **`num_encoder_input_buckets`** — size for the most images a **single request**
-  carries. The Neuron scheduler admits one request into prefill per step (batch
-  size 1) and schedules its vision-encoder inputs with that prefill, so the encoder
+- **`num_blocks` in `encoder_graph_shapes`** — size for the most images a
+  **single request** carries. A graph holds `block_size × num_blocks` vision
+  tokens. `num_blocks` counts the blocks of all vision DP ranks, so it must be a
+  multiple of the vision DP degree. The Neuron scheduler admits one request into
+  prefill per step (batch size 1) and schedules its vision-encoder inputs with
+  that prefill, so the encoder
   processes one request's images per forward pass (a request may still contain many
   images or video frames).
 - **Vision `tp_size` / `dp_size`** — full-DP favors multi-image throughput;

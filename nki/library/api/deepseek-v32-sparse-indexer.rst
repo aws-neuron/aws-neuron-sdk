@@ -19,7 +19,7 @@ The ``deepseek_v32_sparse_indexer`` kernel implements the DeepSeek-V3.2 sparse a
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `sparse_indexer.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseek_v32/sparse_indexer/sparse_indexer.py>`_
+**Source code for this kernel API can be found at**: `sparse_indexer.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseek_v32/sparse_indexer/sparse_indexer.py>`_
 
 deepseek_v32_sparse_indexer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

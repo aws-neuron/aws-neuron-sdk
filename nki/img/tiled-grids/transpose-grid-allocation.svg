@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Allocate a transposed grid</title>
+  <desc id="diagram-description">A two-by-three HBM tile grid defines an uninitialized three-by-two SBUF grid without moving data.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1080" height="500"/>
+  <text x="35" y="45" class="heading">Allocate a transposed grid</text>
+  <text x="35" y="80" class="code">nl.empty_like(src_tiles, buffer=nl.sbuf, transpose_axes=(1, 0))</text>
+  <text x="225" y="135" class="label" text-anchor="middle">src_tiles.shape = (2, 3)</text>
+  <rect x="60" y="170" width="110" height="70" class="tile-selected"/>
+  <text x="115" y="210" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="170" y="170" width="110" height="70" class="tile-selected"/>
+  <text x="225" y="210" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="280" y="170" width="110" height="70" class="tile-selected"/>
+  <text x="335" y="210" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="60" y="240" width="110" height="70" class="tile-selected"/>
+  <text x="115" y="280" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="170" y="240" width="110" height="70" class="tile-selected"/>
+  <text x="225" y="280" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="280" y="240" width="110" height="70" class="tile-selected"/>
+  <text x="335" y="280" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="225" y="345" class="small" text-anchor="middle">HBM source grid</text>
+  <line x1="430" y1="240" x2="690" y2="240" class="arrow" marker-end="url(#arrow)"/>
+  <text x="560" y="210" class="small" text-anchor="middle">allocate geometry</text>
+  <text x="870" y="110" class="label" text-anchor="middle">transposed_sbuf.shape = (3, 2)</text>
+  <rect x="760" y="135" width="110" height="70" class="tile-muted"/>
+  <text x="815" y="175" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="870" y="135" width="110" height="70" class="tile-muted"/>
+  <text x="925" y="175" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="760" y="205" width="110" height="70" class="tile-muted"/>
+  <text x="815" y="245" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="870" y="205" width="110" height="70" class="tile-muted"/>
+  <text x="925" y="245" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="760" y="275" width="110" height="70" class="tile-muted"/>
+  <text x="815" y="315" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="870" y="275" width="110" height="70" class="tile-muted"/>
+  <text x="925" y="315" class="code-small" text-anchor="middle">(2,1)</text>
+  <text x="870" y="375" class="small" text-anchor="middle">uninitialized SBUF grid</text>
+  <text x="540" y="455" class="label" text-anchor="middle">No data moves until nisa.dma_transpose</text>
+</svg>

@@ -32,7 +32,7 @@ Using NEURON_RT_VISIBLE_CORES
 
 For parallel processing, ``NEURON_RT_VISIBLE_CORES`` can be used to control which NeuronCores each process would reserve. This variable is specified with a single NeuronCore index or an inclusive range value.
 
-For example, if a process (``myapp.py``) requires one NeuronCore, it can be started with ``NEURON_RT_VISIBLE_CORES=0`` to limit the process to NeuronCore 0. For parallel processing, multiple processes can be started (without any change to ``myapp.py`` code) with different ``NEURON_RT_VISIBLE_CORES`` values. Here is an example that runs ``myapp.py`` on inf1.xlarge in parallel across the four different NeuronCores available in the inf1.xlarge.
+For example, if a process (``myapp.py``) requires one NeuronCore, it can be started with ``NEURON_RT_VISIBLE_CORES=0`` to limit the process to logical NeuronCore 0. On Trn2 and Trn3, logical NeuronCore 0 can be a different physical NeuronCore, so ``neuron-top`` and ``neuron-monitor`` may show a different NeuronCore number; see :ref:`lnc-logical-to-physical-mapping`. For parallel processing, multiple processes can be started (without any change to ``myapp.py`` code) with different ``NEURON_RT_VISIBLE_CORES`` values. Here is an example that runs ``myapp.py`` on inf1.xlarge in parallel across the four different NeuronCores available in the inf1.xlarge.
 
 ::
 

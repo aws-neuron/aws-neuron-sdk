@@ -6,17 +6,15 @@
    :members:
 
    {% block methods %}
-   {% if methods %}
+   {% for item in methods if not item.startswith('_') %}
+   {%- if loop.first %}
    .. rubric:: {{ _('Methods') }}
 
    .. autosummary::
       :nosignatures:
-   {% for item in methods %}
-      {%- if not item.startswith('_') %}
-      ~{{ name }}.{{ item }}
-      {%- endif -%}
-   {%- endfor %}
    {% endif %}
+      ~{{ name }}.{{ item }}
+   {%- endfor %}
    {% endblock %}
 
    {% block attributes %}

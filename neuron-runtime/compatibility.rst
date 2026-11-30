@@ -1,7 +1,7 @@
 .. meta::
    :description: Operating system, Linux kernel, and GLIBC versions tested with the AWS Neuron Runtime library and the Neuron Driver on Inf2, Trn1, Trn2, and Trn3 instances.
    :keywords: Neuron Runtime, Neuron Driver, compatibility, operating system, Linux kernel, GLIBC, Ubuntu 26.04, Ubuntu 24.04, Amazon Linux 2023, Rocky Linux, Red Hat Enterprise Linux, Debian, aws-neuronx-dkms, aws-neuronx-runtime-lib
-   :date-modified: 2026-10-08
+   :date-modified: 2026-11-30
 
 .. _neuron-runtime-compatibility:
 
@@ -14,9 +14,9 @@ This topic lists the operating system, Linux kernel, and GLIBC versions that wer
 Applies to
 ----------
 
-- Neuron SDK 2.33.0
-- Neuron Runtime library 2.35 (``aws-neuronx-runtime-lib``)
-- Neuron Driver 2.31 (``aws-neuronx-dkms``)
+- Neuron SDK 2.34.0
+- Neuron Runtime library 2.36 (``aws-neuronx-runtime-lib``)
+- Neuron Driver 2.32 (``aws-neuronx-dkms``)
 - Inf2, Trn1, Trn2, and Trn3 instances
 
 Overview
@@ -39,12 +39,10 @@ Use this reference when you:
 - Plan a kernel or operating system upgrade on hosts that already run Neuron.
 - Diagnose a Neuron Driver installation that fails after a kernel upgrade.
 
-.. TODO(SDM): Confirm in review whether Inf2 and Trn1 are tested on Ubuntu 26.04 for Neuron 2.33.0. The Neuron DLAMI page lists Ubuntu 26.04 DLAMIs for Inf2, Trn1, Trn1n, Trn2, and Trn3, but these tables list Ubuntu 26.04 only for Trn2 and Trn3. Update the tables and remove this comment.
-
 Neuron Runtime library tested configurations
 --------------------------------------------
 
-The Neuron Runtime library 2.35 was tested with these configurations:
+The Neuron Runtime library 2.36 was tested with these configurations:
 
 .. list-table::
    :header-rows: 1
@@ -56,7 +54,7 @@ The Neuron Runtime library 2.35 was tested with these configurations:
      - GLIBC
    * - Inf2, Trn1
      - Ubuntu 24.04
-     - 6.17
+     - 7.0
      - 2.39
    * - Inf2, Trn1
      - Debian 12
@@ -76,7 +74,7 @@ The Neuron Runtime library 2.35 was tested with these configurations:
      - 2.43
    * - Trn2, Trn3
      - Ubuntu 24.04
-     - 6.17
+     - 6.8
      - 2.39
    * - Trn2, Trn3
      - Rocky Linux 10
@@ -90,11 +88,15 @@ The Neuron Runtime library 2.35 was tested with these configurations:
      - Amazon Linux 2023
      - 6.18
      - 2.34
+   * - Trn2, Trn3
+     - Amazon Linux 2023
+     - 6.1
+     - 2.34
 
 Neuron Driver tested configurations
 -----------------------------------
 
-The Neuron Driver 2.31 was tested with these configurations:
+The Neuron Driver 2.32 was tested with these configurations:
 
 .. list-table::
    :header-rows: 1
@@ -106,7 +108,7 @@ The Neuron Driver 2.31 was tested with these configurations:
      - GLIBC
    * - Inf2, Trn1
      - Ubuntu 24.04
-     - 6.17
+     - 7.0
      - 2.39
    * - Inf2, Trn1
      - Red Hat Enterprise Linux 10
@@ -130,7 +132,7 @@ The Neuron Driver 2.31 was tested with these configurations:
      - 2.43
    * - Trn2, Trn3
      - Ubuntu 24.04
-     - 6.17
+     - 6.8
      - 2.39
    * - Trn2, Trn3
      - Rocky Linux 10

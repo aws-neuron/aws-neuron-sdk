@@ -1,6 +1,6 @@
 .. meta::
     :description: MLP kernel implements Multi-Layer Perceptron with optional normalization fusion and quantization.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.core.mlp
 
@@ -34,12 +34,12 @@ The ``MLP`` kernel is a critical component in transformer architectures, respons
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mlp.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/core/mlp/mlp.py>`_
+**Source code for this kernel API can be found at**: `mlp.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/core/mlp/mlp.py>`_
 
 mlp
 ^^^
 
-.. py:function:: mlp(hidden_tensor: nl.NkiTensor, gate_proj_weights_tensor: nl.NkiTensor, up_proj_weights_tensor: nl.NkiTensor, down_proj_weights_tensor: nl.NkiTensor, normalization_weights_tensor: Optional[nl.NkiTensor] = None, gate_proj_bias_tensor: Optional[nl.NkiTensor] = None, up_proj_bias_tensor: Optional[nl.NkiTensor] = None, down_proj_bias_tensor: Optional[nl.NkiTensor] = None, normalization_bias_tensor: Optional[nl.NkiTensor] = None, fused_add_tensor: Optional[nl.NkiTensor] = None, store_fused_add_result: bool = False, activation_fn: ActFnType = ActFnType.SiLU, normalization_type: NormType = NormType.NO_NORM, quantization_type: QuantizationType = QuantizationType.NONE, gate_w_scale: Optional[nl.NkiTensor] = None, up_w_scale: Optional[nl.NkiTensor] = None, down_w_scale: Optional[nl.NkiTensor] = None, gate_up_in_scale: Optional[nl.NkiTensor] = None, down_in_scale: Optional[nl.NkiTensor] = None, quant_clipping_bound: float = 0.0, output_dtype = None, store_output_in_sbuf: bool = False, eps: float = 1e-06, skip_gate_proj: bool = False, use_tkg_gate_up_proj_column_tiling: bool = True, use_tkg_down_proj_column_tiling: bool = True, use_tkg_down_proj_optimized_layout: bool = False, use_contiguous_x4_gate_up: bool = False, gate_clamp_upper_limit: Optional[float] = None, gate_clamp_lower_limit: Optional[float] = None, up_clamp_upper_limit: Optional[float] = None, up_clamp_lower_limit: Optional[float] = None, force_cte_mode: bool = False, mode: ComputationMode = ComputationMode.AUTO, sbm: Optional[BufferManager] = None, mx_dummy_scale_hbm: Optional[nl.NkiTensor] = None, transposed_in: bool = False, transposed_out: bool = False, dtype_mode: DtypeMode = DtypeMode.NON_OCP, gate_up_w_layout: MLPGateUpWeightLayout = MLPGateUpWeightLayout.CONTIGUOUS, use_folded_mx_scales: bool = False) -> list[nl.NkiTensor]
+.. py:function:: mlp(hidden_tensor: nl.NkiTensor, gate_proj_weights_tensor: nl.NkiTensor, up_proj_weights_tensor: nl.NkiTensor, down_proj_weights_tensor: nl.NkiTensor, normalization_weights_tensor: nl.NkiTensor | None=None, gate_proj_bias_tensor: nl.NkiTensor | None=None, up_proj_bias_tensor: nl.NkiTensor | None=None, down_proj_bias_tensor: nl.NkiTensor | None=None, normalization_bias_tensor: nl.NkiTensor | None=None, fused_add_tensor: nl.NkiTensor | None=None, store_fused_add_result: bool=False, activation_fn: ActFnType=ActFnType.SiLU, normalization_type: NormType=NormType.NO_NORM, quantization_type: QuantizationType=QuantizationType.NONE, gate_w_scale: nl.NkiTensor | None=None, up_w_scale: nl.NkiTensor | None=None, down_w_scale: nl.NkiTensor | None=None, gate_up_in_scale: nl.NkiTensor | None=None, down_in_scale: nl.NkiTensor | None=None, quant_clipping_bound: float=0.0, output_dtype: nl.DType | None=None, store_output_in_sbuf: bool=False, eps: float=1e-06, skip_gate_proj: bool=False, use_tkg_gate_up_proj_column_tiling: bool=True, use_tkg_down_proj_column_tiling: bool=True, use_tkg_down_proj_optimized_layout: bool=False, use_contiguous_x4_gate_up: bool=False, gate_clamp_upper_limit: float | None=None, gate_clamp_lower_limit: float | None=None, up_clamp_upper_limit: float | None=None, up_clamp_lower_limit: float | None=None, force_cte_mode: bool=False, mode: ComputationMode=ComputationMode.AUTO, sbm: BufferManager | None=None, mx_dummy_scale_hbm: nl.NkiTensor | None=None, transposed_in: bool=False, transposed_out: bool=False, dtype_mode: DtypeMode=DtypeMode.NON_OCP, gate_up_w_layout: MLPGateUpWeightLayout=MLPGateUpWeightLayout.CONTIGUOUS, use_folded_mx_scales: bool=False, lora_gate_A: nl.NkiTensor | None=None, lora_gate_B: nl.NkiTensor | None=None, lora_up_A: nl.NkiTensor | None=None, lora_up_B: nl.NkiTensor | None=None, lora_down_A: nl.NkiTensor | None=None, lora_down_B: nl.NkiTensor | None=None, adapter_ids: nl.NkiTensor | None=None, lora_shared_adapter: bool=False) -> list[nl.NkiTensor]
 
    MLP (Multi-Layer Perceptron) Kernel implementation.
 
@@ -126,6 +126,22 @@ mlp
    :type gate_up_w_layout: ``MLPGateUpWeightLayout``
    :param use_folded_mx_scales: CTE MX only. When True, gate_w_scale, up_w_scale, and down_w_scale are supplied pre-folded into the physical SBUF layout the kernel consumes, allowing the scales to be loaded with a single large DMA per operand instead of many small quadrant-fold copies: - gate/up: uint8 [128, ceil((H/512)/4), I]. Four H/512 tiles are folded into one 128-partition buffer; tile k occupies partitions (q*32 + (k%4)*4 : +4) for each quadrant q, at buffer index k//4. - down:    uint8 [128, I/512, H]. The 16 scale rows of each I/512 tile are scattered to partitions q*32 : q*32+4 (q in 0..3); the remaining partitions are zero. Producers must emit all three scales folded. (default: False)
    :type use_folded_mx_scales: ``bool``
+   :param lora_gate_A: LoRA gate down-projection weights, shape [num_slots, H, rank]. Slot 0 is the reserved zero-base (no-adapter) placeholder; real adapters occupy slots 1+.
+   :type lora_gate_A: ``nl.NkiTensor``
+   :param lora_gate_B: LoRA gate up-projection weights, shape [num_slots, rank, I].
+   :type lora_gate_B: ``nl.NkiTensor``
+   :param lora_up_A: LoRA up down-projection weights, shape [num_slots, H, rank].
+   :type lora_up_A: ``nl.NkiTensor``
+   :param lora_up_B: LoRA up up-projection weights, shape [num_slots, rank, I].
+   :type lora_up_B: ``nl.NkiTensor``
+   :param lora_down_A: LoRA down down-projection weights, shape [num_slots, I, rank].
+   :type lora_down_A: ``nl.NkiTensor``
+   :param lora_down_B: LoRA down up-projection weights, shape [num_slots, rank, H]. When any lora_* is provided, each projection adds the adapter delta X @ A[a] @ B[a] (two low-rank matmuls, never the merged A@B). Requires quantization_type=NONE.
+   :type lora_down_B: ``nl.NkiTensor``
+   :param adapter_ids: Adapter slot id per token, shape [tokens, 1] int32; id 0 selects the zero-base slot (pure base output). Each token uses its own id.
+   :type adapter_ids: ``nl.NkiTensor``
+   :param lora_shared_adapter: The caller guarantees that every token uses adapter_ids[0], for example a prefill of one request. The CTE path then loads only that adapter, which is faster; with mixed ids the result is wrong. Default False: each token uses its own adapter.
+   :type lora_shared_adapter: ``bool``
    :return: The MLP output tensor(s): - HBM output: Tensor with shape [B, S, H]. - HBM transposed output (transposed_out=True): Tensor with shape [H0, n_prgs, H1_shard, BxS]. - SBUF output: Shape depends on the mode setting. - CTE : Not applicable - TKG when `use_tkg_down_proj_column_tiling` is True = [BxS, H] - TKG when `use_tkg_down_proj_column_tiling` is False = [128(p_max), H/128, BxS] - If `store_fused_add_result` is True, returns a list containing both the output and the stored fused output.
    :rtype: ``list[nl.NkiTensor]``
 

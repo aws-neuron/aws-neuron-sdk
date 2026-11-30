@@ -255,6 +255,7 @@ Open your profile from the **Profile Manager**. Start with the :doc:`UI overview
 
 * :doc:`System Trace Viewer <overview-system-profiles>`: framework, runtime, and host activity over time
 * :doc:`Device Trace Viewer <overview-device-profiles>`: NeuronCore engine, DMA, and instruction timeline
+* :doc:`Unified Trace Viewer (Developer Preview) <overview-unified-trace-viewer>`: host activity, device activity, and the framework hierarchy on one clock-synchronized timeline
 * :doc:`Hierarchy Viewer <overview-hierarchy-view>`: model layers mapped down to hardware execution
 * :doc:`Source Code Viewer <how-to-link-view-source-code>`: link instructions to NKI and framework source
 * :doc:`Summary Viewer <overview-summary-page>`: high-level metrics for the profile

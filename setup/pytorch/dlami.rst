@@ -46,14 +46,14 @@ Installation steps
 
 **Step 1: Find the latest AMI**
 
-List the Neuron DLAMIs for Neuron SDK 2.33.0 with the AWS CLI. In the output, find the multi-framework DLAMI for your operating system and record its ``ImageId``:
+List the Neuron DLAMIs for Neuron SDK 2.34.0 with the AWS CLI. In the output, find the multi-framework DLAMI for your operating system and record its ``ImageId``:
 
 .. code-block:: bash
    
    aws ec2 describe-images \
      --owners amazon \
      --filters "Name=name,Values=Deep Learning *Neuron*" \
-               "Name=description,Values=*Neuron SDK 2.33.0*" \
+               "Name=description,Values=*Neuron SDK 2.34.0*" \
      --query 'Images[].{Name:Name, ImageId:ImageId}' \
      --output table \
      --region us-east-1
@@ -104,13 +104,13 @@ The multi-framework DLAMI includes pre-configured virtual environments. Activate
 
 .. code-block:: bash
    
-   source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0/bin/activate
 
 Or activate the JAX environment:
 
 .. code-block:: bash
 
-   source /opt/aws_neuronx_venv_jax_0_10/bin/activate
+   source /opt/aws_neuronx_venv_jax_0_11_2/bin/activate
 
 For a full list of available virtual environments, see :ref:`neuron-dlami-multifw-venvs`.
 
@@ -192,8 +192,8 @@ Use a single-framework PyTorch DLAMI
 
 To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, follow the steps for your operating system:
 
-- **Ubuntu 26.04 and Ubuntu 24.04:** use the **Deep Learning AMI Neuron torch-neuronx 2.14.0** DLAMI. It provides TorchNeuron (``torch-neuronx``) for PyTorch 2.14, which supports Trn2 and Trn3 instances.
-- **Amazon Linux 2023:** the torch-neuronx 2.14.0 DLAMI is not available. The Amazon Linux 2023 tab covers the PyTorch 2.9 (PyTorch/XLA) DLAMI from Neuron SDK 2.31.0 and earlier.
+- **Ubuntu 26.04 and Ubuntu 24.04:** use the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1** DLAMI. It provides TorchNeuron (``torch-neuronx``) for PyTorch 2.14, which supports Trn2 and Trn3 instances.
+- **Amazon Linux 2023:** the torch-neuronx 2.14.3.1 DLAMI is not available. The Amazon Linux 2023 tab covers the PyTorch 2.9 (PyTorch/XLA) DLAMI from Neuron SDK 2.31.0 and earlier.
 
 .. tab-set::
 
@@ -202,14 +202,14 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       **Step 1: Find the latest AMI**
       
-      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.0 (Ubuntu 26.04)** DLAMI for Neuron SDK 2.33.0. Record its ``ImageId``:
+      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 26.04)** DLAMI for Neuron SDK 2.34.0. Record its ``ImageId``:
       
       .. code-block:: bash
          
          aws ec2 describe-images \
            --owners amazon \
-           --filters "Name=name,Values=Deep Learning AMI Neuron torch-neuronx 2.14.0 (Ubuntu 26.04)*" \
-                     "Name=description,Values=*Neuron SDK 2.33.0*" \
+           --filters "Name=name,Values=Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 26.04)*" \
+                     "Name=description,Values=*Neuron SDK 2.34.0*" \
            --query 'Images[].{Name:Name, ImageId:ImageId}' \
            --output table \
            --region us-east-1
@@ -220,7 +220,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
          
          aws ssm get-parameter \
            --region us-east-1 \
-           --name /aws/service/neuron/dlami/torch-neuronx-2.14.0/ubuntu-26.04/latest/image_id \
+           --name /aws/service/neuron/dlami/torch-neuronx-2.14.3.1/ubuntu-26.04/latest/image_id \
            --query "Parameter.Value" \
            --output text
 
@@ -258,7 +258,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       .. code-block:: bash
          
-         source /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/activate
+         source /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1/bin/activate
       
       **Step 5: Verify installation**
       
@@ -273,7 +273,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       .. code-block:: text
          
-         PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.0
+         PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.1
          
          +--------+--------+--------+-----------+
          | DEVICE | CORES  | MEMORY | CONNECTED |
@@ -307,14 +307,14 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       **Step 1: Find the latest AMI**
       
-      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.0 (Ubuntu 24.04)** DLAMI for Neuron SDK 2.33.0. Record its ``ImageId``:
+      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04)** DLAMI for Neuron SDK 2.34.0. Record its ``ImageId``:
       
       .. code-block:: bash
          
          aws ec2 describe-images \
            --owners amazon \
-           --filters "Name=name,Values=Deep Learning AMI Neuron torch-neuronx 2.14.0 (Ubuntu 24.04)*" \
-                     "Name=description,Values=*Neuron SDK 2.33.0*" \
+           --filters "Name=name,Values=Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04)*" \
+                     "Name=description,Values=*Neuron SDK 2.34.0*" \
            --query 'Images[].{Name:Name, ImageId:ImageId}' \
            --output table \
            --region us-east-1
@@ -325,7 +325,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
          
          aws ssm get-parameter \
            --region us-east-1 \
-           --name /aws/service/neuron/dlami/torch-neuronx-2.14.0/ubuntu-24.04/latest/image_id \
+           --name /aws/service/neuron/dlami/torch-neuronx-2.14.3.1/ubuntu-24.04/latest/image_id \
            --query "Parameter.Value" \
            --output text
 
@@ -365,7 +365,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       .. code-block:: bash
          
-         source /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/activate
+         source /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1/bin/activate
       
       **Step 5: Verify installation**
       
@@ -380,7 +380,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       .. code-block:: text
          
-         PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.0
+         PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.1
          
          +--------+--------+--------+-----------+
          | DEVICE | CORES  | MEMORY | CONNECTED |
@@ -400,7 +400,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
             .. code-block:: bash
                
                which python
-               # Should show /opt/aws_neuronx_venv_torch_neuronx_2_14_0/bin/python
+               # Should show /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1/bin/python
          
          2. Check Python version:
             
@@ -447,7 +447,7 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
 
       .. note::
 
-         The **Deep Learning AMI Neuron torch-neuronx 2.14.0** DLAMI is available on Ubuntu 24.04
+         The **Deep Learning AMI Neuron torch-neuronx 2.14.3.1** DLAMI is available on Ubuntu 24.04
          and Ubuntu 26.04. The following steps are for the PyTorch 2.9 (PyTorch/XLA) DLAMI, which
          is published for Neuron SDK 2.31.0 and earlier only.
       
@@ -544,12 +544,12 @@ To update PyTorch versions or Neuron drivers on an existing DLAMI, see
 .. tip:: **vLLM for LLM inference**
    
    Neuron provides a dedicated vLLM DLAMI with vLLM and the vLLM-Neuron Plugin pre-installed.
-   Launch the **Deep Learning AMI Neuron PyTorch Inference vLLM 0.29.0.1.2.0 (Ubuntu 26.04)** and activate
+   Launch the **Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 26.04)** and activate
    the pre-configured environment:
    
    .. code-block:: bash
       
-      source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0/bin/activate
+      source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0/bin/activate
    
    vLLM provides an OpenAI-compatible API, continuous batching, and supports models like
    Llama 2/3.1/3.3/4, Qwen 2.5/3, and multimodal models with quantization support (INT8/FP8).

@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorial for analyzing a vLLM Neuron device and system profile with the Neuron Agentic Development Profile Analysis skill, producing session workload timing, roofline bounds, a collective breakdown, and a per-component attribution.
    :keywords: profile analysis, vllm, vllm-neuron, tutorial, roofline, performance bounds, collectives, attribution, MFU, MBU, neuron-explorer, parquet, Trainium, trn2
-   :date-modified: 2026-10-08
+   :date-modified: 2026-11-17
 
 .. _profile-analysis-vllm-neuron-tutorial:
 
@@ -101,7 +101,7 @@ Activate your Python environment and verify the tools
 
 .. code-block:: bash
 
-   source ~/opt/aws_neuronx_venv_pytorch_2_9/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
    which neuron-explorer
    python3 -c "import pandas, pyarrow; print(pandas.__version__, pyarrow.__version__)"
 
@@ -356,6 +356,20 @@ arithmetic, not measurement.
    Device time is not end-to-end latency. It excludes queueing, scheduling,
    detokenization, and the serving stack. When you report a result, say which quantity you
    measured.
+
+.. _analysis-tutorial-di:
+
+Analyze a disaggregated capture
+-------------------------------
+
+For a capture of a DI prefill or decode role, give the agent each role's manifest
+separately and ingest one role at a time. The capture is a few rounds of one large graph,
+so the agent classifies every execution as accepted, cold, or truncated before it takes a
+step, and reports the step from the accepted executions only. It splits the step per
+layer at a boundary collective when the ``layer`` column does not cover the round. Ask it
+to show the verdict for each execution and the check that the per-layer sum matches the
+step. A prefill capture has no steady-state step to compare with a benchmark; compare it
+with a direct ``max_tokens=1`` time to first token measured without profiling.
 
 Troubleshooting
 ---------------

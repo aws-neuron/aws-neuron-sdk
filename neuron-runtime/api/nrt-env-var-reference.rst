@@ -1,6 +1,6 @@
 .. meta::
    :description: Reference for AWS Neuron Runtime (NRT) environment variables that configure NeuronCore allocation, collectives, memory, logging, profiling, and debugging on Trainium and Inferentia.
-   :date-modified: 2026-09-27
+   :date-modified: 2026-11-15
    :keywords: Neuron, Neuron Runtime, NRT, libnrt, environment variables, NEURON_RT, NEURON_RT_VISIBLE_CORES, NEURON_RT_LOG_LEVEL, configuration, logging, profiling
 
 .. _nrt-env-var-reference:
@@ -71,7 +71,7 @@ runtime do something specific that the framework does not configure for you.
    * - ``NEURON_RT_VISIBLE_CORES``
      - Range list (``0-3``, ``0,2,4``); default: all
      - Core allocation & topology
-     - Restrict the process to an explicit set of logical NeuronCores, so multiple processes can partition one instance. Validated against actually-visible ``/dev/neuron*`` devices, so a bad range fails fast at init.
+     - Restrict the process to an explicit set of logical NeuronCores, so multiple processes can partition one instance. Validated against actually-visible ``/dev/neuron*`` devices, so a bad range fails fast at init. The Neuron driver maps these logical IDs to physical NeuronCores, so ``neuron-top``, ``neuron-monitor``, and sysfs can show different NeuronCore numbers; see :ref:`lnc-logical-to-physical-mapping`.
    * - ``NEURON_LOGICAL_NC_CONFIG``
      - Unsigned integer; default: ``2`` (``1`` on Trn1)
      - Core allocation & topology
@@ -92,10 +92,18 @@ runtime do something specific that the framework does not configure for you.
      - Boolean; default: ``false``
      - Model loading & firmware
      - Verify the NEFF package hash at load, catching a corrupt or tampered artifact before execution. When unset, NRT uses ``false``.
+   * - ``NEURON_RT_SECURE_MODE``
+     - Boolean; default: ``false``
+     - DMA & execution
+     - Restrict each Neuron device to a reserved region of host memory, so the device cannot access other host memory. Requires a ``reserve_mem=<size>:<align>:neuron`` reservation on the kernel command line (Linux kernel 6.11 or later; about 1 GiB per device) and Neuron Driver 2.32 or later; supported on Trn2 and later. Host-to-device transfers go through bounce buffers in the reserved region, which can reduce transfer throughput. If the restriction cannot be applied, ``nrt_init()`` fails. See :ref:`nrt-secure-mode`.
    * - ``NEURON_RT_ENABLE_RG_VALIDATION``
      - Boolean; default: ``false``
      - Collectives
      - Pre-validate replica groups before ``nrt_execute`` — catches a malformed group with a clear error instead of a hang. When unset, NRT uses ``false``.
+   * - ``NEURON_RT_NO_EFA_FALLBACK``
+     - Boolean; default: ``false``
+     - Collectives
+     - On Trn2 and Trn3 UltraServers, fail collectives initialization when a rank would communicate over EFA instead of the UltraServer interconnect (for example, because not all hosts are in the same UltraServer), so a misconfigured deployment is caught at startup instead of running at lower bandwidth. Has no effect on other instance types.
    * - ``NEURON_RT_ASYNC_SENDRECV_BOOTSTRAP_PORT``
      - Unsigned integer; default: ``0``
      - Networking & barriers
@@ -153,6 +161,10 @@ bottleneck in collectives, scratchpad memory, or the networking proxy path.
      - Unsigned integer; default: ``8``, max ``63``
      - DMA & execution
      - In-flight request depth for the hardware execution queue. Capped at 63 by the 4 MB host DMA allocation limit; higher values warn and clamp rather than fail.
+   * - ``NEURON_RT_XU_WORKER_ENABLE_LOW_LATENCY_COMPLETION``
+     - Boolean; default: ``true``
+     - DMA & execution
+     - By default, the runtime polls the device continuously for execution completions, which gives the lowest latency but uses about one host CPU core per worker. Set to ``false`` to reduce host CPU usage when running many ranks per instance, at the cost of slightly higher completion latency. Not recommended together with ``NEURON_RT_ENABLE_DGE_NOTIFICATIONS``.
    * - ``NEURON_RT_DISABLE_DEBUG_INFO``
      - Boolean; default: ``false``
      - Model loading & firmware
@@ -343,6 +355,9 @@ notifications for that category — the memory comes out of the device.
    * - ``NEURON_RT_INSPECT_PRECACHE_ENABLE``
      - Boolean; default: ``false``
      - Pre-cache profile metadata on warmup executions so the profiled iterations carry less overhead — improves profile fidelity. When unset, NRT uses ``false``.
+   * - ``NEURON_RT_INSPECT_STAGING_ARENA_MB``
+     - Unsigned integer (MiB); default: ``0`` (disabled)
+     - Reserve a pre-allocated host buffer of this size for device profile data exported during a profiling session, which reduces export overhead for large profiles. Data that does not fit uses regular allocation, and the runtime logs the size that would have been needed. Equivalent to calling ``nrt_inspect_config_set_staging_arena_mb()``.
    * - ``NEURON_RT_INSPECT_SYSTEM_PROFILE``
      - Boolean; default: ``true``
      - Enable/disable host-side system profile (API and runtime event timeline). When unset, NRT uses ``true``.

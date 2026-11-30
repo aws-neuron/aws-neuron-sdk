@@ -51,8 +51,15 @@ underlying storage, without copying data.
 Tiled grids
 -----------
 
-Tiled grids organize an existing tensor into logical tile or block coordinates
-without copying its data.
+Tiled grids organize a tensor into logical tile or block coordinates without
+copying its data. Indexing preserves the grid abstraction; use
+:attr:`NkiGrid.data` to produce the exact :class:`NkiTensor` operand consumed
+by an NKI instruction. The series starting with
+:ref:`nki-tiled-grid-fundamentals` covers the programming model,
+remainder handling, runtime indexing, sharding, and stream-buffer examples.
+
+View and allocation functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autosummary::
    :toctree: generated
@@ -62,15 +69,53 @@ without copying its data.
    blocks
    alloc_tiles
    alloc_blocks
+   alloc_stream_buffers
+
+For an allocation that matches an existing tensor or grid, use
+:func:`empty_like`.
+
+Selection and sharding functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   grid_element_offset
+   contiguous_indices
+   interleaved_indices
+
+Grid classes
+~~~~~~~~~~~~
+
+Grid and stream objects are created by the functions above rather than by
+calling their constructors.
+
+.. autosummary::
+   :toctree: generated
+   :template: nki-indexable-class-template.rst
+   :nosignatures:
+
+   NkiGrid
+   NkiStreamBuffers
 
 .. autosummary::
    :toctree: generated
    :template: nki-custom-class-template.rst
    :nosignatures:
 
-   NkiGrid
    NkiTileGrid
    NkiBlockGrid
+
+.. autosummary::
+   :toctree: generated
+   :template: nki-autoclass-template.rst
+   :nosignatures:
+
+   GridElementOffset
+
+The ``GridIndex`` and ``GridKey`` type aliases describe the accepted
+:meth:`NkiGrid.__getitem__` keys.
 
 .. _nl_tensor_ops:
 
@@ -105,6 +150,18 @@ Operators
 Math operations
 ----------------
 
+A binary math operation such as :func:`add` or :func:`multiply` lowers to
+:func:`nki.isa.tensor_scalar` when one operand is a scalar or a ``(P, 1)`` tile, and to
+:func:`nki.isa.tensor_tensor` when both operands are tiles of the same shape. The
+constraints of the chosen instruction apply:
+
+- On the ``tensor_scalar`` path, a tile operand must be float32 with shape ``(P, 1)``,
+  where ``P`` is the partition count of the other operand.
+- The ``tensor_scalar`` path does not support ``divide``, ``mod`` or ``fmod``.
+- Neither path divides float tiles. Multiply by :func:`reciprocal` instead. The result
+  can differ from exact division: the reciprocal is approximate (see
+  :ref:`tbl-act-func`), and the multiply rounds again.
+
 .. autosummary::
    :toctree: generated
    :nosignatures:
@@ -121,6 +178,7 @@ Math operations
 
    exp
    floor
+   is_finite
    log
    maximum
    minimum
@@ -276,7 +334,6 @@ Iterators
    :nosignatures:
 
    affine_range
-   dynamic_range
    sequential_range
    static_range
 
@@ -291,6 +348,7 @@ Control Flow
    :nosignatures:
 
    fori_loop
+   if_else
    while_loop
 
 

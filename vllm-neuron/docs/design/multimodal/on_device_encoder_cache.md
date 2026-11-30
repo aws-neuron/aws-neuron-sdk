@@ -1,8 +1,12 @@
-# On-Device Encoder Cache
+---
+myst:
+  html_meta:
+    description: "Block-based on-device encoder cache for multimodal embeddings"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-10-23"
+---
 
-<!-- meta: description: Block-based on-device encoder cache for multimodal embeddings -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-16 -->
+# On-Device Encoder Cache
 
 ## Overview
 
@@ -62,29 +66,29 @@ PIL Images/Video (variable count, variable resolution)
 │   On cache hit: skip the encoder entirely, read from buffer             │
 │   On eviction: return blocks to free queue (no data movement)           │
 └───────────────────────────────────┬─────────────────────────────────────┘
-                                    │ buffer pointer + block_ids index tensor
-                                    │ + encoder_positions map
+                                    │ buffer pointer + encoder_slot_mapping
+                                    │ (one cache slot per batch position)
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ Prefill (on device)                                                     │
 │                                                                         │
 │   _gather_mm_embeddings() builds:                                       │
-│     buffer (whole) + encoder_block_ids = [max_blocks] index tensor       │
-│     encoder_positions = [max_blocks, block_size] position map            │
+│     buffer (whole) + encoder_slot_mapping = [num_tokens] cache slots    │
+│     (like the KV cache slot_mapping; text positions hold num_slots)     │
 │                                                                         │
-│   Inside prefill graph (merge_multimodal_embeddings):                       │
-│     index_select(buffer, block_ids) → flatten → index_put_ into hidden  │
+│   Inside prefill graph (merge_multimodal_embeddings):                   │
+│     this rank's slots → index_select(flat buffer) → index_put_ hidden   │
 │     Sentinel positions write to dummy row (discarded)                   │
 │                                                                         │
 │   Prefill graph executes → KV cache filled, first token generated       │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-**On cache hit** (same mm_hash seen before): the entire HF Preprocessor and Encoder box are skipped — the prefill graph reads directly from the cache buffer (the whole buffer plus a block-id index tensor is passed in, and the blocks are gathered in-graph).
+**On cache hit** (same mm_hash seen before): the entire HF Preprocessor and Encoder box are skipped — the prefill graph reads directly from the cache buffer (the whole buffer plus a slot mapping is passed in, and the rows are gathered in-graph).
 
 ### Buffer Layout
 
-The cache is a pre-allocated contiguous buffer on device with shape `[num_blocks, block_size, fat_dim]`. Each block holds exactly one multimodal item. The last block is reserved as a scratch block that absorbs padding writes from encoder bucket padding and is never allocated to real items.
+The cache is a pre-allocated contiguous buffer on device with shape `[num_blocks, block_size, fat_dim]`. Each block holds embeddings from exactly one image / video frame (a frame may span several blocks). The last block is reserved as a scratch block that absorbs padding writes from encoder bucket padding and is never allocated to real items.
 
 ``` text
 buffer: [num_blocks, block_size, fat_dim]
@@ -94,16 +98,17 @@ buffer: [num_blocks, block_size, fat_dim]
 │[block_size,D]│[block_size,D]│[block_size,D]│   │ (scratch)    │
 └──────────────┴──────────────┴──────────────┴───┴──────────────┘
 
-slot_map (mm_hash → block_ids):
-  "img_hash_A" → [0]         (1 image = 1 block)
-  "img_hash_B" → [2]         (1 image = 1 block)
-  "video_hash" → [3, 4, 5]   (1 video = multiple blocks)
+slot_map (mm_hash → block_ids), with encoder_cache_block_size = 1:
+  "img_hash_A" → [0, 1, 2]      (1 image = merged_tokens / block_size blocks)
+  "img_hash_B" → [3, 4]         (smaller image = fewer blocks)
+  "video_hash" → [5, 6, 7, 8]   (1 video = concatenation of its frames' runs)
 ```
 
-- `block_size` = `encoder_attention_block_size / merge_factor` (post-merger tokens per block). Currently tied to the encoder's attention block size for simplicity — encoder output maps directly to cache blocks with no remap. See [Block-Packing Attention](block_packing_attention.md) for how images are packed into blocks for vision attention.
+- `block_size` = `encoder_cache_block_size` (post-merger tokens per block), an **independent** config decoupled from the encoder's attention block size. The model owns the default (`SupportsEncoderCacheLayout.get_encoder_cache_block_size`): `1` for Qwen3-VL and for Qwen3-ASR. A mapping step at the end of the encoder graph (`write_indices`) scatters each output row into its cache slot: `compute_cache_scatter_indices` for vision, `compute_audio_cache_scatter_indices` for audio. Vision attention still packs multiple items per attention block (the `block_size` of `encoder_graph_shapes`); see [Block-Packing Attention](block_packing_attention.md).
 - `fat_dim` = `out_hidden_size × (1 + num_deepstack_levels)`. For Qwen3-VL 32B: 5120 × 4 = 20,480.
-- **One-item-per-block policy:** Each cache block holds exactly one mm_item. One image occupies one block; one video spans multiple blocks (frames packed within each). This simplifies eviction (free item = free its blocks), eliminates external fragmentation (any free block fits any allocation), and makes cross-request sharing trivial (mm_hash is the sole lookup key).
-- **Trade-off: internal padding waste.** Images smaller than `block_size` waste the remainder.
+- **One-frame-per-block-run policy:** Each cache block holds embeddings from exactly one image / video frame; an image/frame occupies `merged_tokens / encoder_cache_block_size` fully-packed blocks (never shared with another frame), and a video spans the concatenation of its frames' runs. This simplifies eviction (free item = free its blocks), eliminates external fragmentation, and makes cross-request sharing trivial (mm_hash is the sole lookup key).
+- **Zero padding waste for vision (divisibility requirement).** Each frame's merged-token count must be divisible by `encoder_cache_block_size` (checked per request in `NeuronPlatform.validate_request`, and again in `embed_multimodal`); blocks are therefore always fully packed. The default of `1` always satisfies this. A larger value that does not divide a frame's merged-token count fails that request with a clear error.
+- **Audio: one chunk per block run.** Each 1 s chunk slot owns its own run of `chunk_len / encoder_cache_block_size` fully packed blocks. The value must divide the chunk length (13 or 1) and the token count of every clip (checked per request in `NeuronPlatform.validate_request`, and again in `allocate_audio_cache_blocks`). The default of `1` always satisfies this. A clip's last chunk is partial unless its length is close to a whole number of seconds, so a value of 13 suits only fixed-length clips.
 - **Per-block content tag (`mm_hash_tags`).** A parallel `int64[num_blocks]` device tensor holds `mm_hash_fingerprint(mm_hash)` per block, to note which `mm_hash` a block holds (`0` = empty). In [EPD](../../tutorials/tutorial-epd-1e-1pd-xeypd.md) the tag is a NIXL-registered region. The consumer compares the pulled tag to the fingerprint it expects; a mismatch is a stale, reused, or wrong block, and the consumer reports a miss. The read order is deliberate. The producer stamps the tag in `allocate()`, before the encoder writes the embedding. The consumer reads the embedding first, then reads the tag on a second transfer. So a matching tag proves the embedding matches. The tag is unused in the monolithic path. `EncoderCacheBlocks` also carries a `model_id` constructor parameter, which the EPD handshake reads to reject a pool serving a different model.
 
 ### Write Path
@@ -120,10 +125,10 @@ No device→host transfer occurs. The encoder graph writes directly into the cac
 
 When prefill needs cached embeddings:
 
-1. `_gather_mm_embeddings()` looks up block IDs for each mm_item in the current request.
-2. Zero-copy views (`buffer[block_id]`) are gathered into a tuple — no data copy, just pointer arithmetic.
-3. A **position map** (`encoder_positions`, shape `[max_num_encoder_blocks, block_size]`, int64) encodes where each token from each block should land in the batch sequence. Sentinel value (`num_tokens`) marks don't-care positions. The fixed shape is determined at warmup and stays constant across all steps — variable-position assembly is encoded as data (position values and sentinels) rather than control flow, satisfying Neuron's static-graph constraint.
-4. Both are passed to the prefill graph as fixed-size inputs.
+1. `_gather_mm_embeddings()` looks up the block IDs and per-block real token counts of each mm_item in the current request.
+2. `encoder_cache_item_rows()` expands them to the item's flat buffer rows (`block_id * block_size + offset`), skipping the pad tail of a partial block. Row `k` holds the item's `k`-th embedding.
+3. The gather keeps only the rows inside the current scheduling window (an image's overlap span, or a video's in-window `is_embed` rows), and writes each into `encoder_slot_mapping[batch_position]`. `encoder_slot_mapping` is one int32 tensor of length `num_tokens`, like the KV cache `slot_mapping`. A text position holds `num_slots` (`num_blocks * block_size`).
+4. The read graph size is `num_tokens`, so it does not depend on `encoder_cache_block_size` or on the encoder buckets. The fixed shape is determined per prefill bucket at warmup — variable-position assembly is encoded as data (slots) rather than control flow, satisfying Neuron's static-graph constraint.
 
 **Fail-loud contract.** A scheduled, in-window item whose slot is missing or whose stored token count disagrees with the sequence placeholder (`check_num_tokens()`, backed by a post-gather check that every scheduled encoder position was filled) is never silently skipped. It raises a detectable fault — a hard `EncoderCacheReadError` in monolithic mode, or a `ECLoadFailure` on an EPD consumer — instead of leaving placeholders unfilled and running the model as if no image were present.
 
@@ -131,12 +136,11 @@ When prefill needs cached embeddings:
 
 Inside the prefill graph, `merge_multimodal_embeddings()` assembles the embeddings:
 
-1. `torch.stack(encoder_embedding_blocks)` → `[num_blocks, block_size, fat_dim]`
-2. Flatten to `[num_blocks × block_size, fat_dim]`
-3. `index_put_` scatters embeddings into `hidden_states` at positions from `encoder_positions`
-4. Out-of-range positions (sentinel) write to a dummy row that is discarded
+1. `get_local_encoder_slots_and_positions()` takes this SP rank's `local_len` slots out of the slot mapping. It gives the slots to gather (`local_encoder_slots`) and the local positions (`local_encoder_embedding_positions`). A text position gets position `local_len`, which the scatter drops.
+2. Flatten the buffer to `[num_blocks × block_size, fat_dim]` and gather the rows → `[local_len, fat_dim]`.
+3. `index_put_` writes the rows into `hidden_states` at the local positions. Text positions write to a dummy row that is discarded.
 
-This approach handles sequence-parallel (SP) sharding via `global_to_local_positions()`, which remaps global batch positions to each rank's local shard. Positions outside the rank's range become sentinels.
+On device, an NKI kernel fuses the gather and the scatter in tiles of 128 positions (one indirect DMA per tile). Each SP rank reads only its own positions, so the loop count is `ceil(local_len / 128)` whatever the cache block size.
 
 ## Configuration
 
@@ -144,31 +148,41 @@ The encoder cache is configured through `EncoderNeuronConfig` in `additional_con
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `encoder_cache_num_blocks` | Auto-derived | Override for cache block count. `None` = derived from scheduler budget. |
+| `encoder_cache_num_blocks` | Auto-derived | Cache block count, in blocks of `encoder_cache_block_size` tokens, including one scratch block. `None` = derived from the scheduler budget. A set value takes priority on every engine role. A value below the derived count raises an error at startup. |
 | `encoder_cache_min_hold_time_ms` | Auto (0 or 100) | Minimum time before freed blocks can be reused. 0 for monolithic; 100 ms for EPD (allows remote readers to finish pulling). |
+| `encoder_cache_block_size` | Model default (`None` → 1) | Post-merger tokens per cache block, independent of the encoder attention block size (`block_size` in `encoder_graph_shapes`). Vision: must divide every image/frame's merged-token count. Audio: must divide the chunk length and every clip's token count. |
 
-### Auto-sizing
+### Sizing
 
-When `encoder_cache_num_blocks` is not set, the block count is derived from the scheduler's `encoder_cache_size` budget:
+The model converts the scheduler's `encoder_cache_size` (embed tokens) to cache blocks with `get_encoder_cache_blocks_needed`, part of `SupportsEncoderCacheLayout`:
 
 ``` text
-cache_block_size = encoder_attention_block_size / merge_factor
-num_blocks = ceil(encoder_cache_size / cache_block_size) + 1  (scratch)
+num_blocks = get_encoder_cache_blocks_needed(encoder_cache_size) + 1   # + 1 scratch block
+  vision, audio: ceil(encoder_cache_size / encoder_cache_block_size)
 ```
 
-Where `cache_block_size` is derived from the encoder's attention block size divided by the token merge factor (e.g., 2048 / 4 = 512 post-merger tokens per block for Qwen3-VL), and `encoder_cache_size = max(max_num_batched_tokens, max_tokens_per_mm_item)` — the same token budget the scheduler's `EncoderCacheManager` uses for eviction decisions.
+`encoder_cache_size = max(max_num_batched_tokens, max_tokens_per_mm_item)` is the token budget that the scheduler's `EncoderCacheManager` uses to keep and evict items.
 
-### Known Limitation: Padding Waste Mismatch
+A user-set `encoder_cache_num_blocks` takes priority on every engine role (monolithic, EPD encoder, EPD prefill). Before the scheduler and the runner start, `NeuronPlatform._resolve_encoder_cache_size` raises `encoder_cache_size` to the largest budget that `encoder_cache_num_blocks - 1` blocks hold (`get_encoder_cache_size_for_blocks`). The scheduler then keeps as many items as the buffer holds. Use this on an EPD encoder engine, which keeps each item until a remote prefill engine reads it. The runner raises an error if the set value is smaller than the derived count.
 
-The scheduler's `EncoderCacheManager` controls cache sizing and eviction at the token level. `EncoderCacheBlocks` translates that into physical blocks. A mismatch occurs because the scheduler does not account for block-level padding: a small image (e.g., 80 tokens) in a larger block (e.g., 256 tokens) consumes one full block of physical capacity, but the scheduler only counts 80 tokens toward its budget. This means the scheduler may allocate without evicting when `EncoderCacheBlocks` does not have enough free blocks — causing inference stalls.
+### Padding
 
-**Current mitigation:** Over-provision the block count via `encoder_cache_num_blocks`. This compensates for padding waste but padding percentage varies at runtime depending on image size distribution.
+Each image, video frame and audio clip must have a token count that `encoder_cache_block_size` divides, so every cache block is full. The token budget and the block budget then agree. The default block size of 1 divides every input. `NeuronPlatform.validate_request` rejects a request with an item that does not divide the block size. The model step checks it again before it allocates blocks: `embed_multimodal` for vision, `allocate_audio_cache_blocks` for audio.
+
+An audio clip of `F` mel frames (100 per second) has `(F // 100) * 13 + tail(F % 100)` tokens. The tail is the CNN output of the leftover frames, from 1 to 13 tokens. The processor does not pad audio to whole seconds, so 13 divides the token count only when the leftover is 0 or 97 to 99 frames. For example, a 29.99 s clip has 390 tokens, and a 7.58 s clip has 99 tokens.
+
+Before the block size was decoupled from the encoder attention block size, a small image used a full attention-size block and wasted the remainder. The token-based scheduler did not see that waste.
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `vllm_neuron/vllm/worker/encoder_cache_blocks.py` | `EncoderCacheBlocks` class — buffer allocation, free queue, hold-time guard, slot map |
+| `vllm_neuron/vllm/worker/encoder_cache_blocks.py` | `EncoderCacheBlocks` class — buffer allocation, free queue, hold-time guard, slot map. `create_encoder_cache_blocks()` — sizes and creates the cache for the V1 and the V2 model runners |
 | `vllm_neuron/functional/merge_multimodal_embeddings.py` | `merge_multimodal_embeddings()` — scatter encoder embeddings into hidden_states inside compiled graph (shared by vision + audio) |
-| `vllm_neuron/vllm/worker/neuron_model_runner.py` | `_init_encoder_cache()`, `_execute_mm_encoder()`, `_gather_mm_embeddings()` — orchestrates write/read paths |
-| `vllm_neuron/model/neuron_config.py` | `EncoderNeuronConfig` — `encoder_cache_num_blocks`, `encoder_cache_min_hold_time_ms` |
+| `vllm_neuron/model/qwen3_vl/utils/vision_block_packing.py` | `compute_cache_scatter_indices()` — maps merged VE rows → encoder cache slots (`write_indices`) |
+| `vllm_neuron/utils/mm_utils.py` | `get_encoder_cache_block_size()` — dispatches to the model's `SupportsEncoderCacheLayout`; shared by the platform and the runner |
+| `vllm_neuron/model/qwen3_asr/utils/audio_preprocessing.py` | `allocate_audio_cache_blocks()`, `compute_audio_cache_scatter_indices()` — per-chunk allocation and `write_indices` for audio |
+| `vllm_neuron/model/qwen3_vl/model_common.py` | `embed_multimodal()` — per-frame allocation + divisibility assert + `write_indices` build |
+| `vllm_neuron/vllm/worker/neuron_model_runner.py` | `_init_encoder_cache()` (calls `create_encoder_cache_blocks()`; the V2 runner calls it from `v2/mm/encoder_cache.py::build_encoder_cache()`), `_execute_mm_encoder()`, `_gather_mm_embeddings()`, `encoder_cache_item_rows()` — orchestrates write/read paths, builds `encoder_slot_mapping` |
+| `vllm_neuron/vllm/worker/neuron_worker.py` | `_get_encoder_cache_bytes()`, `_compute_kv_budget()` — subtracts the encoder cache buffer from the KV HBM budget |
+| `vllm_neuron/model/neuron_config.py` | `EncoderNeuronConfig` — `encoder_cache_num_blocks`, `encoder_cache_min_hold_time_ms`, `encoder_cache_block_size` |

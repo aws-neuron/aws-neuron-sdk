@@ -1,45 +1,43 @@
 .. _error-code-exsp001:
 
 .. meta::
-   :description: AWS Neuron SDK Graph Compiler error code documentation for error EXSP001.
+   :description: AWS Neuron SDK Graph Compiler error code documentation for error EXSP001. The activation tensors of the model need more high-bandwidth memory (HBM) than the NeuronCore has.
+   :keywords: neuronx-cc, EXSP001, NCC_EXSP001, activation memory, out of memory, HBM, tensor parallelism, DTensor, TorchNeuron, TorchTitan Neuron, vLLM Neuron
+   :date-modified: 2026-11-16
 
 NCC_EXSP001
 ===========
 
-The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit. 
-------------------------------------------------------------------------------------------------------
+**Error message**: The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
 
-There are several ways to potentially fix this issue.
+To fix this issue, do one or more of these steps:
 
-1. Simply reduce the batch/tensor size if possible
-2. Utilize pipeline/tensor parallelism via neuronx-distributed
+1. Decrease the batch size or the sequence length, if possible.
+2. Shard the activations across more NeuronCores with tensor parallelism. With TorchNeuron,
+   use DTensor and the tensor-parallel styles of ``torch.distributed`` on the ``neuron``
+   backend.
+3. For training at scale, use :ref:`TorchTitan Neuron <torchtitan-neuron-landing>`. For
+   inference, use the tensor parallelism of :ref:`vLLM Neuron <vllm-neuron-home>`.
 
-Short snippet of tensor parallelism:
+This example shards two linear layers with tensor parallelism on the ``neuron`` backend:
 
 .. code-block:: python
 
-    class ParallelSelfAttention(transformers.models.bert.modeling_bert.BertSelfAttention):
-        def __init__(self, config, position_embedding_type=None):
-            super().__init__(config, position_embedding_type)
+   from torch.distributed.device_mesh import init_device_mesh
+   from torch.distributed.tensor.parallel import (
+       ColwiseParallel, RowwiseParallel, parallelize_module,
+   )
 
-            self.query = ColumnParallelLinear(config.hidden_size,
-                                            self.all_head_size,
-                                            gather_output=False)
-            self.key = ColumnParallelLinear(config.hidden_size,
-                                            self.all_head_size,
-                                            gather_output=False)
-            self.value = ColumnParallelLinear(config.hidden_size,
-                                            self.all_head_size,
-                                            gather_output=False)
-            # Since we shard the number of attention heads across tensor parallel
-            # ranks, each rank would have a subset of heads, hence, we update
-            # the num_attention_heads here.
-            tp_size = parallel_state.get_tensor_parallel_size()
-            self.num_attention_heads = self.num_attention_heads // tp_size
-            self.all_head_size = self.all_head_size // tp_size
+   tp_mesh = init_device_mesh("neuron", (world_size,), mesh_dim_names=("tp",))
+   model = torch.nn.Sequential(
+       torch.nn.Linear(16, 32), torch.nn.ReLU(), torch.nn.Linear(32, 16),
+   ).to("neuron")
+   model = parallelize_module(
+       model, tp_mesh, {"0": ColwiseParallel(), "2": RowwiseParallel()},
+   )
 
+For more information:
 
-For more information: 
-
-- https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/activation_memory_reduction.html
-- https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/nxd-training/nxd-training-pp-appnote.html
+- :ref:`torchneuron-torch-distributed-guide`
+- :ref:`TorchTitan Neuron <torchtitan-neuron-landing>`
+- :doc:`vLLM Neuron tensor parallelism </vllm-neuron/docs/design/parallelism/tensor_parallelism>`

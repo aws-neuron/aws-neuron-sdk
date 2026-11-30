@@ -1,12 +1,11 @@
-"""Quick Start example for nki.simulate documentation."""
+"""Run with: NEURON_LOGICAL_NC_CONFIG=1 python nki_simulate_example.py"""
 
+# NKI_EXAMPLE_SIMULATE_BEGIN
 import nki
 import nki.language as nl
-import nki.isa as nisa
 import numpy as np
 
 
-# NKI_EXAMPLE_SIMULATE_BEGIN
 @nki.jit
 def add_kernel(a_ptr, b_ptr):
     # Load tiles from HBM into SBUF
@@ -18,6 +17,8 @@ def add_kernel(a_ptr, b_ptr):
     out = nl.ndarray(a_ptr.shape, dtype=a_ptr.dtype, buffer=nl.shared_hbm)
     nl.store(out, value=result)
     return out
+
+
 # NKI_EXAMPLE_SIMULATE_END
 
 

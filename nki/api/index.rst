@@ -1,7 +1,7 @@
 .. meta::
-   :description: NKI API reference for the AWS Neuron Kernel Interface — the nki, nki.language, nki.isa, and nki.collectives modules for writing and compiling custom kernels on Trainium and Inferentia.
-   :keywords: NKI, Neuron Kernel Interface, API reference, nki.language, nki.isa, nki.collectives, nki.jit, nki.simulate, Trainium, Inferentia, custom kernels
-   :date-modified: 2026-07-30
+   :description: NKI API reference for the AWS Neuron Kernel Interface — the nki, nki.language, nki.isa, nki.lnc, and nki.collectives modules for writing and compiling custom kernels on Trainium and Inferentia.
+   :keywords: NKI, Neuron Kernel Interface, API reference, nki.language, nki.isa, nki.lnc, nki.collectives, nki.jit, nki.simulate, Trainium, Inferentia, custom kernels
+   :date-modified: 2026-11-06
 
 .. _nki_api_reference:
 
@@ -74,6 +74,13 @@ Multi-core communication
 .. grid:: 1 1 2 2
    :gutter: 3
 
+   .. grid-item-card:: nki.lnc
+      :link: /nki/api/nki.lnc
+      :link-type: doc
+
+      Exchange, reduction, and synchronization between paired physical
+      NeuronCores that share an HBM stack.
+
    .. grid-item-card:: nki.collectives
       :link: /nki/api/nki.collectives
       :link-type: doc
@@ -88,6 +95,7 @@ Multi-core communication
     nki
     nki.isa
     nki.language
+    nki.lnc
     nki.collectives
     nki.compiler
     nki.api.shared

@@ -1,5 +1,5 @@
 .. meta::
-   :description: Reference for environment variables that configure torch-neuronx behavior, including the neuron backend for torch.compile, caching, eager execution, distributed collectives, and the memory allocator.
+   :description: Reference for environment variables that configure TorchNeuron behavior, including the neuron backend for torch.compile, caching, eager execution, distributed collectives, and the memory allocator.
    :keywords: TorchNeuron, torch-neuronx, environment variables, configuration, NEFF cache, torch.compile, AWS Neuron, Trainium
    :date-modified: 2026-10-14
 
@@ -10,7 +10,7 @@ TorchNeuron environment variables
 ====================================
 
 This reference lists the environment variables available to configure
-``torch-neuronx`` behavior. Use this page to look up variables that control
+TorchNeuron behavior. Use this page to look up variables that control
 the ``neuron`` backend for ``torch.compile``, compilation caching, eager
 execution, distributed collectives, metrics, profiling, and the Neuron memory
 allocator.
@@ -39,11 +39,15 @@ Applies to
    * - ``TORCH_NEURONX_PRESERVE_COMPILATION_ARTIFACTS``
      - bool
      - ``False``
-     - When ``1``, keeps compilation artifacts after execution. Useful for debugging via IR inspection.
+     - When ``1``, writes the debug dumps of each compilation (FX graphs, Torch IR, StableHLO) and keeps them and the compiler work directory after execution. Useful for debugging via IR inspection. When unset, no debug dumps are written.
    * - ``TORCH_NEURONX_DISABLE_FALLBACK_EXECUTION``
      - bool
      - ``True``
      - When ``1`` (the default), a ``torch.compile(backend="neuron")`` graph that fails to compile raises the error instead of falling back to eager execution of the original graph. Set to ``0`` to fall back to eager execution on a compile failure. Affects the ``torch.compile`` path only; the ``fallback_execution`` compile option overrides it.
+   * - ``TORCH_NEURONX_INLINE_INVOKE_SUBGRAPH``
+     - bool
+     - ``False``
+     - When ``1``, imports the body of each ``torch.compiler.nested_compile_region`` at each call site, which gives the same graph as without the region. By default, the body is one private function with a call at each call site, and only the FX passes that change single nodes run on the body. The vocab sharding SPMD passes do not.
    * - ``TORCH_NEURONX_COMPLEX_DECOMPOSE``
      - bool
      - PyTorch >= 2.13: ``True``; otherwise ``False``
@@ -56,6 +60,26 @@ Applies to
      - bool
      - ``False``
      - When ``1``, compile to NEFF without device execution. Ops compile but never run; ``nrt_init`` failure is non-fatal. Also set by ``torch_neuronx.compiler.compile_only()``.
+   * - ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS``
+     - bool
+     - ``True``
+     - On by default. Ops with a registered dynamic-shape NKI kernel (for example ``grouped_mm``, ``scatter_add``, ``index_put``, ``index``, ``gather``) use it instead of the default lowering when the kernel's constraints hold; these kernels compile once for many shapes. Under ``torch.compile``, ``torch.nn.functional.grouped_mm`` and ``torch._grouped_mm`` stay in the graph on the ragged NKI kernels for ``bfloat16`` and ``float16`` inputs with static shapes, no ``bias``, and the input dtype as the output dtype, when the ragged kernels' shape constraints also hold; other calls break the graph. Set to ``0`` to use the default lowering for every call; ``grouped_mm`` then always breaks the graph unless ``TORCH_NEURONX_USE_TILED_GROUPED_MM_KERNELS=1`` is set. See :doc:`/torch/compile/reference-torch-compile`.
+   * - ``TORCH_NEURONX_DYNAMIC_NKI_ALLOW_LIST``
+     - bool
+     - ``True``
+     - When ``1`` (the default), only the allow-listed dynamic NKI kernels serve the registry ops. Set to ``0`` to use every registered dynamic NKI kernel. ``0`` does not turn the dynamic kernels off; use ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0`` for that. Has no effect when ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0``, and does not apply to ``grouped_mm``, whose ragged kernels follow ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS`` alone.
+   * - ``TORCH_NEURONX_DYNAMIC_NKI_BETA_LIST``
+     - bool
+     - ``True``
+     - When ``1`` (the default), the beta dynamic NKI kernels, including the fused ``AdamW`` kernel for ``torch.optim.AdamW(fused=True)``, serve their ops. Set to ``0`` to use the default lowering for these ops, also when ``TORCH_NEURONX_DYNAMIC_NKI_ALLOW_LIST=0``.
+   * - ``TORCH_NEURONX_DEVICE_SORT``
+     - bool
+     - ``True``
+     - On by default. Under ``torch.compile``, ``torch.sort`` and ``torch.argsort`` of one row of 1,024 or more elements, and ``torch.topk`` of one row that the compiler TopK cannot compile (or of 16,384 or more elements with ``k`` of 64 or more), use the TorchNeuron device sort. In eager mode, ``torch.topk`` uses it for a floating-point row that the compiler TopK cannot compile. The device sort is an NKI sort that takes up to 524,288 elements at LNC 2 and 262,144 at LNC 1. ``int32`` and ``int64`` calls use it at every size it serves; ``int64`` keys sort on their low 32 bits. Set to ``0`` to turn it off. Floating-point calls then use the compiler TopK, or force a graph break where it cannot compile them, and ``int32`` and ``int64`` calls force a graph break. See :doc:`/torch/compile/reference-torch-compile`.
+   * - ``TORCH_NEURONX_USE_TILED_GROUPED_MM_KERNELS``
+     - bool
+     - ``False``
+     - When ``1`` and ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0``, ``torch.nn.functional.grouped_mm`` and ``torch._grouped_mm`` run on the tiled NKI kernels, which accept unaligned ``offs`` without padding, in eager mode and inside the compiled graph instead of forcing a graph break. The dynamic NKI kernels take priority when they are on. See :doc:`/torch/compile/reference-torch-compile`.
    * - ``NEURON_PLATFORM_TARGET_OVERRIDE``
      - str
      - (query live instance)
@@ -86,8 +110,14 @@ preserved under ``TORCH_NEURONX_DEBUG_DIR``.
    ├── metadata.txt
    └── compiler_args.txt
 
-When ``TORCH_NEURONX_PRESERVE_COMPILATION_ARTIFACTS=1``, all directories and
-their contents are preserved for debugging and analysis.
+The per-job dumps of the FX-to-StableHLO lowering (the FX graph, transformed
+FX, raw Torch IR, StableHLO, and the torch-mlir error files) are written only
+when ``TORCH_NEURONX_PRESERVE_COMPILATION_ARTIFACTS=1``. Then all directories
+and their contents are preserved for debugging and analysis. Without it, a
+compilation writes no debug dumps: it writes only its ``neuronx-cc/{hash}/``
+work directory and removes it when the compilation ends. Tensor dumps are
+separate: ``TORCH_NEURONX_DYNAMO_TENSOR_DUMPS`` turns them on, and they go to
+the job directory when the graph runs.
 
 Compiler
 --------
@@ -120,9 +150,9 @@ config, compiler version) are unchanged.
      - ``/tmp/hlo_cache``
      - Directory for persistent HLO cache, shared by the eager and ``torch.compile`` entry points.
    * - ``TORCH_NEURONX_HLO_CACHE``
-     - bool
-     - ``True``
-     - When ``1``, eager ops cache their HLO lowering to disk, keyed by the dispatch key.
+     - str
+     - ``read_hint``
+     - Selects the persistent HLO cache of eager ops. With ``read_hint`` (the default), an eager op that an earlier process lowered skips its Python lowering. On a NEFF cache hit, the op reads neither the HLO nor the lowering. With ``read_hlo``, each process runs the Python lowering, and the lowering reads the HLO from the cache. With ``off``, the HLO cache is off. The old values ``1`` and ``0`` select ``read_hint`` and ``off``. An unknown value turns the cache off and logs a warning.
    * - ``TORCH_NEURONX_NEFF_LOCAL_CACHE_DIR``
      - path
      - ``/tmp/local_cache``
@@ -133,12 +163,22 @@ config, compiler version) are unchanged.
      - When ``1``, disables the persistent NEFF cache entirely. Every compile runs fresh.
    * - ``TORCH_NEURONX_NEFF_CACHE_LOCK_TIMEOUT``
      - int
-     - ``1200``
-     - Seconds to wait for the per-key compile lock before giving up.
+     - ``12000``
+     - Seconds to wait for the per-key compile lock before giving up. The
+       ``torch_neuronx.compiler`` subprocess path reads the same variable but
+       falls back to ``1200``.
    * - ``TORCH_NEURONX_NEFF_KEY_FROM_HLO``
      - bool
      - ``True``
      - When ``1`` (the default), the persistent NEFF key is derived from the lowered HLO bytes plus compiler config (instead of the in-memory base_key). Lets benign Python edits re-trace and re-lower without busting the on-disk cache. Set to ``0`` to use the in-memory base_key.
+   * - ``TORCH_NEURONX_DISABLE_PRECOMPILED``
+     - bool
+     - ``False``
+     - When ``1``, disables the pre-compiled NEFF pack in the ``torch-neuronx`` package. The pack holds NEFFs only for selected dynamic-shape kernels (see ``torch_neuronx/precompiled/manifest.py``). The NEFF cache reads a NEFF from the pack when the NEFF is not in ``TORCH_NEURONX_NEFF_CACHE_DIR`` and the pack matches the platform target, the logical NeuronCore count and the ``neuronx-cc`` version. ``torch_neuronx.precompiled.status()`` returns the reason when the pack is not used. ``TORCH_NEURONX_NEFF_DISABLE_CACHE=1`` also disables the pack.
+   * - ``TORCH_NEURONX_BUILD_PRECOMPILED``
+     - bool
+     - ``False``
+     - When ``1``, the ``torch-neuronx`` package build makes NEFFs for the calls in ``torch_neuronx/precompiled/manifest.py`` and puts them in the pre-compiled NEFF pack. The build runs this step in ``setup.py build_ext``, before ``bdist_wheel``. ``neuronx-cc`` is necessary for this step. The pack records the ``neuronx-cc`` version, and a process with a different version does not use the pack. If the compilation of a call is not successful, the build gives only a warning, and the pack does not hold that NEFF.
    * - ``NKI_ENABLE_TRACE_CACHE``
      - bool
      - ``True``
@@ -211,6 +251,10 @@ Metrics
      - str
      - ``/tmp``
      - Directory for metric CSV files.
+   * - ``TORCH_NEURONX_CONCATENATION_METRICS_ENABLED``
+     - bool
+     - value of ``TORCH_NEURONX_METRICS_ENABLED``
+     - Set to ``1`` or ``0`` to turn the concatenation counters and group records on or off. Without collection, ``torch_neuronx.get_concatenated_ops()`` and ``torch_neuronx.get_concatenated_op_execution_counts()`` return an empty mapping. ``torch_neuronx.metrics.set_concatenation_metrics_enabled()`` overrides the value at run time.
 
 Profiling
 ---------
@@ -219,7 +263,7 @@ These variables set the options of the default Neuron profiling session. A
 ``NeuronConfig`` overrides them. CPU-only profiling does not start a session,
 and a run without the profiler is not affected.
 
-``torch-neuronx`` starts the default session when ``torch.profiler.profile``
+TorchNeuron starts the default session when ``torch.profiler.profile``
 gets ``ProfilerActivity.PrivateUse1`` and no ``NeuronConfig`` in
 ``experimental_config``.
 
@@ -296,6 +340,14 @@ Distributed
      - int
      - ``512``
      - Maximum bucket size (MB) for collective operations.
+   * - ``TORCH_NEURONX_STALL_TIMEOUT``
+     - int
+     - ``600``
+     - Seconds that one Neuron operation can stay stuck, for example a collective whose peer never joins, before its stream fails with ``RuntimeError`` instead of hanging. Set to ``0`` to disable stall detection.
+   * - ``TORCH_NEURONX_SPMD_DISABLE``
+     - bool
+     - ``False``
+     - When ``1``, a compiled collective uses the ranks of its local process group as the replica group, and does not read the mesh registry. Use it when each rank creates only its own group, and the world size is not a multiple of the group size. Otherwise, compilation fails with ``Cannot build replica groups for PG ...``.
 
 Neuron memory allocator configuration
 -------------------------------------

@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Diagnose and resolve accuracy issues in vLLM Neuron deployments, including a workflow for isolating where accuracy drift is introduced."
+    keywords: "vLLM, Neuron, accuracy debugging, accuracy drift, numerical mismatch, quantization, precision, LLM"
+    date-modified: "2026-06-11"
+---
+
 # Debugging accuracy issues
 
-<!-- meta: description: Diagnose and resolve accuracy issues in vLLM Neuron
-deployments, including a workflow for isolating where accuracy drift is
-introduced. -->
-<!-- meta: keywords: vLLM, Neuron, accuracy debugging, accuracy drift, numerical
-mismatch, quantization, precision, LLM -->
-<!-- meta: date_updated: 2026-06-11 -->
 <!-- Content type: procedural-how-to -->
 <!-- Jira: NDOC-191 -->
 

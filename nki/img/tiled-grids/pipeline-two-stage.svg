@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Double-buffered two-stage pipeline</title>
+  <desc id="diagram-description">Four logical items move through DMA load and compute stages. Load k plus one uses the physical slot opposite compute k during the steady state.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1100" height="500"/>
+  <text x="35" y="45" class="heading">Two-stage pipeline</text>
+  <text x="35" y="78" class="code">load(k + 1) overlaps compute(k) on a different physical slot</text>
+  <text x="273" y="142" class="code" text-anchor="middle">t0</text>
+  <line x1="205" y1="155" x2="205" y2="390" class="thin-line"/>
+  <text x="438" y="142" class="code" text-anchor="middle">t1</text>
+  <line x1="370" y1="155" x2="370" y2="390" class="thin-line"/>
+  <text x="603" y="142" class="code" text-anchor="middle">t2</text>
+  <line x1="535" y1="155" x2="535" y2="390" class="thin-line"/>
+  <text x="768" y="142" class="code" text-anchor="middle">t3</text>
+  <line x1="700" y1="155" x2="700" y2="390" class="thin-line"/>
+  <text x="933" y="142" class="code" text-anchor="middle">t4</text>
+  <line x1="865" y1="155" x2="865" y2="390" class="thin-line"/>
+  <text x="165" y="235" class="label" text-anchor="end">DMA load</text>
+  <text x="165" y="365" class="label" text-anchor="end">Compute</text>
+  <rect x="205" y="195" width="138" height="76" fill="#cde8f6" stroke="#147d9a" stroke-width="1.5" rx="4"/>
+  <text x="274" y="231" class="label" text-anchor="middle">load 0</text>
+  <text x="274" y="257" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="370" y="325" width="138" height="76" fill="#cde8f6" stroke="#147d9a" stroke-width="1.5" rx="4"/>
+  <text x="439" y="361" class="label" text-anchor="middle">compute 0</text>
+  <text x="439" y="387" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="370" y="195" width="138" height="76" fill="#f8d9a0" stroke="#a96800" stroke-width="1.5" rx="4"/>
+  <text x="439" y="231" class="label" text-anchor="middle">load 1</text>
+  <text x="439" y="257" class="code-small" text-anchor="middle">slot 1</text>
+  <rect x="535" y="325" width="138" height="76" fill="#f8d9a0" stroke="#a96800" stroke-width="1.5" rx="4"/>
+  <text x="604" y="361" class="label" text-anchor="middle">compute 1</text>
+  <text x="604" y="387" class="code-small" text-anchor="middle">slot 1</text>
+  <rect x="535" y="195" width="138" height="76" fill="#cde8f6" stroke="#147d9a" stroke-width="1.5" rx="4"/>
+  <text x="604" y="231" class="label" text-anchor="middle">load 2</text>
+  <text x="604" y="257" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="700" y="325" width="138" height="76" fill="#cde8f6" stroke="#147d9a" stroke-width="1.5" rx="4"/>
+  <text x="769" y="361" class="label" text-anchor="middle">compute 2</text>
+  <text x="769" y="387" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="700" y="195" width="138" height="76" fill="#f8d9a0" stroke="#a96800" stroke-width="1.5" rx="4"/>
+  <text x="769" y="231" class="label" text-anchor="middle">load 3</text>
+  <text x="769" y="257" class="code-small" text-anchor="middle">slot 1</text>
+  <rect x="865" y="325" width="138" height="76" fill="#f8d9a0" stroke="#a96800" stroke-width="1.5" rx="4"/>
+  <text x="934" y="361" class="label" text-anchor="middle">compute 3</text>
+  <text x="934" y="387" class="code-small" text-anchor="middle">slot 1</text>
+  <text x="275" y="455" class="subheading" text-anchor="middle">Prologue</text>
+  <text x="610" y="455" class="subheading" text-anchor="middle">Steady state</text>
+  <text x="930" y="455" class="subheading" text-anchor="middle">Epilogue</text>
+</svg>

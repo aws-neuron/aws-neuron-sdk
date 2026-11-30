@@ -1,6 +1,6 @@
 .. meta::
     :description: MXFP8 forward pass for blockwise (dropless) Mixture of Experts.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.moe_mxfp8.fwd
 
@@ -19,12 +19,12 @@ The ``blockwise_mm_fwd_mxfp8`` kernel computes the MXFP8 forward pass for blockw
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `blockwise_mm_forward_mxfp8.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/moe_mxfp8/fwd/blockwise_mm_forward_mxfp8.py>`_
+**Source code for this kernel API can be found at**: `blockwise_mm_forward_mxfp8.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/moe_mxfp8/fwd/blockwise_mm_forward_mxfp8.py>`_
 
 blockwise_mm_fwd_mxfp8
 ^^^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: blockwise_mm_fwd_mxfp8(hidden_states: nl.NkiTensor, expert_affinities_masked: nl.NkiTensor, gate_up_proj_weight: nl.NkiTensor, down_proj_weight: nl.NkiTensor, token_position_to_id: nl.NkiTensor, block_to_expert: nl.NkiTensor, block_size: int = 4096, config: MXFP8MOEFwdConfig = None, gate_up_weight_scales: nl.NkiTensor = None, down_weight_scales: nl.NkiTensor = None, num_valid_tokens: nl.NkiTensor = None) -> tuple
+.. py:function:: blockwise_mm_fwd_mxfp8(hidden_states: nl.NkiTensor, expert_affinities_masked: nl.NkiTensor, gate_up_proj_weight: nl.NkiTensor, down_proj_weight: nl.NkiTensor, token_position_to_id: nl.NkiTensor, block_to_expert: nl.NkiTensor, block_size: int=4096, config: MXFP8MOEFwdConfig=None, gate_up_weight_scales: nl.NkiTensor=None, down_weight_scales: nl.NkiTensor=None, num_valid_tokens: nl.NkiTensor=None, token_offset: nl.NkiTensor=None, gate_and_up_proj_bias: nl.NkiTensor=None, down_proj_bias: nl.NkiTensor=None) -> tuple
 
    MXFP8 forward pass for blockwise (dropless) Mixture of Experts.
 
@@ -50,6 +50,12 @@ blockwise_mm_fwd_mxfp8
    :type down_weight_scales: ``nl.NkiTensor``
    :param num_valid_tokens: [1] int32, how many leading rows of hidden_states hold real tokens. Enables the hardware dynamic block loop. Real tokens MUST be the leading rows. Values above T are clamped to T. Requires single_expert_dense. Output rows and checkpoint slots past the effective count are UNDEFINED; consumers must ignore that region, and the backward must be given the same count.
    :type num_valid_tokens: ``nl.NkiTensor``
+   :param token_offset: [E] int32, one start row per expert, E the weights' expert count. Runs a fixed window of config.num_static_block blocks (clamped to N), all static, starting at the block that holds the row (clamped so the window stays in range), instead of the leading blocks, so an expert's rows are read in place from a buffer that packs several experts back to back. A window of ``ceil(rows / block_size) + 1`` blocks covers ``rows`` rows starting anywhere in a block. Requires DENSE_MOE and num_static_block >= 1. With num_valid_tokens (one entry per expert) the static blocks are a prefix and the dynamic block loop runs on as far as those rows reach. Checkpoint slots stay absolute, so the backward must be given the same offsets, counts and num_static_block. With one entry, affinities must be zero for rows the caller does not own and output rows outside the window are UNDEFINED. With E > 1 (ascending offsets), each expert runs over its window in turn, writing its rows into one output; rows below its start row keep the earlier experts' values, so every row an expert owns comes from that expert's call. The other arguments with an expert axis (weights, scales, num_valid_tokens) go to each expert's call by expert. Bias is unsupported (dense).
+   :type token_offset: ``nl.NkiTensor``
+   :param gate_and_up_proj_bias: [E, 2, I_TP] gate/up bias (BF16), required exactly when config.bias=True. Added to the gate/up GEMM results before the clamp, so the saved checkpoint includes it.
+   :type gate_and_up_proj_bias: ``nl.NkiTensor``
+   :param down_proj_bias: [E, H] down-projection bias (BF16), required exactly when config.bias=True. Each token adds its affinity times its expert's row. Bias is supported in routed MoE only.
+   :type down_proj_bias: ``nl.NkiTensor``
    :return: - output_hidden_states (nl.NkiTensor): [T, H] MoE FFN output. followed by the gate/up activation checkpoint, present only when config.checkpoint_config.save_gate_up_proj_act is set: - gate_up_proj_act_checkpoint_T (nl.NkiTensor): clamped gate pre-activation at [block, 0] and up at [block, 1]. Shape follows the store layout selected by config.gate_up_proj_act_td.orientation: K_BY_F -> TRANSPOSED [N, 2, I_TP, B] (B contiguous, the backward's layout); F_BY_K -> DIRECT [N, 2, B, I_TP] (I_TP contiguous).
    :rtype: ``tuple``
 

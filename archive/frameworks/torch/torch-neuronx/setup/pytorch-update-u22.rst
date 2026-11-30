@@ -1,7 +1,8 @@
 
 .. _pytorch-neuronx-ubuntu22-update:
 
-.. Update PyTorch NeuronX to the latest release on Ubuntu 22.04
+Update PyTorch NeuronX to the latest release on Ubuntu 22.04
+============================================================
 
 If you already have a previous Neuron release installed, select the PyTorch version tab below to get the update commands for your environment.
 

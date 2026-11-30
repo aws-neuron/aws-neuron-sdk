@@ -50,7 +50,8 @@ class TestNkiIsaExamplesLocalGather(unittest.TestCase):
 
     # example gather input: src_buffer = np.array((128, 512, 4))
     # example gather indices: index = np.array((16, 4))
-    # (optional, default=0) gather valid index count per core: num_valid_indices
+    # gather valid index count per core: num_valid_indices
+    #   (pass explicitly; must equal dst_free_size / num_elem_per_idx)
     # (optional, default=1) gather element count per index: num_elem_per_idx
 
     # NUMPY_SEMANTICS_BEGIN
@@ -70,10 +71,6 @@ class TestNkiIsaExamplesLocalGather(unittest.TestCase):
 
     # NumPy reference
     # NUMPY_SEMANTICS_BEGIN
-    num_active_cores = index.shape[0] / num_partitions_per_core
-    num_valid_indices = num_valid_indices if num_valid_indices \
-      else index.size / num_active_cores
-
     output_np = np.ndarray(shape=(128, num_valid_indices, num_elem_per_idx),
                            dtype=src_buffer.dtype)
 

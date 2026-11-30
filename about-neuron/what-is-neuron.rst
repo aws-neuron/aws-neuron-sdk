@@ -1,13 +1,13 @@
 .. _what-is-neuron:
 
 .. meta::
-   :description: AWS Neuron is a software development kit for high-performance machine learning on AWS Inferentia and Trainium, enabling developers to compile, optimize, and deploy deep learning models at scale.
-   :date-modified: 2026-10-13
+   :description: AWS Neuron is a software development kit for high-performance machine learning on AWS Trainium (Trn2, Trn3) and Inferentia2, enabling developers to compile, optimize, and deploy deep learning models at scale.
+   :date-modified: 2026-11-16
 
 What is AWS Neuron?
 ===================
 
-AWS Neuron is the software stack for running deep learning and generative AI workloads on AWS Trainium and AWS Inferentia. Built on an open source foundation, Neuron enables developers to build, deploy and explore natively with PyTorch and JAX frameworks and with ML libraries such as Hugging Face, vLLM, and others without modifying your code.  It includes a compiler, runtime, training and inference libraries, and developer tools for monitoring, profiling, and debugging. Neuron supports your end-to-end machine learning (ML) development lifecycle from building and deploying deep learning and AI models, optimizing to achieve highest performance and lowest cost, and getting deeper insights into model behavior.
+AWS Neuron is the software stack for running deep learning and generative AI workloads on AWS Trainium and AWS Inferentia. The latest platforms are Trn2 and Trn3. Built on an open source foundation, Neuron enables developers to build, deploy and explore natively with PyTorch and JAX frameworks and with ML libraries such as Hugging Face, vLLM, and others without modifying your code.  It includes a compiler, runtime, training and inference libraries, and developer tools for monitoring, profiling, and debugging. Neuron supports your end-to-end machine learning (ML) development lifecycle from building and deploying deep learning and AI models, optimizing to achieve highest performance and lowest cost, and getting deeper insights into model behavior.
 
 Neuron enables rapid experimentation, production scale training of frontier models, low level performance optimization through the Neuron Kernel Interface (NKI) for custom kernels, cost optimized inference deployment for agentic AI and reinforcement learning workloads, and comprehensive profiling and debugging with Neuron Explorer.
 
@@ -23,7 +23,7 @@ Who is AWS Neuron for?
 What is AWS Neuron used for?
 -----------------------------
 
-**Research and Development**: For model training, the recommended path is native PyTorch (TorchNeuron) together with TorchTitan for scaled pre-training. Neuron provides native PyTorch execution on Trainium with full Eager mode compatibility and supports standard distributed training patterns including FSDP, DDP, and DTensor for model sharding across devices and nodes. torch.compile integration enables graph optimization, while existing frameworks like TorchTitan, HuggingFace Optimum Neuron, and HuggingFace Transformers run without code modifications. JAX support includes XLA compilation targeting Inferentia and Trainium hardware. 
+**Research and Development**: For model training, the recommended path is native PyTorch (TorchNeuron) together with TorchTitan for scaled pre-training. Neuron provides native PyTorch execution on Trainium with full Eager mode compatibility and supports standard distributed training patterns including FSDP, DDP, and DTensor for model sharding across devices and nodes. torch.compile integration enables graph optimization, while existing frameworks like TorchTitan and HuggingFace Transformers run without code modifications. JAX support includes XLA compilation targeting Trainium hardware. 
 
 **Production Inference**: For LLM serving, the recommended path is the vLLM Neuron plugin. It implements the vLLM V1 APIs on Trainium (Trn2/Trn3) and supports expert parallelism for MoE models, disaggregated inference, and speculative decoding. For image and video generation with diffusion models, use the vLLM Omni Neuron plugin. Both plugins build on native PyTorch (TorchNeuron) and use optimized kernels from the NKI Library. 
 
@@ -115,21 +115,22 @@ AWS Neuron Core Components
 Supported Hardware
 ------------------
 
-**AWS Inferentia**
-    Purpose-built for high-performance inference workloads:
-    
-    * ``Inf1`` instances - First-generation Inferentia chips (no longer supported)
-    * ``Inf2`` instances - Second-generation with improved performance and efficiency
+**AWS Trainium (latest platforms)**
+    Trn2 and Trn3 are the latest Neuron platforms for LLM training and inference:
 
-**AWS Trainium**
-    Designed for distributed training of large models:
-    
-    * ``Trn1`` instances - High-performance training acceleration
-    * ``Trn1n`` instances - Enhanced networking for large-scale distributed training
-    * ``Trn2`` instances - Second-generation Trainium with upgraded performance
-    * ``Trn3`` instances - Next-generation Trainium with further upgrades for modern model support
-    * ``Trn2`` UltraServer - High-density Trainium servers for massive training workloads
-    * ``Trn3`` UltraServer - The next generation of Trainium servers for massive training workloads
+    * ``Trn3`` instances - Third-generation Trainium
+    * ``Trn3`` UltraServer - Trainium3 servers connected for large-scale training and inference
+    * ``Trn2`` instances - Second-generation Trainium
+    * ``Trn2`` UltraServer - High-density Trainium2 servers for large-scale training and inference
+
+**Previous-generation platforms**
+    Neuron continues to support these platforms:
+
+    * ``Trn1`` and ``Trn1n`` instances - First-generation Trainium
+    * ``Inf2`` instances - Second-generation Inferentia
+
+``Inf1`` (first-generation Inferentia) is no longer supported. Its documentation is archived. See
+:ref:`archive-inf1-architecture`.
 
 
 How do I get more information?

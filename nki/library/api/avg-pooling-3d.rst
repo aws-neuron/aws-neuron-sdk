@@ -17,7 +17,7 @@ The ``avg_pooling_3d`` kernel computes 3D average pooling over the (D, H, W) axe
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `avg_pooling_3d.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/pooling/avg_pooling_3d.py>`_
+**Source code for this kernel API can be found at**: `avg_pooling_3d.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/pooling/avg_pooling_3d.py>`_
 
 avg_pooling_3d
 ^^^^^^^^^^^^^^

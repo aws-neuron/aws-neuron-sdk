@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Block and tile loops in matrix multiplication</title>
+  <desc id="diagram-description">For output block m one n two, the outer reduction walks matching LHS transpose and RHS blocks. Interior tile loops multiply tiles within each selected block pair.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1280" height="760"/>
+  <text x="35" y="45" class="heading">Blocked matrix multiplication</text>
+  <text x="35" y="80" class="code">out_blocks[m, n] += lhsT_blocks[k, m].T @ rhs_blocks[k, n]</text>
+  <text x="170" y="130" class="subheading" text-anchor="middle">lhsT blocks [K, M]</text>
+  <text x="590" y="130" class="subheading" text-anchor="middle">RHS blocks [K, N]</text>
+  <text x="1035" y="130" class="subheading" text-anchor="middle">output blocks [M, N]</text>
+  <text x="120" y="171" class="code-small" text-anchor="middle">m=0</text>
+  <text x="220" y="171" class="code-small" text-anchor="middle">m=1</text>
+  <text x="56" y="226" class="code-small" text-anchor="end">k=0</text>
+  <rect x="70" y="185" width="100" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="120" y1="185" x2="120" y2="257" class="thin-line"/>
+  <line x1="70" y1="221" x2="170" y2="221" class="thin-line"/>
+  <rect x="82" y="207" width="76" height="28" fill="#e7ecef"/>
+  <text x="120" y="226" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="170" y="185" width="100" height="72" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <line x1="220" y1="185" x2="220" y2="257" class="thin-line"/>
+  <line x1="170" y1="221" x2="270" y2="221" class="thin-line"/>
+  <rect x="182" y="207" width="76" height="28" fill="#cfe8d5"/>
+  <text x="220" y="226" class="code-small" text-anchor="middle">(0,1)</text>
+  <text x="56" y="298" class="code-small" text-anchor="end">k=1</text>
+  <rect x="70" y="257" width="100" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="120" y1="257" x2="120" y2="329" class="thin-line"/>
+  <line x1="70" y1="293" x2="170" y2="293" class="thin-line"/>
+  <rect x="82" y="279" width="76" height="28" fill="#e7ecef"/>
+  <text x="120" y="298" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="170" y="257" width="100" height="72" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <line x1="220" y1="257" x2="220" y2="329" class="thin-line"/>
+  <line x1="170" y1="293" x2="270" y2="293" class="thin-line"/>
+  <rect x="182" y="279" width="76" height="28" fill="#cfe8d5"/>
+  <text x="220" y="298" class="code-small" text-anchor="middle">(1,1)</text>
+  <text x="56" y="370" class="code-small" text-anchor="end">k=2</text>
+  <rect x="70" y="329" width="100" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="120" y1="329" x2="120" y2="401" class="thin-line"/>
+  <line x1="70" y1="365" x2="170" y2="365" class="thin-line"/>
+  <rect x="82" y="351" width="76" height="28" fill="#e7ecef"/>
+  <text x="120" y="370" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="170" y="329" width="100" height="72" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <line x1="220" y1="329" x2="220" y2="401" class="thin-line"/>
+  <line x1="170" y1="365" x2="270" y2="365" class="thin-line"/>
+  <rect x="182" y="351" width="76" height="28" fill="#cfe8d5"/>
+  <text x="220" y="370" class="code-small" text-anchor="middle">(2,1)</text>
+  <text x="500" y="171" class="code-small" text-anchor="middle">n=0</text>
+  <text x="590" y="171" class="code-small" text-anchor="middle">n=1</text>
+  <text x="680" y="171" class="code-small" text-anchor="middle">n=2</text>
+  <text x="441" y="226" class="code-small" text-anchor="end">k=0</text>
+  <rect x="455" y="185" width="90" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="500" y1="185" x2="500" y2="257" class="thin-line"/>
+  <line x1="455" y1="221" x2="545" y2="221" class="thin-line"/>
+  <rect x="465.8" y="207" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="500" y="226" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="545" y="185" width="90" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="590" y1="185" x2="590" y2="257" class="thin-line"/>
+  <line x1="545" y1="221" x2="635" y2="221" class="thin-line"/>
+  <rect x="555.8" y="207" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="590" y="226" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="635" y="185" width="90" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <line x1="680" y1="185" x2="680" y2="257" class="thin-line"/>
+  <line x1="635" y1="221" x2="725" y2="221" class="thin-line"/>
+  <rect x="645.8" y="207" width="68.4" height="28" fill="#cde3f4"/>
+  <text x="680" y="226" class="code-small" text-anchor="middle">(0,2)</text>
+  <text x="441" y="298" class="code-small" text-anchor="end">k=1</text>
+  <rect x="455" y="257" width="90" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="500" y1="257" x2="500" y2="329" class="thin-line"/>
+  <line x1="455" y1="293" x2="545" y2="293" class="thin-line"/>
+  <rect x="465.8" y="279" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="500" y="298" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="545" y="257" width="90" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="590" y1="257" x2="590" y2="329" class="thin-line"/>
+  <line x1="545" y1="293" x2="635" y2="293" class="thin-line"/>
+  <rect x="555.8" y="279" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="590" y="298" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="635" y="257" width="90" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <line x1="680" y1="257" x2="680" y2="329" class="thin-line"/>
+  <line x1="635" y1="293" x2="725" y2="293" class="thin-line"/>
+  <rect x="645.8" y="279" width="68.4" height="28" fill="#cde3f4"/>
+  <text x="680" y="298" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="441" y="370" class="code-small" text-anchor="end">k=2</text>
+  <rect x="455" y="329" width="90" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="500" y1="329" x2="500" y2="401" class="thin-line"/>
+  <line x1="455" y1="365" x2="545" y2="365" class="thin-line"/>
+  <rect x="465.8" y="351" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="500" y="370" class="code-small" text-anchor="middle">(2,0)</text>
+  <rect x="545" y="329" width="90" height="72" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="590" y1="329" x2="590" y2="401" class="thin-line"/>
+  <line x1="545" y1="365" x2="635" y2="365" class="thin-line"/>
+  <rect x="555.8" y="351" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="590" y="370" class="code-small" text-anchor="middle">(2,1)</text>
+  <rect x="635" y="329" width="90" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <line x1="680" y1="329" x2="680" y2="401" class="thin-line"/>
+  <line x1="635" y1="365" x2="725" y2="365" class="thin-line"/>
+  <rect x="645.8" y="351" width="68.4" height="28" fill="#cde3f4"/>
+  <text x="680" y="370" class="code-small" text-anchor="middle">(2,2)</text>
+  <text x="945" y="171" class="code-small" text-anchor="middle">n=0</text>
+  <text x="1035" y="171" class="code-small" text-anchor="middle">n=1</text>
+  <text x="1125" y="171" class="code-small" text-anchor="middle">n=2</text>
+  <text x="886" y="244" class="code-small" text-anchor="end">m=0</text>
+  <rect x="900" y="185" width="90" height="108" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="945" y1="185" x2="945" y2="293" class="thin-line"/>
+  <line x1="900" y1="239" x2="990" y2="239" class="thin-line"/>
+  <rect x="910.8" y="225" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="945" y="244" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="990" y="185" width="90" height="108" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="1035" y1="185" x2="1035" y2="293" class="thin-line"/>
+  <line x1="990" y1="239" x2="1080" y2="239" class="thin-line"/>
+  <rect x="1000.8" y="225" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="1035" y="244" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="1080" y="185" width="90" height="108" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="1125" y1="185" x2="1125" y2="293" class="thin-line"/>
+  <line x1="1080" y1="239" x2="1170" y2="239" class="thin-line"/>
+  <rect x="1090.8" y="225" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="1125" y="244" class="code-small" text-anchor="middle">(0,2)</text>
+  <text x="886" y="352" class="code-small" text-anchor="end">m=1</text>
+  <rect x="900" y="293" width="90" height="108" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="945" y1="293" x2="945" y2="401" class="thin-line"/>
+  <line x1="900" y1="347" x2="990" y2="347" class="thin-line"/>
+  <rect x="910.8" y="333" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="945" y="352" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="990" y="293" width="90" height="108" fill="#e7ecef" stroke="#34495e" stroke-width="2"/>
+  <line x1="1035" y1="293" x2="1035" y2="401" class="thin-line"/>
+  <line x1="990" y1="347" x2="1080" y2="347" class="thin-line"/>
+  <rect x="1000.8" y="333" width="68.4" height="28" fill="#e7ecef"/>
+  <text x="1035" y="352" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="1080" y="293" width="90" height="108" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <line x1="1125" y1="293" x2="1125" y2="401" class="thin-line"/>
+  <line x1="1080" y1="347" x2="1170" y2="347" class="thin-line"/>
+  <rect x="1090.8" y="333" width="68.4" height="28" fill="#ddd1ea"/>
+  <text x="1125" y="352" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="40" y="505" class="subheading">Inside one k step</text>
+  <rect x="170" y="545" width="180" height="125" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <line x1="260" y1="545" x2="260" y2="670" class="thin-line"/>
+  <line x1="170" y1="607.5" x2="350" y2="607.5" class="thin-line"/>
+  <rect x="191.6" y="593.5" width="136.8" height="28" fill="#cfe8d5"/>
+  <text x="260" y="612.5" class="code-small" text-anchor="middle">lhsT block tiles</text>
+  <rect x="500" y="545" width="180" height="125" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <line x1="590" y1="545" x2="590" y2="670" class="thin-line"/>
+  <line x1="500" y1="607.5" x2="680" y2="607.5" class="thin-line"/>
+  <rect x="521.6" y="593.5" width="136.8" height="28" fill="#cde3f4"/>
+  <text x="590" y="612.5" class="code-small" text-anchor="middle">RHS block tiles</text>
+  <rect x="890" y="545" width="205" height="125" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <line x1="992.5" y1="545" x2="992.5" y2="670" class="thin-line"/>
+  <line x1="890" y1="607.5" x2="1095" y2="607.5" class="thin-line"/>
+  <rect x="914.6" y="593.5" width="155.8" height="28" fill="#ddd1ea"/>
+  <text x="992.5" y="612.5" class="code-small" text-anchor="middle">PSUM output tiles</text>
+  <line x1="350" y1="607" x2="500" y2="607" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="680" y1="607" x2="890" y2="607" class="arrow" marker-end="url(#arrow)"/>
+  <text x="425" y="580" class="code" text-anchor="middle">p</text>
+  <text x="785" y="580" class="code" text-anchor="middle">i, j</text>
+  <text x="640" y="725" class="label" text-anchor="middle">Outer loops choose blocks; inner p, i, and j loops address their tiles.</text>
+</svg>

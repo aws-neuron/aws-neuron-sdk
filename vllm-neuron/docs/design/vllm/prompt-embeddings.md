@@ -1,8 +1,12 @@
-# Prompt embeddings on Neuron
+---
+myst:
+  html_meta:
+    description: "Prompt embeddings support"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Prompt embeddings support -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Prompt embeddings on Neuron
 
 ## What this feature does
 

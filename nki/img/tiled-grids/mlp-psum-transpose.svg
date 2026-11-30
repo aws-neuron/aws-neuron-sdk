@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 900" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Transpose one square-tile row and copy it back</title>
+  <desc id="diagram-description">For fixed row i equals zero, two one-by-four SBUF blocks transpose tile by tile into two rows of a temporary PSUM grid. Each complete PSUM row then copies back to the same SBUF region.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1420" height="900"/>
+  <text x="35" y="45" class="heading">Transpose one row and copy it back in bank-sized regions</text>
+  <text x="35" y="78" class="label">Fixed square-tile row i=0 from the grouped view above</text>
+  <text x="710" y="112" class="code-small" text-anchor="middle">Phase 1: nc_transpose each square tile into its matching PSUM slot</text>
+  <text x="35" y="188" class="subheading">1  SBUF source</text>
+  <text x="470" y="135" class="code-small" text-anchor="middle">bank_view = nl.tiles(sbuf_banks[0,0])</text>
+  <rect x="230" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="290" y="206" class="code-small" text-anchor="middle">t[0,0]</text>
+  <rect x="350" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="410" y="206" class="code-small" text-anchor="middle">t[0,1]</text>
+  <rect x="470" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="530" y="206" class="code-small" text-anchor="middle">t[0,2]</text>
+  <rect x="590" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="650" y="206" class="code-small" text-anchor="middle">t[0,3]</text>
+  <rect x="230" y="165" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <line x1="290" y1="237" x2="290" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="410" y1="237" x2="410" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="530" y1="237" x2="530" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="650" y1="237" x2="650" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <text x="1020" y="135" class="code-small" text-anchor="middle">bank_view = nl.tiles(sbuf_banks[0,1])</text>
+  <rect x="780" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="840" y="206" class="code-small" text-anchor="middle">t[0,4]</text>
+  <rect x="900" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="960" y="206" class="code-small" text-anchor="middle">t[0,5]</text>
+  <rect x="1020" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="1080" y="206" class="code-small" text-anchor="middle">t[0,6]</text>
+  <rect x="1140" y="165" width="120" height="72" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="1200" y="206" class="code-small" text-anchor="middle">t[0,7]</text>
+  <rect x="780" y="165" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <line x1="840" y1="237" x2="840" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="960" y1="237" x2="960" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="1080" y1="237" x2="1080" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="1200" y1="237" x2="1200" y2="350" class="arrow" marker-end="url(#arrow)"/>
+  <text x="35" y="435" class="subheading">2  Temporary PSUM grid</text>
+  <text x="470" y="375" class="code-small" text-anchor="middle">transpose_psum[0,:]</text>
+  <rect x="230" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="290" y="436" class="code-small" text-anchor="middle">tT[0,0]</text>
+  <rect x="350" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="410" y="436" class="code-small" text-anchor="middle">tT[0,1]</text>
+  <rect x="470" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="530" y="436" class="code-small" text-anchor="middle">tT[0,2]</text>
+  <rect x="590" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="650" y="436" class="code-small" text-anchor="middle">tT[0,3]</text>
+  <line x1="470" y1="467" x2="470" y2="620" class="arrow" marker-end="url(#arrow)"/>
+  <text x="496" y="550" class="code-small">one tensor_copy</text>
+  <text x="1020" y="375" class="code-small" text-anchor="middle">transpose_psum[1,:]</text>
+  <rect x="780" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="840" y="436" class="code-small" text-anchor="middle">tT[0,4]</text>
+  <rect x="900" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="960" y="436" class="code-small" text-anchor="middle">tT[0,5]</text>
+  <rect x="1020" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="1080" y="436" class="code-small" text-anchor="middle">tT[0,6]</text>
+  <rect x="1140" y="395" width="120" height="72" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="1200" y="436" class="code-small" text-anchor="middle">tT[0,7]</text>
+  <line x1="1020" y1="467" x2="1020" y2="620" class="arrow" marker-end="url(#arrow)"/>
+  <text x="1046" y="550" class="code-small">one tensor_copy</text>
+  <text x="35" y="675" class="subheading">3  Same SBUF regions</text>
+  <rect x="230" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="290" y="676" class="code-small" text-anchor="middle">tT[0,0]</text>
+  <rect x="350" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="410" y="676" class="code-small" text-anchor="middle">tT[0,1]</text>
+  <rect x="470" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="530" y="676" class="code-small" text-anchor="middle">tT[0,2]</text>
+  <rect x="590" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="650" y="676" class="code-small" text-anchor="middle">tT[0,3]</text>
+  <rect x="230" y="635" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <text x="470" y="738" class="code-small" text-anchor="middle">sbuf_banks[0,0] after copyback</text>
+  <rect x="780" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="840" y="676" class="code-small" text-anchor="middle">tT[0,4]</text>
+  <rect x="900" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="960" y="676" class="code-small" text-anchor="middle">tT[0,5]</text>
+  <rect x="1020" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1080" y="676" class="code-small" text-anchor="middle">tT[0,6]</text>
+  <rect x="1140" y="635" width="120" height="72" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="1200" y="676" class="code-small" text-anchor="middle">tT[0,7]</text>
+  <rect x="780" y="635" width="480" height="72" fill="none" stroke="#34495e" stroke-width="4"/>
+  <text x="1020" y="738" class="code-small" text-anchor="middle">sbuf_banks[0,1] after copyback</text>
+  <text x="710" y="800" class="label" text-anchor="middle">tensor_copy writes each complete PSUM row back to its original bank_view region.</text>
+  <text x="710" y="855" class="label" text-anchor="middle">No output SBUF allocation is created; only the tile contents change.</text>
+</svg>

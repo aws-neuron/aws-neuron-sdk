@@ -1,6 +1,6 @@
 .. meta::
     :description: Reference for the pre-built NKI Library kernels included with the AWS Neuron SDK.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. _nkl_api_ref_home:
 
@@ -164,6 +164,8 @@ Attention Kernels
      - End-to-end DeepSeek-V3.2 MLA decode attention block (``mla_decode_qkv`` + ``mla_decode_attention``).
    * - :doc:`DeepSeek-V3.2 Sparse Indexer </nki/library/api/deepseek-v32-sparse-indexer>`
      - DeepSeek Sparse Attention lightning indexer for decode (Trainium 3).
+   * - :doc:`GLM Indexer </nki/library/api/glm-indexer>`
+     - GLM sparse-attention indexer: Q/K projection, FP8 paged KV-cache write, context-parallel gather, scoring, and top-k.
 
 Linear Attention Kernels
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -183,6 +185,8 @@ Linear Attention Kernels
      - Fused Qwen3.5 GDN decode layer (input projections, conv1d, GQA, gated delta-rule).
    * - :doc:`GDN Conv1D </nki/library/api/gdn-conv1d>`
      - Depthwise causal conv1d + SiLU + ``conv_state`` update for GDN prefill and decode.
+   * - :doc:`GDN CTE Backward </nki/library/api/gdn-cte-bwd>`
+     - Reverse-mode gradient (VJP) of the Schur chunked gated delta-rule (GDN) prefill kernel.
 
 Deformable Attention Kernels
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -194,6 +198,17 @@ Deformable Attention Kernels
      - Multi-scale deformable attention using bilinear interpolation and indirect DMA transpose.
    * - :doc:`MS Deformable Attention Backward </nki/library/api/ms-deformable-attention-bwd>`
      - Backward pass for multi-scale deformable attention.
+   * - :doc:`MS Deformable Attention Quad </nki/library/api/ms-deformable-attention-quad>`
+     - Multi-scale deformable attention forward through a quad scratch holding each pixel's 2x2 neighbourhood.
+
+Vision Kernels
+~~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 40 60
+
+   * - :doc:`Grid Sample </nki/library/api/grid-sample>`
+     - ``torch.nn.functional.grid_sample`` for 4-D input, with bilinear/nearest sampling and zeros/border/reflection padding.
 
 Transformer Kernels
 ~~~~~~~~~~~~~~~~~~~~
@@ -235,6 +250,8 @@ Normalization Kernels
      - Batch normalization backward over the channel dimension, with optional fused ReLU.
    * - :doc:`RMSNorm Residual Prefill </nki/library/api/rmsnorm-residual-prefill>`
      - Pre-norm residual add followed by RMSNorm for prefill, with the add performed during the DMA load.
+   * - :doc:`AdaLN-Quant </nki/library/api/adaln-quant>`
+     - Fused (Layer|RMS)Norm + per-hidden modulation + optional FP8 row quantization for DiT-style diffusion blocks.
 
 Pooling Kernels
 ~~~~~~~~~~~~~~~~
@@ -324,6 +341,8 @@ MoE Kernels
      - DeepSeek-V3.2 group-limited ``noaux_tc`` routing for one decode step.
    * - :doc:`Blockwise MM Block MX </nki/library/api/bwmm-block-mx>`
      - DeepSeek-V3.2 blockwise MXFP4/MXFP8 MoE for context encoding on a single logical core (LNC1).
+   * - :doc:`Blockwise MM Shard-on-I Packed </nki/library/api/bwmm-shard-on-I-packed>`
+     - Shard-on-I blockwise MoE forward over the packed rows of one or more experts, with optional training checkpoints.
 
 Indexing Kernels
 ~~~~~~~~~~~~~~~~~
@@ -335,6 +354,8 @@ Indexing Kernels
      - Gather rows from a 2D input by a 1D index using indirect DMA load.
    * - :doc:`Scatter-Add </nki/library/api/scatter-add>`
      - Scatter-add rows from src into a 2D input by a 1D index.
+   * - :doc:`Scatter-Add Dedup </nki/library/api/scatter-add-dedup>`
+     - Out-of-place scatter-add with on-device deduplication of repeated indices within each 128-index tile.
 
 Top-K Kernels
 ~~~~~~~~~~~~~
@@ -439,11 +460,14 @@ MoE Backward Kernels
      - Computes backward pass for blockwise matrix multiplication in Mixture of Experts layers.
    * - :doc:`Blockwise MM Backward MXFP8 </nki/library/api/blockwise-mm-backward-mxfp8>`
      - MXFP8-quantized backward pass for blockwise Mixture of Experts.
+   * - :doc:`Blockwise MM Backward Packed </nki/library/api/bwmm-bwd-packed>`
+     - Backward of the packed shard-on-I blockwise MoE forward, emitting hidden-state, affinity, and weight gradients.
 
 .. toctree::
     :maxdepth: 1
     :hidden:
 
+    AdaLN-Quant <adaln-quant>
     Argsort Unstable <argsort-unstable>
     Attention Block TKG <attention-block-tkg>
     Attention Const-Max <attention-const-max>
@@ -457,9 +481,11 @@ MoE Backward Kernels
     Batch Norm Backward <batch-norm-bwd>
     Blockwise MM Backward <blockwise-mm-backward>
     Blockwise MM Backward MXFP8 <blockwise-mm-backward-mxfp8>
+    Blockwise MM Backward Packed <bwmm-bwd-packed>
     Blockwise MM Block MX <bwmm-block-mx>
     Blockwise MM Forward MXFP8 <blockwise-mm-forward-mxfp8>
     Blockwise MM Shard-on-Block <bwmm-shard-on-block-v2>
+    Blockwise MM Shard-on-I Packed <bwmm-shard-on-I-packed>
     Build All-to-All-V Metadata <build-all-to-all-v-metadata>
     Build All2All Dispatch Metadata <build-all2all-dispatch-metadata>
     Build Packed Routing <build-packed-routing>
@@ -488,9 +514,12 @@ MoE Backward Kernels
     GDN Block TKG <gdn-block-tkg>
     GDN Conv1D <gdn-conv1d>
     GDN CTE <gdn-cte>
+    GDN CTE Backward <gdn-cte-bwd>
     GDN TKG <gdn-tkg>
+    GLM Indexer <glm-indexer>
     GPSIMD Top-K <gpsimd-topk>
     GPT-OSS Tail Chunked Megakernel <gpt-oss-tail-chunked-megakernel>
+    Grid Sample <grid-sample>
     KDA Block TKG <kda-block-tkg>
     KDA TKG <kda-tkg>
     Linear Scan <linear-scan>
@@ -512,6 +541,7 @@ MoE Backward Kernels
     MoE TKG <moe-tkg>
     MS Deformable Attention <ms-deformable-attention>
     MS Deformable Attention Backward <ms-deformable-attention-bwd>
+    MS Deformable Attention Quad <ms-deformable-attention-quad>
     MX MoE Block TKG Wrapper <mx-moe-block-tkg-wrapper>
     Output Projection CTE <output-projection-cte>
     Output Projection TKG <output-projection-tkg>
@@ -535,6 +565,7 @@ MoE Backward Kernels
     Router Top-K <router-topk>
     SBUF-to-SBUF All-Gather <sb2sb-allgather>
     Scatter-Add <scatter-add>
+    Scatter-Add Dedup <scatter-add-dedup>
     Selective Scan <selective-scan>
     Sparse Attention Indexer MX BF16Score <sparse-attention-indexer-mx-bf16score>
     SSD <ssd>

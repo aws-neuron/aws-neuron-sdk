@@ -1,6 +1,6 @@
 .. meta::
-    :description: "Neuron Compiler error code documentation home."
-    :date-modified: 07/14/2026
+    :description: Neuron Compiler (neuronx-cc) error code reference. Find the cause and fix for each compiler error code on Trn2, Trn3, Trn1, and Inf2.
+    :date-modified: 2026-11-16
 
 .. _ncc-errors-home:
 
@@ -23,7 +23,13 @@ This page lists the error codes you can encounter while developing with the Neur
      - Consider tiling large intermediate tensors in your kernel to stay within the supported limit, or increase tensor parallelism to shard the intermediate dimension across more cores.
    * - :ref:`NCC_EBVF030 <error-code-ebvf030>`
      - The number of instructions generated exceeds the limit.
-     - Consider applying model parallelism as partitioning the model will help break large computational graphs into smaller subgraphs.
+     - Partition the model with tensor or pipeline parallelism (``torch.distributed`` on the ``neuron`` backend, or TorchTitan Neuron) so that each rank compiles a smaller graph.
+   * - :ref:`NCC_EDVR003 <error-code-edvr003>`
+     - Linking subgraphs without a call graph is not supported.
+     - Remove ``--disable-internal-call-graph`` from your compiler flags. Linking through a call graph is the default.
+   * - :ref:`NCC_EDVR004 <error-code-edvr004>`
+     - Linking subgraphs without DRAM allocation is not supported.
+     - Remove ``--internal-disable-dram-allocation`` from your compiler flags. DRAM allocation is on by default.
    * - :ref:`NCC_EHCA005 <error-code-ehca005>`
      - The compiler encountered a custom call instruction with a target name that is not recognized.
      - Use a supported custom call target from the list of recognized targets.
@@ -33,12 +39,21 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_ENKI003 <error-code-enki003>`
      - NKI kernel was traced for more NeuronCores than the number of Logical Neuron Cores (LNC) the graph is compiled for.
      - Re-trace the kernel for the compiled LNC, or compile the graph for the LNC the kernel was traced for, so the two match. Set NEURON_LOGICAL_NC_CONFIG or the --lnc flag.
+   * - :ref:`NCC_ENKI006 <error-code-enki006>`
+     - NKI kernel path starts with ``{nki_cache}`` but is not followed by ``/``.
+     - Retrace the model with NKI so the graph carries a well-formed kernel path.
+   * - :ref:`NCC_ENKI007 <error-code-enki007>`
+     - The default per-user NKI kernel cache directory can be modified by other users.
+     - Delete the directory and retrace the model, or set ``NKI_COMPILE_CACHE_URL`` to the directory NKI used when compiling the kernel.
+   * - :ref:`NCC_EOCP001 <error-code-eocp001>`
+     - A module uses both the legacy float8e4 and the OCP-compliant float8_e4m3fn FP8 E4M3 types.
+     - Use only one of the two FP8 E4M3 types in the model and in every kernel it calls.
    * - :ref:`NCC_EOOM001 <error-code-eoom001>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
-     - You may need to reduce batch/tensor size or utilize pipeline/tensor parallelism via neuronx-distributed.
+     - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
    * - :ref:`NCC_EOOM002 <error-code-eoom002>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
-     - You may need to reduce batch/tensor size or utilize pipeline/tensor parallelism via neuronx-distributed.
+     - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
    * - :ref:`NCC_ESFH002 <error-code-esfh002>`
      - The compiler encountered a unsigned 64-bit integer constant with a value that cannot be safely converted to 32-bit representation.
      - Try to use uint32 for constants when possible and restructure code to avoid large constants.
@@ -65,10 +80,10 @@ This page lists the error codes you can encounter while developing with the Neur
      - Ensure that you are using standard JAX/PyTorch random APIs and not explicitly specifying an RNG algorithm.
    * - :ref:`NCC_EVRF007 <error-code-evrf007>`
      - The number of instructions generated exceeds the limit.
-     - Consider applying model parallelism as partitioning the model will help break large computational graphs into smaller subgraphs.
+     - Partition the model with tensor or pipeline parallelism (``torch.distributed`` on the ``neuron`` backend, or TorchTitan Neuron) so that each rank compiles a smaller graph.
    * - :ref:`NCC_EVRF009 <error-code-evrf009>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
-     - You may need to reduce batch/tensor size or utilize pipeline/tensor parallelism via neuronx-distributed.
+     - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
    * - :ref:`NCC_EVRF010 <error-code-evrf010>`
      - The compiler encountered simultaneous use of input and kernel dilation, which is not supported.
      - If possible, use only input or kernel dilation, not both simultaneously.
@@ -195,12 +210,15 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EVRF066 <error-code-evrf066>`
      - NKI kernel is configured with an LNC degree that differs from the LNC degree used by neuronx-cc.
      - Set ``NEURON_LOGICAL_NC_CONFIG`` and remove any bracket syntax at kernel call sites.
+   * - :ref:`NCC_EVRF067 <error-code-evrf067>`
+     - Kernel path referenced by AwsNeuronCustomNativeKernel instruction starts with ``{nki_cache}`` but is not followed by ``/``.
+     - Retrace the model with NKI so the graph carries a well-formed kernel path.
    * - :ref:`NCC_EXSP001 <error-code-exsp001>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
-     - You may need to reduce batch/tensor size or utilize pipeline/tensor parallelism via neuronx-distributed.
+     - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
    * - :ref:`NCC_EXTP004 <error-code-extp004>`
      - The number of instructions generated exceeds the limit.
-     - Consider applying model parallelism as partitioning the model will help break large computational graphs into smaller subgraphs.
+     - Partition the model with tensor or pipeline parallelism (``torch.distributed`` on the ``neuron`` backend, or TorchTitan Neuron) so that each rank compiles a smaller graph.
 
 .. toctree::
     :hidden:
@@ -209,9 +227,13 @@ This page lists the error codes you can encounter while developing with the Neur
     EARG001
     EBIR023
     EBVF030
+    EDVR003
+    EDVR004
     EHCA005
     EMOD025
     ENKI003
+    ENKI007
+    EOCP001
     EOOM001
     EOOM002
     ESFH002
@@ -266,5 +288,6 @@ This page lists the error codes you can encounter while developing with the Neur
     EVRF064
     EVRF065
     EVRF066
+    EVRF067-ENKI006
     EXSP001
     EXTP004

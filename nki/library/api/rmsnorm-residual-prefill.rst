@@ -19,7 +19,7 @@ The ``rmsnorm_residual_prefill`` kernel computes a pre-norm residual add followe
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `rmsnorm_residual_prefill.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/subkernels/rmsnorm_residual_prefill.py>`_
+**Source code for this kernel API can be found at**: `rmsnorm_residual_prefill.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/subkernels/rmsnorm_residual_prefill.py>`_
 
 rmsnorm_residual_prefill
 ^^^^^^^^^^^^^^^^^^^^^^^^

@@ -51,4 +51,4 @@ The ``--fast-math`` option is intended to replace the ``--fp32-cast`` option, an
     - ``no-fast-relayout`` and ``fast-relayout`` control the transpose operation.
     - ``fp32-cast-*`` control casting.
 
-See the full list of options in :doc:`/compiler/neuron-cc/command-line-reference`.
+See the full list of options in :doc:`/archive/compiler/neuron-cc/command-line-reference`.

@@ -1,8 +1,12 @@
-# CPU Compilation
+---
+myst:
+  html_meta:
+    description: "Ahead-of-time CPU compilation and NEFF extraction"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Ahead-of-time CPU compilation and NEFF extraction -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# CPU Compilation
 
 CPU Compilation (`VLLM_NEURON_CPU_COMPILE=1`) compiles model graphs on a CPU
 instance using the `neuron_libtorch_graph_capture` backend but does **not** execute
@@ -46,7 +50,10 @@ only confirms that the compilation pipeline completes without error.
 ## Parallel Compilation Workers
 
 `NEURON_LIBTORCH_PARALLEL_COMPILE_WORKERS` controls the number of parallel
-compilation workers. It defaults to 8. On instances with more CPU cores and
+compilation workers. On the XLA backend, it defaults to 8. On the native
+backend, `NEURON_COMPILE_SERVICE_WORKERS` has priority. When neither variable
+is set, the native backend starts one worker for each 4 host vCPUs (4 to 128).
+On instances with more CPU cores and
 higher memory, this value can be increased to reduce total compilation time.
 Speedups are only realized when the number of graphs to compile exceeds the
 worker count — if there are fewer graphs than workers, additional workers
@@ -86,10 +93,9 @@ VLLM_NEURON_DISABLE_WARMUP_COMPILE=1
 
 - `NEURON_LIBTORCH_DISABLE_GRAPH_CAPTURE_BACKEND=1` disables the graph capture
   backend entirely.
-- `VLLM_NEURON_DISABLE_WARMUP_COMPILE=1` treats any cache miss by
-  vllm_neuron backend as a fatal error, raising `RuntimeError`
-  instead of silently compiling. This ensures production instances never
-  spend time on unexpected compilation.
+- `VLLM_NEURON_DISABLE_WARMUP_COMPILE=1` treats a cache miss as a fatal
+  error, raising `RuntimeError` instead of compiling silently. This ensures
+  production instances never spend time on unexpected compilation.
 
 Together these flags enforce that production deployments are strictly
 cache-hit-only, catching any mismatch between the CPU compile phase and
@@ -98,3 +104,7 @@ production execution immediately at startup rather than degrading latency.
 ## Limitations
 
 - Speculative decoding is not supported with `VLLM_NEURON_CPU_COMPILE` mode.
+- With structured outputs and asynchronous scheduling, the sampler graphs do not
+  compile in CPU compile mode. The server compiles them at warmup on the Neuron
+  instance, one graph for each row count of the forward graphs. See
+  [Structured outputs on MRv2](../../guides/features-guide.md#structured-outputs-on-mrv2).

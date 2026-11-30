@@ -38,6 +38,17 @@ tutorial produces a working, realistic use case.
       DTensor, and DDP.
 
    .. grid-item-card::
+      :link: /torch/tutorials/tutorial-hf-fine-tuning
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **Fine-tune a Hugging Face model with LoRA**
+      :bdg-primary:`tutorial`
+      ^^^
+      Fine-tune Qwen3-1.7B with LoRA and the TRL ``SFTTrainer`` on Trainium
+      using TorchNeuron.
+
+   .. grid-item-card::
       :link: /torch/tutorials/tutorial-hf-inference-torch-compile
       :link-type: doc
       :class-card: sd-border-2
@@ -55,4 +66,5 @@ tutorial produces a working, realistic use case.
 
    Simple training loop on Neuron <tutorial-simple-training>
    Distributed training with torch.distributed <tutorial-torch-distributed>
+   Fine-tune a Hugging Face model with LoRA <tutorial-hf-fine-tuning>
    Hugging Face inference with torch.compile <tutorial-hf-inference-torch-compile>

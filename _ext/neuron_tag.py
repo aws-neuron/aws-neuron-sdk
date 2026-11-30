@@ -155,10 +155,10 @@ clear_nc_v2_tag = [
     'archive/tensorboard/getting-started-tensorboard-neuron-plugin',
     'tools/helper-tools/tutorial-neuron-check-model',
     'tools/helper-tools/tutorial-neuron-gatherinfo',
-    'about-neuron/arch/neuron-hardware/inf1-arch',
-    'about-neuron/arch/neuron-hardware/inferentia',
-    'about-neuron/arch/neuron-hardware/neuron-core-v1',
-    'about-neuron/arch/neuron-features/neuroncore-pipeline',
+    'archive/arch/neuron-hardware/inf1-arch',
+    'archive/arch/neuron-hardware/inferentia',
+    'archive/arch/neuron-hardware/neuron-core-v1',
+    'archive/arch/neuron-features/neuroncore-pipeline',
     'about-neuron/announcements/neuron1.x/',
     'containers/dlc-then-ec2-devflow',
     'containers/dlc-then-ecs-devflow',
@@ -166,7 +166,7 @@ clear_nc_v2_tag = [
     'containers/container-sm-hosting-devflow',
     'containers/rn',
     'containers/tutorials/k8s-neuron-scheduler',
-    'compiler/neuron-cc/',
+    'archive/compiler/neuron-cc/',
     'release-notes/mxnet-neuron/',
     'release-notes/torch/torch-neuron/',
     'release-notes/tensorflow/tensorflow-neuron/',
@@ -202,11 +202,11 @@ TEXT_TEMPLATE = '**This document is relevant for**: '
 # =============================================================================
 
 HW_ARCH_MAP = {
-    'about-neuron/arch/neuron-hardware/inf1-arch': ['Inf1'],
+    'archive/arch/neuron-hardware/inf1-arch': ['Inf1'],
     'about-neuron/arch/neuron-hardware/inf2-arch': ['Inf2'],
-    'about-neuron/arch/neuron-hardware/inferentia': ['Inf1'],
+    'archive/arch/neuron-hardware/inferentia': ['Inf1'],
     'about-neuron/arch/neuron-hardware/inferentia2': ['Inf2'],
-    'about-neuron/arch/neuron-hardware/neuron-core-v1': ['Inf1'],
+    'archive/arch/neuron-hardware/neuron-core-v1': ['Inf1'],
     'about-neuron/arch/neuron-hardware/neuron-core-v2': ['Inf2', 'Trn1'],
     'about-neuron/arch/neuron-hardware/neuron-core-v3': ['Trn2'],
     'about-neuron/arch/neuron-hardware/neuron-core-v4': ['Trn3'],
@@ -305,6 +305,17 @@ def _get_explicit_override(cur_file):
     if cur_file == 'release-notes/components/sglang-plugin':
         return ['Trn2', 'Trn3'], True
 
+    # SGLang-Neuron docs: LLM pages are Trn3 only, the diffusion tutorial is
+    # Trn2 only, and the shared pages (home, overview, reference) are both.
+    if cur_file.startswith('sglang-neuron/'):
+        if cur_file == 'sglang-neuron/tutorials/tutorial-text-to-video-wan22':
+            return ['Trn2'], True
+        if cur_file in ('sglang-neuron/get-started/quickstart-serve-qwen3',
+                        'sglang-neuron/tutorials/tutorial-disaggregated-gpt-oss',
+                        'sglang-neuron/tutorials/tutorial-multi-turn-kimi-k3'):
+            return ['Trn3'], True
+        return ['Trn2', 'Trn3'], True
+
     if cur_file == 'release-notes/components/torchneuron':
         return ['Trn2', 'Trn3'], True
 
@@ -373,11 +384,35 @@ def _get_explicit_override(cur_file):
     if cur_file.startswith('torch/'):
         return ['Trn2', 'Trn3'], True
 
+    # MXFP8 training and auto-tuning tutorials: Neuron MXFP8 is gated on
+    # Trainium3, so these pages are Trn3-only.
+    if cur_file.startswith('training/torchtitan/tutorials/tutorial-mxfp8'):
+        return ['Trn3'], True
+
+    # MXFP8 weight all-gather deep dive: Neuron MXFP8 is gated on Trainium3,
+    # so this page is Trn3-only.
+    if cur_file == 'training/torchtitan/concepts/mxfp8-weight-all-gather':
+        return ['Trn3'], True
+
+    # Expert parallelism (EP) pages: the Neuron EP backend (neuron_ep) runs on
+    # Trn3, so these pages are Trn3-only.
+    if cur_file in (
+        'training/torchtitan/tutorials/tutorial-expert-parallelism-training',
+        'training/torchtitan/guides/how-to-use-ep-to-train-model',
+    ):
+        return ['Trn3'], True
+
     # TorchTitan on Neuron docs live at the top-level training/torchtitan/ tree
     # (Neuron 2.33+). Training-only, so no Inf2; Trn1 is dropped (EOL), leaving
     # Trn2/Trn3.
     if cur_file.startswith('training/torchtitan/'):
         return ['Trn2', 'Trn3'], True
+
+    # TorchAO Neuron (training/torchao-neuron/) is Trn3 only: its Neuron MXFP8
+    # ops register only on Trn3 (torchao kernels.py gates them on is_trn3()).
+    # Must come before the general training/ rule below.
+    if cur_file.startswith('training/torchao-neuron/'):
+        return ['Trn3'], True
 
     # Top-level task landing page training.rst and the native-vs-legacy
     # comparison page training/index. These cover the legacy XLA training path
@@ -438,7 +473,7 @@ def _get_explicit_override(cur_file):
     if cur_file.startswith('compiler/error-codes/'):
         return ['Inf2', 'Trn1', 'Trn2', 'Trn3'], True
 
-    if cur_file == 'compiler/neuron-cc' or cur_file.startswith('compiler/neuron-cc/'):
+    if cur_file.startswith('archive/compiler/neuron-cc/'):
         return ['Inf1'], True
 
     if cur_file == 'compiler/neuronx-cc' or cur_file.startswith('compiler/neuronx-cc/'):
@@ -601,6 +636,14 @@ def _get_page_override(cur_file):
     # Root quickstarts.rst groups TorchNeuron, vLLM Neuron, vLLM Omni Neuron,
     # NKI, Neuron Explorer, and Neuron Observer quickstarts. All target Trn2/Trn3.
     if cur_file == 'quickstarts':
+        return ['Trn2', 'Trn3'], True
+
+    # --- Inference landing pages (Neuron 2.33+) ------------------------------
+
+    # Root inference.rst routes readers to vLLM Neuron, vLLM Omni Neuron, and
+    # native PyTorch (TorchNeuron); inference-native-pytorch.rst covers native
+    # PyTorch inference. All of these paths target Trn2/Trn3.
+    if cur_file in ['inference', 'inference-native-pytorch']:
         return ['Trn2', 'Trn3'], True
 
     # --- Archived About Neuron pages (moved to archive/ in Neuron 2.33) -------
@@ -768,7 +811,26 @@ def _inject_vllm_neuron_myst_tags(app, docname, source):
         return
 
     tag_text = TEXT_TEMPLATE + '`Trn2`, `Trn3`'
-    source[0] = f'{tag_text}\n\n{source[0].rstrip()}\n\n{tag_text}\n'
+    front_matter, body = _split_myst_front_matter(source[0])
+    source[0] = f'{front_matter}{tag_text}\n\n{body.rstrip()}\n\n{tag_text}\n'
+
+
+def _split_myst_front_matter(text):
+    """Split a MyST source into its YAML front matter block and the body.
+
+    MyST only treats a ``---`` block as front matter when it starts on the
+    first line. Inserting the tag line above it turns the YAML into body text
+    and the closing ``---`` into a setext heading, which then shows up as
+    the page title and in the navigation. Returns ('', text) when there is
+    no front matter.
+    """
+    if not text.startswith('---\n'):
+        return '', text
+    end = text.find('\n---\n', 3)
+    if end == -1:
+        return '', text
+    cut = end + len('\n---\n')
+    return text[:cut] + '\n', text[cut:]
 
 
 def setup(app):

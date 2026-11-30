@@ -1,8 +1,12 @@
-# Compile-Artifact Manifest
+---
+myst:
+  html_meta:
+    description: "Per-engine compile-artifact manifest for vLLM Neuron"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-08-07"
+---
 
-<!-- meta: description: Per-engine compile-artifact manifest for vLLM Neuron -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-08-07 -->
+# Compile-Artifact Manifest
 
 ## Overview
 
@@ -25,9 +29,9 @@ default location.
 ### Why a Manifest?
 
 A deployment's compiled artifacts are otherwise discoverable only by walking the
-compile cache: a flat tree of `<hash>/` directories with no record of which
-engine produced them, which config they came from, or — under data and expert
-parallelism — which shard each graph belongs to. The manifest turns that into a
+compile cache: a content-addressed tree of `native_neff_cache/<aa>/<bb>/<md5>.neff`
+files with no record of which engine produced them, which config they came from, or
+— under data and expert parallelism — which shard each graph belongs to. The manifest turns that into a
 single per-engine file that:
 
 - names the graphs an engine actually compiled this run, with their config;
@@ -83,6 +87,23 @@ so concurrent lanes never contend. The first write of a run truncates the file �
 discarding any stale same-pid file left by a prior run — and later writes append.
 When the feature is off, nothing is computed or written.
 
+On the native route, a second record type goes to the same directory. Lite
+maps each cache key to the persistent key that names its NEFF when the graph
+first runs. `ManifestWriter.arm_ledger` applies a patch that wraps that Lite recorder
+(`vllm_neuron/vllm/patches/persistent_key_recorder_patch.py`), so each first
+run also appends one line to `ledger/<engine-id>/<pid>.persistent_keys.jsonl`:
+
+```json
+{"key": "<graph_hash>", "backend": "native", "persistent_key": "<pk>"}
+```
+
+The emitter groups this line with the compile record that has the same `key`,
+and uses `persistent_key` to name the NEFF. Lite's own index entry is named by
+a digest of the compiler environment of the process, so a reader in another
+process can miss it. The recorded key does not depend on the process. The
+wrapper is installed once per process, only on the native route, and it never
+raises.
+
 ### Emit — After Warmup, `local_rank == 0`
 
 One process per engine reads its own engine's ledger and writes
@@ -91,10 +112,9 @@ One process per engine reads its own engine's ledger and writes
 1. **Group** the ledger lines by `key`, accumulating the ranks that traced each
    graph and mapping each writer's TP-local rank to its global rank (via the
    engine's TP group).
-2. **Enrich** each graph from its `<hash>/` folder in the compile cache —
-   `hlo_path`, `neff_path`, `neff_size`, and `created_timestamp` come from one
-   `stat` of the NEFF; `output_shapes` is read from the HLO module's entry result
-   shape.
+2. **Enrich** each graph from the NEFF the compiler wrote for it —
+   `neff_path`, `neff_size`, and `created_timestamp` come from one `stat` of that
+   file.
 3. **Join** the live `VllmConfig` (`config`) and a package-version snapshot
    (`environment`).
 4. **Write** the file atomically.
@@ -107,6 +127,24 @@ empty (→ `"graphs": []`). Because the filename is fixed.
 After emitting, `local_rank == 0` removes its engine's `ledger/<engine-id>`
 subdirectory. Other ranks remove nothing, and the shared `ledger/` root is left
 in place — engines clean up independently.
+
+The emit deletes every warmup line, so any line that is in the ledger later
+was written during serving. Example: a graph with no warmup, such as an
+encoder, compiles on the first request. Its record goes to a new
+`ledger/<engine-id>/` directory, and `manifest.json` does not list it. The
+profile tests read these records to find the late NEFFs, and they assert on
+them (`test/utils/neuron_explorer.py`: `find_late_graphs`). A record whose
+`key` is also in `manifest.json` is not counted. This holds only for a cold
+start: a warm start from a precompile package does not trace, so it writes no
+records.
+
+These records stay after the server stops. The next run on the same devices
+uses the same `ledger/<engine-id>/` directory. So `arm_ledger` first removes
+each ledger file that is older than its writer, and the emit reads only the
+records of its own run. The writer gets its creation time from the mtime of a
+temporary marker file in `ledger/`. The filesystem also sets the mtime of each
+ledger file, so clock skew between a host and a shared file server has no
+effect.
 
 Every step above is **best-effort**: a ledger-write, enrichment, or emit failure
 is logged and swallowed, so the manifest can never break compilation, warmup, or
@@ -140,8 +178,9 @@ Top level:
 
 | Field | Contents |
 | ---- | ---- |
-| `graph_hash` | Compile-cache hash (its directory name) |
-| `hlo_path`, `neff_path` | Paths relative to the compile-cache root |
+| `graph_hash` | The graph's content hash. It is NOT a directory name: a NEFF is addressed by its own MD5 |
+| `neff_path` | Path relative to `native_neff_cache`, as `<aa>/<bb>/<md5>.neff` |
+| `hlo_path` | Relative path of a `graph.hlo`, or `null`. Not currently supported with the PyTorch Native backend. |
 | `neff_size`, `created_timestamp` | NEFF size in bytes and compile time (ISO 8601 — the NEFF mtime) |
 | `input_shapes`, `output_shapes` | Ordered shape strings (`""` for a scalar) |
 | `compiler_flags` | `neuronx-cc` flags, machine-specific paths removed |
@@ -167,8 +206,8 @@ Example (TP=2 dense model, trimmed):
   "graphs": [
     {
       "graph_hash": "fc5c06b7...",
-      "hlo_path": "fc5c06b7.../graph.hlo",
-      "neff_path": "fc5c06b7.../graph_fc5c06b7....neff",
+      "hlo_path": null,
+      "neff_path": "a4/3b/a43b08b578346c9318026903c55e043f.neff",
       "neff_size": 949498,
       "created_timestamp": "2026-08-06T20:37:11.818072+00:00",
       "input_shapes": ["4,", "4,", "..."],

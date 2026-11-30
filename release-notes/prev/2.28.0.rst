@@ -8,19 +8,6 @@ AWS Neuron SDK 2.28.0 release notes
 
 **Date of release**: February 26, 2026
 
-.. toctree::
-   :hidden:
-   :maxdepth: 1
-
-   PyTorch (torch-neuronx) </release-notes/components/pytorch>
-   NxD Inference/vLLM  </release-notes/components/nxd-inference>
-   NKI </release-notes/components/nki>
-   NKI Library </release-notes/components/nki-lib>
-   Neuron Runtime </release-notes/components/runtime>
-   Developer tools </release-notes/components/dev-tools>
-   Deep Learning AMIs </release-notes/components/dlamis>
-   Deep Learning Containers </release-notes/components/containers>
-
 This page provides detailed component release notes for the Neuron SDK 2.28.0. For a an overview of the release content, see :ref:`What's New in AWS Neuron <whats-new-2026-02-26-v2_28>`.
 
 .. note::
@@ -52,7 +39,7 @@ Select a card below to review detailed release notes for each component of the N
         :gutter: 2
 
         .. grid-item-card:: 
-                :link: /release-notes/components/pytorch
+                :link: /release-notes/archive/pytorch
                 :link-type: doc
 
                 **PyTorch Neuron (torch-neuronx)** 2.28.0 release notes

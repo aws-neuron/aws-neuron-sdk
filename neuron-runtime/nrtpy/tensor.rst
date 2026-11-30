@@ -1,6 +1,6 @@
 .. meta::
    :description: nrtpy tensor API — allocate device tensors and move data between AWS Neuron NeuronCores and NumPy from Python.
-   :date-modified: 2026-07-30
+   :date-modified: 2026-11-17
    :keywords: Neuron, nrtpy, NrtpyTensor, NumPy, device tensor, NeuronCore, HBM
 
 .. _nrtpy-tensor-ref:
@@ -42,7 +42,9 @@ NrtpyTensor
    .. py:attribute:: dtype
       :type: numpy.dtype
 
-      Data type of the tensor.
+      Host (NumPy) data type of the tensor. Used to interpret data in
+      :py:meth:`numpy` and to check sizes in :py:meth:`write_from_numpy`.
+      This is separate from the device dtype. See :ref:`nrtpy-tensor-dtypes`.
 
    .. py:attribute:: name
       :type: str
@@ -51,7 +53,8 @@ NrtpyTensor
 
    .. py:classmethod:: from_numpy(array, name=None, core_id=0)
 
-      Allocate a device tensor and copy a NumPy array into it.
+      Allocate a device tensor and copy a NumPy array into it. The device
+      dtype is set from the array's dtype. See :ref:`nrtpy-tensor-dtypes`.
 
       :param array: Source array. It is made contiguous before the copy.
       :type array: numpy.ndarray
@@ -78,6 +81,39 @@ NrtpyTensor
 
       :returns: A NumPy array with the tensor's shape and dtype.
       :rtype: numpy.ndarray
+
+.. _nrtpy-tensor-dtypes:
+
+Device dtypes
+-------------
+
+Besides its NumPy dtype, every device tensor carries a device dtype, expressed
+as an :py:class:`~nrtpy.NrtDtype`. Data reads and writes do not use it, but
+:py:func:`~nrtpy.tensor_cast` and :py:func:`~nrtpy.tensor_compute` require it
+on every tensor they receive.
+
+:py:meth:`NrtpyTensor.from_numpy <nrtpy.NrtpyTensor.from_numpy>` sets the
+device dtype from the NumPy array's dtype:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - NumPy dtype
+     - ``NrtDtype``
+   * - ``float32``
+     - ``FLOAT32``
+   * - ``float16``
+     - ``FLOAT16``
+   * - ``int8``, ``int16``, ``int32``, ``int64``
+     - ``INT8``, ``INT16``, ``INT32``, ``INT64``
+   * - ``uint8``, ``uint16``, ``uint32``, ``uint64``
+     - ``UINT8``, ``UINT16``, ``UINT32``, ``UINT64``
+
+For any other NumPy dtype (for example ``float64``, ``bool``, or ``complex64``),
+``from_numpy`` logs a warning, treats the data as raw bytes, and attaches no
+device dtype. The tensor still works for reads, writes, and model execution,
+but cast and compute reject it.
 
 .. note::
 
@@ -126,5 +162,7 @@ Related reference
 
 - :ref:`nrtpy-model-ref` — pass tensors to ``NrtpyModel`` for execution and
   benchmarking.
+- :ref:`nrtpy-tensor-compute-ref` — cast tensor dtypes and run element-wise
+  ADD, MIN, and MAX on device tensors.
 - :ref:`nrtpy-configuration-ref` — choose which NeuronCores tensors are
   allocated on.

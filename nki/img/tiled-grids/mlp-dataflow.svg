@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 480" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">MLP CTE on-chip dataflow</title>
+  <desc id="diagram-description">An activation block moves from HBM to SBUF, passes through gate and up PSUM accumulation, SwiGLU in SBUF, and down PSUM accumulation before the completed output returns to HBM.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1400" height="480"/>
+  <text x="35" y="45" class="heading">One activation block through the fused MLP</text>
+  <text x="35" y="77" class="label">Gate, up, and down weights stream from HBM while the activation stays on chip.</text>
+  <rect x="30" y="245" width="165" height="95" fill="#e7ecef" stroke="#7b8794" stroke-width="2" rx="4"/>
+  <text x="112.5" y="286.5" class="label" text-anchor="middle">x block</text>
+  <text x="112.5" y="314.5" class="code-small" text-anchor="middle">HBM [Mᵦ,K]</text>
+  <rect x="220" y="245" width="165" height="95" fill="#cde3f4" stroke="#3c739e" stroke-width="2" rx="4"/>
+  <text x="302.5" y="286.5" class="label" text-anchor="middle">x block</text>
+  <text x="302.5" y="314.5" class="code-small" text-anchor="middle">SBUF</text>
+  <rect x="410" y="245" width="165" height="95" fill="#b99bd2" stroke="#67427f" stroke-width="2" rx="4"/>
+  <text x="492.5" y="286.5" class="label" text-anchor="middle">gate / up</text>
+  <text x="492.5" y="314.5" class="code-small" text-anchor="middle">PSUM [m,i]</text>
+  <rect x="600" y="245" width="165" height="95" fill="#ddd1ea" stroke="#76558f" stroke-width="2" rx="4"/>
+  <text x="682.5" y="286.5" class="label" text-anchor="middle">SwiGLU</text>
+  <text x="682.5" y="314.5" class="code-small" text-anchor="middle">SBUF [Mᵦ,I]</text>
+  <rect x="790" y="245" width="165" height="95" fill="#b99bd2" stroke="#67427f" stroke-width="2" rx="4"/>
+  <text x="872.5" y="286.5" class="label" text-anchor="middle">down</text>
+  <text x="872.5" y="314.5" class="code-small" text-anchor="middle">PSUM [m,h]</text>
+  <rect x="980" y="245" width="165" height="95" fill="#ddd1ea" stroke="#76558f" stroke-width="2" rx="4"/>
+  <text x="1062.5" y="286.5" class="label" text-anchor="middle">output block</text>
+  <text x="1062.5" y="314.5" class="code-small" text-anchor="middle">SBUF [Mᵦ,H]</text>
+  <rect x="1170" y="245" width="165" height="95" fill="#e7ecef" stroke="#7b8794" stroke-width="2" rx="4"/>
+  <text x="1252.5" y="286.5" class="label" text-anchor="middle">out block</text>
+  <text x="1252.5" y="314.5" class="code-small" text-anchor="middle">HBM [Mᵦ,H]</text>
+  <line x1="195" y1="292" x2="220" y2="292" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="385" y1="292" x2="410" y2="292" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="575" y1="292" x2="600" y2="292" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="765" y1="292" x2="790" y2="292" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="955" y1="292" x2="980" y2="292" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="1145" y1="292" x2="1170" y2="292" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="410" y="115" width="165" height="80" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2" rx="4"/>
+  <text x="492.5" y="149" class="label" text-anchor="middle">gate / up</text>
+  <text x="492.5" y="177" class="code-small" text-anchor="middle">HBM [K,I]</text>
+  <rect x="790" y="115" width="165" height="80" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2" rx="4"/>
+  <text x="872.5" y="149" class="label" text-anchor="middle">down</text>
+  <text x="872.5" y="177" class="code-small" text-anchor="middle">HBM [I,H]</text>
+  <line x1="492" y1="195" x2="492" y2="245" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="872" y1="195" x2="872" y2="245" class="arrow" marker-end="url(#arrow)"/>
+  <text x="492" y="218" class="small" text-anchor="middle">stream</text>
+  <text x="872" y="218" class="small" text-anchor="middle">stream</text>
+  <rect x="35" y="405" width="30" height="22" fill="#cde3f4" stroke="#3c739e" stroke-width="2"/>
+  <text x="77" y="423" class="label">resident SBUF</text>
+  <rect x="285" y="405" width="30" height="22" fill="#cfe8d5" stroke="#3f7d55" stroke-width="2"/>
+  <text x="327" y="423" class="label">streamed HBM</text>
+  <rect x="535" y="405" width="30" height="22" fill="#b99bd2" stroke="#67427f" stroke-width="2"/>
+  <text x="577" y="423" class="label">PSUM accumulation</text>
+  <rect x="840" y="405" width="30" height="22" fill="#ddd1ea" stroke="#76558f" stroke-width="2"/>
+  <text x="882" y="423" class="label">completed SBUF</text>
+</svg>

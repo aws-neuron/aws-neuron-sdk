@@ -155,7 +155,7 @@ Compiled loops
 
 ``nl.fori_loop`` produces a loop that runs on the device at runtime. The compiler does not unroll it. Use it when:
 
-* The number of iterations is not known at specialization time, or it depends on runtime values stored in virtual registers.
+* The number of iterations is not known at specialization time, or it depends on runtime values loaded with ``nisa.scalar_load``.
 * The number of iterations is large enough that unrolling would generate too many instructions to compile. This is common when iterating over tiles of a large activation tensor.
 
 .. code-block:: python
@@ -164,17 +164,16 @@ Compiled loops
     import nki.isa as nisa
 
     # fori_loop -- compiled once, executed on device.
-    # Bounds are resolved at runtime from virtual registers.
-    lower_bound = nisa.register_alloc(0)
-    upper_bound = nisa.register_alloc(10)
+    # The upper bound is read at runtime from an internal 1x1 nl.int32 tile.
+    upper_bound = nisa.scalar_load(count_tensor)
 
     def body(i):
         process_tensor(t[i])
 
-    nl.fori_loop(lower_bound, upper_bound, body)
+    nl.fori_loop(0, upper_bound, body)
 
-For data-dependent loops, ``nl.while_loop`` runs while a condition register is non-zero. See
-:ref:`nki-loops` for both APIs.
+For data-dependent loops, ``nl.while_loop`` runs while a condition is non-zero. See
+:ref:`nki-control-flow` for both APIs.
 
 .. note::
 
@@ -210,47 +209,44 @@ Matrix operations execute on the Tensor Engine. For instance:
     # and op=nl.add defines the actual element-wise operation needed
     nisa.tensor_tensor(dst=output, data1=x, data2=y, op=nl.add)
 
-Dynamic control flow uses register-based operations to enable runtime control decisions on the device itself. For example:
+Dynamic control flow uses scalar values loaded at runtime to make control decisions on the device itself. For example:
 
 .. code-block:: python
 
     import nki.isa as nisa
     import nki.language as nl
 
-    # this is used to load the scalar register used in the compiled loop
+    # this is used to load the scalar condition used in the compiled loop
     # memory allocation does NOT perform initialization
     cond = nl.ndarray((1, 1), buffer=nl.shared_hbm, dtype=nl.int32)
-    zero = nl.zeros((1, 1), dtype=nl.int32, buffer=nl.sbuf)
+    one = nl.ones((1, 1), dtype=nl.int32, buffer=nl.sbuf)
 
-    # explicit initialization is required: initialize cond to zero
-    nisa.dma_copy(dst=cond, src=zero)
-
-    # Allocate a scalar register for control flow
-    # initialize register to 1
-    reg = nisa.register_alloc(1)
+    # explicit initialization is required: initialize cond to one
+    nisa.dma_copy(dst=cond, src=one)
 
     # Compiled while-loop with runtime condition
-    # the loop runs while the register holds a non-zero integer
+    # the loop runs while the condition is a non-zero integer
     def body(r):
         # Perform some calculation on device, which updates tensor cond
-        # update loop condition from cond
-        nisa.register_load(r, cond)  # Re-evaluate condition
-        return r
+        # return the next loop condition, read from cond
+        return nisa.scalar_load(cond)
 
-    nl.while_loop(reg, body)
+    # the initial condition is also read from cond at run time
+    nl.while_loop(nisa.scalar_load(cond), body)
 
 
-Collective communication primitives enable kernels to coordinate and exchange data across multiple NeuronCores. For example:
+The :doc:`nki.lnc </nki/api/nki.lnc>` module provides communication and synchronization
+between the two physical NeuronCores that share an HBM stack. For example:
 
 .. code-block:: python
 
-    import nki.isa as nisa
+    import nki.lnc as lnc
 
-    # Synchronize a group of cores at a barrier point
-    nisa.core_barrier(data, cores)
+    # Synchronize physical NeuronCores sharing an HBM stack
+    lnc.core_barrier(data, cores)
 
     # Send and receive data between cores
-    nisa.sendrecv(src, dst, send_to_rank, recv_from_rank, pipe_id)
+    lnc.sendrecv(src, dst, send_to_rank, recv_from_rank)
 
 The nki.isa interface gives developers detailed control over AWS Trainium's hardware. This direct access lets them fine-tune how computations work, manage memory, and optimize when instructions run. By controlling these elements precisely, developers can get the best performance from Trainium by creating custom versions of AI model parts like attention mechanisms, loss functions, and data preprocessing routines.
 
@@ -505,7 +501,7 @@ Static control flow includes standard if statements, for loops, and while loops 
 
 Python ``for`` loops over ``range()`` are unrolled at specialization time. The legacy NKI range helpers — ``static_range()``, ``sequential_range()``, and ``affine_range()`` — are deprecated and behave as aliases of ``range()``.
 
-**Dynamic control flow** runs on the Trainium device using register values and the ``nl.fori_loop`` and ``nl.while_loop`` APIs:
+**Dynamic control flow** runs on the Trainium device using runtime scalar values and the ``nl.fori_loop`` and ``nl.while_loop`` APIs:
 
 .. code-block:: python
 
@@ -515,15 +511,13 @@ Python ``for`` loops over ``range()`` are unrolled at specialization time. The l
     # Compiled loop with static bounds
     nl.fori_loop(0, 10, body)
 
-    # Compiled loop with register-based bounds.
-    # register_alloc takes an optional immediate int, not a tensor; to use a
-    # runtime value from a tensor, allocate a register then load into it.
-    count = nki.isa.register_alloc()
-    nki.isa.register_load(count, count_tensor)
+    # Compiled loop with a runtime bound.
+    # scalar_load reads an internal 1x1 nl.int32 tile and returns an NkiScalar.
+    count = nki.isa.scalar_load(count_tensor)
     nl.fori_loop(0, count, body)
 
 
-Compiled while loops (``nl.while_loop``) use register conditions and four register management APIs: register_alloc(), register_move(), register_load(), and register_store(). See :ref:`nki-loops`.
+Compiled while loops (``nl.while_loop``) take an ``int`` or ``nl.int32`` ``NkiScalar`` condition, and the body returns the next condition. Use ``nisa.scalar_load`` and ``nisa.scalar_store`` to move scalar values between tensors and the loop. The older register APIs (``register_alloc``, ``register_move``, ``register_load``, and ``register_store``) are deprecated. See :ref:`nki-control-flow` and :ref:`nki-scalar`.
 
 
 Class Support and Interoperability

@@ -19,7 +19,7 @@ The ``gdn_tkg`` kernel computes a single-token gated delta-rule (GDN) decode ste
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `gdn_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/gdn/gdn_tkg.py>`_
+**Source code for this kernel API can be found at**: `gdn_tkg.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/gdn/gdn_tkg.py>`_
 
 gdn_tkg
 ^^^^^^^

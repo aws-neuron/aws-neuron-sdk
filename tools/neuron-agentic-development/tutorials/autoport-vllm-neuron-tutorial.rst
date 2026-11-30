@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorial for porting a GPU-compatible model to the vLLM Neuron Trainium2 backend using the Neuron Agentic Development Autoport vLLM Neuron skill.
-   :keywords: autoport, vllm, vllm-neuron, tutorial, model porting, Trainium2, trn2, Neuron Agentic Development
-   :date-modified: 2026-08-13
+   :keywords: autoport, vllm, vllm-neuron, tutorial, model porting, Trainium2, trn2, disaggregated inference, speculative decoding, Neuron Agentic Development
+   :date-modified: 2026-11-17
 
 .. _autoport-vllm-neuron-tutorial:
 
@@ -9,7 +9,7 @@ Tutorial: Port a GPU-compatible model to vLLM Neuron using the Autoport skill
 =============================================================================
 
 This tutorial walks you through porting a GPU-compatible transformer model to the
-vLLM Neuron Trainium2 backend using the Autoport vLLM Neuron agent. You provide a
+vLLM Neuron backend on Trn2 using the Autoport vLLM Neuron agent. You provide a
 model name and a source model ID, invoke the agent, and the agent handles the rest:
 architecture research, code generation, model registration, and validation.
 
@@ -18,18 +18,20 @@ serves through the vLLM OpenAI API server and passes logit and equivalence
 validation against the GPU-compatible reference implementation.
 
 .. note::
-   This tutorial ports a model to the **vLLM Neuron** serving backend. If you want to
-   port to NxD Inference and compile to NEFF instead, see
-   :ref:`autoport-tutorial`. For background on the two skills, see the
+   This tutorial ports a model to the **vLLM Neuron** serving backend, the supported
+   inference stack on Trn2 and Trn3. For background on the skill, see the
    :ref:`Autoport vLLM Neuron deep dive <neuron-framework-autoport-vllm-neuron>`.
+   The earlier NxD Inference variant of this tutorial is archived (legacy); see
+   :doc:`/archive/neuron-agentic-development/autoport-tutorial`.
 
 Prerequisites
 -------------
 
-Set up a Trainium2 instance
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Set up a Trainium instance
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You need a ``trn2.48xlarge`` instance. The vLLM Neuron backend targets Trainium2.
+This tutorial uses a ``trn2.48xlarge`` instance. vLLM Neuron also runs on Trn3
+instances; the tensor parallel sizes in this tutorial are for ``trn2.48xlarge``.
 Launch the instance from the Neuron Deep Learning AMI (DLAMI) and SSH in.
 
 Verify that Neuron devices are available.
@@ -62,7 +64,7 @@ Activate your Python environment
 
 .. code-block:: bash
 
-   source ~/opt/aws_neuronx_venv_pytorch_2_9/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_<version>/bin/activate
 
 Verify the vLLM Neuron package
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -112,7 +114,7 @@ The agent derives the PascalCase class prefix from your model name (``yi`` becom
 Step 2. Invoke the Autoport agent
 ---------------------------------
 
-Open your agentic IDE (Claude Code or Kiro) on the Trainium2 instance.
+Open your agentic IDE (Claude Code or Kiro) on the Trainium instance.
 
 Invoke the skill with your model name and source model ID.
 
@@ -150,7 +152,8 @@ analysis table comparing the two. If you passed ``--review``, it pauses here.
 ``model.py``), registers the model in ``vllm_neuron/model/registry.py``, and creates
 an example run script and a model README. You can watch the code appear in real time.
 
-**Phase C: Validation.** The agent runs four validation steps in order.
+**Phase C: Validation.** The agent runs four validation steps in order, then two more
+when the architecture supports them.
 
 1. *Smoke test.* Offline inference through the example script. The agent checks that
    weights load, the model compiles, and the generated text is coherent.
@@ -160,6 +163,15 @@ an example run script and a model README. You can watch the code appear in real 
    implementation and reports sigma values across top-k levels.
 4. *Deep equivalence validation.* The agent invokes the Equivalence skill with the
    vLLM Neuron adapter for component-level and end-to-end verification.
+5. *Disaggregated inference (DI).* If the architecture's KV layout allows it, the agent
+   generates DI launch scripts and validates the port with separate prefill and decode
+   servers, reusing the logit test's reference and tolerances.
+6. *Speculative decoding.* If the architecture supports it, the agent validates the port as
+   a speculative-decoding target and checks that greedy output matches a non-speculative
+   control.
+
+An architecture that cannot run DI or speculation is recorded as unsupported with the
+reason, and that step is skipped.
 
 Step 4. Check the results
 -------------------------
@@ -179,10 +191,14 @@ When the agent finishes, you will have these outputs.
 
    examples/vllm_neuron/models/yi/
    ├── run.py
-   └── results/results.md   # Offline and online serving results
+   ├── results/results.md   # Offline, online, DI, and spec results
+   ├── di/                  # DI-supported models only
+   └── spec/                # Spec-supported models only
 
    test/vllm_neuron/model/yi/bf16/e2e/
-   └── test_logits.py       # Logit validation test
+   ├── test_logits.py       # Logit validation test
+   ├── test_logits_di.py    # DI logit validation (DI-supported models only)
+   └── test_spec_*.py       # Spec validation (spec-supported models only)
 
 The model in ``vllm_neuron/model/yi/`` is the final product, and the registry entry
 makes it available to vLLM. Review ``results/results.md`` for the inference and
@@ -210,7 +226,32 @@ Send a test completion.
        -d '{"model": "01-ai/Yi-6B-Chat", "prompt": "The capital of France is", "max_tokens": 16}'
 
 Use the tensor parallel size that the agent recommended in Phase A. See
-:ref:`nxdi-vllm-user-guide-v1` for the full set of serving options.
+:doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving` and
+:doc:`/vllm-neuron/docs/guides/reference-configuration` for the full set of serving
+options.
+
+Step 6. Serve your model disaggregated (optional)
+-------------------------------------------------
+
+If the agent generated a ``di/`` directory, you can serve the port with separate prefill
+and decode servers on one instance. Start each server in its own terminal, then the proxy.
+Prefill and decode each take their own window of cores, so the two servers together need
+``2 × TP`` cores.
+
+.. code-block:: bash
+
+   cd examples/vllm_neuron/models/yi/di
+   ROLE=prefill ./run_di_server.sh      # terminal 1
+   ROLE=decode  ./run_di_server.sh      # terminal 2
+   ./run_di_proxy.sh                    # terminal 3, sends one completion and stays up
+
+The proxy prints the completion it receives through the prefill-to-decode path. If the
+agent generated a ``spec/`` directory, ``spec/run_spec_server.sh`` serves the same port with
+speculative decoding; run it with ``SPEC=0`` to get the non-speculative control with
+identical flags.
+
+For multi-node DI, the topology rules, and the failure triage table, see the
+:ref:`deep dive <neuron-framework-autoport-vllm-neuron>`.
 
 Troubleshooting
 ---------------
@@ -237,6 +278,13 @@ reports the sigma values and which top-k levels diverged and continues to comple
 Decide whether the accuracy is acceptable for your use case, and consult the
 equivalence report for component-level detail.
 
+**DI output is wrong but each server works alone.** Colocated DI needs
+``FI_EFA_ENABLE_SHM_TRANSFER=0``. ``run_di_server.sh`` sets it for you; if you launch the
+servers another way, export it yourself or single-node DI can return silently wrong output.
+
+**Decode hangs waiting for remote KV.** Each engine needs its own side-channel port and a
+unique engine ID, and the core windows of the two servers must not overlap.
+
 **No EFA device found.** PCI topology mismatch on trn2. The agent runs with
 ``NEURON_SKIP_EFA_AFFINITY=1``, which is safe for single-node tensor parallelism.
 
@@ -249,9 +297,11 @@ Related resources
 
 - :ref:`neuron-framework-autoport-vllm-neuron` for the deep dive on how the Autoport
   vLLM Neuron skill works internally.
-- :ref:`autoport-tutorial` for porting a model to NxD Inference instead of
-  vLLM Neuron.
-- :ref:`nxdi-vllm-user-guide-v1` for serving models with vLLM on Neuron.
+- :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving` for serving models
+  with vLLM Neuron.
+- :doc:`/archive/neuron-agentic-development/autoport-tutorial` for the archived NxD
+  Inference variant of this tutorial (legacy; Neuron 2.33.0 is the last release that
+  supports NxD Inference on Trn2 and Trn3).
 - :doc:`/tools/neuron-agentic-development/getting-started` for installation and setup.
 - `Neuron Agentic Development GitHub <https://github.com/aws-neuron/neuron-agentic-development>`_
   for source code and issue tracker.

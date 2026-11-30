@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the Neuron DLAMI component across all AWS Neuron SDK versions.
     :keywords: neuron dlami, deep learning ami, release notes, aws neuron sdk
-    :date-modified: 10/19/2026
+    :date-modified: 2026-10-21
 
 .. _dlamis_rn:
 .. _dlami-rn-known-issues:
@@ -10,6 +10,29 @@ Component Release Notes for Neuron DLAMI
 =========================================
 
 The release notes for the Neuron DLAMI component. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _dlami-2-34-0-rn:
+
+Neuron DLAMIs (Neuron 2.34.0 Release)
+-------------------------------------
+
+Date of Release: 11/30/2026
+
+Updates
+~~~~~~~
+
+* The single-framework vLLM AMI and multi-framework DLAMIs have been upgraded to vLLM 0.32.0 and ``vllm-neuron 0.32.0.1.3.0``, with related dependencies.
+* The vLLM Omni single-framework DLAMI and multi-framework virtual environment have been upgraded to vLLM Omni 0.32.0 and ``vllm-omni-neuron 0.32.0.0.3.0`` (Beta), with related dependencies, for diffusion and multimodal inference on Trn2 and Trn3. See :doc:`vLLM Omni Neuron documentation </vllm-omni-neuron/docs/index>`.
+* The single-framework JAX AMI and multi-framework DLAMIs have been upgraded to JAX 0.11.2, with related dependencies.
+* The single-framework torch-neuronx AMI and multi-framework virtual environment have been upgraded to ``torch-neuronx 2.14.3.1``, with related dependencies, including TorchTitan for native PyTorch distributed training. See :ref:`TorchNeuron overview <about-pytorch-neuron>`.
+* All Neuron packages and their dependencies have been upgraded to support AWS Neuron SDK version 2.34.0.
+* The vLLM and vLLM Omni virtual environments in the single-framework and multi-framework DLAMIs no longer include libraries for other accelerators. Ubuntu DLAMIs also no longer install an operating system profiling package for other accelerators. See :ref:`neuron-dlami-other-accelerator-libraries`.
+
+Callouts
+~~~~~~~~~
+
+.. important::
+    Starting with Neuron SDK 2.34.0, the vLLM and vLLM Omni virtual environments in Neuron DLAMIs no longer include libraries for other accelerators. Neuron workloads are not affected, and the implementation code of every package is unchanged. If your workload needs the original packages, install them in the virtual environment. For details, see :ref:`neuron-dlami-other-accelerator-libraries`.
 
 .. _dlami-2-33-0-rn:
 

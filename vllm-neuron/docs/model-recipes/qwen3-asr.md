@@ -1,12 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Model recipe for deploying Qwen3-ASR-1.7B with vLLM Neuron. The recipe includes the supported checkpoint, features, deployment tutorial, and word error rate results on Trn2."
+    keywords: "vLLM, Neuron, Qwen3-ASR, Qwen3-ASR-1.7B, speech recognition, audio transcription, ASR, model recipe, model card, Trn2, Trainium"
+    date-modified: "2026-09-30"
+---
+
 # Qwen3-ASR Model Recipe
 
-<!-- meta: description: Model recipe for deploying Qwen3-ASR-1.7B with vLLM
-Neuron. The recipe includes the supported checkpoint, features, deployment
-tutorial, and word error rate results on Trn2. -->
-<!-- meta: keywords: vLLM, Neuron, Qwen3-ASR, Qwen3-ASR-1.7B, speech
-recognition, audio transcription, ASR, model recipe, model card, Trn2,
-Trainium -->
-<!-- meta: date_updated: 2026-09-30 -->
 <!-- Content type: model-card -->
 
 ## Introduction
@@ -83,7 +84,7 @@ Calculate WER with `kaldialign` by using the
 
 | Issue | Cause | Resolution |
 |---|---|---|
-| The server rejects a long audio request. | The request needs more blocks than the largest encoder input bucket. | Add a larger value to `num_encoder_input_buckets`. |
+| The server rejects a long audio request. | The request needs more blocks than the largest encoder graph. | Add a graph with more blocks to `encoder_graph_shapes`, for example `[[128, 4], [128, 8]]`. |
 | Audio decoding fails in the offline example. | The environment does not have the optional vLLM audio dependencies. | Install them with `pip install "vllm[audio]"`. |
 | The server rejects an FP8 configuration. | Qwen3-ASR has a BF16 implementation only. | Set `quantization` to `bf16`. |
 

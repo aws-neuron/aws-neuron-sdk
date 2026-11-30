@@ -87,6 +87,17 @@ Supported Training Libraries
       Pre-train on Trainium with TorchTitan, including Llama, DeepSeek (FSDP),
       and GPT-OSS.
 
+   .. grid-item-card::
+      :link: /training/torchao-neuron/index
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **TorchAO Neuron**
+      :bdg-info:`overview`
+      ^^^
+      Fused MXFP8 linear for low-precision training with TorchTitan Neuron on
+      Trn3.
+
 ----
 
 Legacy PyTorch/XLA training (``torch-neuronx`` XLA)

@@ -1,10 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Launch an OpenAI-compatible API server with vLLM on Neuron and serve your first LLM request on AWS Trainium or Inferentia."
+    keywords: "vLLM, Neuron, online serving, OpenAI API, LLM serving, Trainium, Inferentia, quickstart"
+    date-modified: "2026-05-28"
+---
+
 # Quickstart: Launch an OpenAI-compatible API server with vLLM Neuron
 
-<!-- meta: description: Launch an OpenAI-compatible API server with vLLM on
-Neuron and serve your first LLM request on AWS Trainium or Inferentia. -->
-<!-- meta: keywords: vLLM, Neuron, online serving, OpenAI API, LLM serving,
-Trainium, Inferentia, quickstart -->
-<!-- meta: date_updated: 2026-05-28 -->
 <!-- Content type: procedural-quickstart -->
 <!-- Jira: NDOC-182 -->
 

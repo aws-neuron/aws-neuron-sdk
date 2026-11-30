@@ -1,6 +1,6 @@
 .. meta::
     :description: "Neuron Trainium3 (Trn3) architecture overview."
-    :date-modified: 12/02/2025
+    :date-modified: 2026-11-16
 
 .. _trainium3-arch:
 
@@ -153,4 +153,6 @@ Additional resources
 For a detailed description of NeuronCore-v4 hardware engines, instances powered by AWS Trainium3, and Logical NeuronCore configuration, see the following resources:
 
 * :ref:`NeuronCore-v4 architecture <neuroncores-v4-arch>`
+* :ref:`Trn3 architecture <aws-trn3-arch>`
+* :ref:`Logical NeuronCore configuration <logical-neuroncore-config>`
 

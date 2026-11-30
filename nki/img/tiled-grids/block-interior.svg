@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 700" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Coalesce movement and keep tile-level compute</title>
+  <desc id="diagram-description">Six tiles move from HBM to SBUF with six per-tile DMA instructions or one coalesced block-view DMA. Converting the SBUF block to a tile grid exposes the same six compute tiles without moving data.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1160" height="700"/>
+  <text x="35" y="45" class="heading">Coalesce movement, keep tile-level compute</text>
+  <text x="35" y="78" class="label">The same six tiles move in both cases; only the DMA grain changes.</text>
+  <text x="35" y="145" class="subheading">Per-tile movement</text>
+  <text x="313" y="165" class="small" text-anchor="middle">HBM tile views</text>
+  <text x="913" y="165" class="small" text-anchor="middle">SBUF tiles</text>
+  <rect x="205" y="180" width="72" height="54" class="tile-muted"/>
+  <text x="241" y="212" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="277" y="180" width="72" height="54" class="tile-muted"/>
+  <text x="313" y="212" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="349" y="180" width="72" height="54" class="tile-muted"/>
+  <text x="385" y="212" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="205" y="234" width="72" height="54" class="tile-muted"/>
+  <text x="241" y="266" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="277" y="234" width="72" height="54" class="tile-muted"/>
+  <text x="313" y="266" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="349" y="234" width="72" height="54" class="tile-muted"/>
+  <text x="385" y="266" class="code-small" text-anchor="middle">(1,2)</text>
+  <rect x="805" y="180" width="72" height="54" class="tile-muted"/>
+  <text x="841" y="212" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="877" y="180" width="72" height="54" class="tile-muted"/>
+  <text x="913" y="212" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="949" y="180" width="72" height="54" class="tile-muted"/>
+  <text x="985" y="212" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="805" y="234" width="72" height="54" class="tile-muted"/>
+  <text x="841" y="266" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="877" y="234" width="72" height="54" class="tile-muted"/>
+  <text x="913" y="266" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="949" y="234" width="72" height="54" class="tile-muted"/>
+  <text x="985" y="266" class="code-small" text-anchor="middle">(1,2)</text>
+  <text x="630" y="165" class="label" text-anchor="middle">6 DMA instructions</text>
+  <line x1="485" y1="184" x2="755" y2="184" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="485" y1="204" x2="755" y2="204" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="485" y1="224" x2="755" y2="224" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="485" y1="244" x2="755" y2="244" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="485" y1="264" x2="755" y2="264" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="485" y1="284" x2="755" y2="284" class="arrow" marker-end="url(#arrow)"/>
+  <line x1="35" y1="350" x2="1125" y2="350" class="thin-line"/>
+  <text x="35" y="410" class="subheading">Block-view movement</text>
+  <text x="313" y="430" class="code-small" text-anchor="middle">block_view in HBM</text>
+  <text x="913" y="430" class="code-small" text-anchor="middle">block_sbuf in SBUF</text>
+  <rect x="205" y="445" width="72" height="54" class="tile-selected"/>
+  <text x="241" y="477" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="277" y="445" width="72" height="54" class="tile-selected"/>
+  <text x="313" y="477" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="349" y="445" width="72" height="54" class="tile-selected"/>
+  <text x="385" y="477" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="205" y="499" width="72" height="54" class="tile-selected"/>
+  <text x="241" y="531" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="277" y="499" width="72" height="54" class="tile-selected"/>
+  <text x="313" y="531" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="349" y="499" width="72" height="54" class="tile-selected"/>
+  <text x="385" y="531" class="code-small" text-anchor="middle">(1,2)</text>
+  <rect x="205" y="445" width="216" height="108" fill="none" stroke="#34495e" stroke-width="4"/>
+  <rect x="805" y="445" width="72" height="54" class="tile-selected"/>
+  <text x="841" y="477" class="code-small" text-anchor="middle">(0,0)</text>
+  <rect x="877" y="445" width="72" height="54" class="tile-selected"/>
+  <text x="913" y="477" class="code-small" text-anchor="middle">(0,1)</text>
+  <rect x="949" y="445" width="72" height="54" class="tile-selected"/>
+  <text x="985" y="477" class="code-small" text-anchor="middle">(0,2)</text>
+  <rect x="805" y="499" width="72" height="54" class="tile-selected"/>
+  <text x="841" y="531" class="code-small" text-anchor="middle">(1,0)</text>
+  <rect x="877" y="499" width="72" height="54" class="tile-selected"/>
+  <text x="913" y="531" class="code-small" text-anchor="middle">(1,1)</text>
+  <rect x="949" y="499" width="72" height="54" class="tile-selected"/>
+  <text x="985" y="531" class="code-small" text-anchor="middle">(1,2)</text>
+  <rect x="805" y="445" width="216" height="108" fill="none" stroke="#34495e" stroke-width="4"/>
+  <line x1="485" y1="499" x2="755" y2="499" class="arrow" marker-end="url(#arrow)"/>
+  <text x="620" y="480" class="label" text-anchor="middle">1 coalesced DMA</text>
+  <line x1="913" y1="555" x2="913" y2="600" class="dashed-line"/>
+  <text x="913" y="630" class="code" text-anchor="middle">tiles_sbuf = nl.tiles(block_sbuf)</text>
+  <text x="913" y="662" class="small" text-anchor="middle">View only; no data movement. Exposes six compute tiles.</text>
+</svg>

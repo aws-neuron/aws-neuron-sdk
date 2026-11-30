@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorials for Neuron Agentic Development. Step by step guides for using agents and skills on real tasks.
-   :keywords: Neuron Agentic Development, tutorials, autoport, equivalence, profiling, profile analysis, parallelism planner, hardware entitlement, NKI, model porting, model validation
-   :date-modified: 2026-10-08
+   :keywords: Neuron Agentic Development, tutorials, autoport, equivalence, profiling, profile analysis, parallelism planner, hardware entitlement, framework optimization, NKI, model porting, model validation
+   :date-modified: 2026-10-21
 
 .. _neuron-agentic-dev-tutorials:
 
@@ -11,34 +11,32 @@ Tutorials
 
 Step by step guides for using Neuron Agentic Development agents and skills on real tasks.
 
+.. note::
+
+   The NxD Inference autoport tutorial is archived. Neuron 2.33.0 is the last release that
+   supports NxD Inference on Trn2 and Trn3. See
+   :doc:`/archive/neuron-agentic-development/autoport-tutorial`.
+
 .. toctree::
    :maxdepth: 1
    :hidden:
 
-   Port a model with Autoport </tools/neuron-agentic-development/tutorials/autoport-tutorial>
    Port a model to vLLM Neuron </tools/neuron-agentic-development/tutorials/autoport-vllm-neuron-tutorial>
    Validate a port with Equivalence </tools/neuron-agentic-development/tutorials/equivalence-tutorial>
    Capture profiles with Profiling </tools/neuron-agentic-development/tutorials/profiling-vllm-neuron-tutorial>
    Analyze a profile with Profile Analysis </tools/neuron-agentic-development/tutorials/profile-analysis-vllm-neuron-tutorial>
    Plan a serving config with the Parallelism Planner </tools/neuron-agentic-development/tutorials/parallelism-planner-tutorial>
    Find the binding operator with Hardware Entitlement </tools/neuron-agentic-development/tutorials/hardware-entitlement-tutorial>
+   Optimize a model to meet a performance SLA </tools/neuron-agentic-development/tutorials/framework-optimization-tutorial>
 
 .. grid:: 1
    :gutter: 3
-
-   .. grid-item-card:: Tutorial: Port a HuggingFace model using the Autoport skill
-      :link: /tools/neuron-agentic-development/tutorials/autoport-tutorial
-      :link-type: doc
-
-      Walk through the full process of porting a HuggingFace model to NxD Inference
-      using the Autoport agent. Covers parameter setup, invocation, and what to expect
-      at each stage.
 
    .. grid-item-card:: Tutorial: Port a GPU-compatible model to vLLM Neuron using the Autoport skill
       :link: /tools/neuron-agentic-development/tutorials/autoport-vllm-neuron-tutorial
       :link-type: doc
 
-      Walk through porting a GPU-compatible model to the vLLM Neuron Trainium2 backend
+      Walk through porting a GPU-compatible model to vLLM Neuron on Trn2
       using the Autoport vLLM Neuron agent. Covers invocation, what happens at each
       phase, validation, and serving the result.
 
@@ -47,8 +45,8 @@ Step by step guides for using Neuron Agentic Development agents and skills on re
       :link-type: doc
 
       Walk through validating a ported model against its reference using the Equivalence
-      agent. Covers R-ratio testing, fault localization, end-to-end accuracy verification,
-      and validating vLLM Neuron ports.
+      agent. Covers R-ratio testing, fault localization, and end-to-end accuracy
+      verification for a vLLM Neuron port.
 
    .. grid-item-card:: Tutorial: Capture prefill and decode profiles using the Profiling skill
       :link: /tools/neuron-agentic-development/tutorials/profiling-vllm-neuron-tutorial
@@ -82,3 +80,11 @@ Step by step guides for using Neuron Agentic Development agents and skills on re
       Walk through computing per-operator floors for the planner's recommended config using
       the Hardware Entitlement agent. Covers decode and prefill floors, how the binding moves
       with batch and context, and actual-versus-floor HBM attribution.
+
+   .. grid-item-card:: Tutorial: Optimize a model to meet a latency and throughput SLA using the Framework Optimization skill
+      :link: /tools/neuron-agentic-development/tutorials/framework-optimization-tutorial
+      :link-type: doc
+
+      Drive a served model to a joint latency and throughput target on one trn2 instance.
+      Covers reconciling the SLA into a single serving config, the feasibility and capture
+      gates, the config sweep that usually pays most, and reading the final verdict.

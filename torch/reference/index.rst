@@ -1,7 +1,7 @@
 .. meta::
-   :description: Reference materials for TorchNeuron on AWS Trainium. Includes torch.compile configuration, supported operations, and links to resources.
+   :description: Reference materials for TorchNeuron on AWS Trainium. Includes torch.compile configuration, supported operations, random number generation, and links to resources.
    :keywords: TorchNeuron, reference, torch.compile, configuration, supported operations, resources, PyTorch, Trainium, AWS Neuron
-   :date-modified: 2026-09-01
+   :date-modified: 2026-10-23
 
 .. _torch-reference:
 
@@ -21,7 +21,7 @@ Reference materials for TorchNeuron configuration, supported operations, and ext
       **API reference**
       :bdg-info:`reference`
       ^^^
-      Compatibility guide and supported operators for ``torch-neuronx`` on Neuron.
+      Compatibility guide and supported operators for TorchNeuron on Neuron.
 
    .. grid-item-card::
       :link: /torch/reference/torchneuron-resources
@@ -53,9 +53,21 @@ Reference materials for TorchNeuron configuration, supported operations, and ext
       **TorchNeuron environment variables**
       :bdg-info:`reference`
       ^^^
-      Variables that configure ``torch-neuronx`` behavior: the ``neuron``
+      Variables that configure TorchNeuron behavior: the ``neuron``
       backend for ``torch.compile``, caching, eager execution, distributed
       collectives, and the memory allocator.
+
+   .. grid-item-card::
+      :link: /torch/reference/random-number-generation
+      :link-type: doc
+      :class-card: sd-border-2
+
+      **Random number generation**
+      :bdg-info:`reference`
+      ^^^
+      Per-device generators, the on-device RNG, seeding and
+      state APIs in ``torch.neuron``, reproducibility, and which random
+      operations run on the device.
 
    .. grid-item-card::
       :link: /torch/reference/guidelines-memory-management
@@ -76,4 +88,5 @@ Reference materials for TorchNeuron configuration, supported operations, and ext
    Environment variables </torch/reference/env-vars>
    Best practices </torch/reference/best-practices-pytorch-neuron>
    Guidelines for memory management </torch/reference/guidelines-memory-management>
+   Random number generation </torch/reference/random-number-generation>
    TorchNeuron resources </torch/reference/torchneuron-resources>

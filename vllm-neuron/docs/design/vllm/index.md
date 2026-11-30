@@ -21,9 +21,11 @@ framework. For user-facing configuration, see the
 | [Prefill processing and prefix caching](prefix-caching.md) | Prefill segmentation and KV reuse |
 | [Pooling models](pooling-models.md) | Pooling model execution on Neuron |
 | [Prompt embeddings](prompt-embeddings.md) | Prompt embedding support |
+| [Multi-LoRA serving](multi-lora.md) | Adapter slots, per-token routing, LoRA kernels |
 | [Structured outputs and tool calling](structured-outputs-and-tool-calling.md) | JSON, regex, grammar-constrained generation |
 | [Disaggregated inference](disaggregated-inference.md) | DI architecture, NIXL transport, hybrid TP, DCP |
-| [GPT-OSS-120B giga-kernel decode](gpt-oss-gk-decode.md) | Fused single-NEFF decode for GPT-OSS-120B |
+| [CPU KV offloading](cpu-kv-offloading.md) | Host tier of the prefix cache, copy modes, ordering against executions |
+| [GPT-OSS-120B decode megakernel](gpt-oss-gk-decode.md) | Single-NEFF decode for the whole GPT-OSS-120B decoder stack |
 
 :::{toctree}
 :maxdepth: 1
@@ -43,7 +45,9 @@ padding-batching-block-kv
 prefix-caching
 pooling-models
 prompt-embeddings
+multi-lora
 structured-outputs-and-tool-calling
 disaggregated-inference
+cpu-kv-offloading
 gpt-oss-gk-decode
 :::

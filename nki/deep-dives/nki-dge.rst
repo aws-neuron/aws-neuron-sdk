@@ -144,8 +144,10 @@ Only ``nisa.engine.scalar`` and ``nisa.engine.sync`` are valid when
 
 Hardware DGE constraints for ``dma_transpose``:
 
-- ``src.shape[0] == 16``
-- ``src.shape[-1] % 128 == 0``
+- For 2-d ``src`` tiles, ``src.shape[0] == 16``. For 3-d and 4-d tiles,
+  ``src.shape[0]`` is in ``{1, 2, 4, 8, 16}`` and
+  ``(src.shape[0] * src.shape[-2]) % 16 == 0``.
+- ``src.shape[-1] <= 128``
 - ``src.dtype`` must be 2 bytes (``float16`` / ``bfloat16``)
 
 
@@ -208,6 +210,13 @@ access, the DGE mode is constrained to ``swdge``:
 
 If you specify ``dge_mode=unknown`` (the default) with ``vector_offset``, the
 compiler will automatically select ``swdge``.
+
+An ``.ap()`` view with ``partition_axes`` (a partition spanning several rows)
+requires ``dge_mode=nki.isa.dge_mode.hwdge``, for an SBUF ``src`` or ``dst`` of
+``dma_copy`` and for the ``src`` of ``dma_transpose``. A ``dma_copy`` then takes
+no ``vector_offset`` on either operand and no ``scalar_offset`` on an SBUF
+operand; a ``dma_transpose`` takes no ``vector_offset`` on its ``src`` and no
+``scalar_offset`` on either operand. See :meth:`NkiTensor.ap`.
 
 The ``name`` Parameter
 -----------------------

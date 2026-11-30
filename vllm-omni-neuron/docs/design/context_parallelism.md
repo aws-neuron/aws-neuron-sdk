@@ -1,16 +1,14 @@
+---
+myst:
+  html_meta:
+    description: "How context parallelism (CP) works in vLLM Omni Neuron — sequence sharding on top of vLLM Omni's sequence-parallelism groups, the ring-attention CP path used by default for the Wan2.2 DiT (with a Full K/V AllGather fallback), how CP composes with tensor parallelism, the sequence-length divisibility constraints, and the known kernel limitations."
+    keywords: "vLLM, Neuron, context parallelism, CP, sequence parallelism, sequence sharding, ring attention, collective_permute, AllGather, DeepSpeed-Ulysses, self-attention, rotary embeddings, tensor parallelism, NKI kernels, Wan2.2, DiT, Trainium"
+    content_type: "design-doc"
+    date-modified: "2026-10-07"
+---
+
 # Context Parallelism in vLLM Omni Neuron
 
-<!-- meta: description: How context parallelism (CP) works in vLLM Omni Neuron —
-sequence sharding on top of vLLM Omni's sequence-parallelism groups, the
-ring-attention CP path used by default for the Wan2.2 DiT (with a Full K/V
-AllGather fallback), how CP composes with tensor parallelism, the sequence-length
-divisibility constraints, and the known kernel limitations. -->
-<!-- meta: keywords: vLLM, Neuron, context parallelism, CP, sequence parallelism,
-sequence sharding, ring attention, collective_permute, AllGather,
-DeepSpeed-Ulysses, self-attention, rotary embeddings, tensor parallelism, NKI
-kernels, Wan2.2, DiT, Trainium -->
-<!-- meta: content_type: design-doc -->
-<!-- meta: date_updated: 2026-08-26 -->
 
 ## Overview
 
@@ -31,7 +29,6 @@ from vllm_omni.diffusion.distributed.parallel_state import get_sp_group
 
 sp_group = get_sp_group()
 self.cp_size = sp_group.world_size
-self.cp_rank = sp_group.rank_in_group
 self.cp_group = sp_group if self.cp_size > 1 else None
 ```
 
@@ -69,14 +66,12 @@ if self.cp_size > 1:
             f"Sequence length {S} is not divisible by cp_size {self.cp_size}. "
             f"Choose a resolution/frame count that yields a divisible patch sequence length."
         )
-    local_S = S // self.cp_size
-    start = self.cp_rank * local_S
-    hidden_states = hidden_states[:, start : start + local_S, :]
-    
-    # Slice rotary embeddings to match local positions
+    hidden_states = shard_select(hidden_states, 1, self.cp_group)
+
+    # Shard rotary embeddings to match local positions
     freqs_cos, freqs_sin = rotary_emb
-    freqs_cos = freqs_cos[:, start : start + local_S, :, :]
-    freqs_sin = freqs_sin[:, start : start + local_S, :, :]
+    freqs_cos = shard_select(freqs_cos, 1, self.cp_group)
+    freqs_sin = shard_select(freqs_sin, 1, self.cp_group)
     rotary_emb = (freqs_cos, freqs_sin)
 
 # Process through transformer blocks
@@ -88,9 +83,11 @@ if self.cp_size > 1:
     hidden_states = self.cp_group.all_gather(hidden_states.contiguous(), dim=1)
 ```
 
+Shard with `shard_select` (from `vllm_neuron.parallel.neuron_parallel_state`), not by slicing at `rank * local_S`. A Python-int rank is baked into the traced graph, so each rank compiles its own NEFF. `shard_select` reads the rank from the group's on-device rank tensor, so all ranks share one NEFF.
+
 ### Self-Attention with Context Parallelism
 
-The `WanSelfAttention` module projects and RoPEs its local Q/K/V shard, then hands the CP policy to the shared `wan_cp_self_attention` core.
+The `WanSelfAttention` module projects and RoPEs its local Q/K/V shard, then hands the CP policy to the shared `cp_self_attention` core.
 
 #### Ring attention (current implementation)
 
@@ -226,12 +223,11 @@ Note that despite the name, `ring_degree` only sizes the sequence-parallel group
 
 ### Positional Embedding Handling
 
-Local positional embeddings (e.g., rotary embeddings) are sliced to match the local token positions:
+Local positional embeddings (e.g., rotary embeddings) are sharded the same way as the tokens:
 
 ```python
-# Slice rotary_emb to match local token positions
-freqs_cos = freqs_cos[:, start : start + local_S, :, :]
-freqs_sin = freqs_sin[:, start : start + local_S, :, :]
+freqs_cos = shard_select(freqs_cos, 1, self.cp_group)
+freqs_sin = shard_select(freqs_sin, 1, self.cp_group)
 ```
 
 ### Distributed Normalization
@@ -267,7 +263,7 @@ Choose a resolution/frame count that yields a divisible patch sequence length.
 
 ### NKI MLP Kernel Padding
 
-Separately, the NKI MLP kernel uses `grid=(2,)` which requires the sequence dimension to be even. This is handled locally within `WanFeedForward.forward` — the input is padded by 1 token before the kernel call and trimmed after, so no other layer sees padded tokens:
+Separately, the NKI MLP kernel uses `grid=(2,)` which requires the sequence dimension to be even. This is handled locally within `TPFeedForward.forward` — the input is padded by 1 token before the kernel call and trimmed after, so no other layer sees padded tokens:
 
 ```python
 def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
@@ -291,21 +287,15 @@ This localized padding has no impact on accuracy since the padded position is di
 
 ## vLLM Omni Integration
 
-The CP implementation depends on vLLM Omni's `get_sp_group()` for process group management. In **production**, vLLM Omni's `initialize_model_parallel()` sets up the SP group automatically. In **unit tests**, it must be initialized manually:
+The CP implementation depends on vLLM Omni's `get_sp_group()` for process group management. Both the worker and the hardware tests set up the groups with one call:
 
 ```python
-import vllm_omni.diffusion.distributed.parallel_state as omni_ps
+from vllm_omni_neuron.diffusion.distributed.parallel_state import initialize_parallel_groups
 
-# SP group (required by WanTransformer3DModel.__init__ and WanSelfAttention)
-ulysses_pg, ring_pg = omni_ps.set_seq_parallel_pg(
-    sp_ulysses_degree=1, sp_ring_degree=sp_size,
-    rank=rank, world_size=world_size, sp_group_ranks=sp_group_ranks,
-)
-omni_ps._SP = omni_ps.init_model_parallel_group(
-    group_ranks=sp_group_ranks, ..., parallel_mode="sequence",
-    ulysses_group=ulysses_pg, ring_group=ring_pg,
-)
+initialize_parallel_groups(device, tensor_parallel_size=tp_size, ring_degree=cp_size)
 ```
+
+It runs vLLM Omni's `initialize_model_parallel()`, rebuilds the groups on the Trn2 physical mesh, then stamps each group's rank tensor for `shard_select`. Stamping must come last because the mesh override replaces the group objects.
 
 ## Known Issues
 
@@ -313,7 +303,7 @@ omni_ps._SP = omni_ps.init_model_parallel_group(
 |-------|-------------|
 | NKI QKV kernel disabled under TP4 | The `NF.qkv_proj` NKI kernel exceeds SBUF budget when the fused QKV output dimension > 2048. With TP4, each rank's QKV size is `3 * (5120 / 4) = 3840`, which exceeds this limit. The code falls back to `torch.matmul` for QKV projection. |
 | Sequence length must be divisible by `cp_size` | Arbitrary input resolutions/frame counts that produce a non-divisible sequence length will raise a `ValueError`. Users must select compatible dimensions. |
-| NKI MLP kernel requires even sequence length | The NKI MLP kernel uses `grid=(2,)`, requiring the flattened sequence dimension to be even. Handled by local padding in `WanFeedForward.forward`, but adds a minor overhead for odd-length inputs. |
+| NKI MLP kernel requires even sequence length | The NKI MLP kernel uses `grid=(2,)`, requiring the flattened sequence dimension to be even. Handled by local padding in `TPFeedForward.forward`, but adds a minor overhead for odd-length inputs. |
 
 ## Related information
 

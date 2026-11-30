@@ -26,6 +26,10 @@ To use this command, simply type ``neuron-ls`` in your terminal.
 ``--topology, -t``
     Display topology information about the system's Neuron Devices.
 
+``--output-format json``
+    Output in JSON format, as an object with ``instance_info`` and ``devices`` fields.
+    You can't combine this option with ``--json-output``.
+
 ``--json-output, -j``
     Output in JSON format.
 
@@ -36,7 +40,7 @@ To use this command, simply type ``neuron-ls`` in your terminal.
 Examples
 ^^^^^^^^
 
-``neuron-ls`` is compatible with all Neuron instance types: inf1, inf2, trn1 and trn2.
+``neuron-ls`` is compatible with all Neuron instance types: inf1, inf2, trn1, trn2, and trn3.
 These are a few examples on running the tool on a trn2n.48xlarge:
 
 ::

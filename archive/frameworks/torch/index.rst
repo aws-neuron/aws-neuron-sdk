@@ -43,7 +43,7 @@ PyTorch Neuron support is available at three levels:
     PyTorch Setup </archive/frameworks/torch/torch-setup>
     Inference </archive/frameworks/torch/inference-torch-neuronx>
     torch-neuron v. torch-neuronx </archive/frameworks/torch/guide-torch-neuron-vs-torch-neuronx-inference>
-    Release Notes </release-notes/components/pytorch>
+    Release Notes </release-notes/archive/pytorch>
 
 .. toctree::
     :maxdepth: 1
@@ -96,7 +96,7 @@ Release Notes
     :gutter: 2
 
     .. grid-item-card:: PyTorch Neuron Component Release Notes
-        :link: /release-notes/components/pytorch
+        :link: /release-notes/archive/pytorch
         :link-type: doc
         :class-header: sd-bg-primary sd-text-white
 

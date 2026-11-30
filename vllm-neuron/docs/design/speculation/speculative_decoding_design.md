@@ -1,8 +1,12 @@
-# Speculative Decoding (EAGLE3) in the vLLM Neuron Framework
+---
+myst:
+  html_meta:
+    description: "Speculative decoding (EAGLE3) design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Speculative decoding (EAGLE3) design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Speculative Decoding (EAGLE3) in the vLLM Neuron Framework
 
 ## Overview
 
@@ -495,6 +499,13 @@ The top-level `ForCausalLM` class must return auxiliary hidden states in its out
 - **With on-device sampling + spec decode metadata**: `(rejection_sampled_tokens, hidden_states, aux_hidden_states)`
 
 See `LlamaForCausalLM.forward()` in `model/llama3/model.py:1140-1197` for the reference implementation.
+
+The target model must also declare its hidden states in `model.config`:
+
+- `config.hidden_size` is the width of one hidden-state tensor, as an `int`.
+- `config.torch_dtype` is the dtype of the hidden states that `forward()` returns, as a `torch.dtype`.
+
+The parallel precompile of Model Runner V2 compiles the draft graph without the target graph, against placeholders of `[T, A * hidden_size]` and `torch_dtype`. `A` is the number of hidden-state tensors that the draft reads (three for EAGLE3, one for MTP). When the parallel precompile builds the draft graph, it rejects a model that does not declare both values. The same contract applies to an MTP target (`SupportsMTPHiddenStates`).
 
 ### Step 2: Implement the EAGLE3 Draft Model
 

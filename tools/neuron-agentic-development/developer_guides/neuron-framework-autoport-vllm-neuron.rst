@@ -1,7 +1,7 @@
 .. meta::
    :description: Port GPU-compatible transformer models to the vLLM Neuron Trainium2 backend using the Autoport vLLM Neuron skill
-   :keywords: autoport, vllm, vllm-neuron, model porting, Trainium2, trn2, GPU-compatible, transformer, tensor parallelism, expert parallelism, validation
-   :date-modified: 2026-08-13
+   :keywords: autoport, vllm, vllm-neuron, model porting, Trainium2, trn2, trn3, GPU-compatible, transformer, tensor parallelism, expert parallelism, disaggregated inference, speculative decoding, EAGLE3, MTP, validation
+   :date-modified: 2026-11-13
 
 .. _neuron-framework-autoport-vllm-neuron:
 
@@ -9,7 +9,7 @@ Deep dive: Port GPU-compatible models to the vLLM Neuron backend with the Autopo
 ========================================================================================
 
 **Why read this guide?** You are an ML engineer who needs to serve a GPU-compatible
-transformer model on AWS Trainium2 through the vLLM Neuron backend. The model
+transformer model on AWS Trainium through the vLLM Neuron backend. The model
 architecture is not yet registered with vLLM Neuron, so you need to port it. The
 Autoport vLLM Neuron skill handles this for you. It is an AI agent workflow that
 researches the model architecture, generates a vLLM Neuron model implementation,
@@ -21,12 +21,16 @@ vLLM Neuron backend that is not already in the model registry. Jump to
 :ref:`workflow steps <autoport-vllm-workflow>` if you already have your environment
 ready.
 
-This skill is distinct from the :ref:`NxD Inference Autoport skill
-<neuron-framework-autoport>`. The NxD Inference skill targets the
-``neuronx-distributed-inference`` library and compiles to NEFF directly. This skill
-targets the **vLLM Neuron Trainium2 backend** and produces a model that plugs into
-the vLLM model registry for online and offline serving. If you are not sure which
-serving stack you want, see :ref:`nxdi-vllm-user-guide-v1`.
+This skill targets the **vLLM Neuron backend** and produces a model that plugs into
+the vLLM model registry for online and offline serving. vLLM Neuron is the supported
+inference stack on Trn2 and Trn3.
+
+.. note::
+   An earlier variant of this skill, :doc:`/archive/neuron-agentic-development/neuron-framework-autoport`, targets the
+   NxD Inference library and compiles to NEFF through the XLA/HLO path. That guide is
+   archived: Neuron 2.33.0 is the last release that supports NxD Inference on Trn2 and
+   Trn3. If you are moving an NxD Inference port to vLLM Neuron, see
+   :doc:`/vllm-neuron/docs/getting-started/migration-nxdi-to-vllm-neuron`.
 
 You need experience with PyTorch model development, transformer architectures, and
 tensor parallelism to get the most out of this content.
@@ -37,14 +41,17 @@ Prerequisites
 Before you start, make sure you understand the following topics.
 
 - **vLLM Neuron backend.** How vLLM serves models on Trainium and how the
-  vLLM Neuron model registry works. See :ref:`nxdi-vllm-user-guide-v1`.
+  vLLM Neuron model registry works. See
+  :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving` and
+  :doc:`/vllm-neuron/docs/model-dev/onboarding-models`.
 - **PyTorch model architecture.** Transformer building blocks (attention, MLP,
   embeddings, normalization) and how source repositories organize model code.
 - **Tensor parallelism concepts.** How models shard across NeuronCores, and the
   constraints that head counts and intermediate sizes place on the tensor parallel
-  degree. See :doc:`/inference-legacy/nxd-inference/app-notes/parallelism`.
+  degree. See the parallelism section of :doc:`/vllm-neuron/docs/guides/features-guide`.
 - **Expert parallelism.** For Mixture of Experts (MoE) models, how experts
-  distribute across parallel groups. See :ref:`moe-inference-deep-dive`.
+  distribute across parallel groups. See
+  :doc:`/vllm-neuron/docs/design/parallelism/expert_parallelism`.
 
 Overview
 --------
@@ -61,7 +68,15 @@ models that fit within tensor parallelism, large MoE models that require expert
 parallelism (EP), models with novel attention (sliding window, multi-latent
 attention), and vision-language models.
 
-The workflow has three phases and eleven steps.
+A port is not finished when the model produces correct logits on one colocated server.
+The skill treats two further serving modes as port deliverables: the model must serve
+under :ref:`Disaggregated Inference <autoport-vllm-di>`, where prefill engines ship their
+KV cache to decode engines, and it must serve as a
+:ref:`speculative-decoding target <autoport-vllm-spec>`. Each one adds generated launch
+scripts and device tests to the port, and each is decided for the architecture during
+research rather than attempted at the end.
+
+The workflow has three phases and thirteen steps.
 
 **Phase A: Research and analysis.**
 
@@ -94,15 +109,20 @@ The workflow has three phases and eleven steps.
 11. **Deep equivalence validation.** The agent invokes the
     :ref:`Equivalence skill <neuron-framework-equivalence>` with the vLLM Neuron
     adapter for component-level and end-to-end verification.
+12. **Disaggregated inference.** The agent generates the DI launch scripts and DI logit
+    test, then runs the colocated and multi-node validation rungs.
+13. **Speculative decoding.** The agent lands the draft head, generates the spec tests
+    and server script, and runs the recompile, logit, and acceptance rungs.
 
 .. _autoport-vllm-requirements:
 
 Hardware and software requirements
 -----------------------------------
 
-* **Instance type.** ``trn2.48xlarge``. The vLLM Neuron backend targets Trainium2.
-  Each Neuron device exposes roughly 24 GB of HBM shared between two NeuronCores in
-  the default LNC=2 configuration (96 GB per device).
+* **Instance type.** ``trn2.48xlarge``. vLLM Neuron also runs on Trn3 instances; the
+  NeuronCore counts and tensor parallel sizes in this guide are for ``trn2.48xlarge``.
+  On Trn2, each Neuron device exposes roughly 24 GB of HBM shared between two
+  NeuronCores in the default LNC=2 configuration (96 GB per device).
 * **Neuron SDK.** Installed on the instance. The Amazon Linux 2023 Neuron DLAMI is a
   good starting point.
 * **Python.** 3.10 or later.
@@ -244,6 +264,29 @@ from the world size (64 on a full ``trn2.48xlarge``) and verifies that
    group, the full world group. Weight sizing uses the sub-group, but collectives go
    through the unified group. Violating this causes ``NEFF Warmup failed with
    status 1006``.
+
+**Decide whether the architecture can run disaggregated.** DI needs no DI-specific model
+code when prefill and decode run at the same tensor parallel size, but it does need a KV
+layout the connector can register and transfer. The agent checks that every layer gets the
+runner's standard key/value cache and that every piece of per-request state the decode
+engine reads lives in that cache. Two cases make DI unsupported for the architecture: layers
+that cache keys only, and linear-attention, DeltaNet, or state-space layers whose recurrent
+state either never leaves the model buffers or is transferred but already includes the last
+prompt token that decode re-runs. Either one is recorded with its reason, and Step 12 is
+skipped rather than attempted. The agent also records the tensor parallel sizes at which the
+per-rank page size is identical for every layer type, which is what hybrid sliding-window
+and global-attention models tend to satisfy at some sizes and not others, and whether the
+model can run hybrid TP, which needs the same key/value head count on every layer.
+
+**Decide which speculative-decoding method the model can target.** The agent greps the
+runner for the methods it accepts and picks one for this model: native MTP when the
+checkpoint ships the ``nextn`` weights and the tree has an ``mtp`` proposer, EAGLE3 with a
+published draft head when one matches the target's hidden size, vocabulary, and tokenizer,
+and otherwise EAGLE3 with the skill's synthetic head. It confirms the choice by building
+vLLM's speculative configuration on CPU at each planned tensor parallel size, before any
+code is written. A target that advances recurrent per-request state and cannot roll it back
+is recorded as unsupported, with an estimate of what the rollback would take, and Step 13
+is skipped.
 
 Step 2. Analyze the architecture
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -445,6 +488,92 @@ cosine similarity, KL divergence), and generates an equivalence report.
 - Component failures: the equivalence report includes patches showing what is wrong.
   The agent uses these as a guide to fix the model code.
 
+.. _autoport-vllm-di:
+
+Step 12. Validate disaggregated inference
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Unless Step 1 found the architecture unsupported, the agent generates the port's DI
+artifacts and validates them. The artifacts are a pair of launch scripts for a prefill and
+a decode server plus a proxy, a DI logit test placed next to the port's colocated logit
+test, and an optional throughput test. The DI logit test deliberately reuses the port's own
+reference, prompts, and tolerances, so its result compares directly with the Step 10
+number instead of being graded on a separate scale.
+
+Two topologies are validated. **Colocated** puts the prefill and decode engines on one
+Trn2 instance with disjoint, contiguous core windows, so ``(P + D) × TP`` must fit the
+instance. **Multi-node** puts one engine per node, or, for a port whose engine already
+spans several nodes, one API node and the remaining headless nodes per engine; colocated
+is then not applicable.
+
+The rungs run in order and stop at the first failure:
+
+- **Static contract.** The recorded KV layout and page-size findings from Step 1 hold for
+  every shipped tensor parallel size. No device time.
+- **Colocated smoke.** The agent starts the prefill server, the decode server, and the
+  proxy, and checks that both servers are healthy, that the decode log shows the KV
+  handshake and a completed transfer, and that the greedy completion matches a non-DI
+  server started with the same flags.
+- **Colocated logit validation.** The DI logit test runs under ``mpirun`` with two ranks.
+  The gate is the per-prompt top-k errors against the port's own tolerance map, with a
+  completed KV transfer. As in Step 10, a sigma miss is reported and the port continues.
+- **Multi-node logit validation.** The same comparison across ``(P + D) × N`` nodes, one
+  MPI rank per node. When the cluster does not have enough nodes, or no node passes the
+  preflight, the agent records multi-node as **not run** with the reason. It never records
+  a pass it did not measure.
+
+.. note::
+   A failing static-contract assertion at server start means DI is unsupported for that
+   architecture, or at that tensor parallel size. It is not a connector bug, and the agent
+   records it rather than patching the KV connector from a model port.
+
+The agent prefers a port-side fix over a framework change. Where a framework change is
+genuinely needed it lands as its own commit, is recorded with the port's results, and the
+port's non-DI tests are re-run. The connector rules, the environment and core layout, the
+failure triage table, and the CI manifest entries are in the skill's
+`disaggregated-inference reference
+<https://github.com/aws-neuron/neuron-agentic-development/blob/main/skills/neuron-framework-autoport-vllm-neuron/references/disaggregated-inference.md>`_.
+
+.. _autoport-vllm-spec:
+
+Step 13. Validate the speculative-decoding target
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Unless Step 1 found speculation unsupported, the port is validated as a speculative-decoding
+target. The target surface itself is written in Step 4 with the rest of the model, not bolted
+on afterwards: the auxiliary hidden-state tap in the backbone, the capability declaration the
+runner looks for, and the verify step shape that evaluates a token and ``k`` drafts at once.
+
+The agent lands the draft first. For a published EAGLE3 head it downloads only the head and
+rewrites it so the Neuron draft loader accepts it; with no published head it generates a
+random-initialized one; for native MTP the draft is the checkpoint's own ``nextn`` layers.
+A CPU test then checks the auxiliary tensors against the reference model's hidden states and
+is required to fail under two deliberate mutations, so a tap in the wrong place cannot pass
+by accident.
+
+The device rungs are:
+
+- **No recompile.** Generating to the full context length with recompilation treated as an
+  error must complete without compiling a new graph.
+- **Target logits.** The target's logits through the speculative server are compared with
+  the port's own Step 10 reference, prompts, and tolerances at more than one draft length,
+  so the sigma sits next to the non-speculative sigma.
+- **Acceptance.** Greedy completions are compared token for token against a
+  non-speculative control, and the acceptance length is read from the server's metrics.
+  Every prompt must match exactly or differ only at a near tie, and acceptance must clear a
+  floor that depends on how trusted the draft head is.
+
+.. important::
+   Acceptance length is the only gate that exercises the draft path. A wrong tap, wrong
+   auxiliary layer ids, or wrong padding leave the logits correct and drop acceptance to
+   roughly 1.0, which means no draft is ever accepted. A port validated with the synthetic
+   head is reported as **target-side ready**, never as passing, because a random head
+   cannot produce a meaningful acceptance rate.
+
+The method contracts, the draft formats, the full rung definitions, and the failure triage
+table are in the skill's `speculative-decoding reference
+<https://github.com/aws-neuron/neuron-agentic-development/blob/main/skills/neuron-framework-autoport-vllm-neuron/references/speculative-decoding.md>`_.
+
 .. _autoport-vllm-dry-run:
 
 Dry run mode
@@ -479,10 +608,29 @@ The skill produces files in these locations.
 
    examples/vllm_neuron/models/<model-name>/
    ├── run.py               # Offline inference example
-   └── results/results.md   # Offline and online serving results
+   ├── results/results.md   # Offline, online, DI, and spec results
+   ├── di/                  # DI-supported models only
+   │   ├── run_di_server.sh # Prefill or decode server, selected by ROLE
+   │   └── run_di_proxy.sh  # Proxy, sends one completion and stays up
+   └── spec/                # Spec-supported models only
+       └── run_spec_server.sh   # Speculative server
 
    test/vllm_neuron/model/<model-name>/bf16/e2e/
-   └── test_logits.py       # Logit validation test
+   ├── test_logits.py       # Logit validation test
+   ├── test_logits_di.py    # DI logit validation (DI-supported models only)
+   ├── test_spec_no_recompile.py    # Spec-supported models only
+   ├── test_spec_target_logits.py   # Spec-supported models only
+   └── test_spec_acceptance.py      # Spec-supported models only
+
+   test/vllm_neuron/model/<model-name>/bf16/performance/
+   └── test_di_throughput.py    # Optional manual DI throughput suite
+
+   ci/test-manifest-di.yaml                 # Modified, when the tree registers DI tests
+
+.. note::
+   The agent locates the port's existing test directory rather than assuming this layout,
+   and places the DI and speculative tests next to the port's colocated logit test
+   wherever that happens to be on your checkout.
 
 .. _autoport-vllm-debugging:
 
@@ -543,6 +691,47 @@ These apply only to MoE models that use expert parallelism.
   iterations. Switch to the ``NF.moe_cte`` (prefill) and ``NF.moe_block_tkg``
   (decode) kernels.
 
+Disaggregated inference and speculative decoding failures
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+
+   * - Symptom
+     - Likely cause and fix
+   * - ``All kv cache tensors must have the same number of blocks`` at startup, with
+       ``use_mla: True`` in the log
+     - vLLM treats the architecture as multi-latent attention, so the connector registers
+       the key/value tensor as one region. Set ``VLLM_MLA_DISABLE=1`` on every DI engine
+       and confirm the log reports ``use_mla: False``. This is not a page-size problem.
+   * - Colocated output is wrong but each server alone is correct
+     - ``FI_EFA_ENABLE_SHM_TRANSFER`` is not ``0``. Export it as ``0`` for colocated runs,
+       or single-node DI can return silently wrong output.
+   * - ``Invalid device index`` or a local rank count mismatch at engine start
+     - The core window is wrong for that engine. Each engine needs a disjoint,
+       contiguous, zero-based ``NEURON_VISIBLE_DEVICES`` window, and colocated DI needs
+       ``(P + D) × TP`` to fit the instance.
+   * - Decode hangs waiting for remote KV, or the handshake never completes
+     - Side-channel ports collide, the engine id is reused, or the side-channel host is
+       not reachable. Give each engine a distinct port and a unique, deterministic
+       engine id.
+   * - Slab size mismatch or non-uniform block lengths
+     - Per-layer page bytes differ at this tensor parallel size. Use a size where they
+       match, or record DI as unsupported there.
+   * - A draft load fails listing draft architectures, or on a missing
+       ``embed_tokens.weight``
+     - A published head in SpecForge format. Run it through the skill's head adapter,
+       which rewrites the registry architecture and supplies the target's embedding.
+   * - Acceptance length is roughly 1.0 but the target logits are correct
+     - The auxiliary tap, the auxiliary layer ids, or the hidden padding are wrong. The
+       logits cannot catch this; re-run the CPU auxiliary-tensor test.
+   * - Out of memory at warmup, or on device under concurrency, with speculation enabled
+     - The draft and the extra graphs per bucket need more headroom than non-speculative
+       serving. Raise ``VLLM_NEURON_RESERVED_HEADROOM_GIB``, then re-measure at the
+       highest planned concurrency. Changing it changes the KV block count and forces a
+       recompile.
+
 .. note::
    Do not clear ``/var/tmp/neuron-compile-cache`` as a pre-flight step. It is a
    shared system directory that other processes may depend on. Clear it only
@@ -552,10 +741,14 @@ These apply only to MoE models that use expert parallelism.
 Related resources
 -----------------
 
-- :ref:`neuron-framework-autoport` for the NxD Inference Autoport skill (the
-  NEFF-targeting variant of this workflow).
 - :ref:`neuron-framework-equivalence` for the Equivalence skill that Step 11 invokes.
-- :ref:`nxdi-vllm-user-guide-v1` for deploying and serving models with vLLM on Neuron.
-- :ref:`moe-inference-deep-dive` for Mixture of Experts support on Neuron.
+- :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving` for serving the
+  ported model with vLLM Neuron.
+- :doc:`/vllm-neuron/docs/model-dev/onboarding-models` for the manual onboarding flow
+  that this skill automates.
+- :doc:`/vllm-neuron/docs/design/parallelism/expert_parallelism` for Mixture of Experts
+  support in vLLM Neuron.
+- :doc:`/archive/neuron-agentic-development/neuron-framework-autoport` for the archived
+  NxD Inference variant of this skill (legacy).
 - `Neuron Agentic Development <https://github.com/aws-neuron/neuron-agentic-development>`_
   for the skill source and templates.

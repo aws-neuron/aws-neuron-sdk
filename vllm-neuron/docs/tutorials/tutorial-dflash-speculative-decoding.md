@@ -1,10 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Deploy DFlash speculative decoding with vLLM Neuron using Llama 3.1 8B Instruct and the public DFlash UltraChat draft checkpoint."
+    keywords: "vLLM, Neuron, DFlash, speculative decoding, Llama 3.1, Trainium, block parallel, throughput, acceptance rate"
+    date-modified: "2026-11-03"
+---
+
 # Tutorial: Deploy DFlash speculative decoding with vLLM Neuron
 
-<!-- meta: description: Deploy DFlash speculative decoding with vLLM Neuron
-using Llama 3.1 8B Instruct and the public DFlash UltraChat draft checkpoint. -->
-<!-- meta: keywords: vLLM, Neuron, DFlash, speculative decoding, Llama 3.1,
-Trainium, block parallel, throughput, acceptance rate -->
-<!-- meta: date_updated: 2026-07-23 -->
 <!-- Content type: procedural-tutorial -->
 
 This tutorial guides you through deploying DFlash speculative decoding with
@@ -90,12 +93,15 @@ PY
 If the script prints `OK`, you are ready. If it returns `403 Forbidden`, update
 your token permissions at <https://huggingface.co/settings/tokens> and retry.
 
-Download the public `sonnet` dataset, used for the throughput benchmarks in Step 1
-and Step 2:
+Download the ShareGPT dataset for the throughput benchmarks in Step 1 and
+Step 3. The file is about 670 MB.
 
 ```bash
-wget -O sonnet.txt https://raw.githubusercontent.com/vllm-project/vllm/main/benchmarks/sonnet.txt
+wget https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/main/ShareGPT_V3_unfiltered_cleaned_split.json
 ```
+
+`vllm bench serve` samples 100 conversations from this file with its default
+seed and sends the first user turn of each as a prompt.
 
 ## Step 1: Run the non-speculative baseline
 
@@ -141,15 +147,23 @@ Run the baseline benchmark:
 vllm bench serve \
     --base-url http://localhost:8000 \
     --model meta-llama/Llama-3.1-8B-Instruct \
-    --dataset-name sonnet \
-    --dataset-path ./sonnet.txt \
-    --sonnet-input-len 512 \
-    --sonnet-output-len 128 \
-    --num-prompts 50 \
+    --backend openai-chat \
+    --endpoint /v1/chat/completions \
+    --dataset-name sharegpt \
+    --dataset-path ./ShareGPT_V3_unfiltered_cleaned_split.json \
+    --sharegpt-output-len 256 \
+    --temperature 0 \
+    --num-prompts 100 \
     --max-concurrency 1 \
     --save-result \
     --result-filename baseline.json
 ```
+
+`--backend openai-chat` with `--endpoint /v1/chat/completions` sends each prompt
+as a chat message, so the server applies the model's chat template.
+`--sharegpt-output-len 256` caps each response at 256 tokens; a response ends
+earlier when the model emits its end-of-sequence token. `--temperature 0` sends
+greedy requests, which matches the server's `all_greedy` setting.
 
 When the benchmark finishes, stop the baseline server with `Ctrl+C`. Both servers
 require all 8 Neuron devices for `--tensor-parallel-size 8`, so the DFlash server
@@ -221,35 +235,38 @@ Run the same benchmark against the DFlash server:
 vllm bench serve \
     --base-url http://localhost:8000 \
     --model meta-llama/Llama-3.1-8B-Instruct \
-    --dataset-name sonnet \
-    --dataset-path ./sonnet.txt \
-    --sonnet-input-len 512 \
-    --sonnet-output-len 128 \
-    --num-prompts 50 \
+    --backend openai-chat \
+    --endpoint /v1/chat/completions \
+    --dataset-name sharegpt \
+    --dataset-path ./ShareGPT_V3_unfiltered_cleaned_split.json \
+    --sharegpt-output-len 256 \
+    --temperature 0 \
+    --num-prompts 100 \
     --max-concurrency 1 \
     --save-result \
     --result-filename dflash.json
 ```
 
-The DFlash benchmark reports the following speculative decoding metrics:
+The DFlash benchmark reports speculative decoding metrics. Representative
+output on `trn2.48xlarge`:
 
 ```text
 ---------------Speculative Decoding---------------
-Acceptance rate (%):                     71.38
-Acceptance length:                       7.42
-Drafts:                                  903
-Draft tokens:                            8127
-Accepted tokens:                         5801
+Acceptance rate (%):                     31.97
+Acceptance length:                       3.88
+Drafts:                                  6075
+Draft tokens:                            54675
+Accepted tokens:                         17480
 Per-position acceptance (%):
-  Position 0:                            97.23
-  Position 1:                            96.57
-  Position 2:                            90.37
-  Position 3:                            83.39
-  Position 4:                            81.40
-  Position 5:                            63.68
-  Position 6:                            55.81
-  Position 7:                            45.85
-  Position 8:                            28.13
+  Position 0:                            79.67
+  Position 1:                            59.06
+  Position 2:                            43.80
+  Position 3:                            32.33
+  Position 4:                            23.90
+  Position 5:                            18.16
+  Position 6:                            13.55
+  Position 7:                            10.02
+  Position 8:                            7.24
 ```
 
 Key fields:
@@ -283,19 +300,19 @@ print(f"\nDFlash output throughput speedup: {speedup:.2f}x")
 PY
 ```
 
-Representative output from these benchmark runs:
+Representative output on `trn2.48xlarge`:
 
 ```text
-output_throughput    baseline=158.32 dflash=408.26
-median_tpot_ms       baseline=6.15 dflash=2.17
-median_ttft_ms       baseline=27.05 dflash=31.75
+output_throughput    baseline=172.51 dflash=407.02
+median_tpot_ms       baseline=5.72 dflash=2.40
+median_ttft_ms       baseline=20.39 dflash=25.06
 
-DFlash output throughput speedup: 2.58x
+DFlash output throughput speedup: 2.36x
 ```
 
-DFlash achieved 2.58x the baseline output throughput and reduced median time per
-output token by 64.7%. Median time to first token increased by 4.70 ms because
-DFlash adds draft-model work before emitting the first token.
+In this run, DFlash achieved 2.36x the baseline output throughput and reduced
+median time per output token by 58.1%. Median time to first token rose by
+4.7 ms.
 
 Do not evaluate DFlash from acceptance rate alone. The useful configuration is
 the one that improves end-to-end throughput or time per output token for your
@@ -329,18 +346,19 @@ represents your workload before choosing a DFlash configuration.
 
 | Platform | Metric | Baseline | DFlash (`num_speculative_tokens=9`) |
 | --- | --- | ---: | ---: |
-| trn2.48xlarge, TP8 | Output throughput (tok/s) | 158.32 | 408.26 |
-| trn2.48xlarge, TP8 | Median TPOT (ms) | 6.15 | 2.17 |
-| trn2.48xlarge, TP8 | Median TTFT (ms) | 27.05 | 31.75 |
-| trn2.48xlarge, TP8 | Average draft acceptance rate | n/a | 71.38% |
-| trn2.48xlarge, TP8 | Mean acceptance length | n/a | 7.42 |
-| trn2.48xlarge, TP8 | Per-position acceptance (positions 0-8) | n/a | 97.23% / 96.57% / 90.37% / 83.39% / 81.40% / 63.68% / 55.81% / 45.85% / 28.13% |
+| trn2.48xlarge, TP8 | Output throughput (tok/s) | 172.51 | 407.02 |
+| trn2.48xlarge, TP8 | Median TPOT (ms) | 5.72 | 2.40 |
+| trn2.48xlarge, TP8 | Median TTFT (ms) | 20.39 | 25.06 |
+| trn2.48xlarge, TP8 | Average draft acceptance rate | n/a | 31.97% |
+| trn2.48xlarge, TP8 | Mean acceptance length | n/a | 3.88 |
+| trn2.48xlarge, TP8 | Per-position acceptance (positions 0-8) | n/a | 79.67% / 59.06% / 43.80% / 32.33% / 23.90% / 18.16% / 13.55% / 10.02% / 7.24% |
 
-Measured with the Step 1 and Step 3 `vllm bench serve` commands
-(`--sonnet-input-len 512 --sonnet-output-len 128 --num-prompts 50
---max-concurrency 1`). Prefix caching was disabled in both runs, and DFlash used
-greedy on-device sampling. This configuration produced a 2.58x output
-throughput speedup and 64.7% lower median TPOT.
+Measured with vLLM 0.32.0 and the Step 1 and Step 3 commands: 100 ShareGPT
+prompts (147 tokens at the median and 836 at most after the chat template), up
+to 256 output tokens, greedy requests, `--max-concurrency 1`. Prefix caching was
+disabled in both runs, and both servers used greedy on-device sampling. This
+configuration produced a 2.36x output throughput speedup and 58.1% lower median
+TPOT.
 
 ## Common issues
 
@@ -365,7 +383,8 @@ tutorial, terminate it to avoid ongoing charges.
 
 - [Features guide](../guides/features-guide.md) - Configure related serving
   features.
-- [EAGLE3 speculative decoding tutorial](tutorial-eagle3-speculative-decoding-llama-3-1.md)
+- [EAGLE3 speculative decoding tutorial (Llama 3.1 8B)](tutorial-eagle3-speculative-decoding-llama-3-1.md)
+  and [EAGLE3 speculative decoding tutorial (GPT-OSS-120B)](tutorial-eagle3-speculative-decoding-gpt-oss.md)
   - Compare DFlash with an autoregressive speculative drafter.
 - [Quickstart: Offline serving](../getting-started/quickstart-offline-serving.md)
   - Learn more about the `vllm.LLM` Python API.

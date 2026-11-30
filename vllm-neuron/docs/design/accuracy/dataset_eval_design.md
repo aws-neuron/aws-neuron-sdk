@@ -1,8 +1,12 @@
-# Dataset Evaluation Design
+---
+myst:
+  html_meta:
+    description: "Per-dataset lm_eval accuracy runner design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-24"
+---
 
-<!-- meta: description: Per-dataset lm_eval accuracy runner design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-24 -->
+# Dataset Evaluation Design
 
 ## Overview
 

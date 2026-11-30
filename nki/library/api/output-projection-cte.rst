@@ -1,6 +1,6 @@
 .. meta::
     :description: Output Projection CTE kernel computes output projection optimized for Context Encoding.
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.core.output_projection.output_projection_cte
 
@@ -27,12 +27,12 @@ The kernel employs efficient tiling strategies and memory access patterns to max
 API Reference
 ----------------
 
-**Source code for this kernel API can be found at**: `output_projection_cte.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/core/output_projection/output_projection_cte/output_projection_cte.py>`_
+**Source code for this kernel API can be found at**: `output_projection_cte.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/core/output_projection/output_projection_cte/output_projection_cte.py>`_
 
 output_projection_cte
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: output_projection_cte(attention: nl.NkiTensor, weight: nl.NkiTensor, bias: Optional[nl.NkiTensor] = None, quantization_type: QuantizationType = QuantizationType.NONE, input_scales: Optional[nl.NkiTensor] = None, weight_scales: Optional[nl.NkiTensor] = None, output_dtype: Optional[type] = None, dtype_mode: DtypeMode = DtypeMode.NON_OCP, compact_weight_scales: bool = False, attention_layout: Optional[OProjAttentionLayout] = None, out: Optional[nl.NkiTensor] = None, out_s_offset: int = 0) -> nl.NkiTensor
+.. py:function:: output_projection_cte(attention: nl.NkiTensor, weight: nl.NkiTensor, bias: nl.NkiTensor | None=None, quantization_type: QuantizationType=QuantizationType.NONE, input_scales: nl.NkiTensor | None=None, weight_scales: nl.NkiTensor | None=None, output_dtype: nl.DType | None=None, dtype_mode: DtypeMode=DtypeMode.NON_OCP, compact_weight_scales: bool=False, attention_layout: OProjAttentionLayout | None=None, out: nl.NkiTensor | None=None, out_s_offset: int=0, out_gate: nl.NkiTensor | None=None) -> nl.NkiTensor
 
    Output Projection Kernel optimized for Context Encoding (Prefill) use cases.
 
@@ -66,6 +66,8 @@ output_projection_cte
    :type out: ``Optional[nl.NkiTensor]``
    :param out_s_offset: Row offset into ``out``'s S dimension for this call's chunk. Only meaningful together with ``out``. Float (non-quantized) path only.
    :type out_s_offset: ``int``
+   :param out_gate: [1, H], Optional per-output-channel gate, for example an AdaLN output gate. The kernel multiplies the weight and the bias by the gate once per H block, so the gated weight is rounded to the weight dtype. Float (non-quantized) path only.
+   :type out_gate: ``Optional[nl.NkiTensor]``
    :return: [B, S, H], Output tensor in HBM.
    :rtype: ``nl.NkiTensor``
 

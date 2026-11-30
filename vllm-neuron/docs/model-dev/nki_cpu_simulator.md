@@ -1,8 +1,12 @@
-# NKI CPU Simulator
+---
+myst:
+  html_meta:
+    description: "NKI CPU simulator for kernel testing"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: NKI CPU simulator for kernel testing -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# NKI CPU Simulator
 
 ## Overview
 

@@ -21,6 +21,8 @@ This page contains links to release notes for Neuron components that are no long
      - NxD Training (neuronx-distributed-training). Last supported in Neuron 2.31.0; see :ref:`Native PyTorch for AWS Trainium <native-pytorch-trainium>` for information on using TorchNeuron for training instead.
    * - :doc:`NxD Core <nxd-core>`
      - NxD Core (neuronx-distributed) distributed primitives library. Last updated in Neuron 2.31.0
+   * - :doc:`PyTorch NeuronX <pytorch>`
+     - PyTorch NeuronX (XLA-based torch-neuronx) release notes. Last updated in Neuron 2.33.0
    * - :doc:`Neuron XLA Pluggable Device <libneuronxla>`
      - Neuron XLA pluggable device (libneuronxla) - PJRT runtime integration
    * - :doc:`Apache MXNet Neuron <mxnet-neuron>`
@@ -68,6 +70,7 @@ This page contains links to release notes for Neuron components that are no long
    NxD Inference <nxd-inference>
    NxD Training <nxd-training>
    NxD Core <nxd-core>
+   PyTorch NeuronX <pytorch>
    Neuron XLA Pluggable Device <libneuronxla>
    Apache MXNet Neuron <mxnet-neuron>
    TensorBoard Neuron Plugin <tensorboard-neuron>

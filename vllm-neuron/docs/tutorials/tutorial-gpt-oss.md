@@ -1,13 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "End-to-end tutorial for deploying gpt-oss with vLLM Neuron, covering a simple single-instance TP8 deployment for validation and a disaggregated-inference deployment for best performance, for gpt-oss 20B and 120B on Trn3 (MXFP4) or Trn2 (BF16)."
+    keywords: "vLLM, Neuron, gpt-oss, gpt-oss-20b, gpt-oss-120b, MoE, MXFP4, single instance, disaggregated inference, expert parallelism, tutorial, LLM serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-07-15"
+---
+
 # Tutorial: Deploy gpt-oss with vLLM Neuron
 
-<!-- meta: description: End-to-end tutorial for deploying gpt-oss with vLLM
-Neuron, covering a simple single-instance TP8 deployment for validation and a
-disaggregated-inference deployment for best performance, for gpt-oss 20B and
-120B on Trn3 (MXFP4) or Trn2 (BF16). -->
-<!-- meta: keywords: vLLM, Neuron, gpt-oss, gpt-oss-20b, gpt-oss-120b, MoE,
-MXFP4, single instance, disaggregated inference, expert parallelism, tutorial,
-LLM serving, Trn2, Trn3, Trainium -->
-<!-- meta: date_updated: 2026-07-15 -->
 <!-- Content type: procedural-tutorial -->
 <!-- Jira: NDOC-185 -->
 
@@ -222,6 +222,7 @@ vllm serve openai/gpt-oss-120b \
     --hf-overrides '{"quantization_config": {}}' \
     --kv-transfer-config '{"kv_connector": "NeuronNixlConnector", "kv_role": "kv_consumer", "kv_buffer_device": "cuda", "kv_connector_extra_config": {"backends": ["LIBFABRIC"]}}' \
     --additional-config '{
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "mxfp4",
             "embedding_dp_size": 8,

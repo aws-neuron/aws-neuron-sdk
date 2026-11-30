@@ -1,13 +1,21 @@
 .. meta::
     :description: Learn about Neuron Explorer widgets for device profiling including timeline views, event details, annotations, and performance analysis tools.
-    :date-modified: 10/19/2026
+    :date-modified: 11/19/2026
 
 Device Trace Viewer
 ===================
 
+.. important::
+
+   **Upcoming change:** In a future Neuron release, the :doc:`Unified Trace Viewer <overview-unified-trace-viewer>` will replace the Device Trace Viewer in Neuron Explorer. You will still be able to view device profiles: the Unified Trace Viewer includes the Device Trace Viewer tracks described on this page. For details, see :ref:`announce-intent-explorer-utv-default-timeline`.
+
 The Neuron Device Trace Viewer displays a hardware instruction level granularity of execution on a NeuronCore. Neuron Explorer collects the timestamped start and end events that occur on the device into a NTFF. As a post-processing step, the profiler will correlate these events with information in the compiled NEFF to generate a detailed report of the hardware performance. The Neuron Explorer UI provides several different tools for an extensible and customizable workflow.
 
 .. image:: /tools/images/device-profile-1.png
+
+.. tip::
+
+   Try the :doc:`Unified Trace Viewer (Developer Preview) <overview-unified-trace-viewer>`. It includes the Device Trace Viewer tracks described on this page, with smoother panning and zooming, collapsible track groups, a :ref:`Tracks filter <neuron-explorer-utv-tracks-filter>` to show or hide tracks, and the Hierarchy shown as tracks above the instructions.
 
 Tools
 ------
@@ -24,7 +32,7 @@ Hover
 
 .. image:: /tools/images/device-profile-3.png
 
-Hover on events in the timeline to see important identifying information at a glance, such as the time window, the hierarchy, and the hardware instruction that was executed.
+Hover on events in the timeline to see important identifying information at a glance, such as the hardware instruction that was executed, its operands, and its duration. To change which fields appear, see :ref:`neuron-explorer-hover-options`. Some hover screenshots on this page show fields that are hidden by default.
 
 For more details, clicking the event will display the full details in the Event Details widget.
 
@@ -58,7 +66,7 @@ Panning is supported in a couple of ways:
     * A/D keys for left/right movement
     * Left/right arrow keys for left/right movement
 
-The amount panned depends on the current zoom level.
+The amount panned depends on the current zoom level. To return to an earlier view after zooming, see :ref:`neuron-explorer-view-history`.
 
 .. _neuron-explorer-instruction-tracks:
 
@@ -70,7 +78,7 @@ Each NeuronCore engine has its own instruction track, labeled with the engine na
 .. image:: /tools/images/device-profile-instruction-tracks.png
    :alt: Instruction tracks for each NeuronCore engine with a hover tooltip on a TensorMatrix MATMUL instruction
 
-Each engine's sequencer fetches, decodes, and issues the engine's instructions. To split each engine's track by where its instructions run, turn on **Separate Sequencer and Compute Engine Timelines** in the Device Timeline settings. The sequencer track then shows the control instructions that the sequencer executes itself, such as register arithmetic, branches, and DMA triggers. The compute track shows the data-path instructions that the engine runs on tensors in SBUF and PSUM. ``TensorMatrix`` stays a single compute track. See :ref:`arch_sec_neuron_core_engines` for more about engine sequencers.
+Each engine's sequencer fetches, decodes, and issues the engine's instructions. To split each engine's track by where its instructions run, turn on **Separate Sequencer and Compute Engine Timelines** in the Device Trace Viewer settings. The sequencer track then shows the control instructions that the sequencer executes itself, such as register arithmetic, branches, and DMA triggers. The compute track shows the data-path instructions that the engine runs on tensors in SBUF and PSUM. ``TensorMatrix`` stays a single compute track. See :ref:`arch_sec_neuron_core_engines` for more about engine sequencers.
 
 .. image:: /tools/images/device-profile-instruction-tracks-sequencer.png
    :alt: The same instruction tracks with Separate Sequencer and Compute Engine Timelines turned on, showing a Sequencer and a Compute track for each engine
@@ -85,6 +93,40 @@ The **Estimated Instant HFU** and **Estimated Cumulative HFU** tracks plot Hardw
 .. image:: /tools/images/device-profile-mfu-tracks.png
    :alt: Estimated Instant and Cumulative MFU and HFU tracks with a hover tooltip showing utilization
 
+.. _neuron-explorer-vector-utilization-tracks:
+
+Vector Engine utilization tracks
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Three tracks plot Vector Engine utilization over time, the same way the MFU and HFU tracks do for the Tensor Engine. Each Vector Engine instance gets its own set of tracks. With LNC=2, the track label includes the physical NeuronCore, for example ``Instant Vector Throughput Utilization(nc0)``.
+
+Vector Throughput Utilization
+"""""""""""""""""""""""""""""
+
+Two tracks show the rate at which the Vector Engine wrote results, as a fraction of its peak output rate:
+
+* **Instant Vector Throughput Utilization** — the utilization at each point in time.
+* **Estimated Cumulative Vector Throughput Utilization** — the average utilization from the start of the profile up to each point in time.
+
+Instructions that overlap add up, and time in which no instruction ran counts against the utilization. Each instruction is measured against the peak of the performance mode it supports, whether or not the profile enabled performance modes.
+
+Compare these tracks with the ``Vector`` instruction track. If the engine runs instructions back to back but utilization stays low, the instructions are writing far fewer elements per cycle than the engine can. One common cause is an operation that uses only part of the partition dimension. The :ref:`VectorEngineWork <profile-schema-vectorenginework>` table gives the utilization for each instruction, and ``vector_engine_utilization_percent`` in the :ref:`Summary <profile-schema-summary>` table gives it for the whole run.
+
+.. image:: /tools/images/device-profile-vector-throughput-utilization.png
+   :alt: Instant and Estimated Cumulative Vector Throughput Utilization tracks for two physical NeuronCores
+
+Vector Partition Dimension
+""""""""""""""""""""""""""
+
+The **Vector Partition Dimension** track plots the partition dimension of each Vector Engine instruction in flight. The partition dimension is the number of the engine's partition lanes that the instruction reads and writes. Instructions in flight at the same time stack on top of each other, so the height of the stack shows the total partition dimension in flight at that moment. Each instruction's color shows its performance mode: ``base``, ``2x``, or ``4x``. Guide lines divide the track into eight bands. Each band is one engine's full partition dimension, which is ``vector_engine_num_channels`` in the :ref:`Architecture <profile-schema-architecture>` table.
+
+Hover over a bar to see its time window and duration, the number of active instructions, and the total partition dimension. The tooltip also lists each instruction with its opcode, program counter, performance mode, and partition dimension.
+
+A low partition dimension leaves lanes idle and shows up as low **Vector Throughput Utilization**. The per-instruction values are in the ``partition_dimension`` column of the :ref:`Instruction <profile-schema-instruction>` table.
+
+.. image:: /tools/images/device-profile-vector-partition-dimension.png
+   :alt: Vector Partition Dimension tracks for two physical NeuronCores, with stacked bars colored by the performance mode of each instruction in flight
+
 .. _neuron-explorer-dma-tracks:
 
 DMA tracks
@@ -95,7 +137,7 @@ The DMA tracks show the data each NeuronCore's DMA engines move between HBM and 
 .. image:: /tools/images/device-profile-dma-tracks.png
    :alt: DMA engine tracks DMA-E0 through DMA-E4 with a hover tooltip on a DMA transfer
 
-The **DMA Aggregation** setting in the Device Timeline settings changes how transfers are grouped into tracks:
+The **DMA Aggregation** setting in the Device Trace Viewer settings changes how transfers are grouped into tracks:
 
 * **Non-aggregated and group by engine** (default) — one track per DMA engine. Each event is a single DMA packet.
 * **Non-aggregated** — one track per DMA queue on each engine. Each event is a single DMA packet.
@@ -113,18 +155,11 @@ Four tracks plot data movement over time:
 .. image:: /tools/images/device-profile-dma-hbm-throughput.png
    :alt: HBM Throughput, Cumulative HBM Throughput, DMA Throughput, and Cumulative DMA Throughput tracks
 
-.. _neuron-explorer-dma-dependencies:
-
 DMA dependencies
 ^^^^^^^^^^^^^^^^
 
-When you click a device DMA event, the Device Trace Viewer highlights the instructions linked to its transfer. The instruction that started the transfer is highlighted in red. The instructions that depend on the transfer are colored by dependency type, using the dependency legend in the Device Timeline Help.
-
-The instruction that started the transfer depends on how its DMA descriptors are generated (see :doc:`/nki/deep-dives/nki-dge`). With pre-computed descriptors, it is a ``WRITE`` instruction corresponding to a ``PSEUDO_DMA_TRIGGER``. With software DGE or hardware DGE, it is the DMA instruction that issued the transfer, such as ``DMA_DIRECT2D``.
-
-The dependent instructions are the ones that wait for the transfer to finish, on any engine, and the ones that use the transferred data. A waiting instruction is often an ``EVENT_SEMAPHORE``, but any instruction can wait.
-
-Clicking an instruction works the other way: the timeline highlights the DMA transfers linked to it in blue. These links appear only on the timeline, not in the :ref:`Dependencies tab <neuron-explorer-dependency-tab>` of Event Details.
+Clicking a DMA transfer highlights the instruction that started it and the semaphore updates it wrote.
+See :ref:`DMA dependencies <neuron-explorer-dma-dependencies>` on the :doc:`overview-dependency-chain-viewer` page.
 
 .. _neuron-explorer-host-device-dma:
 
@@ -165,60 +200,11 @@ Upon clicking an event in the Device Trace Viewer, all details related to the ev
 
 .. image:: /tools/images/device-profile-7.png
 
-.. _neuron-explorer-dependency-tab:
+Dependency Chain Viewer
+~~~~~~~~~~~~~~~~~~~~~~~
 
-Dependency Tab in the Event Details
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-When you click an instruction in the Device Trace Viewer, the **Dependencies** tab of the Event Details lists that instruction's data dependencies, so you can trace how instructions feed into one another without manually cross-referencing program counters (PCs). Dependencies are grouped into two categories based on their direction relative to the selected instruction:
-
-* **Predecessor PCs** — instructions that must complete before the selected instruction can proceed.
-* **Successor PCs** — instructions that cannot proceed until the selected instruction completes.
-
-Each dependency is shown as a card with the following fields:
-
-* **PC** — the program counter of the dependency instruction, uniquely identifying it within the profile.
-* **Engine** — the hardware engine the dependency instruction runs on (for example, a compute or DMA engine).
-* **Dependency type** — a badge naming the kind of dependency edge. Common types include *flow* (true) dependence, where the successor reads a value the predecessor wrote; *anti* dependence, where the successor overwrites a value the predecessor read; and *output* dependence, where both instructions write the same location. A **Bank** badge marks a *Same PSUM Bank* dependency, which Neuron Explorer derives from PSUM bank usage rather than from the compiler; see :ref:`neuron-explorer-same-psum-bank-dependency`. For the underlying ``dependency_type`` field, see the :ref:`Flow table <profile-schema-flow>` in the profile schema reference.
-
-Each card also provides two actions:
-
-* **Copy as JSON** — copies the dependency's fields to the clipboard for use in scripts or bug reports.
-* **Navigate to dependency** — jumps directly to the dependency instruction on the timeline and opens its Event Details, letting you follow a dependency chain one instruction at a time.
-
-Use the Dependencies tab to trace dependency chains through a kernel: starting from an instruction of interest, follow its predecessor PCs upstream to find the instructions it waits on, or follow its successor PCs downstream to see what waits on it. This is especially useful for understanding scheduling decisions and locating stalls caused by dependencies between instructions in NKI kernels.
-
-.. image:: /tools/images/device-profile-dependency-pcs.png
-
-.. _neuron-explorer-same-psum-bank-dependency:
-
-Same PSUM Bank dependencies
-"""""""""""""""""""""""""""
-
-Two instructions that use the same PSUM bank must run in order, even when the compiler did not record a dependency between them.
-For example, a matrix multiplication that starts a new accumulation in a bank cannot overwrite that bank until an instruction on another engine has finished reading the previous result.
-Without Same PSUM Bank dependencies, the only way to find this ordering in a profile is to trace the semaphore increments and waits between the engines involved.
-A semaphore wait shows that an instruction reading a result out of a PSUM bank waited for the instruction that wrote the result, but no semaphore shows which instruction overwrites that bank next.
-Neuron Explorer finds these ordering constraints from the PSUM addresses each instruction accessed and the order in which the instructions ran, and reports each one as a *Same PSUM Bank* dependency.
-
-When you click an instruction that reads or writes PSUM, the Device Trace Viewer highlights the previous and next instructions that used the same PSUM bank, in brown, together with the selected instruction's other dependencies.
-The same instructions are listed in the **Dependencies** tab of the Event Details under **Predecessor PCs** and **Successor PCs**, each with a **Bank** badge.
-The dependency legend in the Device Timeline Help lists this type as **Same PSUM Bank**.
-
-Neuron Explorer links two instructions with a Same PSUM Bank dependency only when all of the following are true:
-
-* Both instructions used the same PSUM bank on the same NeuronCore, and no other instruction accessed that bank between them.
-* At least one of the two instructions wrote the bank. Two instructions that only read the bank are not linked.
-* The later instruction does not continue an accumulation that the earlier instruction is part of. Consecutive matrix multiplications that add into the same accumulation are not linked to each other.
-
-The **Bank** badge does not show which bank the two instructions share.
-To see the bank, compare the symbolic operands of the two instructions, shown as **Symbolic Operands** in the hover and as ``symbolic_operands`` in the Event Details.
-These give each PSUM operand's location, for example ``PSUM(partition=0,bank=6,offset=0)``.
-For programmatic analysis, the ``psum_read_banks`` and ``psum_write_banks`` fields of the ``Instruction`` table list the banks each instruction reads and writes, and Same PSUM Bank edges are stored in the ``Flow`` table with a ``dependency_type`` of ``SAME_PSUM_BANK``.
-
-.. note::
-   An instruction pair can have both a Same PSUM Bank dependency and a dependency recorded by the compiler, such as a flow dependence.
-   For such a pair, the timeline highlight and the Dependencies tab show only one of the two dependency types.
+The Dependency Chain Viewer shows the instructions that a clicked instruction depends on and the instructions that depend on it, and lets you build a chain of dependencies one step at a time.
+See :doc:`overview-dependency-chain-viewer`.
 
 .. _neuron-explorer-search:
 
@@ -246,6 +232,8 @@ Use the pagination controls (previous/next) in the Search Results Table to step 
 * The currently focused event in the Device Trace Viewer is highlighted in a cyan border, and corresponds with the current paged event in the Search Results Table.
 
 **Clearing Results**: Click **Clear result** in the Search widget to clear the Search Results Table and remove search highlights from the Device Trace Viewer.
+
+.. _neuron-explorer-annotations:
 
 Annotations
 ~~~~~~~~~~~
@@ -276,7 +264,7 @@ The warning appears as an amber band labeled **Small DMA transfers** on the time
 
 where *N* is the number of small DMA instructions in the flagged window.
 
-**Recommended action.** Batch or vectorize the small transfers so each DMA moves more data per descriptor. Larger, coalesced transfers use HBM bandwidth far more efficiently. Aim for contiguous payloads of at least 4 KiB per transfer; see the :ref:`nki-dma-bandwidth-guide` for why large payloads are required to saturate HBM bandwidth. See ``average_dma_size`` in the :doc:`Summary Viewer <overview-summary-page>` for a profile-wide view of transfer sizes.
+**Recommended action.** Batch or vectorize the small transfers so each DMA moves more data per descriptor. Larger, coalesced transfers use HBM bandwidth far more efficiently. Aim for contiguous payloads of at least 4 KiB per transfer; see the :ref:`nki-dma-bandwidth-guide` for why large payloads are required to saturate HBM bandwidth. For a profile-wide view of transfer sizes, query ``transfer_bytes`` in the ``DmaPacket`` table; see the :ref:`Profile Parquet Schema Reference <neuron-explorer-profile-schema-reference>`.
 
 Operator Table
 ~~~~~~~~~~~~~~

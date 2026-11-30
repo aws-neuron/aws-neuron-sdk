@@ -1,24 +1,37 @@
 .. _error-code-earg001:
 
 .. meta::
-   :description: AWS Neuron SDK Graph Compiler error code documentation for error EARG001.
+   :description: AWS Neuron SDK Graph Compiler error code documentation for error EARG001. The Logical NeuronCore (LNC) configuration is not supported on the target Neuron architecture.
+   :keywords: neuronx-cc, EARG001, NCC_EARG001, LNC, logical NeuronCore, NEURON_LOGICAL_NC_CONFIG, --logical-nc-config, TorchNeuron, Trn2, Trn3
+   :date-modified: 2026-11-16
 
 NCC_EARG001
 ===========
 
 **Error message**: This error occurs when you attempt to use a Logical Neuron Core (LNC) configuration that is not supported by the target Neuron architecture.
 
-For example, a trn1 instance running the following code will run into this error:
+The supported LNC values depend on the target:
 
-.. code-block:: python
+- **Trn2 and Trn3:** LNC can be ``1`` or ``2``. The default is ``2``.
+- **Trn1 and Inf2:** only LNC ``1`` is supported.
 
-   traced_model = torch_neuronx.trace(
-      model,
-      input,
-      compiler_args=['--lnc', '2']  # ERROR: lnc=2 not supported on trn1
-   )
+For example, this command causes the error, because it sets LNC ``2`` for a ``trn1`` target:
 
-On trn1, only lnc=1 is supported.
+.. code-block:: shell
+
+   neuronx-cc compile model.hlo --framework XLA --target trn1 --logical-nc-config 2  # ERROR: LNC 2 is not supported on trn1
+
+To fix the error, set an LNC value that the target supports. With TorchNeuron, set the
+``NEURON_LOGICAL_NC_CONFIG`` environment variable before you start the program. This example
+uses LNC ``2`` on Trn2, which is also the default:
+
+.. code-block:: shell
+
+   export NEURON_LOGICAL_NC_CONFIG=2
+   python train.py   # uses torch.compile(model, backend="neuron")
+
+When you call ``neuronx-cc`` directly, use the ``--logical-nc-config`` option (short form
+``--lnc``). See :ref:`neuron-compiler-cli-reference-guide`.
 
 Physical Neuron Core:
 
@@ -30,6 +43,9 @@ Logical Neuron Core:
 
 - Software abstraction grouping multiple physical cores
 
-- Controlled via the NEURON_LOGICAL_NC_CONFIG environment variable or the --lnc flag (when using neuronx-cc directly)
+- Controlled with the ``NEURON_LOGICAL_NC_CONFIG`` environment variable, or with the ``--logical-nc-config`` option when you use ``neuronx-cc`` directly
 
-For more information: https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/device-memory.html#logical-neuron-cores
+For more information:
+
+- :ref:`neuron-device-memory-deep-dive`
+- :ref:`torchneuron-env-vars`

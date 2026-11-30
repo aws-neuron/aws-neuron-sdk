@@ -81,15 +81,15 @@ Installation steps
          # Install git
          sudo apt-get install git -y
 
-         # Install Neuron Driver (Neuron 2.33 versions)
-         sudo apt-get install aws-neuronx-dkms=2.31.* -y
+         # Install Neuron Driver (Neuron 2.34 versions)
+         sudo apt-get install aws-neuronx-dkms=2.32.* -y
 
          # Install Neuron Runtime
-         sudo apt-get install aws-neuronx-collectives=2.35.* -y
-         sudo apt-get install aws-neuronx-runtime-lib=2.35.* -y
+         sudo apt-get install aws-neuronx-collectives=2.36.* -y
+         sudo apt-get install aws-neuronx-runtime-lib=2.36.* -y
 
          # Install Neuron Tools
-         sudo apt-get install aws-neuronx-tools=2.33.* -y
+         sudo apt-get install aws-neuronx-tools=2.34.* -y
 
          # Add PATH
          export PATH=/opt/aws/neuron/bin:$PATH
@@ -241,7 +241,7 @@ Installation steps
 
       .. code-block:: text
 
-         PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.0
+         PyTorch 2.14.0+cpu, torch-neuronx 2.14.3.1
 
          +--------+--------+--------+-----------+
          | DEVICE | CORES  | MEMORY | CONNECTED |

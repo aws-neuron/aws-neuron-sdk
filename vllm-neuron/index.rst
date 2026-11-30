@@ -3,16 +3,13 @@
 .. meta::
    :description: vLLM Neuron plugin documentation home — serve LLMs on AWS Trainium (Trn2 and Trn3) with quickstarts, feature guides, model recipes, and tutorials.
    :keywords: vLLM, vLLM Neuron, AWS Neuron, Trainium, LLM serving, continuous batching, speculative decoding
-   :date-modified: 2026-09-01
+   :date-modified: 2026-11-16
 
 .. _vllm-neuron-home:
 
 ==================================
 vLLM Neuron: LLM serving on Neuron
 ==================================
-
-.. note::
-   vLLM Neuron is currently in Beta.
 
 The vLLM Neuron plugin brings the full vLLM serving stack to AWS Trainium (Trn2 and Trn3). It
 is the recommended path for serving large language models (LLMs) on Neuron, exposing the

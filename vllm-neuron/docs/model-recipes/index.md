@@ -49,6 +49,28 @@ Model recipe for Qwen3-ASR 1.7B speech recognition on Trn2.
 
 ::::
 
+## Validated checkpoints
+
+The table describes Neuron 2.34. It lists the Hugging Face checkpoints, by model family, that the vLLM Neuron test suite runs end to end on Trainium. A checkpoint that the table does not list may work, but this release has not tested it.
+
+| Family | Checkpoint | Instances |
+|---|---|---|
+| Llama 3 | `meta-llama/Llama-3.2-1B-Instruct` | Trn2, Trn3 |
+| Llama 3 | `meta-llama/Llama-3.1-8B-Instruct` | Trn2 |
+| Llama 3 | `meta-llama/Llama-3.3-70B-Instruct` | Trn2 |
+| Llama 3 | `nvidia/Llama-3.3-70B-Instruct-FP8` | Trn2, Trn3 |
+| GPT-OSS | `openai/gpt-oss-20b` | Trn2, Trn3 |
+| GPT-OSS | `openai/gpt-oss-120b` | Trn3 |
+| Qwen3 | `Qwen/Qwen3-32B` | Trn2 |
+| Qwen3-VL | `Qwen/Qwen3-VL-8B-Instruct` | Trn2 |
+| Qwen3-VL | `Qwen/Qwen3-VL-32B-Instruct` | Trn2, Trn3 |
+| Qwen3-VL | `Qwen/Qwen3-VL-32B-Thinking` | Trn2, Trn3 |
+| Qwen3-VL | `Qwen/Qwen3-VL-8B-Thinking` | Trn2 |
+| Qwen3-Embedding | `Qwen/Qwen3-Embedding-8B` | Trn2 |
+| Qwen3-ASR | `Qwen/Qwen3-ASR-1.7B` | Trn2, Trn3 |
+
+For instance sizes and serving flags, see the recipe for each family. For feature support, see the [features guide](../guides/features-guide.md).
+
 :::{toctree}
 :maxdepth: 1
 :hidden:

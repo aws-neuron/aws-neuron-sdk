@@ -1,13 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Model recipe for deploying the Llama 3 family (1B, 8B, 70B) with vLLM Neuron, including supported checkpoints, feature support, static FP8 and EAGLE3 support, accuracy results, and a link to the end-to-end deployment tutorial for Llama 3.3 70B on Trn2/Trn3."
+    keywords: "vLLM, Neuron, Llama 3, Llama-3.2-1B, Llama-3.1-8B, Llama-3.3-70B, FP8, ModelOpt, EAGLE3, speculative decoding, model recipe, model card, LLM serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-11-19"
+---
+
 # Llama 3 Model Recipe
 
-<!-- meta: description: Model recipe for deploying the Llama 3 family (1B, 8B,
-70B) with vLLM Neuron, including supported checkpoints, feature support,
-static FP8 and EAGLE3 support, accuracy results, and a link to the end-to-end
-deployment tutorial for Llama 3.3 70B on Trn2/Trn3. -->
-<!-- meta: keywords: vLLM, Neuron, Llama 3, Llama-3.2-1B, Llama-3.1-8B,
-Llama-3.3-70B, FP8, ModelOpt, EAGLE3, speculative decoding, model recipe,
-model card, LLM serving, Trn2, Trn3, Trainium -->
-<!-- meta: date_updated: 2026-10-06 -->
 <!-- Content type: model-card -->
 <!-- Jira: NDOC-184 -->
 
@@ -82,12 +82,13 @@ Per-model feature availability for Llama 3. See the
 | **Performance** | Continuous batching | ✅ | MRv2 |
 | | Segmented prefill | ✅ | MRv2 |
 | | Prefix caching (APC) | ✅ | MRv2 |
-| | Speculative decoding (EAGLE3) | ✅ | MRv1 |
-| | Speculative decoding (DFlash) | ✅ | MRv1 |
+| | Speculative decoding (EAGLE3) | ✅ | MRv2 |
+| | Speculative decoding (DFlash) | ✅ | MRv2 |
 | | Disaggregated inference (1P1D / xPyD) | ✅ | MRv2 |
 | | On-device sampling (greedy, top-k, top-p) | ✅ | MRv2 |
 | | Async scheduling | ✅ | MRv2 |
-| **Serving** | Structured outputs / tool calling | ✅ | MRv1 |
+| **Serving** | Structured outputs / tool calling | ✅ | MRv2 (MRv1 with speculative decoding). Jump-forward and speculative decoding need `--no-async-scheduling` |
+| | Multi-LoRA (BF16) | ✅ (70B at LNC 2, see [Known issues](#known-issues)) | MRv2 |
 | **Compilation** | torch.compile (XLA backend) | ✅ | MRv2 |
 | | CPU mode (testing) | ✅ | MRv2 (MRv1 with `enforce_eager`) |
 
@@ -104,15 +105,29 @@ The [deployment tutorial](../tutorials/tutorial-llama3-70b.md) walks through
 deploying Llama 3.3 70B in static FP8 on a single Trn2 or Trn3 instance with
 tensor parallelism.
 
-Decode context-length bucketing and component data parallelism also select
-MRv1. See [Model Runner V2](../guides/features-guide.md#model-runner-v2) for
-details.
+Attention and MLP data parallelism select MRv1. See
+[Model Runner V2](../guides/features-guide.md#model-runner-v2) for details.
+
+DFlash is not validated with FP8 KV caches, including the packed layout of the
+deployment tutorial. DFlash with data parallelism, decode-context parallelism
+or KV transfer selects MRv1.
 
 ## Known issues
 
 - **Data parallelism (DP) throughput does not scale as expected**, due to a vLLM
   DP load-balancing issue. **Mitigation:** run multiple DP1 servers (e.g. 4× DP1
   in place of one DP4) and let a higher-level router balance requests across them.
+- **Llama 3.3 70B FP8 on Trn3 does not compile below TP64 at LNC 1.** On Trn3,
+  FP8 uses the STATIC_MX kernels. At LNC 1 the decode MLP kernel does not fit in
+  the on-chip memory of one core at TP16 or TP32. The compile stops with
+  `NCC_INKI016 Kernel validation exception: Stack out of memory`.
+  **Mitigation:** set `--additional-config '{"logical_nc_config": 2}'`, or use
+  TP64. See [logical_nc_config](../design/vllm/additional-config.md#logical_nc_config).
+- **Multi-LoRA on Llama 3.1 70B does not compile at LNC 1.** At LNC 1, the LoRA
+  prefill MLP kernel does not fit in the on-chip memory for a hidden size of
+  8192. The compile stops with an `NCC_EGCA111` error. **Mitigation:** set
+  `--additional-config '{"logical_nc_config": 2}'`. See
+  [Multi-LoRA](../guides/features-guide.md#multi-lora).
 
 ## Accuracy Evaluation
 

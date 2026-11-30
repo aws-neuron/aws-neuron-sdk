@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc">
+  <title id="title">Offsets count from the start of the data view</title>
+  <desc id="desc">A 16 by 12 tensor t. The data tensor is the slice t[:, 4:10], so offset 0 is column 4 of t. The index holds offsets 3, 0, 5, which select columns 7, 4, 9 of t.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #202020; }
+      .name { font-size: 23px; font-weight: 600; }
+      .small { font-size: 18px; fill: #505050; }
+      .cell { font-size: 15px; }
+      .big { font-size: 21px; }
+      .note { font-size: 24px; }
+      .bigname { font-size: 24px; font-weight: 600; }
+      .outline { fill: none; stroke: #242424; stroke-width: 1.6; }
+      .thin { fill: none; stroke: #b8c1c8; stroke-width: 0.8; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#242424"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f7f7f7"/>
+      <path d="M 0 8 L 8 0" stroke="#d5d5d5" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="380" fill="#fff"/>
+
+  <text class="name" x="150" y="40">t · 16 × 12</text>
+  <text class="small" x="140" y="78" text-anchor="end">Column of t</text>
+  <text x="169" y="78" text-anchor="middle">0</text>
+  <text x="207" y="78" text-anchor="middle">1</text>
+  <text x="245" y="78" text-anchor="middle">2</text>
+  <text x="283" y="78" text-anchor="middle">3</text>
+  <text x="321" y="78" text-anchor="middle">4</text>
+  <text x="359" y="78" text-anchor="middle">5</text>
+  <text x="397" y="78" text-anchor="middle">6</text>
+  <text x="435" y="78" text-anchor="middle">7</text>
+  <text x="473" y="78" text-anchor="middle">8</text>
+  <text x="511" y="78" text-anchor="middle">9</text>
+  <text x="549" y="78" text-anchor="middle">10</text>
+  <text x="587" y="78" text-anchor="middle">11</text>
+  <text class="small" x="140" y="122" text-anchor="end">Offset</text>
+  <text x="321" y="122" text-anchor="middle" style="font-weight:600">0</text>
+  <text x="359" y="122" text-anchor="middle" style="font-weight:600">1</text>
+  <text x="397" y="122" text-anchor="middle" style="font-weight:600">2</text>
+  <text x="435" y="122" text-anchor="middle" style="font-weight:600">3</text>
+  <text x="473" y="122" text-anchor="middle" style="font-weight:600">4</text>
+  <text x="511" y="122" text-anchor="middle" style="font-weight:600">5</text>
+  <rect x="150" y="140" width="456" height="160" fill="#f7f7f7"/>
+  <rect x="302" y="140" width="228" height="160" fill="#eef2f5"/>
+  <rect x="416" y="140" width="38" height="160" fill="#ead4b3"/>
+  <rect x="302" y="140" width="38" height="160" fill="#cde1c1"/>
+  <rect x="492" y="140" width="38" height="160" fill="#d3c5df"/>
+  <rect class="outline" x="150" y="140" width="456" height="160"/>
+  <path class="outline" d="M 188 140 V 300 M 226 140 V 300 M 264 140 V 300 M 302 140 V 300 M 340 140 V 300 M 378 140 V 300 M 416 140 V 300 M 454 140 V 300 M 492 140 V 300 M 530 140 V 300 M 568 140 V 300"/>
+  <rect x="302" y="136" width="228" height="168" fill="none" stroke="#242424" stroke-width="3"/>
+  <path class="outline" d="M 302 318 V 326 H 530 V 318"/>
+  <text x="416" y="350" text-anchor="middle">data = t[:, 4:10]</text>
+  <path class="outline" d="M 126 140 H 136 M 126 300 H 136 M 131 143 V 297" style="stroke:#505050;stroke-width:1.2"/>
+  <text class="small" x="0" y="0" text-anchor="middle" transform="translate(103 220.0) rotate(-90)">16 partitions</text>
+  <text class="small" x="700" y="78" text-anchor="middle">index · 16 × 1</text>
+  <rect x="678" y="140" width="44" height="30" fill="#ead4b3"/>
+  <text x="700" y="161" text-anchor="middle">3</text>
+  <text class="small" x="670" y="160" text-anchor="end">0</text>
+  <rect x="678" y="170" width="44" height="30" fill="#cde1c1"/>
+  <text x="700" y="191" text-anchor="middle">0</text>
+  <text class="small" x="670" y="190" text-anchor="end">1</text>
+  <rect x="678" y="200" width="44" height="30" fill="#d3c5df"/>
+  <text x="700" y="221" text-anchor="middle">5</text>
+  <text class="small" x="670" y="220" text-anchor="end">2</text>
+  <rect x="678" y="230" width="44" height="70" fill="url(#hatch)"/>
+  <text class="small" x="670" y="270" text-anchor="end">3–15</text>
+  <path class="outline" d="M 678 170 H 722 M 678 200 H 722 M 678 230 H 722"/>
+  <rect class="outline" x="678" y="140" width="44" height="160"/>
+  <path d="M 732 220 H 806" fill="none" stroke="#242424" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <text class="small" x="812" y="78">gathered · 16 × 3</text>
+  <rect x="812" y="140" width="144" height="160" fill="#f7f7f7"/>
+  <rect x="812" y="140" width="48" height="160" fill="#ead4b3"/>
+  <rect x="860" y="140" width="48" height="160" fill="#cde1c1"/>
+  <rect x="908" y="140" width="48" height="160" fill="#d3c5df"/>
+  <rect class="outline" x="812" y="140" width="144" height="160"/>
+  <path class="outline" d="M 860 140 V 300 M 908 140 V 300"/>
+  <text x="836" y="127" text-anchor="middle">0</text>
+  <text x="884" y="127" text-anchor="middle">1</text>
+  <text x="932" y="127" text-anchor="middle">2</text>
+  <text class="small" x="884" y="328" text-anchor="middle">Column of t</text>
+  <text x="836" y="354" text-anchor="middle">7</text>
+  <text x="884" y="354" text-anchor="middle">4</text>
+  <text x="932" y="354" text-anchor="middle">9</text>
+</svg>

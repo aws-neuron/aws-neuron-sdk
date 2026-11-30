@@ -1,3 +1,8 @@
+.. meta::
+   :description: How batching affects throughput and latency on AWS Neuron (Trn2, Trn3), how to estimate a starting batch size with the roofline model, and how to set the batch size with vLLM Neuron and TorchNeuron.
+   :keywords: batching, batch size, roofline model, continuous batching, vLLM Neuron, TorchNeuron, torch.compile, Trn2, Trn3, AWS Neuron
+   :date-modified: 2026-11-16
+
 .. _neuron-batching:
 
 Neuron Batching
@@ -74,10 +79,8 @@ How to determine the optimal batch-size for inference workloads?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The optimal batch size is dependent on the application-level
-requirements: some applications require strict latency guarantees (in
-which case, check out the :ref:`neuroncore-pipeline`
-technology), while other applications strictly aim to maximize
-throughput. We thus encourage our users to try out multiple batch-sizes,
+requirements: some applications require strict latency guarantees, while
+other applications strictly aim to maximize throughput. We thus encourage our users to try out multiple batch-sizes,
 and compare performance between them. A good starting for batch-size
 exploration can be identified using the roofline model: we can choose a
 batch-size that achieves an Arithmetic Intensity which is at the edge of
@@ -92,63 +95,51 @@ This can be expressed via the following
 equation:
 ``batch-size(Inference) = ceiling[0.5 x (<NeuronDevice PeakFLOPS>/<NeuronDevice MemBW>) /``
 ``(<model FLOPs>/(<#model-dense-params> x <dtype_size>))]`` (for
-NeuronDevice PeakFLOPS and MemBW, see the :ref:`trainium-arch`, :ref:`inferentia-arch` and :ref:`inferentia2-arch` pages.
+NeuronDevice PeakFLOPS and MemBW, see the :ref:`trainium3-arch`, :ref:`trainium2-arch`, and :ref:`inferentia2-arch` pages.)
 
-For example, a BF16 BERT-Large model, with a sequence length of 128,
-will have the following approximated batch sizes:
+For example, consider the decode phase of a BF16 Llama 3.1 8B model. For each generated
+token, the model does approximately 2 FLOPs for each parameter, so the model FLOPs are
+approximately 2 x 8 billion = 16 GFLOPs. The model reads 8 billion parameters of 2 bytes
+each. This gives these approximated batch sizes for each NeuronDevice (chip):
 
 
 .. list-table::
     :widths: auto
     :header-rows: 1
-    :stub-columns: 1    
+    :stub-columns: 1
     :align: left
-    
 
     *   - Model
         - NeuronDevice
         - Peak TFLOPS (BF16)
         - MemBW (GB/sec)
-        - Model GFLOPs
+        - Model GFLOPs (per token)
         - Model Dense Params (Millions)
         - Data-type size (BF16)
         - Approximated optimal batch-size
 
-    *   - BERT-Large (SeqLen=128)
-        - Inferentia
-        - 64
-        - 50
-        - 77.3
-        - 302
+    *   - Llama 3.1 8B (decode)
+        - Trainium3
+        - 671
+        - 4,900
+        - 16
+        - 8,000
         - 2
-        - 6
+        - 69
 
-    *   - BERT-Large (SeqLen=128)
-        - Trainium
-        - 210
-        - 820
-        - 77.3
-        - 302
+    *   - Llama 3.1 8B (decode)
+        - Trainium2
+        - 667
+        - 2,900
+        - 16
+        - 8,000
         - 2
-        - 2
+        - 115
 
-    *   - ResNet-50
-        - Inferentia
-        - 64
-        - 50
-        - 7.8
-        - 25
-        - 2
-        - 5
-
-    *   - ResNet-50
-        - Trainium
-        - 210
-        - 820
-        - 7.8
-        - 25
-        - 2
-        - 1
+In the decode phase, the model FLOPs and the bytes read both grow with the number of
+parameters. So this estimate does not depend on the model size. The estimate does not include
+the reads of the KV cache, which increase with the sequence length and the batch size. Use the
+estimate as a starting point only.
 
 We recommend to evaluate multiple batch sizes and compare the
 performance between them, in order to determine the optimal
@@ -157,42 +148,49 @@ latency/throughput deployment-point.
 How to set the batch-size?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Neuron compiler takes a model and its sample input, as inputs for
-the compilation process. For example, the code snippet below will
-compile a model with a batch-size of 4:
+**LLM serving with vLLM Neuron.** vLLM Neuron uses continuous batching by default. The
+scheduler adds new requests to the running batch without waiting for the requests in flight
+to finish. To set the maximum number of requests that the server batches together, use
+``--max-num-seqs``:
 
-.. code::
+.. code-block:: bash
+
+   vllm serve <model> \
+     --tensor-parallel-size 8 \
+     --max-model-len 4096 \
+     --max-num-seqs 8
+
+For more information, see the :doc:`vLLM Neuron features guide </vllm-neuron/docs/guides/features-guide>`.
+
+**Models that you compile with TorchNeuron.** The Neuron compiler compiles a graph for static
+input shapes, so the batch size is part of the compiled graph. Compile the model with the batch
+size that you want to run. To run a different number of samples, pad the inputs to a batch size
+that you already compiled, so that the compiled NEFF is reused:
+
+.. code-block:: python
 
    import torch
-   import torch_neuron
    from torchvision import models
 
-   # Load the model and set it to evaluation mode
-   model = models.resnet50(pretrained=True)
-   model.eval()
+   device = torch.device("neuron")
 
-   # Compile with an example input of batch size 4
-   image = torch.rand([4, 3, 224, 224])
+   model = models.resnet50(weights=None).eval().to(device)
+   compiled = torch.compile(model, backend="neuron")
 
-   model_neuron = torch.neuron.trace(model, image, dynamic_batch_size=True)
+   BATCH = 4
+   images = torch.rand([3, 3, 224, 224])          # 3 samples to run
 
-   # Execute with a batch of 12 images
-   batch = torch.rand([12, 3, 224, 224])
-   results = model_neuron(batch)
-
-For ahead-of-time compiled inference graphs (i.e. Inf1), dynamic
-batching can be used (as shown in the above code snippet) to process a
-larger client-side inference batch-size, and allow the framework to
-automatically break up the user-batch (12 in our case) into smaller
-batch sizes, to match the compiled batch-size (4 in our case). This
-technique increases the achievable throughput by hiding the
-framework-to-neuron overhead, and amortizing it over a larger batch
-size.
+   # Pad to the compiled batch size, run, and keep only the real outputs.
+   padded = torch.zeros([BATCH, 3, 224, 224])
+   padded[: images.shape[0]] = images
+   with torch.no_grad():
+       results = compiled(padded.to(device))[: images.shape[0]]
 
 .. seealso::
 
-  - :ref:`torch-neuronx-dynamic-batching` in ``torch-neuronx``
-  - :ref:`tensorflow-neuronx-special-flags` in ``tensorflow-neuronx``.
+  - :doc:`vLLM Neuron features guide </vllm-neuron/docs/guides/features-guide>`
+  - :ref:`About torch.compile with TorchNeuron <about-torchneuron-torch-compile>`
+  - :ref:`error-code-emod025` (dynamic shapes are not supported)
 
 
 Batching in training workloads
@@ -219,7 +217,7 @@ graph and for setting the hyperparameters.
     Process of iterating over a micro-batch multiple times and summing up the gradients 
     before an optimizer update. This can happen in a dedicated loop for gradient 
     accumulation or as part of multiple iterations of samples in pipeline parallelism.
-    See :ref:`pp_developer_guide` for more details on pipeline parallelism.
+    See :ref:`torchneuron-distributed-pipeline` for more details on pipeline parallelism.
 
   data-parallel size (or DP degree)
     Number of model replicas that process different portions of data in parallel.

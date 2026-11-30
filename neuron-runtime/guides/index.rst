@@ -1,6 +1,6 @@
 .. meta::
    :description: Neuron Runtime how-to guides covering the libnrt developer workflow, async API migration, and runtime configuration on AWS Trainium and Inferentia.
-   :date-modified: 2026-05-11
+   :date-modified: 2026-11-16
    :keywords: Neuron, Neuron Runtime, libnrt, NRT, async APIs, runtime configuration
 
 .. _neuron-runtime-guides:
@@ -24,6 +24,7 @@ for where these guides fit in the larger runtime surface area.
     Developer guide <nrt-developer-guide>
     Migrate to the explicit async APIs <how-to-migrate-async-apis>
     Configuration guide <configuration-guide>
+    Enable Secure Mode <secure-mode>
 
 .. grid:: 2
     :gutter: 2
@@ -58,6 +59,16 @@ for where these guides fit in the larger runtime surface area.
         NeuronCore visibility and allocation, execution timeouts, logging
         verbosity, core dump behavior, and other runtime knobs you set
         before launching your application.
+
+    .. grid-item-card:: Enable Neuron Secure Mode
+        :link: nrt-secure-mode
+        :link-type: ref
+        :class-header: sd-bg-primary sd-text-white
+
+        Restrict each Neuron device on Trn2 and Trn3 to a reserved region
+        of host memory. Covers the ``reserve_mem`` kernel reservation, the
+        ``NEURON_RT_SECURE_MODE`` environment variable, disabling Secure
+        Mode, and its security limits.
 
 Related topics
 --------------

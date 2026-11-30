@@ -1,13 +1,13 @@
-# Quickstart: Online video generation with Wan2.2 on Neuron
+---
+myst:
+  html_meta:
+    description: "Serve the Wan2.2-T2V-A14B model with the vLLM Omni OpenAI-compatible video API on AWS Trainium using the vLLM Omni Neuron plugin. Covers a quick synchronous smoke test and a full asynchronous generation."
+    keywords: "vLLM Omni, vLLM Omni Neuron plugin, Wan2.2, Wan2.2-T2V-A14B, text-to-video, video generation, online serving, OpenAI API, AWS Trainium, trn2, NeuronCores, quickstart"
+    date-modified: "2026-11-05"
+    content_type: "procedural-quickstart"
+---
 
-<!-- meta: description: Serve the Wan2.2-T2V-A14B model with the vLLM Omni
-OpenAI-compatible video API on AWS Trainium using the vLLM Omni Neuron plugin.
-Covers a quick synchronous smoke test and a full asynchronous generation. -->
-<!-- meta: keywords: vLLM Omni, vLLM Omni Neuron plugin, Wan2.2,
-Wan2.2-T2V-A14B, text-to-video, video generation, online serving, OpenAI API,
-AWS Trainium, trn2, NeuronCores, quickstart -->
-<!-- meta: date_updated: 2026-09-14 -->
-<!-- meta: content_type: procedural-quickstart -->
+# Quickstart: Online video generation with Wan2.2 on Neuron
 
 This quickstart shows you how to serve
 [Wan2.2-T2V-A14B](../models/wan22-t2v-14b.md) on a `trn2.48xlarge` instance with
@@ -188,7 +188,7 @@ By default, the asynchronous API stores generated files in `/tmp/storage`
 inside the container. To use another local or mounted directory, add
 `-e VLLM_OMNI_SERVER_STORAGE__PATH=/path/to/videos` to the `docker exec` command
 that starts the server. Delete a job and its stored output with the `DELETE`
-endpoint in [Clean up](#clean-up). vLLM Omni 0.29.0 has no S3 storage backend;
+endpoint in [Clean up](#clean-up). vLLM Omni 0.32.0 has no S3 storage backend;
 upload the downloaded MP4 separately if you need remote storage.
 
 ## Common issues

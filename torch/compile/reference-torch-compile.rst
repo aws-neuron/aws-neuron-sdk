@@ -126,7 +126,7 @@ torch.compiler APIs
    * - ``skip_all_guards_unsafe``
      - Supported
    * - ``nested_compile_region``
-     - Unsupported
+     - Supported
    * - ``load_cache_artifacts``
      - Supported
    * - ``load_compiled_function``
@@ -160,14 +160,37 @@ The Neuron backend forces a graph break for these operations:
 
    * - Operation
      - When it breaks
-   * - ``torch.sort``, ``torch.argsort``
-     - When the sorted dimension has more than 16,384 elements.
+   * - ``torch.sort``, ``torch.argsort``, ``torch.msort``
+     - When the sorted dimension has more than 16,384 elements and the device
+       sort does not fit, or the keys are ``int32`` or ``int64`` and the
+       device sort does not serve them.
    * - ``torch.topk``
-     - When ``k`` is 16,384 or larger.
+     - When ``k`` is 16,384 or larger, or the compiler TopK cannot split the
+       row, and the device sort does not fit. ``int32`` and ``int64`` inputs
+       break unless the device sort serves them.
+   * - ``torch.median``, ``torch.nanmedian``, ``torch.kthvalue``
+     - When the input is ``int32`` or ``int64`` and the device sort does not
+       serve it.
    * - ``torch.nn.functional.grouped_mm``, ``torch._grouped_mm``
-     - Always.
+     - When the call cannot run on the ragged NKI kernels inside the graph.
+       The dynamic NKI kernels are on by default: ``bfloat16`` and ``float16``
+       calls with static shapes, no ``bias``, and the input dtype as the output
+       dtype stay in the graph when the ragged kernels' shape constraints also
+       hold; other calls break. With
+       ``TORCH_NEURONX_USE_DYNAMIC_NKI_KERNELS=0``, every call breaks, unless
+       ``TORCH_NEURONX_USE_TILED_GROUPED_MM_KERNELS=1`` is also set, in which
+       case the tiled NKI kernels lower ``grouped_mm`` inside the graph.
    * - Operations with no Neuron lowering
      - Always. See the paragraph that follows this table.
+
+The device sort is an NKI sort that TorchNeuron uses under ``torch.compile``. In
+eager mode, ``torch.topk`` also uses it for a floating-point row that the
+compiler TopK cannot compile. It is on by default and takes up to 524,288
+elements at LNC 2 and 262,144 elements at LNC 1. For floating-point, ``int8``,
+``uint8``, ``int16``, and ``bool`` input, the sorted dimension must hold every
+element of the tensor. ``int32`` and ``int64`` input can have more than one row,
+and ``int64`` keys sort on their low 32 bits. Set
+``TORCH_NEURONX_DEVICE_SORT=0`` to turn it off.
 
 There is no fixed list of operations with no Neuron lowering. When you import
 ``torch_neuronx``, the backend builds this list from the installed versions of PyTorch,
@@ -198,14 +221,16 @@ These variables control compilation behavior, artifact output, and fallback for
        fallback.
    * - ``TORCH_NEURONX_DEBUG_DIR``
      - str
-     - ``/tmp/neuron_backend_<uuid>``
+     - ``/tmp/neuron_backend``
      - Directory where compilation artifacts (FX graphs, StableHLO IR, NEFF files)
        are written.
    * - ``TORCH_NEURONX_PRESERVE_COMPILATION_ARTIFACTS``
      - bool
      - ``False``
-     - When true, keeps the compilation-artifacts directory after execution
-       completes. Useful for inspecting the IR.
+     - When ``1``, writes the debug dumps of each compilation (FX graphs, Torch
+       IR, StableHLO) and keeps them and the compiler work directory after
+       execution completes. Useful for inspecting the IR. When unset, no debug
+       dumps are written.
    * - ``TORCH_NEURONX_COMPILE_ONLY``
      - bool
      - ``False``
@@ -233,9 +258,15 @@ These variables control compilation behavior, artifact output, and fallback for
    * - ``TORCH_NEURONX_ENABLE_NKI_SDPA``
      - bool
      - ``True``
-     - Decompose ``scaled_dot_product_attention`` to the NKI flash-attention kernel
-       when possible (currently when the query sequence length is a multiple of
-       2048).
+     - When ``1`` (the default), lowers ``scaled_dot_product_attention`` to the NKI
+       flash-attention kernels when the shapes allow it. The query sequence length
+       must be a multiple of 128. A causal mask or a causal sliding-window mask also
+       uses these kernels if the model builds it inside the compiled function from
+       literal values. A mask that is passed in as an input or stored as a module
+       buffer uses the default lowering. For a sliding-window mask, the query and key
+       lengths must match, and the length must be 128, 256, or a multiple of 512.
+       Other mask tensors, dropout, and a scale of ``0`` use the default lowering.
+       Set to ``0`` to turn this off.
 
 Caching environment variables
 -----------------------------
@@ -275,8 +306,10 @@ configuration, compiler version) are unchanged.
        filesystem — NFS and Lustre lock semantics are unreliable.
    * - ``TORCH_NEURONX_NEFF_CACHE_LOCK_TIMEOUT``
      - int
-     - ``1200``
-     - Seconds to wait for the per-key compile lock before giving up.
+     - ``12000``
+     - Seconds to wait for the per-key compile lock before giving up. The
+       ``torch_neuronx.compiler`` subprocess path reads the same variable but
+       falls back to ``1200``.
    * - ``TORCH_CACHING_PRECOMPILE``
      - bool
      - ``False``

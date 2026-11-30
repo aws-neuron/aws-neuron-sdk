@@ -1,8 +1,12 @@
-# DFlash Speculative Decoding in the vLLM Neuron Framework
+---
+myst:
+  html_meta:
+    description: "DFlash block-parallel speculative decoding design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-08-04"
+---
 
-<!-- meta: description: DFlash block-parallel speculative decoding design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-08-04 -->
+# DFlash Speculative Decoding in the vLLM Neuron Framework
 
 ## What is DFlash Speculative Decoding?
 

@@ -33,11 +33,25 @@ Run GPT-OSS-120B with an EAGLE3 draft model for higher throughput.
 Run Llama 3.1 8B with a block-parallel DFlash draft model.
 :::
 
+:::{grid-item-card} Multi-LoRA serving (Llama 3.1 8B)
+:link: tutorial-multi-lora-llama-3-1-8b
+:link-type: doc
+
+Serve several LoRA adapters on one Llama 3.1 8B base model.
+:::
+
 :::{grid-item-card} Disaggregated inference: 1P1D and xPyD
 :link: tutorial-di-1p1d-xpyd
 :link-type: doc
 
 Configure disaggregated inference topologies.
+:::
+
+:::{grid-item-card} Production serving with llm-d
+:link: tutorial-llmd-production-serving
+:link-type: doc
+
+Serve vLLM Neuron on Amazon EKS behind llm-d, with disaggregated prefill and decode and KV-cache-aware routing.
 :::
 
 :::{grid-item-card} Deploy gpt-oss
@@ -106,7 +120,9 @@ Deploying Llama 3.3 70B <tutorial-llama3-70b>
 EAGLE3 speculative decoding (Llama 3.1) <tutorial-eagle3-speculative-decoding-llama-3-1>
 EAGLE3 speculative decoding (GPT-OSS) <tutorial-eagle3-speculative-decoding-gpt-oss>
 DFlash speculative decoding <tutorial-dflash-speculative-decoding>
+Multi-LoRA serving (Llama 3.1 8B) <tutorial-multi-lora-llama-3-1-8b>
 Disaggregated inference (1P1D and xPyD) <tutorial-di-1p1d-xpyd>
+Production serving with llm-d <tutorial-llmd-production-serving>
 Deploying gpt-oss <tutorial-gpt-oss>
 High-performance GPT-OSS 120B 8K/1K deployment <tutorial-gpt-oss-120b-8k1k-trn3>
 Benchmarking prefix caching (GPT-OSS) <tutorial-prefix-caching-gpt-oss-benchmarking>

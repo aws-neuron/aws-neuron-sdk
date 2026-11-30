@@ -1,7 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "Disaggregated inference architecture and Neuron extensions"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-08-12"
+---
+
 # Disaggregated Inference — Design Document
-<!-- meta: description: Disaggregated inference architecture and Neuron extensions -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-08-12 -->
 
 ## Overview
 

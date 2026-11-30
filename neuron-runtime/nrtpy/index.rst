@@ -1,6 +1,6 @@
 .. meta::
    :description: nrtpy — a Pythonic runtime layer for loading, executing, and benchmarking compiled NEFF models on AWS Neuron NeuronCores.
-   :date-modified: 2026-07-31
+   :date-modified: 2026-11-17
    :keywords: Neuron, nrtpy, Neuron Runtime, NRT, libnrt, Python, NEFF, NeuronCore
 
 .. _nrtpy-guide:
@@ -105,6 +105,7 @@ API reference
 
    Model API <model>
    Tensor API <tensor>
+   Tensor cast and compute API <tensor_compute>
    Configuration <configuration>
    Error handling <errors>
 

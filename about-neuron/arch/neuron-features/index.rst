@@ -1,8 +1,18 @@
+.. meta::
+   :description: Neuron features for Trainium (Trn2, Trn3) and Inferentia2 instances, including data types, logical NeuronCore configuration, the persistent compile cache, batching, and rounding modes.
+   :keywords: Neuron features, data types, LNC, persistent cache, batching, rounding modes, Trn2, Trn3, AWS Neuron
+   :date-modified: 2026-11-16
+
 .. _neuron-features-index:
 
 Neuron Features
 ===============
-Neuron features provide insights into Neuron capabilities that enable high-performance and improve usability of developing and deploying deep learning acceleration on top of Inferentia and Trainium based instances.
+
+Neuron features provide insights into Neuron capabilities that enable high-performance and improve usability of developing and deploying deep learning acceleration on Trainium (Trn2, Trn3, and Trn1) and Inferentia2 instances.
+
+.. note::
+
+   NeuronCore Pipeline was an Inf1-only feature. It is retired, and its documentation is archived. See :ref:`archive-inf1-architecture`.
 
 .. grid:: 2
       :gutter: 2
@@ -35,13 +45,6 @@ Neuron features provide insights into Neuron capabilities that enable high-perfo
 
             Batching strategies to maximize throughput by processing multiple inputs simultaneously on NeuronCores.
 
-      .. grid-item-card:: NeuronCore pipeline
-            :link: neuroncore-pipeline
-            :link-type: doc
-            :class-body: sphinx-design-class-title-small
-
-            Pipeline execution model that overlaps computation and data movement for improved performance.
-
       .. grid-item-card:: Rounding modes
             :link: rounding-modes
             :link-type: doc
@@ -57,7 +60,6 @@ Neuron features provide insights into Neuron capabilities that enable high-perfo
     Logical NeuronCore configuration <logical-neuroncore-config>
     Neuron persistent cache <neuron-caching>
     NeuronCore batching <neuroncore-batching>
-    NeuronCore pipeline <neuroncore-pipeline>
     Rounding modes <rounding-modes>
 
 

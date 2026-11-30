@@ -1,13 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "End-to-end tutorial for deploying Qwen3-VL-32B with vLLM on Neuron, covering environment setup, model download, optional MXFP8 quantization, online serving, and offline inference for the multimodal Qwen3-VL-32B model on Trn2 (BF16) and Trn3 (BF16 or MXFP8)."
+    keywords: "vLLM, Neuron, Qwen3-VL, Qwen3-VL-32B, multimodal, VLM, vision-language, MXFP8, quantization, LLM-Compressor, tutorial, LLM serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-07-29"
+---
+
 # Tutorial: Deploy Qwen3-VL-32B with vLLM Neuron
 
-<!-- meta: description: End-to-end tutorial for deploying Qwen3-VL-32B with vLLM
-on Neuron, covering environment setup, model download, optional MXFP8
-quantization, online serving, and offline inference for the multimodal
-Qwen3-VL-32B model on Trn2 (BF16) and Trn3 (BF16 or MXFP8). -->
-<!-- meta: keywords: vLLM, Neuron, Qwen3-VL, Qwen3-VL-32B, multimodal, VLM,
-vision-language, MXFP8, quantization, LLM-Compressor, tutorial, LLM serving,
-Trn2, Trn3, Trainium -->
-<!-- meta: date_updated: 2026-07-29 -->
 <!-- Content type: procedural-tutorial -->
 <!-- Jira: NDOC-183 -->
 
@@ -127,6 +127,10 @@ Run the model through the online serving endpoint or the offline `LLM` API — c
 Start a vLLM OpenAI-compatible server.
 
 :::{note}
+The commands in this tutorial set `"logical_nc_config": 2` and run at LNC 2. The vLLM Neuron default is LNC 1, and at LNC 1 a TP4 rank has too little HBM for this model. See [logical_nc_config](../design/vllm/additional-config.md#logical_nc_config).
+:::
+
+:::{note}
 On a Trn3 instance without EFA (Elastic Fabric Adapter) installed, the server fails to start during EFA-affinity setup — this affects both BF16 and MXFP8. To work around it, prepend `NEURON_SKIP_EFA_AFFINITY=1` to the `vllm serve` command (and set it in the environment before the offline `LLM` script below).
 :::
 
@@ -140,6 +144,7 @@ vllm serve /path/to/Qwen3-VL-32B-Instruct \
     --max-num-seqs 4 \
     --tensor-parallel-size 4 \
     --additional-config '{
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "bf16",
             "num_batched_tokens_buckets": [8192],
@@ -147,8 +152,7 @@ vllm serve /path/to/Qwen3-VL-32B-Instruct \
             "on_device_sampling_config": {"all_greedy": true}
         },
         "encoder_neuron_config": {
-            "num_encoder_input_buckets": [2048],
-            "encoder_attention_block_size": 2048
+            "encoder_graph_shapes": [[2048, 4]]
         }
     }'
 ```
@@ -163,11 +167,11 @@ vllm serve /path/to/Qwen3-VL-32B-Instruct-MXFP8-text-only \
     --max-num-seqs 4 \
     --tensor-parallel-size 4 \
     --block-size 16 \
-    --tokenizer-mode slow \
     --no-enable-chunked-prefill \
     --no-enable-prefix-caching \
     --hf-overrides '{"quantization_config": {}}' \
     --additional-config '{
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "mxfp8",
             "modules_to_not_convert": [],
@@ -176,8 +180,7 @@ vllm serve /path/to/Qwen3-VL-32B-Instruct-MXFP8-text-only \
             "on_device_sampling_config": {"all_greedy": true}
         },
         "encoder_neuron_config": {
-            "num_encoder_input_buckets": [2048, 4096],
-            "encoder_attention_block_size": 2048
+            "encoder_graph_shapes": [[2048, 4]]
         }
     }'
 ```
@@ -187,7 +190,7 @@ The MXFP8-specific settings, compared to the BF16 command:
 - **`neuron_config.quantization: "mxfp8"`** — selects the on-device MXFP8 path. This is a Neuron-specific setting; do **not** pass vLLM's `--quantization` flag.
 - **`modules_to_not_convert: []`** — an empty list runs the whole text transformer (attention **and** MLP) in MXFP8. The vision encoder stays BF16 regardless, because its weights were left unquantized in Step 3.
 - **`--hf-overrides '{"quantization_config": {}}'`** — clears the checkpoint's compressed-tensors `quantization_config` so the Neuron loader owns the MXFP8 path.
-- **`--tokenizer-mode slow`**, **`--no-enable-chunked-prefill`**, **`--no-enable-prefix-caching`**, **`--block-size 16`** — pin the deployment to the validated MXFP8 configuration.
+- **`--no-enable-chunked-prefill`**, **`--no-enable-prefix-caching`**, **`--block-size 16`** — pin the deployment to the validated MXFP8 configuration.
 
 Once the server is up, send requests using the OpenAI Python SDK (use the `--served-model-name` you launched with):
 
@@ -229,18 +232,18 @@ vLLM-Neuron compiles the model on the first run and caches the artifacts to `~/.
 The model has two components, each with its own config object passed via `additional_config` (see the [configuration options reference](../guides/reference-configuration.md)):
 
 - **`neuron_config`**: text decoder settings (token/sequence bucket sizes, sampling, quantization).
-- **`encoder_neuron_config`**: vision encoder settings (vision token buckets, attention block size, and optional vision TP/DP split).
+- **`encoder_neuron_config`**: vision encoder settings (vision encoder graphs and optional vision TP/DP split).
 
-**Bucket sizes** control the discrete padded shapes compiled into each NEFF. Each bucket adds compile time; start with one and add more as needed. The two components bucket along different dimensions, so their buckets are configured separately:
+**Bucket sizes** and **encoder graphs** control the discrete padded shapes compiled into each NEFF. Each bucket or graph adds compile time; start with one and add more as needed. The two components bucket along different dimensions, so they are configured separately:
 
 - `num_batched_tokens_buckets` (in `neuron_config`): text-decoder buckets over the number of batched **text** tokens per forward pass. See [compilation options](../guides/reference-configuration.md#compilation-options).
-- `num_encoder_input_buckets` (in `encoder_neuron_config`): vision-encoder buckets over the number of **vision** patches per encoder forward pass (raw `T*H*W` patches from `image_grid_thw`, before the 2x2 spatial merge; this is the count `select_vision_bucket` matches against). The scheduler may batch images from multiple requests into one forward pass, so size the buckets for the total images processed together, not a single request. These scale with image count and resolution:
+- `encoder_graph_shapes` (in `encoder_neuron_config`): vision-encoder graphs, as `[block_size, num_blocks]` pairs. A graph holds `block_size × num_blocks` **vision** patches per encoder forward pass (raw `T*H*W` patches from `image_grid_thw`, before the 2x2 spatial merge; this is the count `select_vision_bucket` matches against). `block_size` must hold the largest image or video frame. `num_blocks` counts the blocks of all vision DP ranks, so it must be a multiple of the vision DP degree (4 with the commands above). The scheduler may batch images from multiple requests into one forward pass, so size the graphs for the total images processed together, not a single request. These scale with image count and resolution. A block of 2048 holds two 448×448 px images (784 patches each). At vision DP 4:
 
-| `num_encoder_input_buckets` | Approximate capacity |
-|-----------------------------|----------------------|
-| `[2048]` | 1–2 images at 448×448 px |
-| `[2048, 8192]` | Up to ~8 images |
-| `[2048, 8192, 20480]` | Up to ~20 images |
+| `encoder_graph_shapes` | Approximate capacity |
+|------------------------|----------------------|
+| `[[2048, 4]]` | Up to ~8 images at 448×448 px |
+| `[[2048, 4], [2048, 8]]` | Up to ~16 images |
+| `[[2048, 4], [2048, 12]]` | Up to ~24 images |
 
 #### Run offline inference
 
@@ -266,6 +269,7 @@ llm = LLM(
     max_num_seqs=4,
     tensor_parallel_size=4,
     additional_config={
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "bf16",
             "num_batched_tokens_buckets": [8192],
@@ -273,8 +277,7 @@ llm = LLM(
             "on_device_sampling_config": {"all_greedy": True},
         },
         "encoder_neuron_config": {
-            "num_encoder_input_buckets": [2048],
-            "encoder_attention_block_size": 2048,
+            "encoder_graph_shapes": [[2048, 4]],
         },
     },
 )
@@ -323,11 +326,11 @@ llm = LLM(
     max_num_seqs=4,
     block_size=16,
     tensor_parallel_size=4,
-    tokenizer_mode="slow",
     enable_chunked_prefill=False,
     enable_prefix_caching=False,
     hf_overrides={"quantization_config": {}},
     additional_config={
+        "logical_nc_config": 2,
         "neuron_config": {
             "quantization": "mxfp8",
             "modules_to_not_convert": [],
@@ -336,8 +339,7 @@ llm = LLM(
             "on_device_sampling_config": {"all_greedy": True},
         },
         "encoder_neuron_config": {
-            "num_encoder_input_buckets": [2048, 4096],
-            "encoder_attention_block_size": 2048,
+            "encoder_graph_shapes": [[2048, 4]],
         },
     },
 )
@@ -358,11 +360,12 @@ The same applies at a larger `tensor_parallel_size` (e.g. `16`), which raises th
 
 ```python
 "encoder_neuron_config": {
-    "num_encoder_input_buckets": [2048],
-    "encoder_attention_block_size": 2048,
+    "encoder_graph_shapes": [[2048, 4]],
     "tp_size": 1,  # DP = world_size / tp_size
 }
 ```
+
+`num_blocks` in `encoder_graph_shapes` must be a multiple of the vision DP degree. The example is for `tensor_parallel_size=4` and `tp_size: 1` (vision DP 4). With `tp_size: 4` (vision DP 1), use `[[2048, 1]]`: a larger `num_blocks` also works, but each single-image run then encodes all its blocks. At `tensor_parallel_size=16` and `tp_size: 1`, use `[[2048, 16]]`.
 
 ## Conclusion
 

@@ -1,6 +1,6 @@
 .. meta::
     :description: Computes one DeepSeek-V3.2 MLA decode step's attention over the prior keys an indexer selected, then projects the result
-    :date-modified: 10/19/2026
+    :date-modified: 11/30/2026
 
 .. currentmodule:: nkilib.experimental.deepseek_v32.mla_decode_attention
 
@@ -19,12 +19,12 @@ The ``mla_decode_attention`` kernel computes DeepSeek-V3.2 MLA decode attention 
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mla_decode_attention.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseek_v32/mla_decode_attention/mla_decode_attention.py>`_
+**Source code for this kernel API can be found at**: `mla_decode_attention.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseek_v32/mla_decode_attention/mla_decode_attention.py>`_
 
 mla_decode_attention
 ^^^^^^^^^^^^^^^^^^^^
 
-.. py:function:: mla_decode_attention(q_absorbed_sbuf: nl.NkiTensor, q_pe_sbuf: nl.NkiTensor, kv_cache: nl.NkiTensor, kv_row_cur: nl.NkiTensor, prior_rows: nl.NkiTensor, prior_key_pos: nl.NkiTensor, prior_rows_natural: nl.NkiTensor, positions: nl.NkiTensor, out_absorb_w: nl.NkiTensor, o_proj_w: nl.NkiTensor, n_prior: int, softmax_scale: float) -> nl.NkiTensor
+.. py:function:: mla_decode_attention(q_absorbed_sbuf: nl.NkiTensor, q_pe_sbuf: nl.NkiTensor, kv_cache: nl.NkiTensor, kv_row_cur: nl.NkiTensor | None, prior_rows: nl.NkiTensor, prior_key_pos: nl.NkiTensor, prior_rows_natural: nl.NkiTensor, positions: nl.NkiTensor, out_absorb_w: nl.NkiTensor | None, o_proj_w: nl.NkiTensor | None, n_prior: int, softmax_scale: float, softmax_stats: bool=False) -> nl.NkiTensor | tuple[nl.NkiTensor, nl.NkiTensor]
 
    Computes one DeepSeek-V3.2 MLA decode step's attention over the prior keys an indexer selected, then projects the result out of the cache's latent space and through the o-projection, returning this rank's attention-block output.
 
@@ -52,6 +52,8 @@ mla_decode_attention
    :type n_prior: ``int``
    :param softmax_scale: Scale applied to the scores before masking and softmax.
    :type softmax_scale: ``float``
+   :param softmax_stats: Return this rank's softmax partial over its selected keys, for a caller that merges the ranks of a split latent cache before the out-absorb. ``kv_row_cur`` and both weights are then None, and a selection slot the rank does not fill takes a position at or above ``positions[t]``.
+   :type softmax_stats: ``bool``
 
    **Notes**:
 

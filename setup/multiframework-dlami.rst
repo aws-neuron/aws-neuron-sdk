@@ -82,11 +82,11 @@ Common virtual environments include:
    * - Framework
      - Virtual environment
      - Use case
-   * - vLLM 0.29.0
-     - ``aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0``
+   * - vLLM 0.32.0
+     - ``aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0``
      - LLM inference serving
-   * - JAX 0.10
-     - ``aws_neuronx_venv_jax_0_10``
+   * - JAX 0.11.2
+     - ``aws_neuronx_venv_jax_0_11_2``
      - Training
 
 .. note::
@@ -112,8 +112,8 @@ After activating a virtual environment, verify the installation:
 
       .. code-block::
 
-         vllm                          0.29.0
-         vllm-neuron                   0.29.0.1.2.0
+         vllm                          0.32.0
+         vllm-neuron                   0.32.0.1.3.0
          torch                         2.13.0
          $ neuron-ls
          instance-type: trn2.48xlarge
@@ -136,7 +136,7 @@ After activating a virtual environment, verify the installation:
 
       .. code-block::
 
-         JAX 0.10.0
+         JAX 0.11.2
          $ neuron-ls
          instance-type: trn1.2xlarge
          instance-id: i-0bea223b1afb7e159

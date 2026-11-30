@@ -88,8 +88,15 @@ Reference
       :link-type: ref
       :class-body: sphinx-design-class-title-small
 
-      Complete API reference for ``nki``, ``nki.language``, ``nki.isa``, and
-      ``nki.collectives``.
+      Complete API reference for ``nki``, ``nki.language``, ``nki.isa``,
+      ``nki.lnc``, and ``nki.collectives``.
+
+   .. grid-item-card:: NKI reference
+      :link: nki-reference
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Compiler settings and options, such as the ``CompileConfig`` options.
 
 .. _nki-how-it-works:
 
@@ -154,6 +161,7 @@ loads and executes the NEFF files your NKI kernels compile to — directly from 
    Get started <get-started/index>
    Guides <guides/index>
    Deep dives <deep-dives/index>
+   Reference <reference/index>
    Migration <migration/index>
    NKI FAQ <nki_faq>
 

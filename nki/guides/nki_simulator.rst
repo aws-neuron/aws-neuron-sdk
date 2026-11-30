@@ -1,7 +1,7 @@
 .. meta::
     :description: Documentation for the nki.simulate API in the Neuron SDK
-    :keywords: nki, simulate, nki.simulate, test, kernels, aws neuron sdk
-    :date-modified: 10/02/2026
+    :keywords: nki, simulate, nki.simulate, nki.multi_rank_simulate, test, kernels, aws neuron sdk
+    :date-modified: 10/12/2026
 
 .. _nki-simulator:
 
@@ -10,10 +10,11 @@ NKI CPU Simulator
 
 .. warning::
 
-   This API is experimental and may change in future releases.
+   The simulator APIs are experimental and may change in future releases.
 
-``nki.simulate`` runs NKI kernels on your CPU using Python (and NumPy), with no Trainium hardware required.
-It executes kernel code as regular Python, making it ideal for fast development, debugging, and correctness testing.
+Run and debug NKI kernels on the CPU without Trainium hardware or a compilation
+step. The simulator executes kernel code as Python and uses NumPy to model
+supported NKI operations.
 
 .. contents:: On this page
    :local:
@@ -22,23 +23,37 @@ It executes kernel code as regular Python, making it ideal for fast development,
 Overview
 --------
 
-``nki.simulate`` is a CPU-based functional simulator for NKI kernels. It executes every ``nki.isa``
-and ``nki.language`` operation using Python and NumPy, producing results that approximate hardware behavior.
-You write your kernel once and can run it on both the simulator and real Trainium devices. Some kernels
-may require adjustments when moving to hardware — see :ref:`simulation-limitations` for details.
+Use the simulator to check kernel outputs and inspect intermediate values before
+running on Trainium. Simulation does not predict performance or guarantee
+hardware correctness; see :ref:`simulation-limitations`.
 
-**Why use the simulator?**
+Choose how to run your kernel:
 
-- **No hardware required** — develop and test NKI kernels on any machine with Python.
-- **Cost savings** — avoid the cost of developing on Trainium instances; iterate locally, then deploy to hardware when ready.
-- **Same kernel code** — the same ``@nki.jit`` kernel can run on both hardware and the simulator. See :ref:`simulation-limitations` for cases where adjustments may be needed.
-- **Full debugging support** — use ``breakpoint()``, PDB, or IDE debuggers to step through kernel execution and inspect tensor values.
-- **Fast iteration** — test kernels instantly without compilation or deployment.
-- **Hardware constraint validation** — catches invalid shapes, buffer misuse, dtype errors, and other constraint violations at runtime with clear error messages.
-- **AI-assisted development** — ideal for GenAI coding agents authoring NKI kernels: instant local feedback, detailed error messages, and the ability to instrument every line of code with debug prints (including intermediate tensors) enable rapid autonomous iteration without hardware access.
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+
+   * - Use case
+     - How to run
+   * - Simulate kernel calls in an existing PyTorch program
+     - Set ``NKI_SIMULATOR=1``.
+   * - Simulate a specific kernel call
+     - Use :func:`nki.simulate`.
+   * - Simulate multiple ranks in one Python process
+     - Use :func:`nki.multi_rank_simulate` with per-rank NumPy inputs.
+
+.. note::
+
+   When ``torch.distributed`` is initialized, calls through ``NKI_SIMULATOR=1``
+   or :func:`nki.simulate` use its process group for collective communication.
+   Each process supplies only its own rank's inputs. See
+   :ref:`nki-simulator-collectives`.
 
 Quick Start
 -----------
+
+With NKI installed (see :doc:`../get-started/setup-env`), run this addition
+kernel on CPU arrays:
 
 .. nki_example:: /nki/examples/simulate/nki_simulate_example.py
    :language: python
@@ -48,6 +63,17 @@ Quick Start
    :language: python
    :marker: NKI_EXAMPLE_SIMULATE_RUN
 
+Set ``NEURON_LOGICAL_NC_CONFIG=1`` before starting Python to select one
+physical NeuronCore per rank (LNC degree 1) for the examples on this page.
+Download :download:`nki_simulate_example.py
+</nki/examples/simulate/nki_simulate_example.py>` and run it:
+
+.. code-block:: bash
+
+   NEURON_LOGICAL_NC_CONFIG=1 python nki_simulate_example.py
+
+The script exits successfully after verifying the element-wise sum.
+
 
 Usage
 -----
@@ -55,26 +81,24 @@ Usage
 Running the Simulator
 ^^^^^^^^^^^^^^^^^^^^^
 
-There are two ways to invoke the simulator:
+**NKI_SIMULATOR=1 — Simulate calls in a PyTorch script**
 
-**1. NKI_SIMULATOR=1 environment variable (recommended)**
-
-The easiest approach. Set this environment variable and run your existing PyTorch framework code with NKI kernel calls
-with **zero code changes** — every ``@nki.jit`` kernel automatically runs on the simulator:
+Set this environment variable to route ``@nki.jit`` kernel calls through the
+simulator without changing the call sites:
 
 .. code-block:: bash
 
    NKI_SIMULATOR=1 python my_script.py
 
-This is the recommended approach for PyTorch development, testing, and running existing scripts
-on the simulator without any code modifications.
+The rest of the script still runs normally, so its framework and environment
+requirements continue to apply.
 
 .. note::
 
    ``NKI_SIMULATOR=1`` does not currently support JAX. For JAX workflows, use the
    ``nki.simulate()`` explicit API instead.
 
-**2. nki.simulate() — Explicit API**
+**nki.simulate() — Simulate a specific call**
 
 Use the explicit API to run a kernel on the simulator. This is also useful when you want
 to run a kernel on *both* the simulator and hardware in the same script — for example,
@@ -94,6 +118,9 @@ to compare results:
 
    # Compare
    torch.testing.assert_close(sim_result, hw_result, rtol=1e-2, atol=1e-5)
+
+
+For multi-rank kernels, see :ref:`nki-simulator-collectives`.
 
 
 Target Platform
@@ -133,16 +160,15 @@ You can disable precise mode by setting ``NKI_PRECISE_FP=0``:
 
    NKI_PRECISE_FP=0 python my_script.py
 
-When disabled, all low-precision tensors are stored as ``float32``, eliminating rounding and
-truncation effects. This mode is useful for **isolating accuracy loss due to downcasts**:
+When disabled, ``bfloat16``, ``float8_e4m3``, ``float8_e4m3fn``, and
+``float8_e5m2`` tensor storage uses ``float32`` instead of the low-precision
+dtype. This can help isolate accuracy loss from rounding to those formats.
+It does not make every operation full-FP32: ``float16`` remains ``float16``,
+and packed formats retain their packed representation.
 
-1. Run your kernel with ``NKI_PRECISE_FP=0`` to see how the kernel logic performs in full ``float32``
-   precision — compare this result against your torch/numpy reference to verify algorithmic correctness
-   of your kernel.
-2. Run with the default (``NKI_PRECISE_FP=1``) to see how accuracy is impacted by the lower-precision
-   dtypes used in your kernel.
-
-This workflow helps you distinguish between algorithmic bugs and precision-related numerical differences.
+1. Run your kernel with ``NKI_PRECISE_FP=0``.
+2. Compare the output with your reference result.
+3. Repeat with ``NKI_PRECISE_FP=1`` to assess the effect of low-precision storage.
 
 Debugging
 ^^^^^^^^^
@@ -154,14 +180,20 @@ debugging ecosystem.
 
 .. code-block:: python
 
+   import nki.isa as nisa
+
    @nki.jit
    def my_kernel(a_ptr):
-       tile = nl.load(a_ptr)
+       tile = nl.ndarray(a_ptr.shape, dtype=a_ptr.dtype, buffer=nl.sbuf)
+       nisa.dma_copy(dst=tile, src=a_ptr)
        breakpoint()  # Debugger stops here — inspect `tile`
        result = nl.add(tile, tile)
-       return nl.store(result)
+       out = nl.ndarray(a_ptr.shape, dtype=a_ptr.dtype, buffer=nl.shared_hbm)
+       nisa.dma_copy(dst=out, src=result)
+       return out
 
-   nki.simulate(my_kernel)(data)
+   data = np.ones((128, 512), dtype=np.float32)
+   result = nki.simulate(my_kernel)(data)
 
 **Using device_print:**
 
@@ -189,95 +221,147 @@ kernel code in-process, so IDE debuggers work without any special configuration.
 
 .. _nki-simulator-collectives:
 
-Simulating collectives
+Simulating Collectives
 ----------------------
 
-The simulator runs supported :ref:`nki.collectives <nki-collectives>` operations across multiple
-ranks on the CPU. Each rank runs the kernel in its own process. The simulator exchanges tensor
-data between ranks to compute each operation's result, but it does not model communication
-algorithms, latency, or bandwidth.
+The simulator runs :ref:`nki.collectives <nki-collectives>`
+operations across multiple ranks on the CPU. It supports LNC degrees of 1 and 2.
+A rank is a logical participant in a collective; the LNC degree is
+the number of physical NeuronCores within each rank, not the world size.
 
-Supported operations
-^^^^^^^^^^^^^^^^^^^^
+For operations that take a ``ReplicaGroup``, each rank list executes independently.
+The caller must belong to one of those rank lists; otherwise, the simulator raises
+an error.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
+The simulator models the semantics of collective communication APIs, but not
+the underlying communication algorithms, hardware topology, latency, bandwidth,
+or communication and compute overlap.
 
-   * - API
-     - Simulated result
-   * - ``nki.collectives.all_reduce``
-     - Applies ``op`` to corresponding elements from every rank. Every rank receives the result.
-   * - ``nki.collectives.all_gather``
-     - Concatenates source tensors from every rank along ``collective_dim``, in rank order.
-   * - ``nki.collectives.reduce_scatter``
-     - Applies ``op`` to corresponding elements from every rank, splits the result along
-       ``collective_dim``, and gives each rank the chunk at its position in the rank list.
-   * - ``nki.collectives.all_to_all``
-     - Splits each source tensor along ``collective_dim`` into one chunk per rank. Each destination
-       rank receives its corresponding chunk from every source rank, concatenated in rank order.
-   * - ``nki.collectives.rank_id``
-     - Returns the global rank ID of the calling rank.
-
-The simulator supports LNC degree 1 and LNC degree 2. A collective executes independently within
-each rank list in the ``ReplicaGroup``. If the calling rank is not in any rank list, the simulator
-raises an error.
-
-Running a collective kernel
+Running a Collective Kernel
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Start one process per rank with ``torchrun`` and initialize a ``torch.distributed`` process group
-before you call the kernel. The simulator uses this process group to exchange data between ranks.
-The ``gloo`` backend runs on the CPU. Without an initialized process group, the simulator runs the
-kernel as a single rank.
+Use :func:`nki.multi_rank_simulate` to run one copy of a kernel per rank in a
+single Python process. Pass the number of ranks and each rank's arguments in
+one call.
 
-.. nki_example:: /nki/examples/simulate/nki_simulate_collectives_example.py
+This kernel all-reduces its input across ranks, so every rank returns the sum of
+all ranks' inputs:
+
+.. nki_example:: /nki/examples/multi_rank/all_reduce.py
    :language: python
-   :marker: NKI_EXAMPLE_SIMULATE_COLLECTIVES
+   :marker: NKI_EXAMPLE_MULTI_RANK_ALL_REDUCE
 
-.. nki_example:: /nki/examples/simulate/nki_simulate_collectives_example.py
+Each rank's input is filled with its rank ID, and the caller checks every rank's
+result:
+
+.. nki_example:: /nki/examples/multi_rank/all_reduce.py
    :language: python
-   :marker: NKI_EXAMPLE_SIMULATE_COLLECTIVES_RUN
+   :marker: NKI_EXAMPLE_MULTI_RANK_SIMULATE
 
-Run the script with two ranks:
+Download :download:`all_reduce.py </nki/examples/multi_rank/all_reduce.py>` and
+run it:
 
 .. code-block:: bash
 
-   NEURON_LOGICAL_NC_CONFIG=1 torchrun --nproc-per-node 2 \
-     nki_simulate_collectives_example.py
+   NEURON_LOGICAL_NC_CONFIG=1 python all_reduce.py
 
-``NEURON_LOGICAL_NC_CONFIG=1`` selects LNC degree 1 so the kernel can return ``private_hbm``
-tensors. The script exits successfully after both ranks verify the reduced and gathered values.
+The script runs as an ordinary Python program: it simulates two ranks in one
+process and exits successfully after checking their results. To run the same
+kernel on Trainium, call :func:`nki.multi_rank_execute` with the same arguments.
 
-.. tip::
+Per-Rank Arguments and Results
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-   If one rank raises an exception, other ranks can remain blocked waiting for data from it.
-   If a run stops responding, check each rank's output for an error.
+Pass ``world_size`` and ``per_rank_inputs`` by keyword. ``per_rank_inputs``
+gives each rank an ``(args, kwargs)`` pair, where ``args`` is a tuple and
+``kwargs`` is a dict. It is either a sequence in rank order or a mapping with one
+key for each rank from ``0`` to ``world_size - 1``. Rank ``r`` runs
+``kernel(*args, **kwargs)`` with its pair. In this example, a function builds
+each rank's pair:
 
-Shared HBM at LNC degree 1
+.. code-block:: python
+
+   import nki.collectives as nccl
+
+   replica_group = nccl.ReplicaGroup([[0, 1]])
+
+   def rank_inputs(rank):
+       return (inputs[rank],), {"replica_group": replica_group}
+
+   results = nki.multi_rank_simulate(
+       all_reduce_kernel,
+       world_size=2,
+       per_rank_inputs=[rank_inputs(rank) for rank in range(2)],
+       # or: per_rank_inputs={rank: rank_inputs(rank) for rank in range(2)},
+   )
+
+Every rank runs the same kernel specialization, so each rank must pass
+arguments for the same parameters. Tensor arguments are dynamic: they are NumPy
+arrays (``numpy.ndarray``) whose contents can differ across ranks, but they must
+have the same shape and dtype on every rank. All other arguments, such as
+``replica_group`` here, are static and must be equal on every rank. For a kernel
+without parameters, pass ``((), {})`` for each rank.
+
+For Torch or other framework tensors, use ``nki.simulate`` in each rank
+process.
+
+The call returns a list containing each rank's kernel return value, in rank
+order.
+
+With ``NKI_SIMULATOR=1``, an ordinary ``kernel(...)`` call simulates the
+calling process's rank. To simulate several ranks in one process, use
+``nki.multi_rank_simulate``.
+
+Using an Existing Distributed Process Group
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For a program already launched with ``torchrun``, initialize a
+``torch.distributed`` process group before calling ``nki.simulate``. The
+simulator uses that group to exchange data between rank processes. Pass the
+current rank's arguments as in an ordinary call. Without an initialized group,
+``nki.simulate`` runs as a single rank.
+
+For example, save this as ``simulate_distributed.py`` beside the downloaded
+example:
+
+.. code-block:: python
+
+   import nki
+   import nki.collectives as nccl
+   import numpy as np
+   import torch.distributed as dist
+   from all_reduce import all_reduce_kernel
+
+   dist.init_process_group(backend="gloo")
+   rank = dist.get_rank()
+   world_size = dist.get_world_size()
+   replica_group = nccl.ReplicaGroup([list(range(world_size))])
+   x = np.full((128, 512), rank, dtype=np.float32)
+   out = nki.simulate(all_reduce_kernel)(x, replica_group)
+   np.testing.assert_allclose(out, sum(range(world_size)))
+   dist.destroy_process_group()
+
+Run it with two CPU ranks:
+
+.. code-block:: bash
+
+   NEURON_LOGICAL_NC_CONFIG=1 torchrun --nproc-per-node 2 simulate_distributed.py
+
+Shared HBM at LNC Degree 1
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-At LNC degree 1, the two ranks that share an HBM stack each keep a separate copy of each
-``shared_hbm`` tensor. The simulator merges the two copies at ``nki.isa.core_barrier`` and when a
-collective writes a ``shared_hbm`` destination. If both ranks write different values to the same
-element between two merges, the simulator raises an error. On hardware, an LNC degree 1 kernel
-shares these tensors only when ``NKI_LNC1_SHARED_HBM=1`` is set.
+At LNC degree 1, the two ranks that share an HBM stack each keep a separate
+copy of each ``shared_hbm`` tensor. Writes become visible to the sibling rank
+at ``nki.isa.core_barrier`` on that tensor and when a collective writes a
+``shared_hbm`` destination. If both ranks write different values to
+the same element between synchronization points, the simulator raises an error.
+For hardware execution, set ``NKI_LNC1_SHARED_HBM=1`` to enable shared HBM
+for LNC degree 1 kernels.
 
-Before a merge, each rank reads only its own copy. The simulator does not detect a kernel that
-reads the write of the other rank without a ``core_barrier``. Such a kernel can give the same
-result on every simulator run but different results on hardware.
-
-Unsupported collectives
-^^^^^^^^^^^^^^^^^^^^^^^
-
-The simulator does not implement every ``nki.collectives`` API. The following APIs raise
-``NotImplementedError``. Run kernels that use them on Trainium hardware.
-
-- Variable-sized APIs: ``all_gather_v``, ``all_gather_v_prepare``, ``all_gather_v_trigger``,
-  ``all_to_all_v``, ``all_to_all_v_prepare``, ``all_to_all_v_trigger``, and ``reduce_scatter_v``.
-- Other unsupported APIs: ``collective_permute``, ``collective_permute_implicit``,
-  ``collective_permute_implicit_reduce``, and
-  ``collective_permute_implicit_current_processing_rank_id``.
+Before synchronization, each rank reads only its own copy. The simulator does
+not detect a kernel that reads a sibling's write without synchronizing first.
+Such a kernel can give the same result on every simulator run but different
+results on hardware.
 
 
 How It Works
@@ -288,7 +372,7 @@ Execution
 
 When you call ``nki.simulate(kernel)(a, b)``:
 
-1. Each NumPy array argument is wrapped into an ``NkiTensor`` with ``buffer=nl.hbm``
+1. Each NumPy array argument is wrapped into a ``NkiTensor`` with ``buffer=nl.hbm``
    (or ``shared_hbm`` for LNC2). Non-array arguments pass through unchanged.
 2. The simulator backend is activated, routing all ``nki.isa`` and ``nki.language``
    operations to NumPy-based implementations.
@@ -300,32 +384,30 @@ When you call ``nki.simulate(kernel)(a, b)``:
 For **LNC2 kernels** (configured with ``NEURON_LOGICAL_NC_CONFIG=2``), the
 simulator spawns two Python threads that execute the kernel concurrently, each
 with its own ``program_id``. Input arrays use ``shared_hbm`` buffers, so both
-threads can access shared memory. ``nki.isa.sendrecv`` and
-``nki.isa.core_barrier`` use thread-safe synchronization primitives (see
+threads can access shared memory. ``nki.lnc.sendrecv`` and
+``nki.lnc.core_barrier`` use thread-safe synchronization primitives (see
 :ref:`nki-about-lnc`).
 
 Uninitialized Memory Detection
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The simulator automatically fills all newly allocated tensors with **sentinel values** — ``NaN`` for
-floating-point types and ``4`` for integer types. This makes it easy to detect bugs where a kernel
-reads from memory that was never written to.
+New simulator storage is initialized with sentinel values: ``NaN`` for
+floating-point storage and ``4`` for integer storage. These values can help
+expose reads from memory that the kernel has not written.
 
-Because ``NaN`` propagates through arithmetic (any operation involving ``NaN`` produces ``NaN``), if
-your kernel accidentally computes on uninitialized memory, the resulting output will contain ``NaN``
-values. You can check for this in your test:
+Many arithmetic operations propagate ``NaN``, so an uninitialized read can
+appear as a ``NaN`` in the output. For a kernel whose valid outputs should all
+be finite, this check can help identify the problem:
 
 .. code-block:: python
 
    result = nki.simulate(my_kernel)(inputs)
-   assert not np.any(np.isnan(result)), "Kernel computed on uninitialized memory!"
+   assert not np.any(np.isnan(result)), "Unexpected NaN; check for uninitialized reads"
 
-**Why this matters:**
-
-On real hardware, uninitialized memory contains arbitrary leftover values from previous operations.
-A kernel that reads uninitialized data may appear to produce correct results on hardware by coincidence —
-making these bugs extremely difficult to track down. The simulator's sentinel values turn these silent
-correctness hazards into immediately visible ``NaN`` values in the output.
+This is a debugging aid, not a complete uninitialized-read detector. Operations
+such as comparisons can hide ``NaN`` values, and integer tensors use a finite
+sentinel. An output without ``NaN`` does not prove that every read was initialized;
+a ``NaN`` can also have other causes, such as invalid arithmetic.
 
 .. tip::
 
@@ -340,9 +422,15 @@ correctness hazards into immediately visible ``NaN`` values in the output.
 Hardware Constraint Validation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Each ``nki.isa`` operation validates hardware constraints at runtime — shape limits, dtype
-compatibility, buffer types, engine restrictions, and architecture version requirements.
-Invalid operations raise clear Python exceptions with descriptive error messages.
+NKI operations check hardware constraints such as shape limits, dtype
+compatibility, buffer types, engine restrictions, and architecture requirements.
+A violated constraint raises a Python exception; validation coverage is incomplete.
+
+``nl.while_loop`` checks the body's returned condition after each executed
+iteration. If the initial condition is zero, the simulator does not call the
+body or check its return type. The compiler checks the body during tracing,
+even for a zero-iteration loop, so it can reject a body that simulation never
+executes.
 
 .. warning::
 
@@ -355,12 +443,14 @@ Invalid operations raise clear Python exceptions with descriptive error messages
 
 .. code-block:: python
 
-   @nki.jit
-   def bad_kernel(a_ptr):
-       tile = nl.ndarray((256, 512), dtype=nl.float32, buffer=nl.sbuf)  # exceeds 128
-       ...
+   import nki.isa as nisa
 
-   nki.simulate(bad_kernel)(data)
+   @nki.jit
+   def bad_kernel():
+       tile = nl.ndarray((256, 512), dtype=nl.float32, buffer=nl.sbuf)
+       nisa.tensor_tensor(dst=tile, data1=tile, data2=tile, op=nl.add)
+
+   nki.simulate(bad_kernel)()
    # AssertionError: tensor_tensor data1 partition dimension 256 exceeds maximum 128
 
 
@@ -414,4 +504,7 @@ Known Gaps
 ^^^^^^^^^^
 
 - Some hardware constraint checks are missing — see `Hardware Constraint Validation`_ for details.
-- Only a subset of ``nki.collectives`` APIs is supported. See :ref:`nki-simulator-collectives`.
+- Simulation runs ahead of runtime support for variable-sized collectives
+  (:func:`~nki.collectives.all_to_all_v`, :func:`~nki.collectives.all_gather_v` and their
+  prepare/trigger forms) with ``shared_hbm`` operands at LNC degree 1: the simulator runs them,
+  but the Trainium runtime does not yet accept them.

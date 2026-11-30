@@ -96,7 +96,7 @@ Access and image pull
      - Retrieve the admin password with ``kubectl --namespace monitoring get secrets prometheus-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo``.
    * - Cannot pull image
      - - Run ``kubectl describe pod -n neuron-observer <pod>`` and inspect the image-pull events.
-       - Confirm the image is ``public.ecr.aws/neuron/neuron-observer:0.2.0``.
+       - Confirm the image is ``public.ecr.aws/neuron/neuron-observer:0.3.0``.
        - Confirm the node can reach Amazon ECR Public. The public image does not require an ECR repository access grant or ECR permissions on the node role.
 
 Diagnostic steps
@@ -155,7 +155,7 @@ Metrics and export
    Prometheus scrapes the daemon's native ``/metrics`` endpoint. The daemon pushes metrics through an ADOT collector to Amazon Managed Service for Prometheus (AMP) and Amazon CloudWatch. You can use these destinations together.
 
 **How do I check that a node is healthy before scheduling a workload?**
-   In the daemon pod, run the active health check with ``nobs health run``. From outside the pod, run ``kubectl exec -n neuron-observer <pod> -- nobs health run``. The health check runs a matrix multiplication test on each visible Logical NeuronCore (LNC), an all-reduce test over NeuronLink, and an all-reduce test over EFA when an EFA fabric is available. The daemon rejects the request if another process holds any NeuronCore locks.
+   In the daemon pod, run the active health check with ``nobs health run``. From outside the pod, run ``kubectl exec -n neuron-observer <pod> -- nobs health run``. The health check runs a matrix multiplication test on each visible Logical NeuronCore (LNC), an all-reduce test over NeuronLink, and an all-reduce test over EFA when an EFA fabric is available. The daemon rejects the request if another process holds any NeuronCore locks. For the outcome definitions, failure reasons, and limitations, see :doc:`/tools/neuron-observer/health-check`.
 
 **What device health states does Neuron Observer report?**
    Neuron Observer reports three device health states: ``healthy``, ``unhealthy``, and ``unknown``. For the full definitions, see :doc:`/tools/neuron-observer/metrics-fault-reference`.
@@ -169,7 +169,9 @@ Beta limitations
 Related topics
 --------------
 
-- :doc:`/tools/neuron-observer/install-configure` — installation and export pipeline options.
+- :doc:`/tools/neuron-observer/install-configure` — install options, chart settings, and upgrades.
+- :doc:`/tools/neuron-observer/configure-metrics-export` — export metrics to CloudWatch, AMP, or Prometheus.
 - :doc:`/tools/neuron-observer/configuration-reference` — the Helm chart configuration values, their types, and defaults.
 - :doc:`/tools/neuron-observer/get-started` — quickstart from installation to first metrics.
 - :doc:`/tools/neuron-observer/metrics-fault-reference` — metrics and health signals.
+- :doc:`/tools/neuron-observer/health-check` describes the active health check, its outcomes, and its limitations.

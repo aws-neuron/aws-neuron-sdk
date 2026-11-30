@@ -76,7 +76,7 @@ project_name, branch_name = get_env_vars()
 # "Neuron X.YY.0 is released!" banner); release-* branches need no change.
 #
 # nki-library tags are "X.YY" (e.g. "2.32"); verified against the repo.
-NKILIB_LATEST_RELEASE = "2.33"
+NKILIB_LATEST_RELEASE = "2.34"
 
 
 def get_nkilib_ref():
@@ -162,22 +162,33 @@ include_patterns = [
 ]
 
 
+_announcements_sidebar = [
+    "navbar-logo.html",
+    "search-field.html",
+    "ablog/postcard.html",
+    "ablog/recentposts.html",
+    "ablog/tagcloud.html",
+    "ablog/categories.html",
+    "ablog/archives.html",
+    "sbt-sidebar-nav.html",
+]
+
+_default_sidebar = [
+    "navbar-logo.html",
+    "search-field.html",
+    "sbt-sidebar-nav.html",
+]
+
 html_sidebars = {
-    "**": [
-        "navbar-logo.html",
-        "search-field.html",
-        "sbt-sidebar-nav.html",
-    ],
-    "about-neuron/announcements/*": [
-        "navbar-logo.html",
-        "search-field.html",
-        "ablog/postcard.html",
-        "ablog/recentposts.html",
-        "ablog/tagcloud.html",
-        "ablog/categories.html",
-        "ablog/archives.html",
-        "sbt-sidebar-nav.html",
-    ],
+    # The announcements index (the ABlog "All Posts" page) matches both "**" and
+    # "about-neuron/announcements/*". When two wildcard patterns match, Sphinx
+    # warns and keeps the first one ("**"), so the index has always shown the
+    # site navigation sidebar. This exact (no-wildcard) entry keeps that
+    # behavior and removes the ambiguity warning. Do not point it at
+    # _announcements_sidebar: the ABlog widgets push the site nav off-screen.
+    "about-neuron/announcements/index": _default_sidebar,
+    "**": _default_sidebar,
+    "about-neuron/announcements/*": _announcements_sidebar,
 }
 
 
@@ -355,7 +366,7 @@ spelling_word_list_filename='spelling_wordlist.txt' # acceptable dictionary word
 
 # -- Options for Theme  -------------------------------------------------
 
-top_banner_message = "<b>Neuron 2.33.1 is released!</b> Check the <a class='reference internal' style='color:white;' href='https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/whats-new.html'>What's New</a> and <a class='reference internal' style='color:white;' href='https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/index.html'>Release Notes</a> for more details."
+top_banner_message = "<b>Neuron 2.34.0 is released!</b> Check the <a class='reference internal' style='color:white;' href='https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/whats-new.html'>What's New</a> and <a class='reference internal' style='color:white;' href='https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/index.html'>Release Notes</a> for more details."
 
 html_theme = "sphinx_book_theme"
 html_theme_options = {

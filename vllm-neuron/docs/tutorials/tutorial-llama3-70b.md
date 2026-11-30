@@ -1,12 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "End-to-end tutorial for deploying Llama 3.3 70B in static FP8 with vLLM Neuron on a single Trn2/Trn3 instance with tensor parallelism."
+    keywords: "vLLM, Neuron, Llama 3, Llama-3.3-70B, FP8, ModelOpt, single instance, tensor parallelism, tutorial, LLM serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-08-17"
+---
+
 # Tutorial: Deploy Llama 3.3 70B (FP8) with vLLM Neuron
 
-<!-- meta: description: End-to-end tutorial for deploying Llama 3.3 70B in
-static FP8 with vLLM Neuron on a single Trn2/Trn3 instance with tensor
-parallelism. -->
-<!-- meta: keywords: vLLM, Neuron, Llama 3, Llama-3.3-70B, FP8, ModelOpt,
-single instance, tensor parallelism, tutorial, LLM serving, Trn2, Trn3,
-Trainium -->
-<!-- meta: date_updated: 2026-08-17 -->
 <!-- Content type: procedural-tutorial -->
 <!-- Jira: NDOC-184 -->
 

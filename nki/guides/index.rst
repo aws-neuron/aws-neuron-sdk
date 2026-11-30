@@ -1,52 +1,29 @@
 .. meta::
     :description: Guides for AWS Neuron Kernel Interface (NKI), including architectures, tutorials for implementing and optimizing kernels, and how to use kernels with common frameworks.
     :keywords: NKI, AWS Neuron, Guides, Tutorials, how-to
-    :date-modified: 2/26/2026
+    :date-modified: 2026-10-09
 
 .. _nki-guides:
 
 NKI Guides
 ===========
 
-This section provides hands-on tutorials for the Neuron Kernel Interface (NKI), demonstrating how to write custom kernels for AWS Trainium and Inferentia instances. These tutorials cover fundamental operations, advanced techniques, and distributed computing patterns using NKI.
+Explore kernel tutorials, architecture references, and guides for developing
+and integrating NKI kernels.
 
 Tutorials
 ---------
 
-.. grid:: 1 1 2 2
-   :gutter: 2
+.. grid:: 1
+   :gutter: 3
 
-   .. grid-item-card::
-      :link: nki-matrix-multiplication
+   .. grid-item-card:: NKI Tutorials
+      :link: nki-tutorials
       :link-type: ref
+      :class-body: sphinx-design-class-title-small
 
-      **Matrix Multiplication**
-      ^^^
-      Learn the fundamentals of implementing matrix multiplication in your NKI kernels.
-
-   .. grid-item-card::
-      :link: nki-transpose2d
-      :link-type: ref
-
-      **Transpose 2D**
-      ^^^
-      Implement efficient 2D matrix transpose operations using NKI
-
-   .. grid-item-card::
-      :link: nki-averagepool2d
-      :link-type: ref
-
-      **Average Pooling 2D**
-      ^^^
-      Create custom 2D average pooling kernels for computer vision workloads
-
-   .. grid-item-card::
-      :link: nki-fused-mamba
-      :link-type: ref
-
-      **Fused Mamba**
-      ^^^
-      Implement fused Mamba state space model kernels
+      Follow the five tutorials on tiled programming in order, or explore
+      individual tutorials on kernel operations and optimization.
 
 Architecture Guides
 -------------------
@@ -107,6 +84,13 @@ How-To Guides
 
       Control instruction execution order using dependency edges and no-reorder blocks for kernel performance optimization.
 
+   .. grid-item-card:: How to tune a NKI kernel with CompileConfig
+      :link: nki-compile-config-tuning-how-to
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Select CompileConfig options for a kernel by profiling NKI allocation and each optimization against a baseline.
+
    .. grid-item-card:: Profiling a NKI Kernel with Neuron Explorer
       :link: /nki/guides/use-neuron-profile
       :link-type: doc
@@ -123,4 +107,5 @@ How-To Guides
    NKI CPU Simulator </nki/guides/nki_simulator>
    Insert NKI Kernels into Models </nki/guides/framework_custom_op>
    Use NKI Scheduling APIs </nki/guides/how-to-scheduling-apis>
+   Tune a kernel with CompileConfig </nki/guides/how-to-tune-compile-config>
    Profile a NKI Kernel </nki/guides/use-neuron-profile>

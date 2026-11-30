@@ -199,7 +199,7 @@ Troubleshooting tools
   above. Start here for TorchTitan-specific performance and memory questions.
 - **Neuron Explorer:** inspect where memory or compute goes intra-step. See
   :doc:`/tools/neuron-explorer/index`.
-- **torch-neuronx memory APIs:** step-level memory snapshots at the TorchNeuron
+- **TorchNeuron memory APIs:** step-level memory snapshots at the TorchNeuron
   level. See :doc:`/torch/guides/memory-profiling-guide`.
 
 Collecting information for support

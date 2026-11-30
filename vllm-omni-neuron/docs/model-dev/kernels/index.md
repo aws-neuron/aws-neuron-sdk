@@ -1,13 +1,13 @@
-# Kernel implementations
+---
+myst:
+  html_meta:
+    description: "Index of per-kernel design references for vLLM Omni Neuron — what each vendored NKI kernel does, why it is shaped the way it is, and what to reconsider when adapting the pattern to another model."
+    keywords: "NKI, kernel, reference implementation, vendored, Trainium, attention, ring attention, adaptive layer norm, AdaLN, QKV projection, qkv_cte, MXFP8, FGCC, all-gather, reduce-scatter, sequence parallelism, Wan2.2, MiniMax-H3, diffusion, paged attention, KV cache, block table, FlashAttention-2, LingBot-World, AR diffusion"
+    content_type: "index"
+    date-modified: "2026-11-10"
+---
 
-<!-- meta: description: Index of per-kernel design references for vLLM Omni Neuron
-— what each vendored NKI kernel does, why it is shaped the way it is, and what to
-reconsider when adapting the pattern to another model. -->
-<!-- meta: keywords: NKI, kernel, reference implementation, vendored, Trainium,
-attention, ring attention, adaptive layer norm, AdaLN, QKV projection, qkv_cte,
-MXFP8, Wan2.2, diffusion -->
-<!-- meta: content_type: index -->
-<!-- meta: date_updated: 2026-09-17 -->
+# Kernel implementations
 
 Some of the performance in this plugin comes from NKI kernels that are vendored into the repository
 and modified for a specific model, rather than imported unchanged from the NKI Library. The pages in
@@ -40,6 +40,20 @@ Fused adaptive LayerNorm. Collapses a gated residual add, a (Layer|RMS|no-)norm,
 MXFP8 QKV projection kernel with an across-heads (Distributed) RMSNorm and in-kernel all-reduce, a bundled rotate-half RoPE, plus PSUM I-group tiling and graduated weight prefetch.
 :::
 
+:::{grid-item-card} Paged FA2 cache attention
+:link: paged-fa2-cache-attention
+:link-type: doc
+
+Exact FlashAttention-2 over a paged KV cache for chunk-causal DiTs (LingBot-World). Reads the history through a per-head block table with an on-chip sink + window mask, all-gathers the chunk's K/V over CP inside the history pass, and writes the commit into the pool in place, block by block, so one graph serves every chunk; runs on Trainium 2 and Trainium 3 at LNC 1 and LNC 2.
+:::
+
+:::{grid-item-card} FGCC all-gather and reduce-scatter projections
+:link: fgcc
+:link-type: doc
+
+Fine-grained collective compute for sequence-parallel projections on Trainium2. Chunks the all-gather before an all-gather + matmul or SwiGLU projection, and the reduce-scatter after a matmul + reduce-scatter projection, and issues them from inside the kernel so each chunk moves behind the matmuls, starting on the rank's own rows.
+:::
+
 ::::
 
 Wan2.2 vendors other kernels — the MLP variants and the distributed VAE
@@ -70,4 +84,6 @@ written to be useful even if you never run the kernel itself.
 Const-max ring attention <ring-attention-const-max>
 Fused adaptive LayerNorm and FP8 quantization <adaln-quant>
 QKV projection with QK Distributed RMSNorm and RoPE fusion <qkv-cte>
+Paged FA2 cache attention <paged-fa2-cache-attention>
+FGCC all-gather and reduce-scatter projections <fgcc>
 :::

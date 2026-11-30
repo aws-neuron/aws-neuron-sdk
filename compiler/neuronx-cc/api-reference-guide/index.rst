@@ -1,3 +1,8 @@
+.. meta::
+   :description: Command line reference for the Neuron Graph Compiler (neuronx-cc): the compile and list-operators commands, every option, and valid values for Trn2, Trn3, Trn1, and Inf2.
+   :keywords: neuronx-cc, CLI reference, compiler options, --target, --auto-cast, --logical-nc-config, --native-int64, NEURON_CC_FLAGS, Trn2, Trn3
+   :date-modified: 2026-11-16
+
 .. _neuron-compiler-cli-reference-guide:
 
 Neuron Compiler CLI Reference Guide (``neuronx-cc``)
@@ -5,7 +10,11 @@ Neuron Compiler CLI Reference Guide (``neuronx-cc``)
 
 This document describes the command line interface of the Neuron Compiler.
 
-This reference is not relevant for applications that run the Neuron Compiler from within a machine learning framework (:ref:`PyTorch-Neuron <pytorch-neuronx-programming-guide>` for example) since these options are passed from the framework directly to the compiler. Using the compiler command line may be desirable for applications that do not use a framework or customize existing frameworks. It is also possible to specify compiler options within the framework which will forward these options to the compiler using :ref:`NEURON_CC_FLAGS <pytorch-neuronx-envvars>`.
+When you use a machine learning framework, such as :ref:`TorchNeuron <about-pytorch-neuron>` or :ref:`JAX NeuronX <jax-neuron-main>`, the framework calls the compiler for you. Use the compiler command line when you do not use a framework, when you customize a framework, or when you want to reproduce a build. To pass these options through a framework, set the ``NEURON_CC_FLAGS`` environment variable. For TorchNeuron, see :ref:`torch-compile-ref`.
+
+.. note::
+
+   The frameworks give the compiler their graph internally. TorchNeuron (eager mode and ``torch.compile(backend="neuron")``) produces StableHLO, and JAX produces XLA HLO.
 
 .. contents:: Table of Contents
   :local:
@@ -58,7 +67,7 @@ Common parameters for the Neuron CLI:
      [--native-int64 <mode>]
      [--implicit-integer-downcast <mode>]
      [--distribution-strategy <distribution_type>]
-     [--logical-nc-config <shard_degree>], or [-lnc <shard_degree>]
+     [--logical-nc-config <shard_degree>], or [--lnc <shard_degree>]
      [--optlevel <opt_level>], or [-O <opt_level>]
      [--enable-mixed-precision-accumulation]
      [--enable-saturate-infinity]
@@ -77,7 +86,7 @@ Common parameters for the Neuron CLI:
 
       - **XLA**: A local filename of a HLO file (hlo.pb) generated via XLA. See `hlo.proto <https://github.com/tensorflow/tensorflow/blob/73c8e20101ae93e9f5ff0b58f68be0b70eca44c5/tensorflow/compiler/xla/service/hlo.proto>`_ for the .proto description and `inspect-compiled-programs <https://github.com/tensorflow/tensorflow/blob/master/tensorflow/compiler/xla/g3doc/index.md#user-content-inspect-compiled-programs>`_ for more information on how to generate such files.
 
-  - ``--framework <framework_name>``: Framework used to generate training model.
+  - ``--framework <framework_name>``: The format of the input model graph.
 
     Valid values:
 
@@ -125,7 +134,7 @@ Common parameters for the Neuron CLI:
 
     .. note:: If multiple competing options are specified then the option right-most on the command line will supercede previous options.
 
-  - ``--activation-funcs-on-gpsimd <func_list>``: Move the listed activation functions from the Scalar Engine to the GPSIMD Engine to improve numerical accuracy, at the cost of higher latency. (Only available on ``trn3``.)
+  - ``--activation-funcs-on-gpsimd <func_list>``: Move the listed activation functions from the Scalar Engine to the GPSIMD Engine to improve numerical accuracy, at the cost of higher latency. (Only available on ``trn2`` and ``trn3``.)
 
     By default, these activation functions run on the Scalar Engine, which evaluates them using piecewise-polynomial (PWP) approximations. The approximations are fast but introduce some inaccuracy. Evaluating a function on the GPSIMD Engine is more accurate but has higher latency, so move only the functions whose accuracy matters for your model.
 
@@ -146,7 +155,7 @@ Common parameters for the Neuron CLI:
       # Move only a specific subset
       neuronx-cc compile model.hlo --framework XLA --target trn3 --activation-funcs-on-gpsimd Exp Silu
 
-    .. note:: This option is supported only on ``trn3``. On other targets, these activation functions always run on the Scalar Engine.
+    .. note:: This option is supported only on ``trn2`` and ``trn3``. On other targets, these activation functions always run on the Scalar Engine.
 
   - ``--native-int64 <mode>``: Controls whether 64-bit integer (``int64``) operations are executed natively or downcast to ``int32``. (Only available on ``trn2`` and later; Default: ``default``)
 
@@ -175,12 +184,12 @@ Common parameters for the Neuron CLI:
 
     - ``llm-training``: Enable the compiler to perform optimizations applicable to large language model (LLMS) training runs that  shard parameters, gradients, and optimizer states across data-parallel workers. This is equivalent to the previously documented option argument value of ``NEMO``, which will be deprecated in a future release.
 
-  - ``--logical-nc-config <shard_degree>``: Instructs the compiler to shard the input graph across physical NeuronCore accelerators. Possible numeric values are {1, 2}. (Only available on trn2; Default: ``2``)
+  - ``--logical-nc-config <shard_degree>``: Instructs the compiler to shard the input graph across physical NeuronCore accelerators. Possible numeric values are {1, 2}. (Only available on ``trn2`` and ``trn3``; Default: ``2``)
 
     Valid values:
 
     - ``1``: instructs the compiler to shard the input graph across 1 physical NeuronCore, i.e., do not perform any input graph sharding.
-    - ``2``: [default on trn2] instructs the compiler to shard the input graph across 2 physical NeuronCores.
+    - ``2``: [default on ``trn2`` and ``trn3``] instructs the compiler to shard the input graph across 2 physical NeuronCores.
 
   - ``--optlevel <opt_level>``: Specify the level of optimization the compiler should perform. Possible numeric values are {1, 2, 3}. (Default: ``2``)
 
@@ -196,7 +205,7 @@ Common parameters for the Neuron CLI:
 
   - ``--disable-mixed-precision-accumulation``: Disables mixed precision accumulation. Mixed precision accumulation is enabled by default; use this flag to disable it. Disabling mixed precision accumulation may improve performance at the cost of reduced accuracy for certain operators.
 
-  - ``--enable-saturate-infinity``: Convert +/- infinity values to MAX/MIN_FLOAT for compiler-introduced matrix-multiply transpose computations that have a high risk of generating Not-a-Number (NaN) values. There is a potential performance impact during model execution when this conversion is enabled. (Only needed on trn1; while the trn2 compiler will accept this flag for compatibility reasons, it has no effect on the compilation.)
+  - ``--enable-saturate-infinity``: Convert +/- infinity values to MAX/MIN_FLOAT for compiler-introduced matrix-multiply transpose computations that have a high risk of generating Not-a-Number (NaN) values. There is a potential performance impact during model execution when this conversion is enabled. (Only needed on ``trn1``. The compiler accepts this flag on ``trn2`` and ``trn3`` for compatibility, but it has no effect on the compilation.)
 
   - ``--enable-fast-context-switch``: Optimize for faster model switching rather than execution latency.
       This option will defer loading some weight constants until the start of model execution. This results in overall faster system performance when your application switches between models frequently on the same Neuron Core (or set of cores).
@@ -223,7 +232,7 @@ Common parameters for the Neuron CLI:
 
     .. code-block:: shell
 
-      neuronx-cc compile bert-model.hlo —-framework XLA -—target trn1 —-model-type transformer —-output bert.neff
+      neuronx-cc compile bert-model.hlo --framework XLA --target trn2 --model-type transformer --output bert.neff
 
 
 .. _neuronx-cc-list-operators:

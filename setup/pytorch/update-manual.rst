@@ -135,7 +135,7 @@ versions, instance type, and device details depend on your installation and inst
 .. code-block:: text
 
    PyTorch version: 2.14.0+cpu
-   torch-neuronx version: 2.14.3.0
+   torch-neuronx version: 2.14.3.1
    instance-type: trn2.48xlarge
    logical-neuroncore-config: 2
    +--------+--------+----------+--------+------+
@@ -155,8 +155,8 @@ Install previous releases
 -------------------------
 
 If you need to install older Neuron releases on your instance, follow the instructions below.
-Neuron supports Ubuntu 26.04 starting with Neuron 2.33.0, so there are no previous releases for
-Ubuntu 26.04.
+Neuron supports Ubuntu 26.04 starting with Neuron 2.33.0. This page provides previous-release
+instructions for Ubuntu 24.04 and Ubuntu 22.04 only.
 
 Install previous releases on Ubuntu 24.04
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

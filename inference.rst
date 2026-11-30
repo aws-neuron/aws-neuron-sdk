@@ -1,7 +1,7 @@
 .. meta::
-   :description: Task-oriented entry point for inference on AWS Neuron — serve models with the vLLM Neuron and vLLM Omni Neuron plugins or native PyTorch. NxD Inference and NxD Core are legacy, end of support announced starting Neuron 2.34.
-   :keywords: AWS Neuron, Trainium, Inferentia, inference, vLLM, vLLM Neuron, native PyTorch, NxD Inference, legacy, LLM serving, NKI
-   :date-modified: 2026-08-28
+   :description: Task-oriented entry point for inference on AWS Neuron — serve models with the vLLM Neuron and vLLM Omni Neuron plugins, the SGLang-Neuron plug-in, or native PyTorch. NxD Inference and NxD Core are legacy, end of support announced starting Neuron 2.34.
+   :keywords: AWS Neuron, Trainium, Inferentia, inference, vLLM, vLLM Neuron, SGLang, SGLang-Neuron, native PyTorch, NxD Inference, legacy, LLM serving, NKI
+   :date-modified: 2026-11-16
 
 .. _inference-home:
 .. _neuron-inference-overview:
@@ -12,7 +12,7 @@ Inference on AWS Neuron
 
 AWS Neuron runs inference on AWS Trainium and Inferentia for large language models (LLMs),
 image and video generation, and custom model architectures. This page helps you pick a
-serving path — the vLLM Neuron plugin, vLLM Omni Neuron, or native PyTorch. Neuron supports
+serving path — the vLLM Neuron plugin, vLLM Omni Neuron, SGLang-Neuron, or native PyTorch. Neuron supports
 both low-latency online serving and high-throughput batch inference. NxD Inference and NxD Core
 are legacy frameworks, announced end of support starting the Neuron 2.34 release; see
 :ref:`Legacy inference frameworks <inference-legacy-home>` below.
@@ -60,6 +60,15 @@ API and OpenAI-compatible online serving at the ``/v1/videos`` endpoint. Start f
 :doc:`offline </vllm-omni-neuron/docs/getting-started/quickstart-offline-serving-wan22>`
 serving quickstart. vLLM Omni Neuron is also published as a Neuron Deep Learning Container; see
 the :doc:`vLLM Omni Neuron setup guide </vllm-omni-neuron/docs/getting-started/setup-guide>`.
+
+SGLang-Neuron (Public Preview)
+------------------------------
+
+If your serving stack uses `SGLang <https://github.com/sgl-project/sglang>`_, use the
+:ref:`SGLang-Neuron plug-in <sglang-neuron-home>`. It serves LLMs such as GPT-OSS-120B,
+Kimi-K3, and Qwen3 on Trn3 instances, and diffusion models such as Wan2.2 on Trn2 instances
+through SGLang Diffusion. You run it from the SGLang-Neuron container image. Start from the
+:ref:`SGLang-Neuron quickstart <sglang-neuron-quickstart>`.
 
 Native PyTorch
 --------------
@@ -112,6 +121,15 @@ Learn the concepts
       :bdg-info:`deep dive`
       ^^^
       The serving features vLLM Neuron supports and how to configure them for your workload.
+
+   .. grid-item-card:: SGLang-Neuron plug-in
+      :link: sglang-neuron-overview
+      :link-type: ref
+      :class-card: sd-border-2
+
+      :bdg-info:`overview`
+      ^^^
+      Serve models with SGLang on Trainium from the SGLang-Neuron container image (Public Preview).
 
    .. grid-item-card:: Native PyTorch inference
       :link: inference-native-pytorch
@@ -176,8 +194,8 @@ Legacy inference frameworks
 ===========================
 
 NxD Inference (NxDI, the ``neuronx-distributed-inference`` library) and NxD Core are legacy and
-are **announced end of support on Trn2 and Trn3 starting the Neuron 2.34 release**. For new
-inference work, use the recommended paths above.
+are :ref:`announced end of support on Trn2 and Trn3 starting the Neuron 2.34 release
+<announce-eos-nxdi-nxd-core-inference>`. For new inference work, use the recommended paths above.
 
 The documentation for both lives under :ref:`Legacy inference frameworks
 <inference-legacy-home>`.

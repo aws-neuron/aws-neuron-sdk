@@ -1,6 +1,6 @@
 .. meta::
     :description: Learn how to capture system and device profiles from your Neuron workloads using JAX, environment variables, or the CLI.
-    :date-modified: 10/26/2026
+    :date-modified: 11/19/2026
 
 Capture profiles with Neuron Explorer
 ======================================
@@ -55,21 +55,21 @@ For most initial investigations, start with a system profile. Add device profili
 need instruction-level hardware analysis. See the :doc:`System Trace Viewer <overview-system-profiles>`
 and :doc:`Device Trace Viewer <overview-device-profiles>` for details on each viewer.
 
+.. note::
+
+   **Profiler overhead.** System-only profiling adds less than 2% CPU overhead. Device profiling reserves about 2.4 GB
+   of HBM per physical NeuronCore for notification buffers. On Trn2 and Trn3 the default LNC
+   configuration groups two physical cores into one logical NeuronCore, so expect about 5 GB per
+   logical NeuronCore. Its runtime overhead to NEFF execution is negligible because of hardware
+   support. The main cost is transferring profile data from the device to host memory and saving
+   it to disk. See :doc:`troubleshooting` for details.
+
 .. _capture-setup:
 
 Setup (all methods)
 --------------------
 
-Set these environment variables **before compiling** to get descriptive layer names and source mapping in your profiles:
-
-.. code-block:: bash
-
-   export XLA_IR_DEBUG=1
-   export XLA_HLO_DEBUG=1
-
-They are recommended for all capture methods below.
-
-For NKI kernel developers, also set:
+For NKI kernel developers, set this environment variable **before compiling**:
 
 .. code-block:: bash
 
@@ -77,7 +77,7 @@ For NKI kernel developers, also set:
 
 This adds the debug info that the Source Code Viewer and the NKI Call Stack read. Without it, neither shows data for your kernels.
 
-Recompile after setting them. The variables that turn profiling on depend on the capture method and are covered in each section below. For every variable, see :doc:`environment-variables`.
+Recompile after setting it. The variables that turn profiling on depend on the capture method and are covered in each section below. For every variable, see :doc:`environment-variables`.
 
 Choose your capture method
 ----------------------------

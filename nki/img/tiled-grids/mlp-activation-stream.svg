@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 650" width="100%" role="img" aria-labelledby="diagram-title diagram-description" preserveAspectRatio="xMidYMid meet">
+  <title id="diagram-title">Each NeuronCore streams its owned activation blocks</title>
+  <desc id="diagram-description">A split view shows NeuronCore zero on the left and NeuronCore one on the right. Each core advances through four globally owned activation blocks using its own two physical SBUF slots.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/>
+    </marker>
+    <pattern id="partial-hatch" width="10" height="10"
+             patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f8d477"/>
+      <line x1="0" y1="0" x2="0" y2="10"
+            stroke="#a96800" stroke-width="2" opacity="0.45"/>
+    </pattern>
+    <style>
+      .background { fill: #ffffff; }
+      .heading {
+        fill: #1f2933;
+        font: 600 27px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .subheading {
+        fill: #1f2933;
+        font: 600 21px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .label {
+        fill: #1f2933;
+        font: 18px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .small {
+        fill: #52606d;
+        font: 16px Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .code {
+        fill: #1f2933;
+        font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .code-small {
+        fill: #1f2933;
+        font: 15px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      .tile {
+        fill: #e7ecef;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-muted {
+        fill: #f5f7f8;
+        stroke: #7b8794;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .tile-selected {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .thin-line {
+        fill: none;
+        stroke: #7b8794;
+        stroke-width: 1.25;
+        vector-effect: non-scaling-stroke;
+      }
+      .heavy-line {
+        fill: none;
+        stroke: #34495e;
+        stroke-width: 4;
+        vector-effect: non-scaling-stroke;
+      }
+      .dashed-line {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+        vector-effect: non-scaling-stroke;
+      }
+      .arrow {
+        fill: none;
+        stroke: #52606d;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .panel {
+        fill: none;
+        stroke: #d7dde2;
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .partial {
+        fill: url(#partial-hatch);
+        stroke: #a96800;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-0 {
+        fill: #cde8f6;
+        stroke: #147d9a;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      .slot-1 {
+        fill: #f8d9a0;
+        stroke: #a96800;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+    </style>
+  </defs>
+  <rect class="background" width="1400" height="650"/>
+  <text x="35" y="45" class="heading">Stream core-owned activation blocks</text>
+  <text x="35" y="77" class="label">Each core advances independently through its own HBM view and two-slot SBUF pool.</text>
+  <rect x="30" y="105" width="650" height="485" class="panel" rx="4"/>
+  <rect x="30" y="105" width="650" height="64" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="4"/>
+  <text x="355" y="132" class="subheading" text-anchor="middle">NeuronCore 0</text>
+  <text x="355" y="156" class="code-small" text-anchor="middle">owned global blocks m=0..3</text>
+  <text x="58" y="198" class="label">HBM activation blocks</text>
+  <rect x="75" y="218" width="128" height="72" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="139" y="249" class="code" text-anchor="middle">m=0</text>
+  <text x="139" y="275" class="code-small" text-anchor="middle">x_view[0]</text>
+  <line x1="139" y1="290" x2="139" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="75" y="328" width="128" height="54" fill="#ffffff" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="139" y="350" class="code-small" text-anchor="middle">step 0</text>
+  <text x="139" y="372" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="219" y="218" width="128" height="72" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="283" y="249" class="code" text-anchor="middle">m=1</text>
+  <text x="283" y="275" class="code-small" text-anchor="middle">x_view[1]</text>
+  <line x1="283" y1="290" x2="283" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="219" y="328" width="128" height="54" fill="#ffffff" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="283" y="350" class="code-small" text-anchor="middle">step 1</text>
+  <text x="283" y="372" class="code-small" text-anchor="middle">slot 1</text>
+  <rect x="363" y="218" width="128" height="72" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="427" y="249" class="code" text-anchor="middle">m=2</text>
+  <text x="427" y="275" class="code-small" text-anchor="middle">x_view[2]</text>
+  <line x1="427" y1="290" x2="427" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="363" y="328" width="128" height="54" fill="#ffffff" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="427" y="350" class="code-small" text-anchor="middle">step 2</text>
+  <text x="427" y="372" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="507" y="218" width="128" height="72" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="571" y="249" class="code" text-anchor="middle">m=3</text>
+  <text x="571" y="275" class="code-small" text-anchor="middle">x_view[3]</text>
+  <line x1="571" y1="290" x2="571" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="507" y="328" width="128" height="54" fill="#ffffff" stroke="#147d9a" stroke-width="2" rx="3"/>
+  <text x="571" y="350" class="code-small" text-anchor="middle">step 3</text>
+  <text x="571" y="372" class="code-small" text-anchor="middle">slot 1</text>
+  <text x="58" y="425" class="label">Two physical SBUF slots</text>
+  <rect x="130" y="450" width="205" height="92" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="4"/>
+  <text x="232.5" y="484" class="subheading" text-anchor="middle">slot 0</text>
+  <text x="232.5" y="518" class="code" text-anchor="middle">m=0 → m=2</text>
+  <rect x="375" y="450" width="205" height="92" fill="#bce3ee" stroke="#147d9a" stroke-width="2" rx="4"/>
+  <text x="477.5" y="484" class="subheading" text-anchor="middle">slot 1</text>
+  <text x="477.5" y="518" class="code" text-anchor="middle">m=1 → m=3</text>
+  <rect x="720" y="105" width="650" height="485" class="panel" rx="4"/>
+  <rect x="720" y="105" width="650" height="64" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="4"/>
+  <text x="1045" y="132" class="subheading" text-anchor="middle">NeuronCore 1</text>
+  <text x="1045" y="156" class="code-small" text-anchor="middle">owned global blocks m=4..7</text>
+  <text x="748" y="198" class="label">HBM activation blocks</text>
+  <rect x="765" y="218" width="128" height="72" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="829" y="249" class="code" text-anchor="middle">m=4</text>
+  <text x="829" y="275" class="code-small" text-anchor="middle">x_view[0]</text>
+  <line x1="829" y1="290" x2="829" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="765" y="328" width="128" height="54" fill="#ffffff" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="829" y="350" class="code-small" text-anchor="middle">step 0</text>
+  <text x="829" y="372" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="909" y="218" width="128" height="72" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="973" y="249" class="code" text-anchor="middle">m=5</text>
+  <text x="973" y="275" class="code-small" text-anchor="middle">x_view[1]</text>
+  <line x1="973" y1="290" x2="973" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="909" y="328" width="128" height="54" fill="#ffffff" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="973" y="350" class="code-small" text-anchor="middle">step 1</text>
+  <text x="973" y="372" class="code-small" text-anchor="middle">slot 1</text>
+  <rect x="1053" y="218" width="128" height="72" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="1117" y="249" class="code" text-anchor="middle">m=6</text>
+  <text x="1117" y="275" class="code-small" text-anchor="middle">x_view[2]</text>
+  <line x1="1117" y1="290" x2="1117" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="1053" y="328" width="128" height="54" fill="#ffffff" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="1117" y="350" class="code-small" text-anchor="middle">step 2</text>
+  <text x="1117" y="372" class="code-small" text-anchor="middle">slot 0</text>
+  <rect x="1197" y="218" width="128" height="72" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="1261" y="249" class="code" text-anchor="middle">m=7</text>
+  <text x="1261" y="275" class="code-small" text-anchor="middle">x_view[3]</text>
+  <line x1="1261" y1="290" x2="1261" y2="328" class="arrow" marker-end="url(#arrow)"/>
+  <rect x="1197" y="328" width="128" height="54" fill="#ffffff" stroke="#a96800" stroke-width="2" rx="3"/>
+  <text x="1261" y="350" class="code-small" text-anchor="middle">step 3</text>
+  <text x="1261" y="372" class="code-small" text-anchor="middle">slot 1</text>
+  <text x="748" y="425" class="label">Two physical SBUF slots</text>
+  <rect x="820" y="450" width="205" height="92" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="4"/>
+  <text x="922.5" y="484" class="subheading" text-anchor="middle">slot 0</text>
+  <text x="922.5" y="518" class="code" text-anchor="middle">m=4 → m=6</text>
+  <rect x="1065" y="450" width="205" height="92" fill="#f8d9a0" stroke="#a96800" stroke-width="2" rx="4"/>
+  <text x="1167.5" y="484" class="subheading" text-anchor="middle">slot 1</text>
+  <text x="1167.5" y="518" class="code" text-anchor="middle">m=5 → m=7</text>
+  <text x="700" y="625" class="small" text-anchor="middle">A slot is reused only after the preceding block assigned to it has been consumed.</text>
+</svg>

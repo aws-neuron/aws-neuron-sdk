@@ -1,8 +1,12 @@
-# KV Cache Analysis Design
+---
+myst:
+  html_meta:
+    description: "KV cache accuracy analysis for vLLM Neuron — compares per-layer, per-head key/value caches between a HuggingFace reference and Trainium/Inferentia target to debug attention-level accuracy issues; covers vLLM paged-attention layout, KVCacheSpec/KVCacheGroupSpec groups, TP-sharded reconstruction to contiguous format, sliding-window handling, and two-way vs three-way (FP32 baseline) comparison with relative L-inf/L2 and Bhattacharyya-coefficient metrics."
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-31"
+---
 
-<!-- meta: description: KV cache accuracy analysis for vLLM Neuron — compares per-layer, per-head key/value caches between a HuggingFace reference and Trainium/Inferentia target to debug attention-level accuracy issues; covers vLLM paged-attention layout, KVCacheSpec/KVCacheGroupSpec groups, TP-sharded reconstruction to contiguous format, sliding-window handling, and two-way vs three-way (FP32 baseline) comparison with relative L-inf/L2 and Bhattacharyya-coefficient metrics. -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-31 -->
+# KV Cache Analysis Design
 
 ## Overview
 

@@ -1,15 +1,12 @@
+---
+myst:
+  html_meta:
+    description: "End-to-end tutorial for deploying Qwen3-Embedding-8B with vLLM Neuron, covering an online OpenAI-compatible /v1/embeddings server and offline batch embedding with LLM.embed(), plus variable output dimensions, on Trn2 or Trn3."
+    keywords: "vLLM, Neuron, Qwen3-Embedding, Qwen3-Embedding-8B, embeddings, pooling, /v1/embeddings, LLM.embed, Matryoshka, retrieval, RAG, tutorial, embedding serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-08-04"
+---
+
 # Tutorial: Deploy Qwen3-Embedding with vLLM Neuron
-
-<!-- meta: description: End-to-end tutorial for deploying Qwen3-Embedding-8B with
-vLLM Neuron, covering an online OpenAI-compatible /v1/embeddings server and
-offline batch embedding with LLM.embed(), plus variable output dimensions, on
-Trn2 or Trn3. -->
-
-<!-- meta: keywords: vLLM, Neuron, Qwen3-Embedding, Qwen3-Embedding-8B,
-embeddings, pooling, /v1/embeddings, LLM.embed, Matryoshka, retrieval, RAG,
-tutorial, embedding serving, Trn2, Trn3, Trainium -->
-
-<!-- meta: date_updated: 2026-08-04 -->
 
 <!-- Content type: procedural-tutorial -->
 

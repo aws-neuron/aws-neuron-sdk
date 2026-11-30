@@ -1,8 +1,12 @@
-# Aliasing Output Rewrite Pass
+---
+myst:
+  html_meta:
+    description: "Aliasing output rewrite pass for Neuron compilation"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-22"
+---
 
-<!-- meta: description: Aliasing output rewrite pass for Neuron compilation -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-22 -->
+# Aliasing Output Rewrite Pass
 
 > This pass runs as part of the [FX passes stage](index.md) of the compilation pipeline, between FX tracing and HLO lowering. It detects in-place buffer mutations and produces aliasing metadata for the XLA/HLO backend.
 

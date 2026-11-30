@@ -1,11 +1,13 @@
+---
+myst:
+  html_meta:
+    description: "Model recipe for deploying Qwen3-VL with vLLM on Neuron, including supported checkpoints, feature support, accuracy results, and a link to the end-to-end deployment tutorial for Qwen3-VL 32B (multimodal) on Trn2/Trn3."
+    keywords: "vLLM, Neuron, Qwen3-VL, Qwen3-VL-32B, multimodal, VLM, vision-language, model recipe, model card, LLM serving, Trn2, Trn3, Trainium"
+    date-modified: "2026-11-19"
+---
+
 # Qwen3-VL (Dense) Model Recipe
 
-<!-- meta: description: Model recipe for deploying Qwen3-VL with vLLM on Neuron,
-including supported checkpoints, feature support, accuracy results, and a link to
-the end-to-end deployment tutorial for Qwen3-VL 32B (multimodal) on Trn2/Trn3. -->
-<!-- meta: keywords: vLLM, Neuron, Qwen3-VL, Qwen3-VL-32B, multimodal, VLM,
-vision-language, model recipe, model card, LLM serving, Trn2, Trn3, Trainium -->
-<!-- meta: date_updated: 2026-10-06 -->
 <!-- Content type: model-card -->
 <!-- Jira: NDOC-183 -->
 
@@ -53,20 +55,41 @@ Per-model feature availability for Qwen3-VL. See the [features guide](../guides/
 | | Chunked prefill (mixed batching) | ❌ |
 | **Compilation** | torch.compile (XLA backend) | ✅ |
 | | CPU mode (testing) | ✅ |
-| **Runtime** | Model Runner V2 | ❌ (runs on MRv1) |
+| **Runtime** | Model Runner V2 | ✅ |
 
 **Status legend:**
 
 - ✅ Supported: integrated and tested for Qwen3-VL
 - ❌ Not supported: may be considered for future releases
 
-This model runs on Model Runner V1 (MRv1) because it is a multimodal model. [Model Runner V2](../guides/features-guide.md#model-runner-v2) supports dense text-generation models only.
+This model runs on [Model Runner V2](../guides/features-guide.md#model-runner-v2) (MRv2) by default, as one server, as data-parallel replicas, and as the pools of an [EPD deployment](../tutorials/tutorial-epd-1e-1pd-xeypd.md). Other serving modes select Model Runner V1 (MRv1). See [Configurations that use MRv1](../guides/features-guide.md#configurations-that-use-mrv1).
 
-Tensor parallelism is recommended at `tensor_parallel_size=16` on a `trn2.48xlarge` (16 NeuronCores), matching the configuration used throughout the [tutorial](../tutorials/tutorial-qwen3-vl-32b.md).
+The [tutorial](../tutorials/tutorial-qwen3-vl-32b.md) runs Qwen3-VL-32B at `tensor_parallel_size=4` and LNC 2. A `trn2.48xlarge` has 64 NeuronCores at LNC 2 and 128 at LNC 1. See [logical_nc_config](../design/vllm/additional-config.md#logical_nc_config).
 
 Multi-image input is validated up to 30 images at 512x512 resolution.
 
 Encoder parallelism shards the encoder by the `num_blocks` dimension of the block-packed images (unlike text DP, which shards by request batch), configurable via `encoder_neuron_config`. See [encoder parallelism](../design/parallelism/encoder_parallelism.md) for details.
+
+## Long video
+
+Set `video_sharding` to true in `encoder_neuron_config` to serve videos that do not fit one encoder graph. The processor splits such a video into shards, and each shard fills the largest graph of its block size. These rules apply:
+
+- Each encoder run uses the smallest attention block that holds one temporal patch group (2 frames).
+- A shard holds the frames that fit the graph: `block_size` x `num_blocks` raw tokens. `num_blocks` counts the blocks of all vision DP ranks.
+- Make the largest graph hold at least one prefill step of embeds: `max_num_batched_tokens` x 4 raw tokens. Smaller shards make the time to first token longer.
+- Keep `max_num_batched_tokens` at 8192. With segmented prefill, the server rejects a larger value, because a 16,384-token step with shards of the same size gave wrong output.
+
+Settings for Qwen3-VL-32B on Trn3 (MXFP8 text model, BF16 vision encoder), with `video_sharding` true and `max_num_batched_tokens` 8192. Each row sets `encoder_graph_shapes` (`num_blocks` counts all vision DP ranks). Each row runs at LNC 2, so set `"logical_nc_config": 2` in `--additional-config`. At LNC 1, the TP4 weights leave no HBM for the KV cache, and the TP8 MXFP8 MLP prefill kernel does not compile.
+
+| Use | TP | `encoder_graph_shapes` | `max_model_len` | `max_num_seqs` |
+|---|---|---|---|---|
+| 10-minute video only | 4 | [[1024, 8], [1024, 32]] | 98304 | 1 |
+| 10-minute video and images up to 720p | 8 | [[1024, 8], [1024, 16], [1024, 32], [1024, 64], [4096, 8], [4096, 16]] | 81920 | 3 |
+| 1-hour video | 8 | [[1024, 8], [1024, 32]] | 245760 | 1 |
+| Images up to 1080p, most requests per second | 8 | [[8192, 8]] | 81920 | 3 |
+| Images up to 1080p, shortest 720p time to first token | 16 | [[1024, 16], [1024, 32], [1024, 64], [4096, 16], [8192, 16]] | 81920 | 3 |
+
+The 10-minute video has 600 frames and the 1-hour video has 1,800 frames, at 512x512. Use separate servers for 1-hour video and for concurrent traffic. The scheduler admits requests by `max_model_len`, and the decode time of each token increases with `max_model_len`. At TP8, a block of 8192 together with a smaller block does not fit in device memory.
 
 ## Accuracy Evaluation
 

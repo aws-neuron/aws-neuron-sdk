@@ -95,6 +95,14 @@ r"""Parametric ReLU activation function. Used as the ``op`` parameter in activat
 bypass: Op = ...
 r"""No-op operator that passes data through unchanged. Used as the ``op0`` or ``op1`` parameter in tensor-scalar ISA instructions (e.g., :doc:`nki.isa.activation </nki/api/generated/nki.isa.activation>`) to skip a computation stage."""
 
+GridIndex: TypeAlias = 'int | slice | NkiTensor | NkiScalar | VirtualRegister | GridElementOffset'
+r"""A supported value for one grid coordinate."""
+
+GridKey: TypeAlias = 'GridIndex | tuple[GridIndex, ...]'
+r"""A supported key for one grid indexing operation."""
+
+StreamSlotT = TypeVar('StreamSlotT', bound='NkiTensor | NkiTileGrid | NkiBlockGrid', covariant=True)
+
 class MemoryRegion(Enum):
     r"""Memory region constants for NKI tensors."""
 
@@ -132,6 +140,15 @@ class Op(NKIObject):
 
     ...
 
+@dataclass(frozen=True)
+class GridElementOffset(NKIObject):
+    r"""Mark a grid index expressed in source-element units."""
+
+    offset: int | NkiTensor | NkiScalar | VirtualRegister
+
+    ...
+
+@dataclass(frozen=True)
 class NkiGrid(NKIObject):
     r"""Base class for tensor views organized into tiles or blocks.
 
@@ -220,6 +237,9 @@ class NkiGrid(NKIObject):
     def index_step_elements(self) -> tuple[int, ...]:
         r"""Return each grid-coordinate step in source-element units.
 
+        Use :func:`nki.language.grid_element_offset` when an index is already
+        expressed in these units.
+
         :return: The source-element stride of each current grid coordinate."""
         ...
 
@@ -230,7 +250,7 @@ class NkiGrid(NKIObject):
         Grid navigation retains tile or block coordinates. ``data`` is the
         explicit transition to the :class:`NkiTensor` accepted by NKI
         instructions. The returned tensor preserves the selection's offsets,
-        strides, and physical gaps.
+        strides, physical gaps, and supported runtime index.
 
         :return: An exact native tensor operand over the current grid region.
         :raises ValueError: if one native access pattern cannot represent the
@@ -248,6 +268,15 @@ class NkiGrid(NKIObject):
             expose ``(P, tile_rows, tile_columns, F)``, while a contiguous
             free-dimension tail can compact to ``(P, valid_free_elements)``.
             Capacity reserved behind an SBUF or PSUM remainder is never exposed.
+
+            When the selection covers exactly one tile (every remaining tile
+            and block count is one, and no untiled leading HBM dimension
+            remains), ``data.shape == element_shape``, including axes of
+            length one. For example, a ``(128, 1, 4)`` cell has
+            ``data.shape == (128, 1, 4)``. Tiles of rank five or more keep the
+            coalesced traversal shape, and so does a selection that retains a
+            leading dimension, because ``data`` places the partition axis
+            first.
 
         Examples:
 
@@ -279,7 +308,7 @@ class NkiGrid(NKIObject):
                 return dst"""
         ...
 
-    def __getitem__(self, key: int | slice | tuple[int | slice, ...]) -> Self:
+    def __getitem__(self, key: GridKey) -> Self:
         r"""Select tile or block coordinates while preserving the grid type.
 
         Supported key forms:
@@ -288,23 +317,38 @@ class NkiGrid(NKIObject):
           coordinates are resolved relative to the current grid extent.
         * A ``slice`` selects a static positive-step coordinate range and
           preserves that navigation level with its selected count.
-        * A ``tuple[GridIndex, ...]`` applies one key to each successive grid
-          dimension. Omitted trailing dimensions remain available for later
-          indexing.
+        * An ``int32`` or ``uint32`` SBUF scalar, an
+          :class:`nki.isa.NkiScalar`, or a :class:`nki.isa.VirtualRegister`
+          selects and consumes one grid coordinate at runtime. Its value is
+          applied when :attr:`data` is requested.
+        * A ``(K, 1)`` ``int32`` or ``uint32`` SBUF tensor with ``K > 1``
+          selects ``K`` source rows from the first remaining HBM tile
+          dimension. The result's partition extent becomes ``K``; a ``(1, 1)``
+          tensor remains a scalar grid-coordinate key.
+        * A :class:`GridElementOffset` selects and consumes one coordinate
+          using a source-element offset relative to the current view.
+        * A tuple applies one key to each successive grid dimension. Omitted
+          trailing dimensions remain available for later indexing, and at most
+          one tuple entry may be a runtime key.
 
         :param key: One supported per-dimension key or a tuple of such keys.
         :return: The same concrete grid type as ``self``, sharing the source
             storage.
-        :raises TypeError: if a key or slice boundary has an unsupported type.
-        :raises IndexError: if an integer is outside the selected grid extent,
-            too many keys are supplied, or the grid has no remaining
-            coordinates at its current level.
+        :raises TypeError: if a key or slice boundary has an unsupported type,
+            or a runtime index has an unsupported buffer or dtype.
+        :raises IndexError: if a static integer or element offset is outside the
+            selected grid extent, too many keys are supplied, or the grid has
+            no remaining coordinates at its current level.
         :raises ValueError: if a slice is empty, has a nonpositive step, or
-            uses a non-static boundary."""
+            uses a non-static boundary; an element offset is misaligned;
+            runtime selection would have a nonuniform result shape; a vector
+            index has more rows than the selected tile's partition extent; or
+            an indirect-addressing constraint is violated."""
         ...
 
     ...
 
+@dataclass(frozen=True)
 class NkiBlockGrid(NkiGrid):
     r"""A tensor view navigated in block coordinates.
 
@@ -375,6 +419,145 @@ class NkiBlockGrid(NkiGrid):
 
     ...
 
+@dataclass(frozen=True)
+class NkiStreamBuffers(NKIObject, Generic[StreamSlotT]):
+    r"""A reusable pool of on-chip slots addressed by logical stream iteration.
+
+    Instances are created by :func:`nki.language.alloc_stream_buffers`. The
+    factory derives one stream step from its source view, then allocates
+    :attr:`num_slots` independent SBUF or PSUM work areas with equal physical
+    capacity.
+
+    ``buffers[k]`` maps logical iteration ``k`` to physical slot
+    ``k % buffers.num_slots``. It returns an :class:`NkiTensor`,
+    :class:`NkiTileGrid`, or :class:`NkiBlockGrid` matching the source
+    abstraction. When the source ends with a partial tensor, tile region, or
+    block region, the final iteration returns a clamped zero-copy view over its
+    full-capacity physical slot.
+
+    Selecting a slot allocates no storage, moves no data, and emits no
+    instruction. Choose enough slots for the intended overlap and write
+    operations in their logical order. The compiler enforces memory
+    dependencies, including waits before a slot is overwritten.
+
+    Indices must be nonnegative compile-time Python integers in the logical
+    stream domain. Indices from ``nl.fori_loop`` are compiled variables and are
+    unsupported, even when the loop bounds are constant. Use
+    ``range(source.shape[dim])`` for static iteration over stream slots.
+    Fixed indices such as ``buffers[0]`` can also be used inside compiled loops.
+    Runtime indexing, negative indexing, implicit iteration, and sequence length
+    are not supported.
+
+    Examples:
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def copy_columns_through_stream_slots(src):
+            tile_shape = (128, 128)
+            src_tiles = nl.tiles(src, tile_shape=tile_shape)
+            dst = nl.ndarray(
+                src.shape, dtype=src.dtype, buffer=nl.shared_hbm
+            )
+            dst_tiles = nl.tiles(dst, tile_shape=tile_shape)
+            buffers = nl.alloc_stream_buffers(
+                src_tiles, buffer=nl.sbuf, dim=1, num_slots=2
+            )
+
+            for j in range(src_tiles.shape[1]):
+                slot = buffers[j]
+                nisa.dma_copy(
+                    dst=slot.data,
+                    src=src_tiles[:, j].data,
+                )
+                nisa.dma_copy(
+                    dst=dst_tiles[:, j].data,
+                    src=slot.data,
+                )
+            return dst
+
+    See Also:
+        :func:`nki.language.alloc_stream_buffers`: Allocate and configure the
+            stream pool."""
+
+    @property
+    def num_slots(self) -> int:
+        r"""Return the number of independently allocated physical slots.
+
+        This is the modulus used by :meth:`__getitem__`: logical iteration
+        ``k`` selects physical slot ``k % num_slots``. It is the configured
+        buffering depth, not the number of logical stream iterations.
+
+        :return: the positive physical slot count passed to
+            :func:`nki.language.alloc_stream_buffers`."""
+        ...
+
+    def __getitem__(self, iteration_index: int) -> StreamSlotT:
+        r"""Return the slot view for one static logical stream iteration.
+
+        The selected physical allocation is
+        ``iteration_index % num_slots``. Most iterations return the full-capacity
+        slot object. When the final logical source step is partial, the method
+        instead returns a clamped zero-copy view over that same physical
+        allocation. The clamped result has the exact final tensor shape or grid
+        ``element_shape`` and can be passed directly to a matching operation.
+
+        Repeated indices separated by :attr:`num_slots` alias the same physical
+        storage. Place reads of the earlier value before writes for the later
+        iteration. The compiler preserves that ordering when scheduling slot
+        reuse.
+
+        The index is resolved while tracing. Runtime SBUF scalars, virtual
+        registers, NumPy integer values, booleans, and negative integers are not
+        accepted.
+
+        :param iteration_index: A nonnegative compile-time Python integer less
+            than the logical iteration count ``view.shape[dim]`` used to create
+            the pool.
+        :return: The exact :class:`NkiTensor`, :class:`NkiTileGrid`, or
+            :class:`NkiBlockGrid` view for this logical stream step.
+        :raises TypeError: if ``iteration_index`` is not an exact compile-time
+            Python integer.
+        :raises IndexError: if ``iteration_index`` is negative or outside the
+            logical stream domain.
+
+        Examples:
+
+        .. code-block:: python
+
+            import nki
+            import nki.isa as nisa
+            import nki.language as nl
+
+            @nki.jit
+            def copy_with_rotating_slots(src):
+                tile_shape = (128, 128)
+                src_tiles = nl.tiles(src, tile_shape=tile_shape)
+                dst = nl.ndarray(
+                    src.shape, dtype=src.dtype, buffer=nl.shared_hbm
+                )
+                dst_tiles = nl.tiles(dst, tile_shape=tile_shape)
+
+                for i in range(src_tiles.shape[0]):
+                    src_row = src_tiles[i, :]
+                    dst_row = dst_tiles[i, :]
+                    buffers = nl.alloc_stream_buffers(
+                        src_row, buffer=nl.sbuf, dim=0, num_slots=2
+                    )
+
+                    for j in range(src_row.shape[0]):
+                        slot = buffers[j]
+                        nisa.dma_copy(dst=slot.data, src=src_row[j].data)
+                        nisa.dma_copy(dst=dst_row[j].data, src=slot.data)
+                return dst"""
+        ...
+
+    ...
+
 class NkiTensor(NKIObject):
     r"""NKI tensor with shape-based view operations.
 
@@ -398,38 +581,39 @@ class NkiTensor(NKIObject):
     the hardware's parallel partitions. Most view operations cannot modify this
     dimension — see individual method docs for constraints."""
 
-    shape: tuple[int, ...] = ...
+    shape: tuple[int, ...]
     r"""Tuple giving the count of each dimension of the view. Each element is
-    an integer, or a :class:`~nki.isa.VirtualRegister` for dynamic-access
-    views constructed via :meth:`ap`."""
+    an integer, or a :class:`~nki.isa.VirtualRegister` or a
+    :class:`~nki.isa.NkiScalar` for dynamic-access views constructed via :meth:`ap`."""
 
-    strides: tuple[int, ...] = ...
+    strides: tuple[int, ...]
     r"""Tuple with stride per dimension. Each stride is the element step between
     consecutive indices along that dimension in the underlying storage.
-    Each entry is an integer, or a :class:`~nki.isa.VirtualRegister` for
-    dynamic-access views constructed via :meth:`ap`.
+    Each entry is an integer, or a :class:`~nki.isa.VirtualRegister` or a
+    :class:`~nki.isa.NkiScalar` for dynamic-access views constructed via :meth:`ap`.
     A stride of ``0`` means the dimension is broadcast."""
 
-    offset: int = ...
+    offset: int
     r"""Element offset (not byte offset) from the start of the underlying
     storage at which this view begins."""
 
-    name: str = ...
+    name: str
     r"""Optional debug label, used in compiler diagnostics and the profiler."""
 
-    dtype: DType = ...
+    dtype: DType
     r"""Element type, e.g. ``nl.float32`` or ``nl.bfloat16``."""
 
-    buffer: MemoryRegion | str = ...
+    buffer: MemoryRegion | str
     r"""The memory region the storage lives in. One of ``nl.sbuf``,
     ``nl.psum``, ``nl.hbm``, ``nl.private_hbm``, or ``nl.shared_hbm``."""
 
-    ndim: int = ...
+    ndim: int
     r"""Number of dimensions (``len(shape)``)."""
 
-    size: int = ...
+    size: int
     r"""Total number of elements (``prod(shape)``). ``None`` when any element
-    of ``shape`` is a :class:`~nki.isa.VirtualRegister`."""
+    of ``shape`` is a :class:`~nki.isa.VirtualRegister` or a
+    :class:`~nki.isa.NkiScalar`."""
 
     def __init__(self, shape: tuple[int, ...], dtype: DType, storage: Any, buffer: MemoryRegion | str=sbuf, name: str='', address=None):
         r"""Create an ``NkiTensor`` bound to an existing storage handle.
@@ -464,7 +648,7 @@ class NkiTensor(NKIObject):
         per-partition over the free dims only."""
         ...
 
-    def get_pattern(self) -> list[list[int | VirtualRegister]]:
+    def get_pattern(self) -> list[list[int | NkiScalar | VirtualRegister]]:
         r"""Return the view's access pattern as ``[[stride, count], ...]``.
 
         Useful as a starting point when constructing a new ``.ap()`` that
@@ -792,17 +976,63 @@ class NkiTensor(NKIObject):
         :return: new ``NkiTensor`` view with dim 0 size set to ``vector_offset.shape[0]``"""
         ...
 
-    def ap(self, pattern: list[list[int | VirtualRegister]] | list[list[int]], offset: int | None=None, scalar_offset: NkiTensor | None=None, vector_offset: NkiTensor | None=None, indirect_dim: int=0, dtype: DType | None=None) -> NkiTensor:
+    def ap(self, pattern: list[list[int | NkiScalar]] | Any, offset: int | None=None, scalar_offset: NkiTensor | NkiScalar | VirtualRegister | None=None, vector_offset: NkiTensor | None=None, indirect_dim: int=0, dtype: DType | None=None, partition_axes: list[int] | None=None) -> NkiTensor:
         r"""Low-level access pattern override (escape hatch).
 
         Replaces shape and strides with an explicit
         ``[[stride, count], ...]`` pattern addressing the underlying
         storage directly. Analogous to ``torch.as_strided``.
 
-        Each ``stride`` and ``count`` slot may be a Python ``int`` or dynamic
-        value only known at runtime — :class:`nki.isa.VirtualRegister`. Note
-        that when any slot is dynamic, ``scalar_offset`` /
-        ``vector_offset`` / non-zero ``indirect_dim`` are not supported.
+        Each ``stride`` and ``count`` slot may be a Python ``int``, or a value
+        only known at runtime as an :class:`nki.isa.NkiScalar`.
+
+        **Dynamic access patterns.**
+
+        A pattern with at least one :class:`~nki.isa.NkiScalar` slot is a
+        dynamic access pattern. The instruction reads the slot at runtime, so
+        one compiled kernel can walk a window whose length or step is only known
+        when it runs. The slot must be an ``nl.int32``
+        :class:`~nki.isa.NkiScalar` that is available on all engines, such as
+        the result of :func:`nki.isa.scalar_load` with the default ``engine``.
+        The returned view's ``shape`` and ``strides`` hold the
+        :class:`~nki.isa.NkiScalar` in that slot instead of an ``int``.
+        A dynamic access pattern requires NeuronCore-v3 or later, on every
+        instruction including :func:`nki.isa.dma_copy`.
+
+        Only these instructions accept a dynamic access pattern:
+
+        - :func:`nki.isa.dma_copy` and :func:`nki.isa.dma_compute`, on any
+          dimension except the innermost (last) one, whose ``stride`` and
+          ``count`` must be ``int`` values.
+        - :func:`nki.isa.nc_matmul`, :func:`nki.isa.tensor_tensor`,
+          :func:`nki.isa.tensor_scalar`, :func:`nki.isa.scalar_tensor_tensor`,
+          :func:`nki.isa.tensor_copy`, :func:`nki.isa.tensor_copy_predicated`,
+          :func:`nki.isa.tensor_reduce`, :func:`nki.isa.tensor_scalar_reduce`,
+          :func:`nki.isa.tensor_tensor_scan`,
+          :func:`nki.isa.tensor_scalar_cumulative`, :func:`nki.isa.activation`,
+          :func:`nki.isa.activation_reduce`, :func:`nki.isa.activate2`,
+          :func:`nki.isa.reciprocal`, :func:`nki.isa.dropout`,
+          :func:`nki.isa.max8`, :func:`nki.isa.nc_find_index8`,
+          :func:`nki.isa.range_select`, :func:`nki.isa.select_reduce`,
+          :func:`nki.isa.bn_stats` and :func:`nki.isa.bn_aggr`, on a free
+          dimension only. The partition dimension (dim 0) of every operand keeps
+          ``int`` slots.
+
+        Each instruction's documentation lists which operands may be dynamic
+        and any engine or mode that rejects them.
+
+        When two operands must hold the same number of elements, such as an
+        instruction's input and output, the compiler must prove the counts equal
+        without knowing the runtime values. So the products of the ``int``
+        counts must match, and the dynamic counts must be the same
+        :class:`~nki.isa.NkiScalar` objects on both operands. Two different
+        :class:`~nki.isa.NkiScalar` objects count as unequal even when they hold
+        the same value, so build every operand's pattern from the same object.
+
+        A dynamic access pattern cannot be combined with ``vector_offset`` or
+        with ``partition_axes``. The compiler cannot bounds-check a runtime
+        ``stride`` or ``count``, so the kernel must keep the access inside the
+        tensor.
 
         .. code-block:: python
 
@@ -814,13 +1044,16 @@ class NkiTensor(NKIObject):
             sb.ap(pattern=[[64, 128], [1, 16]], dtype=nl.bfloat16,
                   scalar_offset=idx, indirect_dim=1)
 
-            # Register-bound stride (dynamic access pattern):
-            stride0 = nisa.register_alloc(...)
-            count1 = nisa.register_alloc(...)
-            sb.ap(pattern=[[stride0, 128], [1, count1]])
+            # Register-bound stride and count:
+            stride_tile = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
+            count_tile = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
+            stride1 = nisa.scalar_load(stride_tile)
+            count1 = nisa.scalar_load(count_tile)
+            sb.ap(pattern=[[32, 128], [stride1, count1], [1, 8]])
 
         :param pattern: list of ``[stride, count]`` pairs defining the access
-            pattern. Each entry may be ``int`` or ``VirtualRegister``.
+            pattern. Each entry may be an ``int`` or an ``nl.int32``
+            :class:`~nki.isa.NkiScalar` available on all engines.
         :param offset: element offset added to the view's base storage offset.
             When ``None`` (default), inherits the current view's storage offset
             unchanged. Pass an explicit integer to compose with the base offset
@@ -828,11 +1061,37 @@ class NkiTensor(NKIObject):
         :param scalar_offset: dynamic scalar index for indirect access, as a
             1x1 index tensor or an :class:`~nki.isa.NkiScalar`. Must be
             32-bit when ``self`` is in SBUF or PSUM; a 64-bit offset is
-            only valid on an HBM operand, where it reaches past 4GB
+            only valid on an HBM operand, where it reaches past 4GB. A
+            :class:`~nki.isa.NkiScalar` must be available on all engines.
         :param vector_offset: per-partition index tensor for indirect access
         :param indirect_dim: dimension in ``self.shape`` whose stride scales
             the indirect scalar/vector offset (default 0)
         :param dtype: reinterpret storage as this dtype (default: tensor's dtype)
+        :param partition_axes: leading pattern rows ``[0, 1, ..., n-1]`` that
+            jointly form the partition of an SBUF tensor, for a partition
+            that one ``[stride, count]`` row cannot express. Let ``F`` be the
+            number of elements per partition (the tensor's free size). The
+            partition index is ``sum(step_r / F * i_r)`` over these rows. The
+            smallest of their steps must be ``F``; the others are multiples
+            of ``F`` that may leave gaps between groups but not overlap.
+            ``None`` and ``[0]`` keep the default (partition is row 0).
+            At least one free row must follow the partition rows. The pattern
+            must use integer ``stride`` and ``count`` slots, and the view takes
+            no ``scalar_offset``; for a ``dma_copy``, put the ``scalar_offset``
+            on the HBM operand instead.
+            Only these operands accept a multi-row partition, each with its own
+            rules on the row order and on offsets:
+
+            - the ``src`` and ``dst`` of :func:`nki.isa.dma_copy`, to or from
+              an HBM or SBUF tensor, with ``dge_mode=nki.isa.dge_mode.hwdge``
+              and no ``vector_offset`` on either operand. List the rows by
+              descending step when the other operand is in HBM; an SBUF to SBUF
+              copy may list them in any order, which sets the partition walk
+              order. See its *Multi-row partitions* section;
+            - the ``src`` of :func:`nki.isa.dma_transpose`, with
+              ``dge_mode=nki.isa.dge_mode.hwdge`` and no ``vector_offset``. Its
+              first row must be ``[F, n]`` with ``n`` in ``{2, 4, 8, 16}``. See
+              its *Multi-row partition src* section.
         :return: new ``NkiTensor`` with the explicit access pattern"""
         ...
 
@@ -880,19 +1139,31 @@ class NkiTensor(NKIObject):
         offsets across contiguous partition dimensions. Can be used as input
         (gather) or output (scatter) in nisa operations.
 
-        Offsets are stored in a snake pattern across partition groups: offset i
-        comes from ``index[i % G, i // G]`` where G is the group size (16 for
-        vector/scalar/gpsimd engines, 32 for tensor engine).
+        Each group of 16 partitions reads its own rows of ``index``: offset i of
+        group g comes from ``index[16 * g + i % 16, i // 16]``. On the Tensor
+        Engine, every group must use the same offsets, so the rows of ``index``
+        must repeat every 16 partitions. See :ref:`nki-tensor-indirection`.
 
-        :param index: SBUF tensor containing free-dimension offsets, shape ``(P, K)``
-            where ``P == self.shape[0]``.
-        :param num_elem: number of offsets to use. Defaults to ``index.size``.
+        The returned view cannot be indexed or assigned through, sliced,
+        selected, broadcast, reshaped (``expand_dim``, ``squeeze_dim``,
+        ``reshape_dim``, ``reshape``), passed to :meth:`ap` or viewed as a
+        dtype of a different size. Select partitions by slicing the data and
+        index tensors before calling ``indirect``, choose the gathered
+        elements through ``index`` and ``num_elem``, or ``tensor_copy``
+        between the view and a tile.
+
+        :param index: SBUF tensor of ``uint16`` free-dimension offsets, shape ``(P, K)``
+            where ``P == self.shape[0]`` and ``P`` is a multiple of 16. ``index`` must
+            be contiguous.
+        :param num_elem: number of offsets to use, at most ``16 * K``. Defaults to
+            ``16 * K``, every cell of the index rows of one partition group.
         :return: new ``NkiTensor`` view with TI attached. Output shape is
             ``(P, num_elem)``."""
         ...
 
     ...
 
+@dataclass(frozen=True)
 class NkiTileGrid(NkiGrid):
     r"""A tensor view navigated in tile coordinates.
 
@@ -1146,6 +1417,10 @@ def divide(x, y, dtype=None):
     :param y: a tile or a scalar value.
     :param dtype: (optional) data type to cast the output type to (see :ref:`nki-dtype` for more information);
     :return: a tile that has ``x / y``, element-wise.
+
+    .. note::
+        See :ref:`nl_math` for the ISA instructions ``divide`` lowers to and the
+        constraints that apply, including which tiles can be divided.
     """
     ...
 
@@ -1656,6 +1931,23 @@ def logical_not(x, dtype=None):
     :return: a tile with the logical NOT result."""
     ...
 
+def is_finite(x, dtype=None):
+    r"""Classify finite values element-wise using the Scalar Engine.
+
+    Supported on NeuronCore-v2 and newer. Returns numeric ``1`` for finite
+    values (including signed zero and subnormals) and ``0`` for infinities
+    and NaNs.
+
+    Input and output follow :doc:`nki.isa.activation <nki.isa.activation>`
+    dtype constraints and need not be float32 or have matching dtypes.
+    The Scalar Engine converts input to float32 for classification, then
+    casts the ``0``/``1`` result to the output dtype.
+
+    :param x: an input tile in SBUF or PSUM.
+    :param dtype: (optional) data type to cast the output type to (see :ref:`nki-dtype` for more information); if not specified, it will default to be the same as the data type of the input tile.
+    :return: a tile of numeric ``0``/``1`` values with the shape of ``x``."""
+    ...
+
 def exp(x, dtype=None):
     r"""Exponential of the input, element-wise.
 
@@ -1818,7 +2110,7 @@ def softplus(x, dtype=None):
 def log1p(x, dtype=None):
     r"""``ln(1 + x)`` activation, element-wise.
 
-    Requires NeuronCore-v4 or later."""
+    Requires NeuronCore-v3 or later."""
     ...
 
 def mish(x, dtype=None):
@@ -1844,6 +2136,19 @@ def reciprocal(x, dtype=None):
 
     ``reciprocal(x) = 1 / x``
 
+    This runs the Scalar Engine's reciprocal activation (see :ref:`tbl-act-func`),
+    a table that is valid for ``2^-42 <= |x| < 2^42`` and accurate to 400 ULP
+    there. Outside that range the table returns fixed values instead of ``1 / x``:
+
+    - ``±1e7``, with the sign of ``x``, for ``0 < |x| < 2^-42``;
+    - ``±0``, with the sign of ``x``, for finite ``|x| >= 2^42``;
+    - ``+3.3895314e38``, the largest bfloat16 value, for ``±0``;
+    - ``+0`` for ``±inf``.
+
+    For exact ``1 / x`` over the full range, use :func:`nki.isa.reciprocal` on
+    the Vector Engine, at about 8x lower throughput for large tiles (see
+    :ref:`nki-engine-sel`).
+
     :param x: a tile.
     :param dtype: (optional) data type to cast the output type to (see :ref:`nki-dtype` for more information); if not specified, it will default to be the same as the data type of the input tile.
     :return: a tile that has reciprocal values of ``x``.
@@ -1868,7 +2173,9 @@ def copy(x, dtype=None):
 
     .. note::
         Using a ``dtype`` different from the input's data type may result in
-        precision loss.
+        precision loss. The copy converts each value to ``dtype`` (see
+        :ref:`nki-type-casting` for rounding and saturation); it does not
+        reinterpret the bits. To reinterpret the bits, use :meth:`NkiTensor.view`.
 
     :param x: the source of copy, must be a tile in SBUF or PSUM.
     :param dtype: (optional) data type to cast the output type to (see :ref:`nki-dtype` for more information); if not specified, it will default to be the same as the data type of the input tile.
@@ -2523,6 +2830,149 @@ def alloc_blocks(*, tile_shape: tuple[int, ...], block_shape: tuple[int, ...], e
         :func:`nki.language.alloc_tiles`: Allocate a tile grid without blocks."""
     ...
 
+def alloc_stream_buffers(view: NkiTensor | NkiTileGrid | NkiBlockGrid, *, buffer: MemoryRegion, dim: int, num_slots: int=2, dtype: DType | None=None, transpose_axes: tuple[int, ...] | None=None, address: tuple | None=None, name: str='') -> NkiStreamBuffers:
+    r"""Allocate reusable on-chip slots while advancing through one view dimension.
+
+    Streaming kernels commonly walk a large HBM view while keeping only a few
+    work areas on chip. ``alloc_stream_buffers`` derives the shape of one
+    logical step through ``view`` and allocates ``num_slots`` independent SBUF
+    or PSUM destinations of that capacity.
+
+    ``dim`` identifies the coordinate in ``view.shape`` that advances between
+    stream iterations. Integer-indexing that coordinate while retaining every
+    other coordinate defines one step. For a tile grid with ``shape == (4, 6)``
+    and ``dim=1``, each step represents one four-tile column:
+
+    .. code-block:: text
+
+        logical iteration       0       1       2       3       4       5
+        source view          view[:,0] view[:,1] view[:,2] view[:,3] view[:,4] view[:,5]
+        physical slot           0       1       0       1       0       1
+
+        num_slots=2
+
+    Accessing ``buffers[k]`` selects physical slot ``k % num_slots`` and
+    returns the same abstraction as the logical step: an :class:`NkiTensor`,
+    :class:`NkiTileGrid`, or :class:`NkiBlockGrid`.
+
+    The kernel author chooses the buffer depth and writes pipeline stages in
+    their logical order. The compiler enforces dependencies between operations
+    that use the same storage.
+    ``k`` must be a nonnegative compile-time Python integer from a static or
+    statically unrolled loop; runtime slot selection is not supported.
+
+    Every physical slot has the capacity of the first logical step. If the
+    final step is a partial tensor, tile region, or block region,
+    ``buffers[k]`` returns a clamped view over the full-capacity slot.
+
+    Creating the pool allocates uninitialized storage.
+    ``transpose_axes`` gives every slot the transpose-destination layout
+    described by :func:`nki.language.empty_like`. ``address`` is the base
+    address for the pool: the first slot uses it, and later slots advance
+    its free offset by one aligned native backing extent using the same
+    units as :func:`nki.language.ndarray`.
+
+    :param view: An :class:`NkiTensor`, :class:`NkiTileGrid`, or
+        :class:`NkiBlockGrid`. One integer step along ``dim`` defines a slot's
+        logical shape and abstraction type.
+    :param buffer: Destination on-chip :class:`MemoryRegion`. It must be
+        ``nl.sbuf`` or ``nl.psum``.
+    :param dim: Zero-based dimension in ``view.shape`` to advance for each
+        logical stream iteration. This argument is mandatory.
+    :param num_slots: Positive number of separately allocated physical slots.
+        Defaults to two.
+    :param dtype: Destination dtype for every slot. Defaults to ``view.dtype``.
+    :param transpose_axes: Optional rank-specific transpose destination order;
+        see :func:`nki.language.empty_like`.
+    :param address: Optional base manual address
+        ``(partition_offset, free_offset)`` for the slot pool.
+    :param name: Base tensor name. Nonempty names produce physical slot names
+        suffixed with ``_slot_0``, ``_slot_1``, and so on.
+    :return: An :class:`NkiStreamBuffers` pool with ``num_slots`` physical
+        allocations and ``view.shape[dim]`` valid logical indices.
+    :raises TypeError: if ``view`` is unsupported, ``buffer`` is not an NKI
+        :class:`MemoryRegion`, ``dim`` or ``num_slots`` is not an exact Python
+        integer, ``transpose_axes`` is not a tuple, or ``address`` is malformed.
+    :raises ValueError: if ``buffer`` is not SBUF or PSUM, ``dim`` is outside
+        ``view.shape``, ``num_slots`` is not positive, a later step exceeds the
+        first step's capacity, or the requested allocation or transpose layout
+        is invalid.
+    :raises AssertionError: if a native allocation fails manual address
+        validation, including PSUM bank alignment.
+
+    Examples:
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def scale_with_three_stage_pipeline(src):
+            # src.shape == (128, num_steps, free_size)
+            num_steps = src.shape[1]
+            assert num_steps >= 2
+
+            buffers = nl.alloc_stream_buffers(
+                src,
+                buffer=nl.sbuf,
+                dim=1,
+                num_slots=3,
+            )
+            dst = nl.ndarray(
+                src.shape, dtype=src.dtype, buffer=nl.shared_hbm
+            )
+
+            # Prologue: prime the load and compute stages.
+            nisa.dma_copy(dst=buffers[0], src=src[:, 0, :])
+            nisa.dma_copy(dst=buffers[1], src=src[:, 1, :])
+            nisa.tensor_scalar(
+                dst=buffers[0],
+                data=buffers[0],
+                op0=nl.multiply,
+                operand0=2.0,
+            )
+
+            # Steady state: load k, compute k - 1, and store k - 2.
+            for k in range(2, num_steps):
+                nisa.dma_copy(
+                    dst=buffers[k],
+                    src=src[:, k, :],
+                )
+                nisa.tensor_scalar(
+                    dst=buffers[k - 1],
+                    data=buffers[k - 1],
+                    op0=nl.multiply,
+                    operand0=2.0,
+                )
+                nisa.dma_copy(
+                    dst=dst[:, k - 2, :],
+                    src=buffers[k - 2],
+                )
+
+            # Epilogue: finish the final compute and drain both pending stores.
+            nisa.tensor_scalar(
+                dst=buffers[num_steps - 1],
+                data=buffers[num_steps - 1],
+                op0=nl.multiply,
+                operand0=2.0,
+            )
+            nisa.dma_copy(
+                dst=dst[:, num_steps - 2, :],
+                src=buffers[num_steps - 2],
+            )
+            nisa.dma_copy(
+                dst=dst[:, num_steps - 1, :],
+                src=buffers[num_steps - 1],
+            )
+            return dst
+
+    See Also:
+        :class:`NkiStreamBuffers`: Static slot selection and remainder behavior.
+        :func:`nki.language.empty_like`: Per-slot allocation semantics."""
+    ...
+
 def alloc_tiles(*, tile_shape: tuple[int, ...], element_shape: tuple[int, ...], buffer: MemoryRegion, dtype: DType, address: tuple | None=None, name: str='') -> NkiTileGrid:
     r"""Allocate independent, uninitialized storage organized as a grid of tiles.
 
@@ -2723,6 +3173,85 @@ def blocks(source: NkiTensor | NkiTileGrid | NkiBlockGrid, *, tile_shape: tuple[
     See Also:
         :func:`nki.language.tiles`: Create a tile grid or expose block tiles.
         :class:`NkiBlockGrid`: Block-grid metadata and indexing behavior."""
+    ...
+
+def contiguous_indices(extent: int, *, shard_id: int, num_shards: int) -> slice:
+    r"""Return the contiguous coordinate slice owned by one shard.
+
+    The half-open coordinate range ``[0, extent)`` is partitioned into
+    ``num_shards`` adjacent, nonempty slices. Shard sizes differ by at most one.
+    When division has a remainder, lower shard IDs receive one additional
+    coordinate.
+
+    For ``extent=10`` and ``num_shards=3``, the returned slices are:
+
+    .. code-block:: text
+
+        shard 0: slice(0, 4)
+        shard 1: slice(4, 7)
+        shard 2: slice(7, 10)
+
+    The result is a built-in :class:`slice`, so it can index an
+    :class:`NkiTensor`, :class:`NkiTileGrid`, or :class:`NkiBlockGrid`. Applied
+    to a grid, it partitions tile or block coordinates rather than source
+    elements. The operation allocates no storage and emits no instruction.
+
+    All arguments must be exact compile-time Python integers; booleans and
+    integer subclasses are rejected. Under the native tracer,
+    :func:`nki.language.program_id` and :func:`nki.language.num_programs`
+    satisfy this contract because each logical NeuronCore is traced with
+    specialized Python integer values.
+
+    :param extent: Positive number of coordinates to partition.
+    :param shard_id: Zero-based shard identifier in ``[0, num_shards)``.
+    :param num_shards: Positive number of shards. It cannot exceed ``extent``,
+        because this helper never returns an empty shard.
+    :return: A unit-step built-in :class:`slice` selecting this shard's
+        contiguous coordinates.
+    :raises TypeError: if any argument is not an exact compile-time Python
+        integer.
+    :raises ValueError: if ``extent`` or ``num_shards`` is nonpositive,
+        ``num_shards`` exceeds ``extent``, or ``shard_id`` is outside its valid
+        range.
+
+    Examples:
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def copy_contiguous_tile_rows(src):
+            tile_shape = (128, 512)
+            dst = nl.ndarray(
+                src.shape, dtype=src.dtype, buffer=nl.shared_hbm
+            )
+            src_tiles = nl.tiles(src, tile_shape=tile_shape)
+            dst_tiles = nl.tiles(dst, tile_shape=tile_shape)
+            rows = nl.contiguous_indices(
+                src_tiles.shape[0],
+                shard_id=nl.program_id(0),
+                num_shards=nl.num_programs(0),
+            )
+            local_src = src_tiles[rows, :]
+            local_dst = dst_tiles[rows, :]
+
+            for i in range(local_src.shape[0]):
+                for j in range(local_src.shape[1]):
+                    src_tile = local_src[i, j]
+                    tile = nl.empty_like(src_tile, buffer=nl.sbuf)
+                    nisa.dma_copy(dst=tile.data, src=src_tile.data)
+                    nisa.dma_copy(
+                        dst=local_dst[i, j].data,
+                        src=tile.data,
+                    )
+            return dst
+
+    See Also:
+        :func:`nki.language.interleaved_indices`: Select round-robin
+            coordinates instead of one adjacent range."""
     ...
 
 def ones(shape, dtype, buffer=sbuf, name=''):
@@ -2966,6 +3495,119 @@ def empty_like(x: NkiTensor | NkiTileGrid | NkiBlockGrid, dtype: DType | None=No
         :func:`nki.language.alloc_blocks`: Allocate from explicit block geometry."""
     ...
 
+def grid_element_offset(offset: int | NkiTensor | NkiScalar | VirtualRegister) -> GridElementOffset:
+    r"""Interpret one grid key as a source-axis element offset.
+
+    Ordinary integer keys are coordinates at the current grid level and are
+    scaled by :attr:`NkiGrid.index_step_elements`. This marker identifies a
+    value that is already in source-element units, so it is not scaled again.
+    The bracket position chooses the dimension, and the value remains relative
+    to the current grid view.
+
+    Static offsets must be nonnegative, aligned to the current grid step, and
+    within the selected extent. Runtime offsets may be ``int32`` or ``uint32``
+    SBUF scalar tensors, scalar register values, or virtual registers; their
+    alignment and bounds remain kernel obligations.
+    ``NkiScalar`` offsets may be ``int32`` or ``int64`` for HBM grids, but
+    must be ``int32`` for SBUF grids.
+
+    :param offset: Static source-element offset or supported runtime scalar.
+    :return: Marker consumed by :meth:`NkiGrid.__getitem__`.
+    :raises TypeError: if the value is a boolean or unsupported runtime value.
+    :raises ValueError: if a static value is negative or a runtime tensor is not
+        scalar-shaped.
+
+    Example:
+
+    .. code-block:: python
+
+        src_tiles = nl.tiles(src, tile_shape=(128, 256))
+        src_tile = src_tiles[
+            nl.grid_element_offset(offset_sbuf),
+            0,
+        ]"""
+    ...
+
+def interleaved_indices(extent: int, *, shard_id: int, num_shards: int) -> slice:
+    r"""Return the round-robin coordinate slice owned by one shard.
+
+    Shard ``shard_id`` receives that coordinate followed by every
+    ``num_shards``-th coordinate below ``extent``. Divisibility is not required,
+    and shard counts differ by at most one.
+
+    For ``extent=10`` and ``num_shards=3``, the returned slices are:
+
+    .. code-block:: text
+
+        shard 0: slice(0, 10, 3)  # coordinates 0, 3, 6, 9
+        shard 1: slice(1, 10, 3)  # coordinates 1, 4, 7
+        shard 2: slice(2, 10, 3)  # coordinates 2, 5, 8
+
+    The result is a built-in :class:`slice` and can index an
+    :class:`NkiTensor`, :class:`NkiTileGrid`, or :class:`NkiBlockGrid`.
+    Applied to a grid, it creates a gapped tile or block view.
+    :attr:`NkiGrid.shape` reports the number of owned cells, while
+    :attr:`NkiGrid.index_step_elements` includes the round-robin stride.
+    Access through :attr:`NkiGrid.data` preserves those gaps in the native
+    access pattern.
+
+    All arguments must be exact compile-time Python integers; booleans and
+    integer subclasses are rejected. Native-tracer
+    :func:`nki.language.program_id` and :func:`nki.language.num_programs`
+    values satisfy this requirement.
+
+    :param extent: Positive number of coordinates to partition.
+    :param shard_id: Zero-based shard identifier in ``[0, num_shards)``.
+    :param num_shards: Positive round-robin stride. It cannot exceed ``extent``
+        because this helper never returns an empty shard.
+    :return: A positive-step built-in :class:`slice` selecting this shard's
+        interleaved coordinates.
+    :raises TypeError: if any argument is not an exact compile-time Python
+        integer.
+    :raises ValueError: if ``extent`` or ``num_shards`` is nonpositive,
+        ``num_shards`` exceeds ``extent``, or ``shard_id`` is outside its valid
+        range.
+
+    Examples:
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def copy_interleaved_tile_rows(src):
+            tile_shape = (128, 512)
+            dst = nl.ndarray(
+                src.shape, dtype=src.dtype, buffer=nl.shared_hbm
+            )
+            src_tiles = nl.tiles(src, tile_shape=tile_shape)
+            dst_tiles = nl.tiles(dst, tile_shape=tile_shape)
+            rows = nl.interleaved_indices(
+                src_tiles.shape[0],
+                shard_id=nl.program_id(0),
+                num_shards=nl.num_programs(0),
+            )
+            local_src = src_tiles[rows, :]
+            local_dst = dst_tiles[rows, :]
+
+            for i in range(local_src.shape[0]):
+                for j in range(local_src.shape[1]):
+                    src_tile = local_src[i, j]
+                    tile = nl.empty_like(src_tile, buffer=nl.sbuf)
+                    nisa.dma_copy(dst=tile.data, src=src_tile.data)
+                    nisa.dma_copy(
+                        dst=local_dst[i, j].data,
+                        src=tile.data,
+                    )
+            return dst
+
+    See Also:
+        :func:`nki.language.contiguous_indices`: Select one adjacent coordinate
+            range per shard."""
+    ...
+
 def random_seed(seed):
     r"""Set the random seed for random number generation.
 
@@ -3101,10 +3743,11 @@ def no_reorder():
     directive, the compiler scheduler is free to reorder independent
     operations for better hardware utilization.
 
-    Register-based dynamic loops (``nl.fori_loop``, ``nl.while_loop``) are
-    not supported inside a ``no_reorder`` block. Static loops
-    (``nl.affine_range``, ``nl.sequential_range``, ``nl.static_range``) are
-    allowed.
+    Compiled loops (``nl.fori_loop``, ``nl.while_loop``) and an ``nl.if_else``
+    with a ``NkiScalar`` condition are not supported inside a ``no_reorder``
+    block. Python loops, an ``nl.fori_loop`` with ``unroll=True``, and an
+    ``nl.if_else`` with a Python ``bool`` or ``int`` condition, which is
+    resolved during tracing, are allowed.
 
     Examples:
 
@@ -3281,32 +3924,8 @@ def static_range(start, stop=None, step=1):
             nl.store(out_tensor[0:128, offset:offset+512], result)"""
     ...
 
-def dynamic_range(start, stop=None, step=1):
-    r"""Create a sequence for **dynamic** loop iteration.
-
-    Create a sequence of numbers for use as **dynamic** loop iterators in NKI.
-    The loop runs on device with dynamic bounds.
-
-    :param start: start value (or stop if ``stop`` is None), can be VirtualRegister.
-    :param stop: stop value (exclusive), can be VirtualRegister.
-    :param step: step size, must be a compile-time positive integer (not VirtualRegister).
-    :return: an iterator yielding integer values from start to stop.
-
-    Examples:
-
-    .. code-block:: python
-
-        import nki.language as nl
-
-        # nki.language.dynamic_range -- dynamic iteration with runtime bounds
-        for _ in nl.dynamic_range(1):
-            tile = nl.load(input_tensor[0:128, 0:512])
-            result = nl.multiply(tile, tile)
-            nl.store(out_tensor[0:128, 0:512], result)"""
-    ...
-
-def fori_loop(lower, upper, body_fun, step=1):
-    r"""Structured for loop with dynamic bounds.
+def fori_loop(lower, upper, body_fun, step=1, unroll: bool | None=None):
+    r"""Structured counted loop over ``range(lower, upper, step)``.
 
     Executes ``body_fun(i)`` for each iteration value from ``lower`` to
     ``upper`` (exclusive) with the given ``step``. The body is a callable that
@@ -3318,6 +3937,14 @@ def fori_loop(lower, upper, body_fun, step=1):
 
         for i in range(lower, upper, step):
             body_fun(i)
+
+    By default (``unroll=None``) the compiler decides whether to unroll the
+    loop at all, and how much. ``unroll=False`` always keeps the loop rolled: it
+    compiles to a real on-device loop that branches on a counter, so a single
+    body is emitted and the bounds may be runtime values. ``unroll=True`` always
+    fully unrolls the loop at compile time, which replicates the body once per
+    iteration and emits no loop; compilation fails if a bound is known only at
+    run time.
 
     The body receives the current iteration value ``i`` as a VirtualRegister or NkiScalar,
     passed by value. Read it inside the body (for example, as a ``scalar_offset``
@@ -3332,11 +3959,17 @@ def fori_loop(lower, upper, body_fun, step=1):
                     either ``lower`` or ``upper`` is a  ``VirtualRegister``,
                     then it will be a ``VirtualRegister``
     :param step: step size, must be a compile-time positive integer.
+    :param unroll: ``None`` (default) lets the compiler decide; ``False`` keeps
+                   the loop rolled; ``True`` fully unrolls the loop and requires
+                   ``lower`` and ``upper`` known at compile time.
     :return: None. Side effects in ``body_fun`` persist after the loop.
 
     A bound must be 32-bit: the loop compiles into a compare-and-branch that has
     no 64-bit form, so an ``nl.int64`` scalar cannot bound it. A 64-bit scalar can
     still be computed inside the body and used as an offset there.
+
+    A :class:`~nki.isa.NkiScalar` bound must be available on all engines: every
+    sequencer runs the loop, so a value bound to one sequencer is rejected.
 
     Examples:
 
@@ -3369,6 +4002,56 @@ def fori_loop(lower, upper, body_fun, step=1):
         nl.fori_loop(0, ub_reg, body)"""
     ...
 
+def if_else(cond, then_fn, else_fn=None):
+    r"""Run one callback according to a scalar condition.
+
+    Runs ``then_fn()`` when ``cond`` is nonzero, otherwise ``else_fn()`` if
+    provided. Scalar comparisons such as ``a < b`` can be passed directly.
+    Any nonzero value, including a negative value, selects then_fn.
+    The callbacks take no arguments and do not return anything.
+
+    A Python ``bool`` or ``int`` condition is resolved at compile time.
+    Only the selected callback is called, and no conditional control flow is
+    emitted.
+
+    :param cond: A Python ``bool`` or ``int``, or a 32-bit
+                 :class:`~nki.isa.NkiScalar`. Arithmetic expressions and scalar
+                 comparison results are accepted. It must be available on all
+                 engines: every sequencer runs the branch, so a value bound to
+                 one sequencer is rejected.
+    :param then_fn: Function ``() -> None`` executed when ``cond`` is nonzero.
+    :param else_fn: Optional function ``() -> None`` executed when ``cond`` is zero.
+    :return: None.
+
+    Examples:
+
+    .. code-block:: python
+
+        import nki
+        import nki.isa as nisa
+        import nki.language as nl
+
+        @nki.jit
+        def if_else_kernel(flag, data):
+            flag_sb = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
+            nisa.dma_copy(dst=flag_sb, src=flag)
+            condition = nisa.scalar_load(flag_sb) > 0
+            result = nl.ndarray(data.shape, dtype=data.dtype, buffer=nl.sbuf)
+            nisa.dma_copy(dst=result, src=data)
+
+            def then_branch():
+                nisa.tensor_scalar(result, result, op0=nl.add, operand0=10.0)
+
+            def else_branch():
+                nisa.tensor_scalar(result, result, op0=nl.add, operand0=-1.0)
+
+            nl.if_else(condition, then_branch, else_branch)
+
+            out = nl.ndarray(data.shape, dtype=data.dtype, buffer=nl.shared_hbm)
+            nisa.dma_copy(dst=out, src=result)
+            return out"""
+    ...
+
 def while_loop(init, body_fun):
     r"""Structured while loop with a register condition.
 
@@ -3384,16 +4067,23 @@ def while_loop(init, body_fun):
         while r != 0:
             r = body_fun(r)
 
-    The body receives the current condition value ``r`` as a VirtualRegister,
-    passed by value. Read it inside the body (for example, materialize it with
-    ``register_store`` and use it as a ``scalar_offset``). The loop's next
-    condition is the register the body **returns**; carry any other loop state
-    through SBUF/HBM.
+    ``init`` may be a compile-time ``int`` or an ``nl.int32`` ``NkiScalar``, including
+    a value from :func:`nki.isa.scalar_load` or a scalar comparison. The body
+    receives the current condition, ``r``, as a ``NkiScalar``, and **returns**
+    the next condition, as in ``return r - 1`` or ``return r > 1``. The loop
+    updates its own condition value; ``init`` retains its original value.
+    Carry any other loop state through SBUF/HBM.
 
-    :param init: Initial condition register (VirtualRegister).
-    :param body_fun: function ``(r: VirtualRegister) -> VirtualRegister`` called
-                    each iteration with the current condition value; returns the
-                    next condition register.
+    Both the initial and returned conditions must be signed 32-bit values and
+    available on all engines. ``nl.uint32``, 64-bit scalars and Python ``bool``
+    values are rejected. To use an unsigned value, compare it with zero
+    (``value != 0``) to produce an ``nl.int32`` condition.
+    A 64-bit scalar can still be computed inside the body and used as an offset there.
+
+    :param init: Initial condition, an ``int`` or a ``NkiScalar``.
+    :param body_fun: function ``(r) -> r`` called each iteration with the current
+                    condition value; returns the next condition, a ``NkiScalar``
+                    or an ``int``.
     :return: None. Side effects in ``body_fun`` persist after the loop.
 
     Examples:
@@ -3403,29 +4093,23 @@ def while_loop(init, body_fun):
         import nki.isa as nisa
         import nki.language as nl
 
-        # nki.language.while_loop -- flag-driven loop with a register condition
+        # nki.language.while_loop -- count down a trip count read at run time
         val = nl.ndarray((1, 1), dtype=nl.float32, buffer=nl.sbuf)
         nisa.dma_copy(dst=val, src=data)
         acc = nl.zeros((1, 1), dtype=nl.float32, buffer=nl.sbuf)
 
         count_sb = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
         nisa.dma_copy(dst=count_sb, src=count_input)
-        one_sb = nl.ndarray((1, 1), dtype=nl.int32, buffer=nl.sbuf)
-        nisa.memset(dst=one_sb, value=1)
-
-        reg = nisa.register_alloc()
-        nisa.register_load(reg, count_sb)
+        count = nisa.scalar_load(count_sb)
 
         def body(r):
             nisa.tensor_tensor(dst=acc, data1=acc, data2=val, op=nl.add)
-            nisa.tensor_tensor(dst=count_sb, data1=count_sb, data2=one_sb, op=nl.subtract)
-            nisa.register_load(r, count_sb)
-            return r
+            return r - 1
 
-        nl.while_loop(reg, body)"""
+        nl.while_loop(count, body)"""
     ...
 
-def ndarray(shape, dtype, buffer=sbuf, name='', address=None):
+def ndarray(shape, dtype, buffer=sbuf, name='', address=None, prefetch=False):
     r"""Create a new tensor of given shape and dtype on the specified buffer.
 
     :param shape: the shape of the tensor.
@@ -3435,6 +4119,11 @@ def ndarray(shape, dtype, buffer=sbuf, name='', address=None):
     :param address: optional memory address. For SBUF/PSUM this is a 2-tuple
         ``(partition_offset, free_offset)``; for HBM it is a 1-tuple
         ``(free_offset,)``.
+    :param prefetch: mark the tensor as a DMA prefetch tensor, kept apart from
+        compute tensors in SBUF; see :ref:`nki-compile-config-prefetch-auto`.
+        ``False`` (the default) does not exclude a tensor that the compiler
+        treats as prefetch on its own. SBUF only; cannot be combined with
+        ``address``.
     :return: a new :class:`NkiTensor` allocated on the buffer."""
     ...
 
@@ -3467,14 +4156,16 @@ def load(src: NkiTensor, dtype=None):
     ...
 
 def store(dst: NkiTensor, value: NkiTensor):
-    r"""Store into a tensor on device memory (HBM) from on-chip memory (SBUF).
+    r"""Store into a tensor on device memory (HBM) from on-chip memory (SBUF or PSUM).
+
+    PSUM inputs are copied to SBUF before storing to HBM.
 
     .. warning::
 
        This API is experimental and may change in future releases.
 
     :param dst: HBM tensor to store the data into.
-    :param value: an SBUF tile that contains the values to store."""
+    :param value: an SBUF or PSUM tile that contains the values to store."""
     ...
 
 def program_id(axis=0):
@@ -3514,7 +4205,7 @@ def shared_constant(constant):
 
     :param constant: the constant data. Can be a numpy array or a file path
         to a ``.npy`` file.
-    :return: an NkiTensor in shared_hbm containing the constant data."""
+    :return: a NkiTensor in shared_hbm containing the constant data."""
     ...
 
 def shared_identity_matrix(n, dtype=uint8, dst: NkiTensor | None=None):

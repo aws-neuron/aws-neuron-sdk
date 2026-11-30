@@ -1,8 +1,12 @@
-# Padding and Batching with Block KV
+---
+myst:
+  html_meta:
+    description: "Block KV batching and padding"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Block KV batching and padding -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Padding and Batching with Block KV
 
 ## Overview
 

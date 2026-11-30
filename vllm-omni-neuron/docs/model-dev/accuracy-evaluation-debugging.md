@@ -1,9 +1,10 @@
-<!-- meta: description: Evaluate output quality, detect numerical regressions,
-and isolate accuracy issues in Wan2.2 running through the vLLM Omni Neuron
-plugin on AWS Trainium. -->
-<!-- meta: keywords: vLLM, Neuron, Omni, Wan2.2, diffusion, accuracy,
-regression, BF16, SSIM, Trainium -->
-<!-- meta: content_type: procedural-how-to -->
+---
+myst:
+  html_meta:
+    description: "Evaluate output quality, detect numerical regressions, and isolate accuracy issues in Wan2.2 running through the vLLM Omni Neuron plugin on AWS Trainium."
+    keywords: "vLLM, Neuron, Omni, Wan2.2, diffusion, accuracy, regression, BF16, SSIM, Trainium"
+    content_type: "procedural-how-to"
+---
 
 # Accuracy evaluation and debugging
 

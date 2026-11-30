@@ -22,7 +22,7 @@ Install and verify your environment, then build and train your first model.
       **Install and verify torch-neuronx**
       :bdg-primary:`quickstart`
       ^^^
-      Set up torch-neuronx on a Trainium instance and confirm your environment is ready
+      Set up TorchNeuron on a Trainium instance and confirm your environment is ready
       to run models.
 
    .. grid-item-card::
@@ -30,7 +30,7 @@ Install and verify your environment, then build and train your first model.
       :link-type: doc
       :class-card: sd-border-2
 
-      **Build your first model with torch-neuronx**
+      **Build your first model with TorchNeuron**
       :bdg-primary:`quickstart`
       ^^^
       Choose a model, build it, and train it end-to-end on Trainium using TorchNeuron's native
@@ -41,7 +41,7 @@ Install and verify your environment, then build and train your first model.
       :link-type: doc
       :class-card: sd-border-2
 
-      **Run an NKI kernel from torch-neuronx**
+      **Run an NKI kernel from TorchNeuron**
       :bdg-primary:`quickstart`
       ^^^
       Call a custom NKI kernel from a PyTorch model on Trainium using ``@nki_op``.
@@ -52,4 +52,4 @@ Install and verify your environment, then build and train your first model.
 
    Install and verify torch-neuronx </torch/get-started/quickstart-torch-neuron>
    Build your first model </torch/get-started/quickstart-build-first-model>
-   Run an NKI kernel from torch-neuronx </torch/get-started/quickstart-nki-kernel>
+   Run an NKI kernel from TorchNeuron </torch/get-started/quickstart-nki-kernel>

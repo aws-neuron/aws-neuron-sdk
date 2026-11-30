@@ -19,7 +19,7 @@ The ``mlp_deepseek_mx`` kernel implements the DeepSeek-V3.2 shared-experts and f
 API Reference
 --------------
 
-**Source code for this kernel API can be found at**: `mlp_deepseek_mx.py <https://github.com/aws-neuron/nki-library/blob/2.33/src/nkilib_src/nkilib/experimental/deepseekv32_mlp/mlp_deepseek_mx.py>`_
+**Source code for this kernel API can be found at**: `mlp_deepseek_mx.py <https://github.com/aws-neuron/nki-library/blob/2.34/src/nkilib_src/nkilib/experimental/deepseekv32_mlp/mlp_deepseek_mx.py>`_
 
 mlp_deepseek_mx
 ^^^^^^^^^^^^^^^

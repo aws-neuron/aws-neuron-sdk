@@ -1,8 +1,12 @@
-# Decode Context-Length Bucketing
+---
+myst:
+  html_meta:
+    description: "Context-length bucketing design"
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-06-23"
+---
 
-<!-- meta: description: Context-length bucketing design -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-06-23 -->
+# Decode Context-Length Bucketing
 
 ## Problem
 
@@ -123,13 +127,34 @@ The `decode_context_length_buckets` list, when set, must satisfy:
 2. Every value strictly less than `max_model_len`. Equality is redundant — the `max_model_len` fallback NEFF is always compiled.
 3. Every value divisible by `P_MAX = 128`. This is the NKI attention kernel's tile-size constraint; the same constant the SWA helper rounds to.
 
+### Context lengths that keep the full KV block length
+
+Validation accepts a context length that is a multiple of 128 tokens. Decode is fastest only when the context length is a multiple of 128 × `block_size` tokens. With the default `block_size` of 32, this is a multiple of 4096 tokens.
+
+The rule applies to each decode context bucket and to the `max_model_len` fallback. The decode attention kernel loads 128 KV blocks in parallel, so it needs a block count per request that is a multiple of 128. If the block count is not a multiple of 128, the kernel reduces the KV block length until the count is a multiple. A smaller block length makes each decode step slower. For example, at `block_size` 32 and batch 32 (the kernel shards the batch across cores, so one program covers the full context):
+
+| Decode context (tokens) | KV blocks | Kernel block length |
+|---|---|---|
+| 8192 | 256 | 32 |
+| 8320 | 260 | 1 |
+| 8448 | 264 | 2 |
+| 8704 | 272 | 4 |
+| 12288 | 384 | 32 |
+
+The worker rounds `max_model_len` up to whole blocks, so `--max-model-len 8256` gives a decode context of 8320 tokens.
+
+When the kernel reduces the block length, the worker logs a warning at compile time. The warning gives the nearest context length that keeps the full block length. Some geometries need a larger multiple, for example a batch that the kernel does not shard across cores. The warning accounts for this. The worker does not warn when the nearest such context is 2x the current context or more. A larger context reads more KV on each step, so it can make decode slower than the reduced block length does. Short contexts are an example.
+
 ## User-facing knob
 
 See `additional-config` for the full `decode_context_length_buckets` option reference and configuration examples.
 
 ## Backwards compatibility
 
-With no `decode_context_length_buckets` configured, all paths are bit-identical to before this feature. The compile-target enumeration returns the same `(batch, max_model_len)` set, the runtime attention-metadata builder skips the new head-trim branch, and the metric labels are unchanged. The runtime `neff_execution_count` Prometheus label is intentionally left unchanged even when the feature is on, so existing dashboards continue to work; only the compile-time `COMPILATION_TIME` label gains a `_ctx{S}` suffix to let operators see per-pair compile cost.
+Without `decode_context_length_buckets`, the compile targets remain
+`(batch, max_model_len)`. Runtime attention metadata skips the head-trim branch.
+The runtime `neff_execution_count` label stays unchanged.
+The `compilation_time_seconds` gauge reports the worker total without a bucket label.
 
 ## Limitations
 

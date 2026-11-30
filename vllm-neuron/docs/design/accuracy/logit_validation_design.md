@@ -1,8 +1,12 @@
-# vLLM Neuron Logit Validation Design
+---
+myst:
+  html_meta:
+    description: "Logit-level accuracy validation for vLLM Neuron — compares raw model logits (before sampling) between a HuggingFace reference and Trainium/Inferentia target using teacher forcing, top-k tolerance maps, and two-way vs three-way (FP32 baseline / BF16 expected / Neuron target) comparison with Bhattacharyya-coefficient and sigma-ratio pass criteria; covers the logit_validation and multi_prompt_logit_validation APIs, golden caching, and HTML visualization."
+    content_type: "conceptual-deep-dive"
+    date-modified: "2026-07-31"
+---
 
-<!-- meta: description: Logit-level accuracy validation for vLLM Neuron — compares raw model logits (before sampling) between a HuggingFace reference and Trainium/Inferentia target using teacher forcing, top-k tolerance maps, and two-way vs three-way (FP32 baseline / BF16 expected / Neuron target) comparison with Bhattacharyya-coefficient and sigma-ratio pass criteria; covers the logit_validation and multi_prompt_logit_validation APIs, golden caching, and HTML visualization. -->
-<!-- meta: content_type: conceptual-deep-dive -->
-<!-- meta: date_updated: 2026-07-31 -->
+# vLLM Neuron Logit Validation Design
 
 ## Overview
 
