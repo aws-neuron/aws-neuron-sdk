@@ -7,12 +7,6 @@
 What's New in the AWS Neuron SDK
 ================================
 
-.. toctree::
-   :hidden:
-   :maxdepth: 1
-
-   Release Notes </release-notes/index>
-
 *Explore detailed posts about the latest releases, updates, and upcoming changes to the AWS Neuron SDK.*
 
 .. grid:: 1

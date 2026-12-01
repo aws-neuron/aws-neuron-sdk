@@ -1,7 +1,7 @@
 .. meta::
    :description: Trainium3 Architecture Guide for NKI
    :keywords: AWS Neuron, Trainium3, NeuronCore-v4, NKI, architecture
-   :date-modified: 11/15/2026
+   :date-modified: 11/30/2026
 
 .. _trainium3_arch:
 
@@ -45,7 +45,7 @@ The NeuronCore-v4 SBUF capacity is 32 MiB (up from 28 MiB in NeuronCore-v3), whi
      - Frequency (GHz)
    * - Trainium3
      - Tensor
-     - 8x128 (MXFP8 dense input) or 2x128 (non-MXFP8 dense input) or 5x128 (sparse input); 1x128 (output)
+     - 8x128 (MXFP8 dense input) or 2x128 (non-MXFP8 dense input); 1x128 (output)
      - 2.4
    * -
      - Vector

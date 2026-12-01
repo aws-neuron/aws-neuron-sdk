@@ -6,6 +6,12 @@
 
 .. _neuron-oss:
 
+.. toctree::
+   :maxdepth: 1
+   :hidden:
+   
+   Contributing guidelines FAQ </about-neuron/oss/contributing-faq>
+
 Neuron Open Source Repositories and Contribution
 ===================================================
 

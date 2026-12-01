@@ -225,6 +225,7 @@ Learn more
    About Neuron </about-neuron/index>
    Neuron architecture </about-neuron/arch/index>
    What's new </about-neuron/whats-new>
+   Release notes </release-notes/index>
    Announcements </about-neuron/announcements/index>
    News & blogs </about-neuron/news-and-blogs/index>
    Contribute </about-neuron/oss/index>

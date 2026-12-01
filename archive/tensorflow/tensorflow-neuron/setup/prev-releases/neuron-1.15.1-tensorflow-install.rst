@@ -40,25 +40,240 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.5.1.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.5.1.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.5.1.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.5.1.1.6.8.0 -y
 
 
 
@@ -71,25 +286,240 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.4.1.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.4.1.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.4.1.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.4.1.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 2.3.3
@@ -100,25 +530,240 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.3.0.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.3.0.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.3.0.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.3.0.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 2.2.3
@@ -129,25 +774,277 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.2.2.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.2.2.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.2.2.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.2.2.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 2.1.4
@@ -158,25 +1055,277 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.1.4.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.1.4.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.1.4.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4      
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.1.4.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 1.15.5
@@ -187,25 +1336,240 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=1.15.0.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name tensorflow_venv --display-name "Python (Neuron TensorFlow)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-1.15.0.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate aws_neuron_tensorflow_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=1.15.0.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5    
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.25.0 -y
+
+               # Install Neuron TensorBoard
+               pip install tensorboard-plugin-neuron==2.1.2.0
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate aws_neuron_tensorflow_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-1.15.0.1.6.8.0 -y
          
 
 Compile on compute instance
@@ -225,25 +1589,78 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.1
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.5.0.1.6.8.0 "protobuf"
 
 
 
@@ -257,25 +1674,78 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.4.2.1.6.8.0 "protobuf"
 
 
    .. tab-item:: TensorFlow 2.3.3
@@ -286,25 +1756,78 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.3.3.1.6.8.0 "protobuf"
 
 
    .. tab-item:: TensorFlow 2.2.3
@@ -315,25 +1838,101 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.2.3.1.6.8.0 "protobuf"
 
 
    .. tab-item:: TensorFlow 2.1.4
@@ -344,25 +1943,101 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4      
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron[cc]==2.1.4.1.6.8.0 "protobuf"
 
 
    .. tab-item:: TensorFlow 1.15.5
@@ -373,25 +2048,78 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate aws_neuron_tensorflow_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5   
+            .. code-block:: text
+
+               # Activate TensorFlow
+               source activate aws_neuron_tensorflow_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 neuron-cc==1.6.13.0 "protobuf"
 
 
 
@@ -415,25 +2143,198 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.5.1.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.5.1.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.5.1.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.1
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.5.0.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.5.1.1.6.8.0 -y
 
 
 
@@ -447,25 +2348,198 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.4.1.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.4.1.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.4.1.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.4.2
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.4.2.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.4.1.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 2.3.3
@@ -476,25 +2550,198 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.3.0.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.3.0.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.3.0.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.3.3
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.3.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.3.0.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 2.2.3
@@ -505,25 +2752,221 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.2.2.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.2.2.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.2.2.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.2.3
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.2.3.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.2.2.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 2.1.4
@@ -534,25 +2977,221 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.1.4.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-2.1.4.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=2.1.4.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-2.1.4      
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==2.1.4.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-2.1.4.1.6.8.0 -y
 
 
    .. tab-item:: TensorFlow 1.15.5
@@ -563,25 +3202,198 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=1.15.0.1.6.8.0 -y
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv tensorflow_venv
+               source tensorflow_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install tensorflow-model-server-neuron-1.15.0.1.6.8.0 -y
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.1.5.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate aws_neuron_tensorflow_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install tensorflow-model-server-neuron=1.15.0.1.6.8.0 --allow-change-held-packages -y
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install tensorflow --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.1 --framework-version=tensorflow-1.15.5   
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.1.5.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.24.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate TensorFlow
+               source activate aws_neuron_tensorflow_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron TensorFlow
+               pip install tensorflow-neuron==1.15.5.1.6.8.0 "protobuf"
+
+               # Optional: Install Neuron TensorFlow model server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete tensorflow-model-server-neuron
+               sudo dnf install tensorflow-model-server-neuron-1.15.0.1.6.8.0 -y
 
 
 

@@ -1,7 +1,7 @@
 .. meta::
    :description: Trainium2 Architecture Guide for NKI
    :keywords: AWS Neuron, Trainium2, NeuronCore-v3, NKI, architecture
-   :date-modified: 11/03/2026
+   :date-modified: 11/30/2026
 
 .. _trainium2_arch:
 
@@ -48,7 +48,7 @@ NeuronCore-v3 SBUF capacity is **28MiB** (or, 128 partitions of 224KiB), up from
      - Frequency (GHz)
    * - Trainium2
      - Tensor
-     - 4x128 (dense FP8_E4/FP8_E5 input), 2x128 (dense BF16/FP16 input) or 5x128 (sparse input); 1x128 (output)
+     - 4x128 (dense FP8_E4/FP8_E5 input) or 2x128 (dense BF16/FP16 input); 1x128 (output)
      - 2.4
    * - 
      - Vector
@@ -68,7 +68,7 @@ Next, we will go over major updates to each compute engine.
 Tensor Engine
 --------------
 
-The Tensor Engine is optimized for tensor computations such as GEMM, CONV, and Transpose. A NeuronCore-v3 Tensor Engine delivers 158 FP8, 79 BF16/FP16/TF32 and 20 FP32 dense TFLOPS of tensor computations. It also delivers 316 FP8/BF16/FP16/TF32 sparse TFLOPS. The rest of this section describes new architectural features introduced in NeuronCore-v3 Tensor Engine. 
+The Tensor Engine is optimized for tensor computations such as GEMM, CONV, and Transpose. A NeuronCore-v3 Tensor Engine delivers 158 FP8, 79 BF16/FP16/TF32 and 20 FP32 dense TFLOPS of tensor computations. The rest of this section describes new architectural features introduced in NeuronCore-v3 Tensor Engine. 
 
 .. _arch-trn2-double-fp8:
 
@@ -119,79 +119,7 @@ The ``nt.tensor[128, 2, 128]`` stationary and ``nt.tensor[128, 2, 512]`` moving 
 Note that Double FP8 matmul performance mode cannot be combined with the following TensorE features:
 
 * Column tiling mode
-* Sparse matmul (new in NeuronCore-v3, discussion below)
-* Transpose mode (new in NeuronCore-v3, more discussion below)
-
-..
-   M:N Structured Sparsity
-   ^^^^^^^^^^^^^^^^^^^^^^^^
-
-   Trainium2 TensorE introduces sparse matmul (matrix multiplication) support for M:N structured sparsity. This new functionality multiplies a regular dense moving matrix with a sparse stationary matrix that exhibits a M:N sparsity pattern, where every N elements only have up to M non-zero values along the contraction dimension. Trainium2 hardware supports up to 4x compression ratio and therefore 4x faster matmul performance compared to dense, with the largest value of N being 16. Programmers also have the flexibility to choose a lower compression ratio (CR=N/M) for better model accuracy. NKI currently supports the following M:N patterns: 4:8 (2x compression), 4:12 (3x) and 4:16 (4x), through the ``nki.isa.sparse_matmul`` API.
-
-   To exercise sparse matmul, the sparse stationary matrix must be compressed to store only M out of every N elements, along with a tag tensor which indicates the original positions of the remaining M non-zero elements. In Figure below, a stationary matrix with a compression ratio of 16:4, along with its compressed representation.
-
-   .. _fig-sparse-matmul:
-
-   .. image:: /nki/img/arch_images/nki-trn2-arch-5.png
-
-   The ``nki.isa.sparse_matmul`` API takes the following arguments ``nc_matmul_sparse(moving, stationary, tag, compress_ratio)``.
-
-   Each row TensorE is able to read from 4, 2, or 1 SBUF partitions corresponding to the maximum compression ratio supported by the sparsity on TRN2 ratio. In order to efficiently utilize the TensorE the input moving should have shape ``[Partition Dimension <=128, Compression Ratio, Tile Free Dimension <= 512]``. The stationary matrix represents a 128x128 compressed weight tensor.
-
-   Finally, the tag tensor is a 128x32 tensor of uint16. Each position of uncompressed elements is encoded as an 4-bit integer, which is the minimal width to relative position within N=16. Four tags are then packed into a uint16 datatype which forms the [128,32] tensor.
-
-   A sample ``nki.isa.sparse_matmul`` can be found here:
-
-   .. code-block:: python
-
-      def mm_sparse_128_512_cr4(moving_tensor, stationary_tensor, tag_tensor, output):
-      """
-      Args:
-         moving: Input tensor of shape [128, 4, 512], which represents activation tensor
-         stationary: Input tensor of shape [128, 128], which represents the 
-                     compressed weight tensor
-         tag: Input tensor of shape [128, 32] of uint16 datatype where each tag 
-               represents the indices of non-zero elements of the weight tensor.
-               Tags are uint4 datatypes, 4 tags are packed into 1 uint16 datatype
-         output: reference to the resulting output tensor of shape [128, 512]
-      """
-      _, compress_ratio, _ = moving_tensor.shape
-      
-      moving = nl.ndarray(moving_tensor.shape, dtype=moving_tensor.dtype, buffer=nl.sbuf)
-      stationary = nl.ndarray(stationary_tensor.shape, dtype=stationary_tensor.dtype, buffer=nl.sbuf)
-      tag = nl.ndarray(tag_tensor.shape, dtype=tag_tensor.dtype, buffer=nl.sbuf)
-      nisa.dma_copy(dst=moving, src=moving_tensor)
-      nisa.dma_copy(dst=stationary, src=stationary_tensor)
-      nisa.dma_copy(dst=tag, src=tag_tensor)
-
-      psum_buf = nc_matmul_sparse(moving, # [128P, 4, 512F] 
-                                    stationary, # [128P, 128F]
-                                    tag, # [128, 32]
-                                    compress_ratio)
-
-      nisa.dma_copy(dst=output, src=psum_buf)
-
-      # Sparse matmul     
-      def test_nc_matmul_sparse(self):
-         M = 512
-         N = 128
-         K = 128
-         sparsity_pattern = (16, 4)
-         L, R = sparsity_pattern
-         ratio = L // R
-
-         moving = np.random.random_sample((K, ratio, M)).astype(dtype) # activation
-         stationary = np.random.random_sample((K, N)).astype(dtype) # compressed weight 
-         
-         # For demonstration purpose, we use random values between 0~15 in the tag tensor
-         tag = np.random.randint(0, 16, size=(K, N), dtype=np.ubyte)
-         
-         # maps logical tags to physical tags and pack 4 uint4 to 1 uint
-         squeezed_tag = squeeze_tags(tag, ratio) 
-         
-         # Generate NKI output
-         nki_output = np.zeros((N, M), dtype=dtype)
-         mm_sparse_128_512_cr4(moving, stationary, squeezed_tag, nki_output)
+* Transpose mode (new in NeuronCore-v3, see :ref:`arch-trn2-builtin-transpose`)
 
 .. _arch-trn2-builtin-transpose:
 

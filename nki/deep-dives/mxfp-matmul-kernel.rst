@@ -1,7 +1,7 @@
 .. meta::
    :description: Deep dive into the NKI Library MXFP8 matmul kernel on Trainium3: blocking and tiling, wrapX and 1x32 swizzles, load paths, spill-reload, PSUM copy-in, LNC2 sharding, SBUF optimizations, how the fused backward and the composed MoE and MLP kernels reuse it, and how kernel configs are looked up.
    :keywords: MXFP8, NKI, NKI Library, matmul_mxfp8, matmul_mxfp8_backward, MoE, kernel, Trainium3, deep dive
-   :date-modified: 2026-11-22
+   :date-modified: 11/30/2026
 
 .. _nki-deep-dive-mxfp-matmul-kernel:
 
@@ -12,21 +12,19 @@ Deep dive: the NKI Library MXFP8 matmul kernel
 This topic explains how the NKI Library MXFP8 matmul kernel runs on Trainium3: how it blocks, tiles,
 loads and quantizes its operands, and the techniques it uses to keep the TensorEngine busy. The
 same kernel powers the MXFP8 linears in TorchAO Neuron and TorchTitan Neuron, and its tuning knobs
-are what the MXFP8 auto-tuning skill sweeps.
+are what the Neuron Agentic Development tuning skills sweep (see
+:ref:`nki-deep-dive-mxfp-matmul-kernel-configs`).
 
 What you should know before reading
 -----------------------------------
 
-Before you start, you should be familiar with the following:
-
 - **MXFP8 matrix multiplication in NKI:** data layout, quantization and scales. See
   :doc:`/nki/deep-dives/mxfp-matmul`.
 - **Trainium3 engines and memory:** the TensorEngine (PE), Vector Engine (DVE), Scalar Engine
-  (ACT), DMA, SBUF, PSUM and HBM. See :ref:`Trainium 3 Architecture Guide for NKI <trainium3_arch>`.
+  (ACT), DMA, SBUF, PSUM and HBM. See :ref:`Trainium3 Architecture Guide for NKI <trainium3_arch>`.
 
 Overview
 --------
-
 
 MXFP8 lets the Trainium3 TensorEngine (PE) run matmuls up to 4x faster than BF16 at close to BF16
 accuracy. Using it efficiently is harder than BF16 for three reasons:
@@ -88,7 +86,7 @@ dimensions a multiple of 8.
 Swizzle and quantization schemes
 --------------------------------
 
-The Tensor Engine multiplies two ``mxfp8_x4`` values at a time, one from each operand. Each packs
+The Tensor Engine multiplies two ``MXFP_x4`` values at a time, one from each operand. Each packs
 four FP8 numbers, and the Tensor Engine multiplies and sums all four in one step, which is why
 MXFP8 runs 4x faster than BF16. That gives the right answer only if all four numbers come from the
 contraction (K) dimension and sit next to each other along the free dimension. So the kernel
@@ -135,9 +133,9 @@ kernel offers several load paths, which differ in which engine pays for the swiz
 - **Strided-copy swizzle** for 1x32 [K, F] inputs uses no PE: a strided DMA folds four
   consecutive K rows onto the free axis, and an engine copy interleaves them.
   ``strided_copy_swizzle_1x32_ratio`` sets the share of tiles that take this path. The PE is
-  usually the busier engine, so moving swizzles off it helps most in PE-bound kernels: on Qwen3 32B
-  backward shapes it gave up to 1.04x on a plain matmul (``5120 × 8192 × 6400`` down dW,
-  1520.0 → 1463.4 µs), and more on fused kernels.
+  usually the busier engine, so moving swizzles off it helps most in PE-bound kernels: on one
+  backward shape (``5120 × 8192 × 6400``, the down-projection dW) it gave 1.04x on a plain
+  matmul, and more on fused kernels.
 - **Pre-quantized** operands (FP8 data and scales already in HBM) load with two plain DMA copies:
   no swizzle, no quantize, and half the bytes of BF16. This is why pre-quantized weights help:
   each weight is quantized once per step, after the optimizer step or right before its FSDP
@@ -279,8 +277,9 @@ matmuls with the routing and activation work around them, in one kernel call per
   from the full weight tensor, so they aren't copied. BF16 weights under wrapX are read in place
   when they are already stored in the layout the kernel reads; otherwise the kernel makes one
   transposed copy in HBM per kernel call.
-- **Activations.** The MXFP8 MoE kernels support two activations today, SiLU and Swish; support
-  for more is planned.
+- **Activations.** The MXFP8 MoE kernels support ``ActFnType.SiLU``, x · sigmoid(x), and
+  ``ActFnType.Swish``, which the NKI Library defines as x · sigmoid(1.702x), the sigmoid
+  approximation of GELU.
 
 .. _nki-deep-dive-mxfp-matmul-kernel-configs:
 
@@ -296,17 +295,16 @@ that applies:
    Library resolver (``resolve_matmul_mxfp8_configs``). If several files contain the same key, the
    later file wins; overlaps aren't reported. TorchTitan Neuron passes the file you give it with
    ``--mxfp8_matmul_configs``.
-3. **The built-in cache.** The NKI Library ships tuned configs for common model shapes (about 540
-   entries in 2.34).
+3. **The built-in cache.** The NKI Library ships tuned configs for common model shapes.
 4. **Heuristic defaults** for shapes with no entry.
 
 An entry's key describes the call, not the model: the per-core M × K × N shape plus how each operand
 is loaded, for example ``4096x2560x2432_pe_1x32_prequant``. Any run that makes the same call uses
 the entry, so models that share shapes share tunings, and you can build one larger file from
 several runs. The tuning skill's merge step refuses two entries for the same key that disagree; a
-hand-merged file has no such check. A file tuned on your exact run gives the best performance, because a shape with no
-entry falls back to the defaults. Set ``MXFP8_NKI_TUNED_CONFIGS_LOG=1`` to log each lookup and
-whether it hit.
+hand-merged file has no such check. A file tuned on your exact run gives the best performance,
+because a shape with no entry falls back to the defaults. Set ``MXFP8_NKI_TUNED_CONFIGS_LOG=1`` to
+log each lookup and whether it hit.
 
 MoE tuning files work differently: they're keyed by block size per phase, not by shape (see
 :ref:`torchtitan-neuron-tutorial-mxfp8-autotuning-moe-configs`).

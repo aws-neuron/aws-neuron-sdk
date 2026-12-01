@@ -39,25 +39,211 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name pytorch_venv --display-name "Python (Neuron PyTorch)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name pytorch_venv --display-name "Python (Neuron PyTorch)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
 
 
@@ -69,25 +255,217 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name pytorch_venv --display-name "Python (Neuron PyTorch)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name pytorch_venv --display-name "Python (Neuron PyTorch)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
 
    .. tab-item:: PyTorch 1.5.1
@@ -98,25 +476,217 @@ Develop on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=non-dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name pytorch_venv --display-name "Python (Neuron PyTorch)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Instal Jupyter notebook kernel
+               pip install ipykernel
+               python3.6 -m ipykernel install --user --name pytorch_venv --display-name "Python (Neuron PyTorch)"
+               pip install jupyter notebook
+               pip install environment_kernels
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-tools=1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=develop --ami=dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               # Install Neuron Tools
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-tools-1.7.20.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
 
  
@@ -139,25 +709,78 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.0
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
 
 
@@ -169,25 +792,84 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
 
    .. tab-item:: PyTorch 1.5.1
@@ -198,25 +880,84 @@ Compile on compute instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=non-dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=compile --ami=dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 neuron-cc[tensorflow] "protobuf==3.20.1"==1.6.13.0 torchvision
 
 
 
@@ -237,25 +978,181 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.0
+            .. code-block:: text
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.8.1.1.5.21.0 torchvision
 
 
 
@@ -267,25 +1164,187 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.7.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.7.1.1.5.21.0 torchvision
 
 
    .. tab-item:: PyTorch 1.5.1
@@ -296,23 +1355,185 @@ Deploy on AWS ML accelerator instance
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=non-dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               . /etc/os-release
+               sudo install -m 0755 -d /etc/apt/keyrings
+               wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | sudo gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+               sudo tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+               deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+               EOF
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               ######################################################
+               #   Only for Ubuntu 20 - Install Python3.6
+               #
+               # sudo add-apt-repository ppa:deadsnakes/ppa
+               # sudo apt-get install python3.6
+               #
+               ######################################################
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo apt-get install -y python3.6-venv g++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 torchvision
 
          .. tab-item:: Amazon Linux AMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=non-dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Configure Linux for Neuron repository updates
+               sudo tee /etc/yum.repos.d/neuron.repo > /dev/null <<EOF
+               [neuron]
+               name=Neuron YUM Repository
+               baseurl=https://yum.repos.neuron.amazonaws.com
+               enabled=1
+               metadata_expire=0
+               EOF
+               sudo rpm --import https://yum.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Install Python venv and activate Python virtual environment to install
+               # Neuron pip packages.
+               sudo dnf install -y python3.6-venv gcc-c++
+               python3.6 -m venv pytorch_venv
+               source pytorch_venv/bin/activate
+               pip install -U pip
+
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 torchvision
 
          .. tab-item:: Ubuntu DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=dlami --os=ubuntu --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo apt-get update -y
+
+               # Install OS headers
+               sudo apt-get install linux-headers-$(uname -r) -y
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-dkms=2.0.450.0 --allow-change-held-packages -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version, please add '--allow-downgrades' option to 'sudo apt-get install'
+               sudo apt-get install aws-neuron-runtime=1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 torchvision
 
          .. tab-item:: Amazon Linux DLAMI
 
             .. include :: /setup/install-templates/inf1/note-setup-general.rst
 
-            .. program-output:: python3 src/helperscripts/neuronsetuphelper.py --file src/helperscripts/neuron-releases-manifest.json --install pytorch --mode=deploy --ami=dlami --os=amazonlinux --neuron-version=1.15.0 --framework-version=pytorch-1.5.1
+            .. code-block:: text
+
+               # Note: There is no DLAMI Conda environment for this framework version
+               #       Framework will be installed/updated inside a Python environment
+
+               # Update OS packages
+               sudo dnf update -y
+
+               # Install OS headers
+               sudo dnf install -y "kernel-devel-uname-r = $(uname -r)"
+
+               # Install Neuron Driver
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf versionlock delete aws-neuron-dkms
+               sudo dnf install aws-neuron-dkms-2.0.450.0 -y
+
+               ####################################################################################
+               # Warning: If Linux kernel is updated as a result of OS package update
+               #          Neuron driver (aws-neuron-dkms) should be re-installed after reboot
+               ####################################################################################
+
+               # Install Neuron Runtime server
+               # If you are downgrading from newer version , please remove existing package using 'sudo dnf remove' before installing the older package
+               sudo dnf install aws-neuron-runtime-1.6.19.0 -y
+
+               export PATH=/opt/aws/neuron/bin:$PATH
+
+               # Activate PyTorch
+               source activate aws_neuron_pytorch_p36
+
+               # Set Pip repository  to point to the Neuron repository
+               pip config set global.extra-index-url https://pip.repos.neuron.amazonaws.com
+
+               #Install Neuron PyTorch
+               pip install torch-neuron==1.5.1.1.5.21.0 torchvision
 
