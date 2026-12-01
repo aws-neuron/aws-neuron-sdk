@@ -201,7 +201,7 @@ Resources
 * :ref:`Neuron open source repositories <neuron-oss>`
 * :doc:`Term glossary <arch/glossary>`
 * :ref:`Neuron FAQ <neuron_faq>`
-* :doc:`Contributing guidelines FAQ <faq/contributing-faq>`
+* :doc:`Contributing guidelines FAQ </about-neuron/oss/contributing-faq>`
 * :doc:`Legacy inference frameworks (NxD Inference and NxD Core) </inference-legacy/index>` (support on Trn2 and Trn3 ends in Neuron 2.34)
 * :doc:`Archived documentation </archive/index>`
 
@@ -224,12 +224,11 @@ If you want to request a feature or report a critical issue, you can contact us 
    :maxdepth: 1
    :hidden:
 
-   Contributing Guidelines FAQ <faq/contributing-faq>
-   Neuron FAQ <faq>
-   Neuron Features </about-neuron/arch/neuron-features/index>
-   Open Source </about-neuron/oss/index>
-   SDK Maintenance Policy <sdk-policy>
-   Security <security>
-   Term Glossary <arch/glossary>
-   Troubleshooting <troubleshooting>
    What is AWS Neuron? <what-is-neuron>
+   Neuron FAQ <faq>
+   Neuron features </about-neuron/arch/neuron-features/index>
+   SDK maintenance policy <sdk-policy>
+   Security <security>
+   Term glossary <arch/glossary>
+   Troubleshooting <troubleshooting>
+   
