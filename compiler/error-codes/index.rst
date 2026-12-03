@@ -48,6 +48,9 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EOCP001 <error-code-eocp001>`
      - A module uses both the legacy float8e4 and the OCP-compliant float8_e4m3fn FP8 E4M3 types.
      - Use only one of the two FP8 E4M3 types in the model and in every kernel it calls.
+   * - :ref:`NCC_EOCP002 <error-code-eocp002>`
+     - A module compiled for Trn1 or Trn2 contains an OCP-compliant float8_e4m3fn or float8_e4m3fn_x4 tensor.
+     - Compile for Trn3 or later, or use the legacy float8_e4m3 type instead of float8_e4m3fn.
    * - :ref:`NCC_EOOM001 <error-code-eoom001>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
      - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
@@ -234,6 +237,7 @@ This page lists the error codes you can encounter while developing with the Neur
     ENKI003
     ENKI007
     EOCP001
+    EOCP002
     EOOM001
     EOOM002
     ESFH002
