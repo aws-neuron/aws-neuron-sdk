@@ -1,6 +1,6 @@
 .. meta::
     :description: Neuron Compiler (neuronx-cc) error code reference. Find the cause and fix for each compiler error code on Trn2, Trn3, Trn1, and Inf2.
-    :date-modified: 2026-11-16
+    :date-modified: 2026-12-07
 
 .. _ncc-errors-home:
 
@@ -222,6 +222,9 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EVRF067 <error-code-evrf067>`
      - Kernel path referenced by AwsNeuronCustomNativeKernel instruction starts with ``{nki_cache}`` but is not followed by ``/``.
      - Retrace the model with NKI so the graph carries a well-formed kernel path.
+   * - :ref:`NCC_EXCG002 <error-code-excg002>`
+     - Numeric conversion to/from float8_e8m0fnu is not supported on this target.
+     - Inf2, Trn1, Trn2 and Trn3 do not support a numeric conversion to or from ``float8_e8m0fnu``. Use ``bitcast_convert_type`` to reinterpret the raw bytes, or compute the scale value from the exponent byte in the graph.
    * - :ref:`NCC_EXSP001 <error-code-exsp001>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
      - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
@@ -301,5 +304,6 @@ This page lists the error codes you can encounter while developing with the Neur
     EVRF065
     EVRF066
     EVRF067-ENKI006
+    EXCG002
     EXSP001
     EXTP004
