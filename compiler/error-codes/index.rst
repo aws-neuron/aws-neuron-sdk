@@ -18,9 +18,15 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EARG001 <error-code-earg001>`
      - Unsupported Logical Neuron Core (LNC) configuration.
      - You attempted to use a Logical Neuron Core configuration that is not supported by the target Neuron architecture.
+   * - :ref:`NCC_EBIR009 <error-code-ebir009>`
+     - A dma_compute with a dynamic access pattern reads more than one source.
+     - Use static access patterns for the dma_compute, or combine the sources with a compute instruction such as nisa.tensor_tensor and move the result with nisa.dma_copy.
    * - :ref:`NCC_EBIR023 <error-code-ebir023>`
      - MLP kernel intermediate size exceeds the maximum supported value of 4096.
      - Consider tiling large intermediate tensors in your kernel to stay within the supported limit, or increase tensor parallelism to shard the intermediate dimension across more cores.
+   * - :ref:`NCC_EBIR029 <error-code-ebir029>`
+     - A dma_compute with a dynamic access pattern uses a scale other than 1.0.
+     - Use scales of 1.0 and apply the scale with a compute instruction such as nisa.tensor_scalar, or use static access patterns.
    * - :ref:`NCC_EBVF030 <error-code-ebvf030>`
      - The number of instructions generated exceeds the limit.
      - Partition the model with tensor or pipeline parallelism (``torch.distributed`` on the ``neuron`` backend, or TorchTitan Neuron) so that each rank compiles a smaller graph.
@@ -228,7 +234,9 @@ This page lists the error codes you can encounter while developing with the Neur
     :maxdepth: 1
 
     EARG001
+    EBIR009
     EBIR023
+    EBIR029
     EBVF030
     EDVR003
     EDVR004
