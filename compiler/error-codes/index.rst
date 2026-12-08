@@ -39,6 +39,9 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EHCA005 <error-code-ehca005>`
      - The compiler encountered a custom call instruction with a target name that is not recognized.
      - Use a supported custom call target from the list of recognized targets.
+   * - :ref:`NCC_EMNK001 <error-code-emnk001>`
+     - The graph calls an NKI kernel captured in a format other than NISA (COLZ, BIR or no format), or without its traced NISA file.
+     - Re-trace the kernel as NISA and keep its traced ``<hash>/nisa/<func_name>.mlir`` beside the kernel binary or under the launch directory.
    * - :ref:`NCC_EMOD025 <error-code-emod025>`
      - Dynamic shape is not supported. The Neuron compiler requires all tensor dimensions to be statically sized.
      - Recompile the model with fully static input shapes. When compiling via PyTorch torch.compile, set dynamic=False to disable dynamic shape specialization.
@@ -244,6 +247,7 @@ This page lists the error codes you can encounter while developing with the Neur
     EDVR003
     EDVR004
     EHCA005
+    EMNK001
     EMOD025
     ENKI003
     ENKI007
