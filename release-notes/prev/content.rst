@@ -85,6 +85,7 @@ Trn2 packages
    Runtime Library                     aws-neuronx-runtime-lib-2.35.33.0
    System Tools                        aws-neuronx-tools-2.33.38.0
    Jax                                 jax_neuronx-0.10.0.1.0.15472
+   Framework                           libneuronxla-3.0.12293.0
    PyTorch                             libtorch_neuronx_lite-2.11.0.1.0.4089
    PyTorch                             libtorch_neuronx_lite-2.12.0.1.0.4089
    PyTorch                             libtorch_neuronx_lite-2.13.0.1.0.4089
@@ -111,6 +112,7 @@ Trn2 supported Python versions
 
    Package                                        Supported Python Versions
    jax_neuronx-0.10.0.1.0.15472                      3.11, 3.12, 3.13, 3.14
+   libneuronxla-3.0.12293.0                          3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.11.0.1.0.4089             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.12.0.1.0.4089             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.13.0.1.0.4089             3.11, 3.12, 3.13, 3.14
@@ -144,6 +146,7 @@ Trn3 packages
    Runtime Library                     aws-neuronx-runtime-lib-2.35.33.0
    System Tools                        aws-neuronx-tools-2.33.38.0
    Jax                                 jax_neuronx-0.10.0.1.0.15472
+   Framework                           libneuronxla-3.0.12293.0
    PyTorch                             libtorch_neuronx_lite-2.11.0.1.0.4089
    PyTorch                             libtorch_neuronx_lite-2.12.0.1.0.4089
    PyTorch                             libtorch_neuronx_lite-2.13.0.1.0.4089
@@ -170,6 +173,7 @@ Trn3 supported Python versions
 
    Package                                        Supported Python Versions
    jax_neuronx-0.10.0.1.0.15472                      3.11, 3.12, 3.13, 3.14
+   libneuronxla-3.0.12293.0                          3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.11.0.1.0.4089             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.12.0.1.0.4089             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.13.0.1.0.4089             3.11, 3.12, 3.13, 3.14
@@ -335,6 +339,7 @@ Trn2 packages
    Runtime Library                     aws-neuronx-runtime-lib-2.35.30.0
    System Tools                        aws-neuronx-tools-2.33.38.0
    Jax                                 jax_neuronx-0.10.0.1.0.14198
+   Framework                           libneuronxla-3.0.10135.0
    PyTorch                             libtorch_neuronx_lite-2.11.0.1.0.3112
    PyTorch                             libtorch_neuronx_lite-2.12.0.1.0.3112
    PyTorch                             libtorch_neuronx_lite-2.13.0.1.0.3112
@@ -361,6 +366,7 @@ Trn2 supported Python versions
 
    Package                                        Supported Python Versions
    jax_neuronx-0.10.0.1.0.14198                      3.11, 3.12, 3.13, 3.14
+   libneuronxla-3.0.10135.0                          3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.11.0.1.0.3112             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.12.0.1.0.3112             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.13.0.1.0.3112             3.11, 3.12, 3.13, 3.14
@@ -394,6 +400,7 @@ Trn3 packages
    Runtime Library                     aws-neuronx-runtime-lib-2.35.30.0
    System Tools                        aws-neuronx-tools-2.33.38.0
    Jax                                 jax_neuronx-0.10.0.1.0.14198
+   Framework                           libneuronxla-3.0.10135.0
    PyTorch                             libtorch_neuronx_lite-2.11.0.1.0.3112
    PyTorch                             libtorch_neuronx_lite-2.12.0.1.0.3112
    PyTorch                             libtorch_neuronx_lite-2.13.0.1.0.3112
@@ -420,6 +427,7 @@ Trn3 supported Python versions
 
    Package                                        Supported Python Versions
    jax_neuronx-0.10.0.1.0.14198                      3.11, 3.12, 3.13, 3.14
+   libneuronxla-3.0.10135.0                          3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.11.0.1.0.3112             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.12.0.1.0.3112             3.11, 3.12, 3.13, 3.14
    libtorch_neuronx_lite-2.13.0.1.0.3112             3.11, 3.12, 3.13, 3.14
@@ -577,6 +585,7 @@ Trn2/Trn3 packages
    Runtime Library                     aws-neuronx-runtime-lib-2.34.10.0
    System Tools                        aws-neuronx-tools-2.32.28.0
    Jax                                 jax_neuronx-0.10.0.1.0.11459
+   Framework                           libneuronxla-3.0.5356.0
    PyTorch                             libtorch_neuronx_lite-2.11.0.1.0.1284
    PyTorch                             libtorch_neuronx_lite-2.12.0.1.0.1284
    Neuron Agentic Development          neuron_agentic_development-1.3
@@ -645,8 +654,8 @@ Supported Python Versions for Inf1 packages
    neuronperf-1.8.93.0                               3.9, 3.10
    torch-neuron-1.13.1.2.11.13.0                     3.9, 3.10
 
-Supported Python Versions for Inf2/Trn1/Trn2 packages
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Supported Python Versions for Inf2/Trn1/Trn2/Trn3 packages
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code-block:: text
 

@@ -1,6 +1,6 @@
 .. meta::
    :description: Developer guide for building custom ML frameworks and C/C++ applications that call the AWS Neuron Runtime (libnrt) APIs directly.
-   :date-modified: 2026-10-13
+   :date-modified: 2026-12-07
 
 .. _nrt-api-guide:
 
@@ -1107,8 +1107,8 @@ The Model API
 Environment variables used to configure a model being loaded
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``NEURON_RT_EXEC_TIMEOUT=<n>, default=30 (inf1), default=600(trn1,inf2)``
-    Maximum of time, in seconds, allowed for one execution before timing out - which will cause the call to ``nrt_execute`` to fail and return ``NRT_TIMEOUT``.
+``NEURON_RT_EXEC_TIMEOUT=<n>, default=30``
+    Maximum time, in seconds, allowed for one execution. If an execution takes longer, the call to ``nrt_execute`` fails and returns ``NRT_TIMEOUT``. See :ref:`nrt-env-var-reference`.
 
 ``NEURON_RT_VALIDATE_HASH=<true/false>, default=false``
     Verify the integrity of NEFF data being loaded by checking against a checksum found in the header.
