@@ -793,9 +793,11 @@ The ``platform_target`` parameter is deprecated. Set the target platform via the
 The ``mode`` parameter is deprecated and ignored. The NKI Compiler now inspects the kernel
 arguments to detect the appropriate machine learning framework automatically:
 
-1. **Torch tensors**: uses TorchXLA integration.
-2. **JAX arrays**: uses JAX integration.
-3. **NumPy arrays**: runs the kernel in standalone mode without a machine learning framework.
+1. **Torch tensors on the Neuron device**: uses the TorchNeuron integration.
+2. **Other Torch tensors**: falls back to the legacy TorchXLA integration. Pass Torch tensors on
+   the Neuron device (``device="neuron"``).
+3. **JAX arrays**: uses JAX integration.
+4. **NumPy arrays**: runs the kernel in standalone mode without a machine learning framework.
 
 To run the kernel in the CPU simulator, set the environment variable ``NKI_SIMULATOR=1``, or wrap
 the kernel call in ``nki.simulate``.

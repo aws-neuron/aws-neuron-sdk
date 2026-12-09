@@ -181,6 +181,43 @@ The ``no_reorder`` block instructs the compiler to insert dependency edges betwe
 Notice that even though the ``loop_body`` function is not syntactically under a ``no_reorder`` block, it will be evaluated as a no-reorder block because the function is called from under a ``no_reorder`` block.
 
 
+Reordering buffers that share pinned storage
+--------------------------------------------
+
+``schedule_before()``, ``schedule_after()``, and reorder entries in
+``with_schedule()`` can exchange complete lifetimes of SBUF buffers pinned
+to the same ``address``. A buffer is eligible when:
+
+- Its first access writes every byte that later accesses use.
+- All accesses use static indices and are memory instructions in the same block.
+- It has no uses in nested ``no_reorder`` or loop bodies.
+- It is not freed explicitly.
+- Its lifetime does not overlap another buffer's lifetime on the same bytes
+  in source order.
+
+This example swaps two complete lifetimes for ``(128, 16)`` float32 inputs:
+
+.. nki_example:: ../examples/scheduling/pinned_lifetimes.py
+   :language: python
+   :marker: NKI_EXAMPLE_PINNED_LIFETIMES
+
+The final order is ``load_b, store_b, load_a, store_a``. Both outputs keep
+their original values. The compiler checks the final order after all moves.
+Moving only ``load_b`` before ``store_a`` fails with ``illegal order``,
+because it overwrites the value that ``store_a`` reads.
+
+Interleaved lifetimes must preserve the source order of accesses to shared
+bytes when at least one access writes. This includes pairs of writes, even
+when the overwritten bytes are never read.
+
+A swap also fails with ``illegal order`` when a read through another buffer at
+the same address would observe a different writer, including a writer from the
+previous loop iteration. If dynamic indices prevent the compiler from proving
+which bytes the read uses, it preserves the original alias dependencies.
+Explicit dependencies must also hold in the final order.
+Allocation addresses do not change.
+
+
 References to compiled loop iterations
 --------------------------------------
 

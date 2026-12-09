@@ -40,9 +40,8 @@ def tensor_split_kernel_(in_tensor):
 
 if __name__ == "__main__":
     import torch
-    import torch_xla
 
-    device = torch_xla.device()
+    device = torch.device("neuron")
 
     X, Y = 4, 5
     in_tensor = torch.arange(X * Y, dtype=torch.bfloat16).reshape(X, Y).to(device=device)

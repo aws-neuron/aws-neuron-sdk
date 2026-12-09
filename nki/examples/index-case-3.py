@@ -41,9 +41,8 @@ def tensor_maxpool_kernel_(in_tensor, sz_pool):
 
 if __name__ == "__main__":
     import torch
-    import torch_xla
 
-    device = torch_xla.device()
+    device = torch.device("neuron")
 
     # Now let's run the kernel
     POOL_SIZE = 2
@@ -53,4 +52,4 @@ if __name__ == "__main__":
     in_tensor = torch.arange(C * HIN * WIN, dtype=torch.bfloat16).reshape(C, HIN, WIN).to(device=device)
     out_tensor = tensor_maxpool_kernel_(in_tensor, POOL_SIZE)
 
-    print(in_tensor, out_tensor) # an implicit XLA barrier/mark-step
+    print(in_tensor, out_tensor)

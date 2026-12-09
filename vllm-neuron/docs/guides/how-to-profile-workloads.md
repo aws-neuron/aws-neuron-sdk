@@ -243,4 +243,4 @@ Open in Neuron Explorer to verify traces were captured correctly.
   hardware
 - [Configuration reference](reference-configuration.md) — all Neuron
   config options
-- [Neuron Explorer documentation](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/neuron-profile-user-guide.html)
+- [Neuron Explorer documentation](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/index.html)

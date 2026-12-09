@@ -15,7 +15,7 @@ In this tutorial, we learn about:
 * Mapping different vector operations efficiently to NeuronCore compute engines, such as associative scan and element-wise
   operations between tensors
 * Leveraging data reuse and tiling to reduce excessive data movement and keep compute engines busy
-* Using :doc:`neuron-profile </nki/guides/use-neuron-profile>` to identify performance bottlenecks and opportunities
+* Using :doc:`Neuron Explorer </nki/guides/use-neuron-profile>` to identify performance bottlenecks and opportunities
 
 PyTorch Reference Implementation
 --------------------------------
@@ -46,10 +46,9 @@ The key model parameters are:
 
 We use ``[batch=1, seq_len=512, channels = 256, state_size = 16]`` as a simple test case for initial performance evaluation.
 
-Running the above Python script will compile the ``PyTorch`` compute graph using Neuron Compiler and generate a Neuron executable
-file (NEFF) in the same directory. We can then profile the NEFF on a single NeuronCore using :doc:`neuron-profiler </nki/guides/use-neuron-profile>`.
-Figure below is a screenshot of the profile. We see this initial PyTorch implementation takes **151.83 ms** to execute *on
-device*.
+Running the above Python script with ``--mode perf`` runs this PyTorch implementation on the Neuron device and prints its
+output. The figure below is a reference profile of this implementation. In this profile, the implementation takes
+**151.83 ms** to execute *on device*.
 
 .. _fig_mamba_torch_ref:
 
@@ -501,7 +500,7 @@ In the above code example,
 Performance Check
 ^^^^^^^^^^^^^^^^^
 
-Let's re-run neuron-profile on the above NKI kernel:
+Let's profile the above NKI kernel with Neuron Explorer. :ref:`nki-fused-mamba-usage` gives the commands:
 
 .. _fig_mamba_v1_profile:
 
@@ -516,8 +515,8 @@ implementation. Based on the profile, VectorE is the busiest compute engine in t
 the bulk of computation in the kernel is in ``nisa.tensor_tensor``\ , which can only run on VectorE.
 
 Therefore, our goal is to keep VectorE as busy as possible throughout execution. Note, every NEFF execution involves certain
-start-up and tear-down overhead. We can use the ``Selection Summary`` feature in ``neuron-profile`` to find out the percentage
-of time VectorE is busy during the actual execution period:
+start-up and tear-down overhead. We can select the actual execution period in the profile to find out the percentage
+of time VectorE is busy during that period:
 
 
 .. _fig_mamba_v1_profile_zoomed:
@@ -940,23 +939,41 @@ discussed in this tutorial.
 
 You can also view the source code in the GitHub repository `nki_samples <https://github.com/aws-neuron/nki-samples/tree/main/src/nki_samples/tutorials/fused_mamba/>`_
 
+.. _nki-fused-mamba-usage:
+
 Example usage of the scripts:
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Performance mode**
 
-Run PyTorch reference implementation to generate a NEFF for profiling:
+Run the PyTorch reference implementation on the Neuron device and print its output:
 
 .. code-block::
 
    python3 mamba_torch.py --mode perf
 
-Check performance numbers of mamba_v1/mamba_v2/mamba_v3:
+To profile a NKI kernel, save its NEFF to a new empty directory with ``NKI_ARTIFACTS_DIR``. Run one kernel version for each
+directory. A run with several versions keeps only the NEFF of the last version:
 
 .. code-block::
 
-   python3 mamba_nki_kernels.py --mode perf --version v1 v2 v3 --batch 1 --seq_len 2048 --channels 512 --state_size 16
+   mkdir mamba_v1_artifacts
+   NKI_ARTIFACTS_DIR=$PWD/mamba_v1_artifacts python3 mamba_nki_kernels.py --version v1 --batch 1 --seq_len 512 --channels 256 --state_size 16
 
+Profile the NEFF ``mamba_v1_artifacts/kernel.neff`` on the Neuron device. The command writes the profile to
+``profile_exec_2.ntff``:
+
+.. code-block::
+
+   neuron-explorer capture -n mamba_v1_artifacts/kernel.neff -s profile.ntff --profile-nth-exec=2
+
+To print a summary of the profile, including the total execution time, run:
+
+.. code-block::
+
+   neuron-explorer view -n mamba_v1_artifacts/kernel.neff -s profile_exec_2.ntff --output-format summary-text
+
+To view the profile in the Neuron Explorer UI, see :ref:`use-neuron-profile`.
 
 **Accuracy mode**
 
@@ -970,4 +987,4 @@ Check optimized Mamba kernel (mamba_v2, mamba_v3) accuracy against mamba_v1:
 
 .. code-block::
 
-   python3 mamba_nki_kernels.py --mode accuracy --version v1 v2 v3 --batch 1 --seq_len 2048 --channels 512 --state_size 16
+   python3 mamba_nki_kernels.py --version v1 v2 v3 --batch 1 --seq_len 2048 --channels 512 --state_size 16

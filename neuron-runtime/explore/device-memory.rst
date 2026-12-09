@@ -1,6 +1,6 @@
 .. meta::
    :description: Learn how to understand, monitor, and optimize memory usage on AWS Neuron devices such as Trainium and Inferentia ML chips.
-   :date-modified: 2026-10-15
+   :date-modified: 2026-12-09
 
 .. _neuron-device-memory-deep-dive:
 
@@ -132,7 +132,7 @@ load. Set ``NEURON_RT_LOG_LEVEL_TDRV=info`` to see a log like the following:
 Profile buffers
 ---------------
 
-When you use NRT's profiling APIs and ``neuron-profiler capture``, Runtime
+When you use NRT's profiling APIs and ``neuron-explorer capture``, Runtime
 allocates buffers to store the profiling events. These buffers default to about
 64 or 128 MB each, so expect around 2 GB of overhead (*subject to future
 changes*).
@@ -151,11 +151,13 @@ To reduce memory usage further while profiling, use ``--single-io``. This
 option creates one IO tensor the size of the largest IO tensor in the model;
 the other IO tensors point to slices of it during execution. The output is no
 longer correct, but the profile still captures performance realistically.
-``--single-io`` is only available in ``neuron-profile``.
+``--single-io`` is an option of the ``neuron-explorer capture`` command, which
+profiles a standalone NEFF. For the other capture options, see
+:ref:`neuron-explorer capture <neuron-explorer-capture-cli>`.
 
 .. code-block:: bash
 
-   neuron-profile capture -n file.neff --single-io
+   neuron-explorer capture -n file.neff -s profile.ntff --single-io
 
 .. note::
    Only device profiles require extra device memory; system profiles do not. If you only need a high-level view of kernel execution latency and time spent in Neuron Runtime APIs, capture a system profile with the ``nrt_sys_trace_fetch_events`` or ``NEURON_RT_INSPECT_ENABLE`` APIs. System profiles use a host-side, per-NeuronCore event buffer, which can overflow and drop events on long or high-throughput runs. See :ref:`Handling dropped events and partial profiles <neuron-explorer-dropped-events>` to detect and control this.

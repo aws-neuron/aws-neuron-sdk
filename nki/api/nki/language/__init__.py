@@ -1146,7 +1146,7 @@ class NkiTensor(NKIObject):
 
         The returned view cannot be indexed or assigned through, sliced,
         selected, broadcast, reshaped (``expand_dim``, ``squeeze_dim``,
-        ``reshape_dim``, ``reshape``), passed to :meth:`ap` or viewed as a
+        ``reshape_dim``, ``reshape``), used with :meth:`ap` or viewed as a
         dtype of a different size. Select partitions by slicing the data and
         index tensors before calling ``indirect``, choose the gathered
         elements through ``index`` and ``num_elem``, or ``tensor_copy``

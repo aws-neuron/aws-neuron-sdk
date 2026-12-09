@@ -6,7 +6,6 @@ PyTorch implementation for transpose2d NKI tutorial.
 
 # NKI_EXAMPLE_34_BEGIN
 import torch
-import torch_xla
 # NKI_EXAMPLE_34_END
 
 from transpose2d_nki_kernels import tensor_transpose2D_kernel_
@@ -14,7 +13,7 @@ from transpose2d_nki_kernels import tensor_transpose2D_kernel_
 
 # NKI_EXAMPLE_34_BEGIN
 if __name__ == "__main__":
-  device = torch_xla.device()
+  device = torch.device("neuron")
 
   P, X, Y = 5, 3, 4
   a = torch.arange(P*X*Y, dtype=torch.int8).reshape((P, X*Y)).to(device=device)

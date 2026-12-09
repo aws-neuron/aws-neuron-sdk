@@ -1,6 +1,6 @@
 .. meta::
     :description: Learn how to implement and run your first NKI kernel on AWS Neuron accelerators
-    :date-modified: 10/19/2026
+    :date-modified: 11/20/2026
 
 .. _quickstart-run-nki-kernel:
 
@@ -247,16 +247,7 @@ Run the driver:
 
 The ``NEURON_PLATFORM_TARGET_OVERRIDE`` environment variable sets the target architecture for compilation. In this example it is set to ``trn3`` which creates a binary suitable for running on Trn3 machines. For Trn2, specify ``trn2``.
 
-Whether you used PyTorch or JAX for the driver, you should see the following result.
-
-.. code-block:: text
-
-    [[2. 2. 2.]
-     [2. 2. 2.]
-     [2. 2. 2.]
-     [2. 2. 2.]]
-
-You will also see some additional output depending on whether you used PyTorch or JAX.
+Both drivers print a 4x3 result in which every element is 2, the sum of the two tensors of ones. The format depends on the framework.
 
 .. tabs::
 
@@ -273,11 +264,7 @@ You will also see some additional output depending on whether you used PyTorch o
 
       .. code-block:: text
 
-            WARNING:2026-04-13 01:56:40,630:jax._src.xla_bridge:901: Platform 'neuron' is experimental and not all JAX functionality may be correctly supported!
-            2026-Apr-13 01:56:47.0115 838811:838863 [3] int nccl_net_ofi_create_plugin(nccl_net_ofi_plugin_t**):219 CCOM WARN NET/OFI Failed to initialize rdma protocol
-            2026-Apr-13 01:56:47.0117 838811:838863 [3] int nccl_net_ofi_create_plugin(nccl_net_ofi_plugin_t**):354 CCOM WARN NET/OFI aws-ofi-nccl initialization failed
-            2026-Apr-13 01:56:47.0120 838811:838863 [3] ncclResult_t nccl_net_ofi_init_no_atexit_fini_v6(ncclDebugLogger_t):183 CCOM WARN NET/OFI Initializing plugin failed
-            2026-Apr-13 01:56:47.0122 838811:838863 [3] net_plugin.cc:97 CCOM WARN OFI plugin initNet() failed is EFA enabled?
+            Platform 'neuron' is experimental and not all JAX functionality may be correctly supported!
             [[2. 2. 2.]
              [2. 2. 2.]
              [2. 2. 2.]
@@ -285,7 +272,7 @@ You will also see some additional output depending on whether you used PyTorch o
 
       .. note::
 
-         The "Platform 'neuron' is experimental" warning and CCOM warnings are harmless and can be safely ignored.
+         The "Platform 'neuron' is experimental" warning is harmless and can be safely ignored.
 
 Congratulations! You have now your first NKI kernel written and running. If you encountered any issues, see the Common issues section below.
 

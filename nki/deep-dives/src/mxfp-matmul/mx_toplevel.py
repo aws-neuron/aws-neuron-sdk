@@ -1,15 +1,15 @@
-import torch
 import os
+
+# Set the LNC degree before importing torch: importing torch loads torch-neuronx,
+# which otherwise sets NEURON_LOGICAL_NC_CONFIG to the instance default (LNC=2 on trn3).
+os.environ["NEURON_LOGICAL_NC_CONFIG"] = "1"
+
+import torch
 import nki.language as nl
 import numpy as np
-import torch_xla
-import shutil
 import ml_dtypes as mld
 from mx_cpu_utils import generate_stabilized_mx_data, nc_matmul_mx_golden, quantize_mx_golden
 from mx_kernels import kernel_offline_quantized_mx_matmul, kernel_on_device_quantize_matmul_mx, kernel_copy_strided_quantize_matmul_mx, kernel_copy_strided_quantize_matmul_mx_packed_scale
-
-# Global compiler flags
-NEURON_CC_BASE_FLAGS = " --target trn3 --pipeline compile SaveTemps --internal-compiler-debug-mode=all --internal-backend-options='--print-format=json,condensed' "
 
 device = None
 cpu = None
@@ -20,19 +20,6 @@ quantized_dtype_to_x4_map = {
   mld.float8_e4m3fn: nl.float8_e4m3fn_x4,
   mld.float4_e2m1fn: nl.float4_e2m1fn_x4,
 }
-
-def setup_compiler_workdir(test_name):
-  """Setup unique compiler output directory for each test"""
-  current_dir = os.path.dirname(os.path.abspath(__file__))
-  workdir = f"{current_dir}/artifacts_{test_name}"
-  
-  # Remove existing directory if it exists
-  if os.path.exists(workdir):
-    shutil.rmtree(workdir)
-  os.makedirs(workdir, exist_ok=True)
-  
-  # Set full environment variable
-  os.environ["NEURON_CC_FLAGS"] = f"{NEURON_CC_BASE_FLAGS} --compile_workdir {workdir}"
 
 def compare_and_print_results(res, golden, rtol=5e-2, atol=5e-2):
   print("\n\nResult shape:", res.shape)
@@ -72,8 +59,6 @@ def run_offline_quantized_matmul_mx_test(quantized_dtype):
 
   print_test_header(f"OFFLINE_QUANTIZED_MX_MATMUL - stationary <{quantized_dtype.__name__}> @ moving <{quantized_dtype.__name__}>")
 
-  setup_compiler_workdir(f"offline_quantized_mx_matmul")
-
   # Generate stationary MX tile. Note the scales will be packed contiguously here. The kernel will later load the scales into SBUF
   # in the required scattered fashion.
   st_unquantized_shape = (K, M*4)
@@ -108,8 +93,6 @@ def run_on_device_quantize_matmul_mx_test(quantized_dtype_stationary, quantized_
   M, K, N = 128, 128, 512
  
   print_test_header(f"ON_DEVICE_QUANTIZE_MATMUL_MX - stationary <{quantized_dtype_stationary.__name__}> @ moving <{quantized_dtype_moving.__name__}>")
-
-  setup_compiler_workdir(f"on_device_quantize_matmul_m")
 
   # Generate stationary MX tile. Note the scales will be packed contiguously here. The kernel will later load the scales into SBUF
   # in the required scattered fashion.
@@ -158,8 +141,6 @@ def run_copy_strided_test(quantized_dtype, use_tensor_copy: bool = True, pack_sc
 
   print_test_header(f"COPY_STRIDED_{'TENSOR_COPY' if use_tensor_copy else 'DMA'}_{'PACKED' if pack_scales else 'UNPACKED'} - <{quantized_dtype.__name__}> @ <{quantized_dtype.__name__}>")
 
-  setup_compiler_workdir(f"copy_strided_test_tensor_copy_{use_tensor_copy}_{pack_scales}")
-
   # Generate the stationary and moving tensors in bf16.
   # Using generate_stabilized_mx_data() to generate FP data that is within the MX data-type range.
   # Contraction dimension is the first dimensions, as is required by TensorE.
@@ -189,7 +170,7 @@ def run_copy_strided_test(quantized_dtype, use_tensor_copy: bool = True, pack_sc
 
 if __name__ == "__main__":
 
-  device = torch_xla.device()
+  device = torch.device('neuron')
   cpu = torch.device('cpu')
   
   # Matmul-MX with MX tensors prepared on host

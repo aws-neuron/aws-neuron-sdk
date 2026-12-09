@@ -485,10 +485,10 @@ If we see **many back-to-back** **instructions** on the compute engine that have
 tiles as discussed above, we should consider an optimization called “partition vectorization”.
 
 As an example, say we have two ``nki.isa.nc_matmul()`` instructions with each generating a 64-partition PSUM tile of the
-same shape. Then VectorE needs to run ``nki.isa.tensor_reduce()`` on both tiles to generate a reduction result. Note, on
-trn1/inf2, VectorE cannot run the two independent ``nki.isa.tensor_reduce()`` instructions in parallel in this case, even
-though the total number of compute lanes required for these instructions does not exceed 128. To improve VectorE utilization
-in this case, we can:
+same shape. Then VectorE needs to run ``nki.isa.tensor_reduce()`` on both tiles to generate a reduction result. Note,
+VectorE cannot run the two independent ``nki.isa.tensor_reduce()`` instructions in parallel in this case, even though the
+total number of compute lanes required for these instructions does not exceed 128. To improve VectorE utilization in this
+case, we can:
 
 
 #. The two ``nc_matmul()`` instructions write to disjoint PSUM partitions: partition 0-63 for the first ``nc_matmul`` and

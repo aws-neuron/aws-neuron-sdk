@@ -1,6 +1,6 @@
 .. meta::
    :description: Overview of Tiling process for NKI programmers
-   :date_updated: 12/02/2025
+   :date_updated: 11/20/2026
 
 .. _nki-about-tiling:
 
@@ -110,12 +110,12 @@ Programmers are responsible for breaking up your tensors according to these tile
 
    @nki.jit
    def tensor_kernel(in_tensor):
-    """NKI kernel to compute elementwise reciprocal of an input tensor
-    Args:
-    in_tensor: an input tensor of shape [128,512]
-    Returns:
-    out_tensor: an output tensor of shape [128,512]
-    """
+     """NKI kernel to compute elementwise exponential of an input tensor
+     Args:
+     in_tensor: an input tensor of shape [128,512]
+     Returns:
+     out_tensor: an output tensor of shape [128,512]
+     """
      X_SIZE = 128
      Y_SIZE = 512
      
@@ -127,7 +127,7 @@ Programmers are responsible for breaking up your tensors according to these tile
 
      # Process first tile
      nki.isa.dma_copy(dst=in_tile, src=in_tensor[0:P_DIM, 0:Y_SIZE])
-     nki.isa.reciprocal(dst=out_tile, data=in_tile)
+     nki.isa.activation(dst=out_tile, op=nl.exp, data=in_tile)
      nki.isa.dma_copy(dst=out_tensor[0:P_DIM, 0:Y_SIZE], src=out_tile)
      
      return out_tensor
@@ -136,39 +136,39 @@ As expected, the output tensor is an element-wise exponentiation of the input-te
 
 ::
 
-   tensor([[2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   ...,
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188]],
-   device='xla:1', dtype=torch.bfloat16)
+   tensor([[2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           ...,
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188]],
+          device='neuron:0', dtype=torch.bfloat16)
 
 .. _nki-output-garbage-data:
 
 Now let's examine what happens if the input/output tensor shapes do not match the shape of the compute kernel. As an example, we can change the input and output tensor shape from ``[128,512]`` to ``[256,512]``:
 
-Since the compute kernel is expecting ``(128, 512)`` input/output tensors, but we used a ``(256, 512)`` input/output tensor instead, the bottom half of the output tensor becomes garbage data:
+Since the compute kernel is expecting ``(128, 512)`` input/output tensors, but we used a ``(256, 512)`` input/output tensor instead, the kernel never writes the bottom half of the output tensor. Those rows hold undefined data:
 
 ::
 
-   tensor([[2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   [2.7188, 2.7188, 2.7188, ..., 2.7188, 2.7188, 2.7188],
-   ...,
-   [0.5273, 0.6055, 0.4336, ..., 0.9648, 0.9414, 0.4062],
-   [0.7109, 0.2539, 0.7227, ..., 0.7344, 0.2539, 0.1211],
-   [0.8867, 0.2109, 0.8789, ..., 0.8477, 0.2227, 0.1406]],
-   device='xla:1', dtype=torch.bfloat16)
+   tensor([[2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           [2.7188, 2.7188, 2.7188,  ..., 2.7188, 2.7188, 2.7188],
+           ...,
+           [0.0000, 0.0000, 0.0000,  ..., 0.0000, 0.0000, 0.0000],
+           [0.0000, 0.0000, 0.0000,  ..., 0.0000, 0.0000, 0.0000],
+           [0.0000, 0.0000, 0.0000,  ..., 0.0000, 0.0000, 0.0000]],
+          device='neuron:0', dtype=torch.bfloat16)
 
 We could try to fix this by changing the tile size inside the compute kernel to ``(256, 512)`` as well, and see what happens: (**Note**: This violates tile-size constraint #1!) 
 
-Here, the Neuron Graph Compiler identifies the tile-size constraint violation and fails compilation with the following exception:
+Here, NKI identifies the tile-size constraint violation and fails compilation with the following error:
 
 ::
 
-   Size of partition dimension 256 exceeds architecture limitation of 128.
+   dma_copy dst partition dimension 256 exceeds maximum 128
 
 Now, let's see how to build a kernel that properly handles ``(256, 512)`` input/output tensors with a simple loop. We can use the ``nki.language.tile_size.pmax`` constant defined in NKI as the maximum partition dimension size in a tile.
 
@@ -205,7 +205,7 @@ Now, let's see how to build a kernel that properly handles ``(256, 512)`` input/
 
        # Process tile
        nki.isa.dma_copy(dst=in_tile, src=in_tensor[i_p, :])
-       nki.isa.reciprocal(dst=out_tile, data=in_tile)
+       nki.isa.activation(dst=out_tile, op=nl.exp, data=in_tile)
        nki.isa.dma_copy(dst=out_tensor[i_p, :], src=out_tile)
      
      return out_tensor
@@ -245,17 +245,18 @@ While the code above does handle ``(256, 512)`` tensors correctly, it is rather 
      for p in nl.affine_range(math.ceil(sz_p / P_DIM)):
        # Generate tensor indices for the input/output tensors
        p_start = p * P_DIM
-       p_end = p_start + P_DIM
-       i_p = slice(p_start, min(p_end, sz_p)) # same as nl.ds(p_start, min(p_end, sz_p) - p_start)
+       p_end = min(p_start + P_DIM, sz_p)
+       num_p = p_end - p_start # rows in this tile, fewer than P_DIM in the last tile
+       i_p = slice(p_start, p_end) # same as nl.ds(p_start, num_p)
 
        # Process tile
-       nki.isa.dma_copy(dst=in_tile, src=in_tensor[i_p, :])
-       nki.isa.reciprocal(dst=out_tile, data=in_tile)
-       nki.isa.dma_copy(dst=out_tensor[i_p, :], src=out_tile)
-       
+       nki.isa.dma_copy(dst=in_tile[0:num_p, :], src=in_tensor[i_p, :])
+       nki.isa.activation(dst=out_tile[0:num_p, :], op=nl.exp, data=in_tile[0:num_p, :])
+       nki.isa.dma_copy(dst=out_tensor[i_p, :], src=out_tile[0:num_p, :])
+
      return out_tensor
 
-The above example handles cases where ``in_tensor.shape[0]`` is not a multiple of 128 by using the standard Python ``min`` function to make sure the tensor access is in bounds.
+The above example handles cases where ``in_tensor.shape[0]`` is not a multiple of 128. The standard Python ``min`` function keeps the tensor access in bounds. In the last iteration, ``num_p`` can be less than 128, so the kernel uses only the first ``num_p`` partitions of each SBUF tile. ``dma_copy`` requires the source and destination to have the same number of elements.
 
 Further reading
 ---------------

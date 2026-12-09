@@ -136,9 +136,8 @@ Here is the kernel to perform the DMA transfer.
 
     if __name__ == "__main__":
       import torch
-      import torch_neuronx
       shape = (4, 4096)
-      in_tensor = torch.ones(shape, dtype=torch.bfloat16)
+      in_tensor = torch.ones(shape, dtype=torch.bfloat16, device="neuron")
       out_tensor = tensor_exp_kernel_isa(in_tensor)
       print(out_tensor)
 
@@ -177,9 +176,7 @@ Example
     import nki.isa as nisa
     import nki
     import os
-    os.environ["NEURON_FRAMEWORK_DEBUG"] = "1"
     os.environ["NEURON_RT_ENABLE_DGE_NOTIFICATIONS"] = "1"
-    os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn2"
 
 
     @nki.jit
@@ -206,15 +203,12 @@ Example
 
     if __name__ == "__main__":
       import torch
-      import torch_xla
 
-
-      device = torch_xla.device()
       shape = (128, 128) # Tensor shape : [128, 128]
-      in_tensor = torch.ones(shape,  dtype=torch.bfloat16).to(device=device)
+      in_tensor = torch.ones(shape, dtype=torch.bfloat16, device="neuron")
       print(in_tensor.dtype)
       out_tensor = tensor_exp_kernel_isa(in_tensor)
-      print(out_tensor) # an implicit XLA barrier/mark-step
+      print(out_tensor)
 
 Profile
 """""""

@@ -1,7 +1,7 @@
 .. meta::
     :description: Comprehensive guide to Trainium/Inferentia2 hardware architecture for NKI, covering compute engines, memory hierarchy, and optimization techniques for AWS Neuron SDK.
     :keywords: Trainium, Inferentia2, NKI, AWS Neuron, Hardware Architecture
-    :date-modified: 12/01/2025
+    :date-modified: 11/20/2026
 
 .. _trainium_inferentia2_arch:
 
@@ -512,8 +512,7 @@ GpSimd Engine (GpSimdE) is intended to be a general-purpose engine that can run 
 onto the other highly specialized compute engines discussed above efficiently, such as applying a triangular mask to a tensor.
 
 
-A GpSimdE consists of eight fully programmable processors that can execute arbitrary C/C++ programs. Therefore, this engine
-provides the hardware support for `Neuron Custom Operator. <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-customops/programming-guide/custom-c%2B%2B-operators-devguide.html>`_
+A GpSimdE consists of eight fully programmable processors that can execute arbitrary C/C++ programs.
 In addition, each processor is a 512-bit vector machine that can run high-performance vectorized kernels. Every  ``nki.isa``
 API running on GpSimdE such as :doc:`nki.isa.iota </nki/api/generated/nki.isa.iota>`
 uses a vectorized kernel implementation that Neuron engineers hand-tune for the underlying processor ISA.
@@ -534,9 +533,8 @@ Refer to the :doc:`nki.isa API reference guide </nki/api/nki.isa>`
 for these requirements.
 
 **Memory Hierarchy.** In Trainium/Inferentia2, each GpSimdE processor has 64KB of local data RAM, also called tightly-coupled
-memory (TCM) as discussed in `Neuron Custom Operator <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-customops/programming-guide/custom-c%2B%2B-operators-devguide.html>`_.
-The TCM is configured with a 3-cycle access latency and 512-bit data width. Therefore, TCM is often used to store intermediate
-computation results within a Neuron Custom Operator or GpSimdE instruction.
+memory (TCM).
+The TCM is configured with a 3-cycle access latency and 512-bit data width.
 
 The eight processors in GpSimdE also have a high-bandwidth read/write interface connected to the SBUF.
 :numref:`Figure %s <fig-gpsimd-sbuf-connectivity>` below illustrates the GpSimdE connectivity to SBUF. Each processor connects

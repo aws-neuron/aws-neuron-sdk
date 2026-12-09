@@ -1,6 +1,6 @@
 .. meta::
     :description: Learn the recommended workflow for optimizing kernels with NKI and AWS Neuron.
-    :date-modified: 12/02/2025
+    :date-modified: 11/20/2026
 
 .. _nki-kernel-optimization-guide:
 
@@ -42,9 +42,6 @@ NKI provides the ``nki.isa.nc_matmul`` instruction to perform a matrix multiply.
     import nki
     import nki.language as nl
     import nki.isa as nisa
-    import os
-
-    os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn2"
     
     @nki.jit
     def matrix_multiply_kernel(lhsT, rhs):
@@ -99,7 +96,7 @@ NKI provides the ``nki.isa.nc_matmul`` instruction to perform a matrix multiply.
       # Copy result to HBM
       result = nl.ndarray(shape=result_tmp.shape,
                           dtype=result_tmp.dtype,
-                          buffer=nl.hbm)
+                          buffer=nl.shared_hbm)
       nisa.dma_copy(dst=result, src=result_tmp)
 
       return result
@@ -114,8 +111,6 @@ This small kernel allows you to experiment with the ``nki.isa.nc_matmul`` instru
 
           import numpy as np
           import torch
-          import torch_xla
-          import torch_xla
           from multiply_kernel import matrix_multiply_kernel
 
           # Set up our initial inputs in numpy, and compute the matrix multiply in pure
@@ -125,8 +120,8 @@ This small kernel allows you to experiment with the ``nki.isa.nc_matmul`` instru
           rhs = rng.random((128, 512), dtype=np.float32)
           expected_result = np.matmul(lhs, rhs)
 
-          # Setup the XLA device and generate input tensors.
-          device = torch_xla.device()
+          # Set up the Neuron device and generate input tensors.
+          device = torch.device("neuron")
 
           lhsT_torch = torch.from_numpy(lhs.T).to(device=device)
           rhs_torch = torch.from_numpy(rhs).to(device=device)
@@ -205,9 +200,6 @@ The simple start allowed us to validate our understanding of the ``nki.isa.nc_ma
     import nki
     import nki.language as nl
     import nki.isa as nisa
-    import os
-
-    os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn2"
 
     @nki.jit
     def matrix_multiply_kernel(lhsT, rhs):
@@ -243,7 +235,7 @@ The simple start allowed us to validate our understanding of the ``nki.isa.nc_ma
         f"Expected K, {K}, to be a multiple of the partition dimension max, {TILE_K}"
      
       # Create a space for the result in HBM (uninitialized)
-      result = nl.ndarray(shape=(M, N), dtype=lhsT.dtype, buffer=nl.hbm)
+      result = nl.ndarray(shape=(M, N), dtype=lhsT.dtype, buffer=nl.shared_hbm)
      
       # Use affine_range to loop over tiles
       for m in nl.affine_range(M // TILE_M):
@@ -362,9 +354,6 @@ Looking at this, you might notice two things. First, since the data for each mat
     import nki
     import nki.language as nl
     import nki.isa as nisa
-    import os
-
-    os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn2"
 
     @nki.jit
     def matrix_multiply_kernel(lhsT, rhs):
@@ -386,7 +375,7 @@ Looking at this, you might notice two things. First, since the data for each mat
       K, M = lhsT.shape
       K_, N = rhs.shape
       assert K == K_, "lhsT and rhs must have the same contraction dimension"
-      result = nl.ndarray(shape=(M, N), dtype=nl.float32, buffer=nl.hbm)
+      result = nl.ndarray(shape=(M, N), dtype=nl.float32, buffer=nl.shared_hbm)
 
       # Lookup the device matrix multiply dimensions.
       TILE_M = nl.tile_size.gemm_stationary_fmax  # 128
@@ -488,9 +477,6 @@ Blocking is a technique to help load even larger amounts of data in at a time. I
     import nki
     import nki.language as nl
     import nki.isa as nisa
-    import os
-
-    os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn2"
 
     @nki.jit
     def matrix_multiply_kernel(lhsT, rhs):
@@ -530,7 +516,7 @@ Blocking is a technique to help load even larger amounts of data in at a time. I
       assert N % BLOCK_N == 0, f"Expected N ({N}) to be divisible by BLOCK_N ({BLOCK_N})"
 
       # Create a space for the result in HBM (not initialized)
-      result = nl.ndarray(shape=(M, N), dtype=lhsT.dtype, buffer=nl.hbm)
+      result = nl.ndarray(shape=(M, N), dtype=lhsT.dtype, buffer=nl.shared_hbm)
       
       # Loop over blocks over the M dimension
       for m in nl.affine_range(M // BLOCK_M):
@@ -636,9 +622,6 @@ One of the advantages of leaving the K dimension unblocked was that you could re
    import nki
    import nki.language as nl
    import nki.isa as nisa
-   import os
-
-   os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn2"
 
    @nki.jit
    def matrix_multiply_kernel(
@@ -682,14 +665,14 @@ One of the advantages of leaving the K dimension unblocked was that you could re
 
      # the size has to be multiple of block size
      assert M % BLOCK_M == 0, \
-       f"Expected M {M} to be divisble by {BLOCK_M} when there are {TILES_IN_BLOCK_M}"
+       f"Expected M {M} to be divisible by {BLOCK_M} when there are {TILES_IN_BLOCK_M}"
      assert N % BLOCK_N == 0, \
-       f"Expected N {N} to be divisble by {BLOCK_N} when there are {TILES_IN_BLOCK_N}"
+       f"Expected N {N} to be divisible by {BLOCK_N} when there are {TILES_IN_BLOCK_N}"
      assert K % BLOCK_K == 0, \
-       f"Expected K {K} to be divisble by {BLOCK_K} when there are {TILES_IN_BLOCK_K}"
+       f"Expected K {K} to be divisible by {BLOCK_K} when there are {TILES_IN_BLOCK_K}"
 
      # Create a space for the result in HBM (not initialized)
-     result = nl.ndarray(shape=(M,N), dtype=nl.float32, buffer=nl.hbm)
+     result = nl.ndarray(shape=(M,N), dtype=nl.float32, buffer=nl.shared_hbm)
 
      # Compute the number of blocks in each dimension
      NUM_BLOCK_M = M // BLOCK_M
@@ -838,5 +821,6 @@ Further reading
 ---------------
 
 * :doc:`NKI Language Guide </nki/get-started/nki-language-guide>`
-* :doc:`NeuronDevice Architecture Guide for NKI </nki/guides/architecture/trainium_inferentia2_arch>`
+* :doc:`Trainium2 Architecture Guide for NKI </nki/guides/architecture/trainium2_arch>`
+* :doc:`Trainium3 Architecture Guide for NKI </nki/guides/architecture/trainium3_arch>`
 * :doc:`NKI Performance Guide </nki/deep-dives/nki_perf_guide>`

@@ -1,7 +1,7 @@
 .. meta::
    :description: Guidelines for maximizing DMA bandwidth by using large contiguous payloads in NKI.
    :keywords: NKI, DMA, bandwidth, payload size, AWS Neuron, Trainium
-   :date-modified: 04/12/2026
+   :date-modified: 11/20/2026
 
 .. _nki-dma-bandwidth-guide:
 
@@ -58,9 +58,8 @@ and allow each engine to sustain its peak throughput:
 =====  ==============  ==============  ==============
  Gen   BW / Engine     Engines / NC    Aggregate BW
 =====  ==============  ==============  ==============
-TRN1   17 B/ns         16              272 GB/s
-TRN2   23 B/ns         16              368 GB/s
 TRN3   33 B/ns         16              528 GB/s
+TRN2   23 B/ns         16              368 GB/s
 =====  ==============  ==============  ==============
 
 With small payloads the engines cannot fill their pipelines, and achieved

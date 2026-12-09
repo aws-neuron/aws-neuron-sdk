@@ -95,7 +95,7 @@ def sendrecv(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, dma_e
     cores need to coordinate their computations by exchanging tiles.
 
     This instruction is only allowed in NeuronCore-v3 or newer when
-    `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
+    `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html>`_
     degree 2 is enabled. The communication occurs between NeuronCores that share
     the same HBM stack within the LNC configuration. Therefore, ``send_to_rank``
     and ``recv_from_rank`` must be either 0 or 1.
@@ -177,7 +177,7 @@ def sendrecv_compute(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_ran
 
     .. note::
       Available only on NeuronCore-v3 or newer, when running with
-      `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
+      `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html>`_
       degree 2.
 
     This instruction combines a bidirectional data exchange (like ``nki.lnc.sendrecv``)
