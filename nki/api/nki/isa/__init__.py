@@ -3333,7 +3333,8 @@ def sequence_bounds(dst: NkiTensor, segment_ids: NkiTensor, name=None):
     the boundaries of the segment that element belongs to. All segment IDs must be non-negative
     integers. Padding elements (with segment ID of zero) receive special boundary
     values: a start index of n and an end index of (-1), where n is the length
-    of ``segment_ids``.
+    of ``segment_ids``. Padding inside a segment does not end it: the elements of
+    ``[1, 1, 0, 1]`` with ID 1 all get the bounds ``[0, 4)``.
 
     The output tile contains two values per input element: the start index (first column)
     and end index (second column) of each segment. The partition dimension must always be 1.
@@ -3357,23 +3358,27 @@ def sequence_bounds(dst: NkiTensor, segment_ids: NkiTensor, name=None):
           min_bound_pad = n
           max_bound_pad = -1
 
-          min_bounds[0] = 0 if sequence[0] != 0 else min_bound_pad
-          for i in range(1, n):
+          # A run continues across padding (id 0): compare with the last
+          # non-padding id.
+          last_id, last_start = None, 0
+          for i in range(n):
             if sequence[i] == 0:
               min_bounds[i] = min_bound_pad
-            elif sequence[i] == sequence[i - 1]:
-              min_bounds[i] = min_bounds[i - 1]
+            elif sequence[i] == last_id:
+              min_bounds[i] = last_start
             else:
               min_bounds[i] = i
+              last_id, last_start = sequence[i], i
 
-          max_bounds[-1] = n if sequence[-1] != 0 else max_bound_pad
-          for i in range(n - 2, -1, -1):
+          last_id, last_end = None, n
+          for i in range(n - 1, -1, -1):
             if sequence[i] == 0:
               max_bounds[i] = max_bound_pad
-            elif sequence[i] == sequence[i + 1]:
-              max_bounds[i] = max_bounds[i + 1]
+            elif sequence[i] == last_id:
+              max_bounds[i] = last_end
             else:
               max_bounds[i] = i + 1
+              last_id, last_end = sequence[i], i + 1
 
           return np.vstack((min_bounds, max_bounds))
 
@@ -4096,7 +4101,7 @@ def sendrecv(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_rank, pipe_
     cores need to coordinate their computations by exchanging tiles.
 
     This instruction is only allowed in NeuronCore-v3 or newer when
-    `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
+    `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html>`_
     degree 2 is enabled. The communication occurs between NeuronCores that share
     the same HBM stack within the LNC configuration. Therefore, ``send_to_rank``
     and ``recv_from_rank`` must be either 0 or 1.
@@ -4183,7 +4188,7 @@ def sendrecv_compute(src: NkiTensor, dst: NkiTensor, send_to_rank, recv_from_ran
 
     .. note::
       Available only on NeuronCore-v3 or newer, when running with
-      `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_
+      `LNC (Logical NeuronCore) <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html>`_
       degree 2.
 
     This instruction combines a bidirectional data exchange (like ``nki.lnc.sendrecv``)

@@ -1,6 +1,6 @@
 .. meta::
     :description: Neuron Compiler (neuronx-cc) error code reference. Find the cause and fix for each compiler error code on Trn2, Trn3, Trn1, and Inf2.
-    :date-modified: 2026-11-16
+    :date-modified: 2026-12-07
 
 .. _ncc-errors-home:
 
@@ -18,9 +18,15 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EARG001 <error-code-earg001>`
      - Unsupported Logical Neuron Core (LNC) configuration.
      - You attempted to use a Logical Neuron Core configuration that is not supported by the target Neuron architecture.
+   * - :ref:`NCC_EBIR009 <error-code-ebir009>`
+     - A dma_compute with a dynamic access pattern reads more than one source.
+     - Use static access patterns for the dma_compute, or combine the sources with a compute instruction such as nisa.tensor_tensor and move the result with nisa.dma_copy.
    * - :ref:`NCC_EBIR023 <error-code-ebir023>`
      - MLP kernel intermediate size exceeds the maximum supported value of 4096.
      - Consider tiling large intermediate tensors in your kernel to stay within the supported limit, or increase tensor parallelism to shard the intermediate dimension across more cores.
+   * - :ref:`NCC_EBIR029 <error-code-ebir029>`
+     - A dma_compute with a dynamic access pattern uses a scale other than 1.0.
+     - Use scales of 1.0 and apply the scale with a compute instruction such as nisa.tensor_scalar, or use static access patterns.
    * - :ref:`NCC_EBVF030 <error-code-ebvf030>`
      - The number of instructions generated exceeds the limit.
      - Partition the model with tensor or pipeline parallelism (``torch.distributed`` on the ``neuron`` backend, or TorchTitan Neuron) so that each rank compiles a smaller graph.
@@ -33,6 +39,9 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EHCA005 <error-code-ehca005>`
      - The compiler encountered a custom call instruction with a target name that is not recognized.
      - Use a supported custom call target from the list of recognized targets.
+   * - :ref:`NCC_EMNK001 <error-code-emnk001>`
+     - The graph calls an NKI kernel captured in a format other than NISA (COLZ, BIR or no format), or without its traced NISA file.
+     - Re-trace the kernel as NISA and keep its traced ``<hash>/nisa/<func_name>.mlir`` beside the kernel binary or under the launch directory.
    * - :ref:`NCC_EMOD025 <error-code-emod025>`
      - Dynamic shape is not supported. The Neuron compiler requires all tensor dimensions to be statically sized.
      - Recompile the model with fully static input shapes. When compiling via PyTorch torch.compile, set dynamic=False to disable dynamic shape specialization.
@@ -216,6 +225,9 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EVRF067 <error-code-evrf067>`
      - Kernel path referenced by AwsNeuronCustomNativeKernel instruction starts with ``{nki_cache}`` but is not followed by ``/``.
      - Retrace the model with NKI so the graph carries a well-formed kernel path.
+   * - :ref:`NCC_EXCG002 <error-code-excg002>`
+     - Numeric conversion to/from float8_e8m0fnu is not supported on this target.
+     - Inf2, Trn1, Trn2 and Trn3 do not support a numeric conversion to or from ``float8_e8m0fnu``. Use ``bitcast_convert_type`` to reinterpret the raw bytes, or compute the scale value from the exponent byte in the graph.
    * - :ref:`NCC_EXSP001 <error-code-exsp001>`
      - The combined memory needed for the model's activation tensors exceeds the high-bandwidth memory limit.
      - Reduce the batch size or sequence length, or shard the model with tensor or pipeline parallelism through ``torch.distributed`` on the ``neuron`` backend (DTensor, FSDP2) or TorchTitan Neuron.
@@ -228,11 +240,14 @@ This page lists the error codes you can encounter while developing with the Neur
     :maxdepth: 1
 
     EARG001
+    EBIR009
     EBIR023
+    EBIR029
     EBVF030
     EDVR003
     EDVR004
     EHCA005
+    EMNK001
     EMOD025
     ENKI003
     ENKI007
@@ -293,5 +308,6 @@ This page lists the error codes you can encounter while developing with the Neur
     EVRF065
     EVRF066
     EVRF067-ENKI006
+    EXCG002
     EXSP001
     EXTP004

@@ -14,8 +14,8 @@ The Neuron SDK supports grouping multiple physical NeuronCores (PNCs) into a
 single logical NeuronCore (LNC). The number of PNCs grouped into an LNC is configured
 both when compiling the NEFF and when loading and executing the NEFF via the
 Neuron Runtime. For the corresponding compiler and runtime settings, see
-:doc:`Logical NeuronCore configuration
-</about-neuron/arch/neuron-features/logical-neuroncore-config>`. The Neuron SDK
+:ref:`Logical NeuronCore configuration
+<logical-neuroncore-config>`. The Neuron SDK
 currently supports an LNC degree (the number of physical NeuronCores grouped
 into an LNC) of either 1 or 2.
 

@@ -320,7 +320,7 @@ def all_to_all_v(srcs: List[NkiTensor], dsts: List[NkiTensor], replica_group: Re
     contains same-indexed ranks from different nodes (a node is one Trn EC2
     instance). For example, on a trn2.48xlarge (64 LNCs per node with LNC
     degree of 2, see `Logical NeuronCore configuration
-    <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_;
+    <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html>`_;
     ranks ``0-63`` on node 0, ``64-127`` on node 1), an inter-node
     replica group of 16 ranks per node at stride 4 pairs each rank
     with its same-indexed peer on the other node: ``[[0, 64], [4, 68],

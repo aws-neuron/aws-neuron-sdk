@@ -308,7 +308,7 @@ NeuronCore fields
 
     * ``reset_req_count``:  The number of device resets requests
 
-    * ``nc_time_in_use``:  The time interval in microseconds between the start and the end of the current execution on hardware
+    * ``nc_time_in_use``:  The time interval in picoseconds between the start and the end of the current execution on hardware. To convert the value to microseconds, divide it by 1,000,000.
 
 * ``memory_usage/``: This directory contains memory usage statistics for both device and host, represented as counters. In this directory, the total counters indicate the current memory usage, present counters represent the memory allocation or deallocation amount in the previous operation, and peak counters indicate the maximum memory usage observed. Additionally, this directory provides detailed breakdown statistics for device and host memory usage. These memory breakdown details correspond to the :ref:`Memory Usage Summary <neuron_top_mem_usage>` section displayed in Neuron Monitor.
 

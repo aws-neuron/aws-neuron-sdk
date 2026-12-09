@@ -87,6 +87,15 @@ class CompileConfig():
     see ``remove_unused_instructions`` and ``remove_overwritten_writes``. See
     :ref:`nki-compile-config-dead-code-elim`."""
 
+    direct_loop_branches: bool = False
+    r"""Omit the entry and exit blocks around eligible rolled ``nl.fori_loop``
+    loops. Off by default. ``nl.while_loop`` and loops nested inside another
+    compiled loop or a dynamic branch keep their blocks. When
+    ``nki_alloc_fallback`` recompiles a kernel, explicit SBUF or PSUM lifetimes
+    keep the blocks at their boundaries. On LNC=2, one such lifetime anywhere
+    in the kernel keeps the blocks of every loop on both cores. See
+    :ref:`nki-compile-config-direct-loop-branches`."""
+
     barrier_check: bool = False
     r"""Compile with the LNC core barrier checker enabled. Off by default."""
 

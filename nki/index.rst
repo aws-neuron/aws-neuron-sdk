@@ -1,15 +1,15 @@
 .. _neuron-nki:
 
 .. meta::
-   :description: Neuron Kernel Interface (NKI) - Low-level programming interface for custom kernel development on AWS Trainium and Inferentia with direct NeuronCore ISA access.
-   :keywords: NKI, Neuron Kernel Interface, custom kernels, NeuronCore, AWS Neuron, Trainium, Inferentia, ISA, tile programming, torch.compile
-   :date-modified: 2026-06-15
+   :description: Neuron Kernel Interface (NKI) - Low-level programming interface for custom kernel development on AWS Trainium with direct NeuronCore ISA access.
+   :keywords: NKI, Neuron Kernel Interface, custom kernels, NeuronCore, AWS Neuron, Trainium, Trn2, Trn3, ISA, tile programming, torch.compile
+   :date-modified: 2026-11-20
 
 Neuron Kernel Interface (NKI)
 =============================
 
-NKI is a bare-metal language and compiler for programming AWS Trainium and
-Inferentia NeuronDevices directly, giving you instruction-level control to
+NKI is a bare-metal language and compiler for programming AWS Trainium
+NeuronDevices directly, giving you instruction-level control to
 develop, optimize, and run custom operators on NeuronCores.
 
 Before you write a kernel, check the :ref:`NKI Library <nkl_home>` — it may
@@ -111,15 +111,15 @@ time get full control of the underlying hardware. At the hardware level, NeuronC
 capability enables efficient reading and writing of multi-dimensional arrays on a per instruction basis,
 which makes NKI's tile-based programming highly suitable for the NeuronCore instruction set.
 
-For comparison, before NKI was introduced, the only way to program NeuronDevices was through defining high-level ML
-models in frameworks such as `PyTorch <https://pytorch.org/>`_
+For comparison, without NKI, developers program NeuronDevices through high-level ML
+models defined in frameworks such as `PyTorch <https://pytorch.org/>`_
 and `JAX <https://jax.readthedocs.io/en/latest/index.html>`_.
 Neuron Compiler takes such high-level model definitions as input,
 performs multiple rounds of optimization, and eventually generates a NEFF (Neuron Executable File Format) that
 is executable on NeuronDevices. At a high level, Neuron Compiler runs the following optimization stages in order:
 
-1. **Hardware-agnostic graph-level optimizations.** These transformations are done in the compiler front-end,
-   using `XLA <https://openxla.org/xla>`_, including optimizations like constant propagation, re-materialization
+1. **Hardware-agnostic graph-level optimizations.** These transformations are done in the compiler front-end
+   on the model graph, including optimizations like constant propagation, re-materialization
    and operator fusion.
 
 2. **Loop-level optimization.** Compiler turns the optimized graph from Step 1 into a series of loop nests

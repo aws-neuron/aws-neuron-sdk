@@ -1,6 +1,6 @@
 .. meta::
    :description: Configure the Neuron Runtime on AWS Trainium and Inferentia through environment variables that control NeuronCore allocation, execution timeouts, logging, checksum validation, shared weights, and async execution.
-   :date-modified: 2026-09-10
+   :date-modified: 2026-12-07
    :keywords: Neuron, Neuron Runtime, NRT, configuration, environment variables, NEURON_RT_VISIBLE_CORES, NEURON_RT_NUM_CORES, NEURON_RT_LOG_LEVEL
 
 .. _nrt-configuration:
@@ -106,7 +106,7 @@ Neuron Runtime enables detailed control over logging behaviors, including the ab
 
 ::
 
-  2023-Jan-09 20:27:41.0593 15042:15042 ERROR  TDRV:exec_consume_infer_status_notifications (FATAL-RT-UNDEFINED-STATE) inference timeout (600000 ms) on Neuron Device 0 NC 0, waiting for execution completion notification
+  2023-Jan-09 20:27:41.0593 15042:15042 ERROR  TDRV:exec_consume_infer_status_notifications (FATAL-RT-UNDEFINED-STATE) inference timeout (30000 ms) on Neuron Device 0 NC 0, waiting for execution completion notification
   2023-Jan-09 20:27:41.0600 15042:15042 ERROR  NMGR:dlr_infer
 
 However, it is possible to adjust the log level for individual submodules to capture more or less detail as required for specific debugging contexts. Commonly used submodules include:

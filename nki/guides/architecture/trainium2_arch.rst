@@ -25,7 +25,7 @@ The diagram below shows a block diagram of a Trainium2 device, which consists of
 Trainium2 Device Diagram.
 
 For a high-level architecture specification comparison from Trainium1 to Trainium2, check out the
-:doc:`Neuron architecture guide for Trainium2 </about-neuron/arch/neuron-hardware/trainium2>`. The rest of this guide will provide details on new features or improvements in NeuronCore-v3 compute engines and memory subsystem compared to NeuronCore-v2.
+:ref:`Neuron architecture guide for Trainium2 <trainium2-arch>`. The rest of this guide will provide details on new features or improvements in NeuronCore-v3 compute engines and memory subsystem compared to NeuronCore-v2.
 
 NeuronCore-v3 Compute Engine Updates
 ------------------------------------

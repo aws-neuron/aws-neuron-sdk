@@ -1,6 +1,6 @@
 .. meta::
    :description: This topic explores Neuron runtime core dumps in depth, using the neuron-dump tool included in the AWS Neuron SDK.
-   :date-modified: 12-02-2025
+   :date-modified: 2026-12-09
    
 .. _runtime-core-dump-deep-dive:   
 
@@ -96,7 +96,7 @@ Where is neuron-dump installed?
 How do users customize the information included in core dumps?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To add/remove information from core dumps, uyou must install a custom ``neuron-dump`` at ``/opt/aws/neuron/bin/neuron-dump``. If you choose to install a custom ``neuron-dump`` as part of an automated script, you must install it after you install ``aws-neuronx-tools``.
+To add/remove information from core dumps, you must install a custom ``neuron-dump`` at ``/opt/aws/neuron/bin/neuron-dump``. If you choose to install a custom ``neuron-dump`` as part of an automated script, you must install it after you install ``aws-neuronx-tools``.
 
 What input interface does Neuron runtime provide to neuron-dump?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,7 +1,7 @@
 .. meta::
     :description: Documentation for the nki.simulate API in the Neuron SDK
     :keywords: nki, simulate, nki.simulate, nki.multi_rank_simulate, test, kernels, aws neuron sdk
-    :date-modified: 10/12/2026
+    :date-modified: 11/20/2026
 
 .. _nki-simulator:
 
@@ -135,12 +135,10 @@ The simulator models different NeuronCore generations. Set the target using the
 
    * - Environment variable value
      - Hardware
-   * - ``trn1`` or ``gen2``
-     - Trn1 (NeuronCore-v2)
-   * - ``trn2`` or ``gen3``
-     - Trn2 (NeuronCore-v3)
    * - ``trn3`` or ``gen4``
      - Trn3 (NeuronCore-v4)
+   * - ``trn2`` or ``gen3``
+     - Trn2 (NeuronCore-v3)
    * - *(unset)*
      - Auto-detect (uses the Neuron chip detected on the running machine, otherwise defaults to ``trn3``)
 

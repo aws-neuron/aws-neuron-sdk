@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference for environment variables that configure TorchNeuron behavior, including the neuron backend for torch.compile, caching, eager execution, distributed collectives, and the memory allocator.
    :keywords: TorchNeuron, torch-neuronx, environment variables, configuration, NEFF cache, torch.compile, AWS Neuron, Trainium
-   :date-modified: 2026-10-14
+   :date-modified: 2026-12-07
 
 .. _torchneuron-env-vars:
 
@@ -335,7 +335,7 @@ Distributed
    * - ``NEURON_USE_NKI_ALLTOALLV``
      - bool
      - ``True``
-     - Enables native NKI ``all_to_all_v``. Set to ``0`` to use the compatibility padding fallback. Native mode requires ``aws-neuronx-runtime-lib >= 2.x.62579`` and ``aws-neuronx-collectives >= 2.x.63596``.
+     - Enables native NKI ``all_to_all_v``. Set to ``0`` to use the compatibility padding fallback. Native mode requires ``aws-neuronx-runtime-lib >= 2.x.62579`` and ``aws-neuronx-collectives >= 2.x.63596``. Native mode also requires LNC=2 (``NEURON_LOGICAL_NC_CONFIG=2``) and a process group of 4, 8, or 16 ranks, or a multiple of 32 ranks.
    * - ``COLLECTIVE_BUCKETSIZE_IN_MB``
      - int
      - ``512``

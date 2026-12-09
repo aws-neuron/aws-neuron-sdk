@@ -152,7 +152,8 @@ The other options follow these rules:
 
    * - Option
      - Acts with
-   * - ``barrier_check``, ``dead_code_elim``, ``address_rotation``
+   * - ``barrier_check``, ``dead_code_elim``, ``address_rotation``,
+       :ref:`direct_loop_branches <nki-compile-config-direct-loop-branches>`
      - Every mode.
    * - ``non_ssa_legalization``
      - neuronx-cc allocation only. With ``Allocation.LINEAR``, no error and no

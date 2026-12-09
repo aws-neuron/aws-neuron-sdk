@@ -1,7 +1,7 @@
 .. meta::
    :description: Command line reference for the Neuron Graph Compiler (neuronx-cc): the compile and list-operators commands, every option, and valid values for Trn2, Trn3, Trn1, and Inf2.
    :keywords: neuronx-cc, CLI reference, compiler options, --target, --auto-cast, --logical-nc-config, --native-int64, NEURON_CC_FLAGS, Trn2, Trn3
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-07
 
 .. _neuron-compiler-cli-reference-guide:
 
@@ -101,6 +101,8 @@ Common parameters for the Neuron CLI:
     - ``trn1n``
     - ``trn2``
     - ``trn3``
+
+    UltraServer instances do not have a separate target. Use ``trn2`` for Trn2 UltraServers (``trn2u.48xlarge``) and ``trn3`` for Trn3 UltraServers. There is no ``trn2u`` or ``trn3u`` target.
 
   - ``--model-type <model>``: Permit the compiler to attempt model-specific optimizations based upon type of model being compiled. (Default: ``generic``)
 

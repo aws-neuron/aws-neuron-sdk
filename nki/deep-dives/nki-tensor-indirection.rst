@@ -332,6 +332,11 @@ The data tensor:
 * It uses a static access pattern. A view that uses ``scalar_offset``,
   ``vector_offset``, or a dynamic step or count cannot be indirect.
 * An indirect view cannot be made indirect again.
+* An indirect view cannot be indexed, assigned through, sliced, selected,
+  broadcast, reshaped, used with :meth:`~nki.language.NkiTensor.ap`, or viewed
+  as a dtype of a different size. Slice the data and index tensors before you
+  call ``indirect()``, or use :func:`nki.isa.tensor_copy` to copy between the
+  view and a tile.
 
 The index tensor:
 

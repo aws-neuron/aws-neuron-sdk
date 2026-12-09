@@ -1,7 +1,7 @@
 .. meta::
    :description: Performance optimization tips for AWS Neuron Runtime
    :keywords: AWS Neuron, performance, optimization, runtime, asynchronous execution, NUMA, CPU affinity
-   :date-modified: 2026-10-13
+   :date-modified: 2026-12-07
 
 .. _runtime-performance-tips:
 
@@ -11,33 +11,42 @@ Best Practices: Neuron Runtime Performance
 
 This topic provides best practices and performance optimization tips for applications using the AWS Neuron Runtime (NRT). Following these guidelines can help you achieve optimal performance when running workloads on AWS Neuron devices.
 
-Best Practice: Enable asynchronous execution
----------------------------------------------
+Best Practice: Use the explicit asynchronous execution APIs
+------------------------------------------------------------
 
 Background
 ^^^^^^^^^^
 
-The Neuron runtime's main submission interface, ``nrt_execute()``, is synchronous by default. It's typically required to
-enable asynchronous mode to achieve high on-device utilization. The asynchronous interface allows the application's call
-to ``nrt_execute()`` to return immediately after preparing and enqueuing a request. A callback can be registered (see
-``nrt_register_async_exec_callback()``) to receive completion notifications.
+The Neuron runtime's main submission interface, ``nrt_execute()``, is synchronous: the call returns only after the
+execution completes. To get high on-device utilization, use the explicit asynchronous APIs (``nrta_*``) instead.
+``nrta_execute_schedule()`` enqueues a request and returns immediately, so the application thread can continue with
+host-side work while the device runs. This creates a pipeline between host and device work in the critical path.
 
-Enabling this feature improves performance by allowing the application thread to proceed with host-side processing,
-which creates a pipeline between host and device work in the critical path.
+.. note::
+
+   The implicit asynchronous mode, enabled with ``NEURON_RT_ASYNC_EXEC_MAX_INFLIGHT_REQUESTS``, was removed in Neuron
+   2.31.0. The runtime ignores this variable and logs a warning if it is set to a positive value. Remove it from your
+   environment. ``NEURON_RT_XU_COMPUTE_MAX_QUEUED_REQUESTS`` does not enable asynchronous execution; it only sets the
+   queue depth for the explicit APIs.
 
 Instructions
 ^^^^^^^^^^^^^
 
-Enable this feature by setting the following environment variable to the required queue depth::
+1. Schedule executions with ``nrta_execute_schedule()`` and track completion with sequence numbers or event
+   notifications. For a step-by-step migration from ``nrt_execute()`` or from the implicit mode, see
+   :ref:`nrt-migrate-to-explicit-async`.
+2. *(Optional)* Set the queue depth of the compute execution unit::
 
-    NEURON_RT_ASYNC_EXEC_MAX_INFLIGHT_REQUESTS=<queue-depth>
+       NEURON_RT_XU_COMPUTE_MAX_QUEUED_REQUESTS=<queue-depth>
+
+   The default is ``8`` and the maximum is ``63``. The runtime logs a warning and uses ``63`` for a higher value.
 
 Additional Notes
 ^^^^^^^^^^^^^^^^^
 
-* The queue depth can be arbitrarily large. However, each execution submission typically has pre-allocated reserved
-  tensors for output buffers, which means limiting the number of requests in the queue is necessary to manage memory
-  usage.
+* Each queued request holds its output tensors until it completes, so a deeper queue uses more device memory.
+* When the queue is full, ``nrta_execute_schedule()`` returns ``NRT_QUEUE_FULL`` and does not enqueue the request. Wait
+  for a request to complete, then retry. See :ref:`nrt-async-api-core-concepts`.
 
 Best Practice: Isolate latency-sensitive threads
 -------------------------------------------------

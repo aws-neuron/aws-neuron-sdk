@@ -1,7 +1,7 @@
 .. meta::
     :description: Guides for AWS Neuron Kernel Interface (NKI), including architectures, tutorials for implementing and optimizing kernels, and how to use kernels with common frameworks.
     :keywords: NKI, AWS Neuron, Guides, Tutorials, how-to
-    :date-modified: 2026-10-09
+    :date-modified: 2026-11-20
 
 .. _nki-guides:
 
@@ -28,7 +28,24 @@ Tutorials
 Architecture Guides
 -------------------
 
-Neuron recommends new NKI developers start with :doc:`Trainium/Inferentia2 Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>` before exploring newer NeuronDevice architecture.
+The Trainium2 and Trainium3 guides describe the changes from the previous generation. Read the :doc:`Trainium/Inferentia2 Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>` first for the NeuronDevice basics, then the guide for the generation that your kernels target.
+
+.. grid:: 1 1 2 2
+   :gutter: 3
+
+   .. grid-item-card:: Trainium3 Architecture Guide
+      :link: trainium3_arch
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Latest architecture features and capabilities in Trainium3 devices.
+
+   .. grid-item-card:: Trainium2 Architecture Guide
+      :link: trainium2_arch
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Architecture enhancements and improvements in the Trainium2 generation.
 
 .. grid:: 1
    :gutter: 3
@@ -38,24 +55,7 @@ Neuron recommends new NKI developers start with :doc:`Trainium/Inferentia2 Archi
       :link-type: ref
       :class-body: sphinx-design-class-title-small
 
-      Foundational architecture guide for understanding NeuronDevice basics.
-
-.. grid:: 1 1 2 2
-   :gutter: 3
-
-   .. grid-item-card:: Trainium2 Architecture Guide
-      :link: trainium2_arch
-      :link-type: ref
-      :class-body: sphinx-design-class-title-small
-
-      Architecture enhancements and improvements in the Trainium2 generation.
-
-   .. grid-item-card:: Trainium3 Architecture Guide
-      :link: trainium3_arch
-      :link-type: ref
-      :class-body: sphinx-design-class-title-small
-
-      Latest architecture features and capabilities in Trainium3 devices.
+      Older generation. Foundational architecture guide for understanding NeuronDevice basics.
 
 How-To Guides
 -------------

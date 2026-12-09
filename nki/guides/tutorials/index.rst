@@ -1,7 +1,7 @@
 .. meta::
     :description: Hands-on tutorials for AWS Neuron Kernel Interface (NKI), covering matrix operations, normalization techniques, advanced kernels, and distributed computing patterns.
     :keywords: NKI, AWS Neuron, Tutorials, Matrix Multiplication, Normalization
-    :date-modified: 2026-10-09
+    :date-modified: 2026-11-20
 
 .. _nki-tutorials:
 
@@ -23,7 +23,7 @@ NKI Tutorials
    fused_mamba
    kernel-optimization
 
-This section provides hands-on tutorials for the Neuron Kernel Interface (NKI), demonstrating how to write custom kernels for AWS Trainium and Inferentia instances. These tutorials cover fundamental operations, advanced techniques, and distributed computing patterns using NKI.
+This section provides hands-on tutorials for the Neuron Kernel Interface (NKI), demonstrating how to write custom kernels for AWS Trainium instances. These tutorials cover fundamental operations, advanced techniques, and distributed computing patterns using NKI.
 
 The full source code of the following tutorials can be also viewed on the 
 `nki-samples <https://github.com/aws-neuron/nki-samples/tree/main/src/nki_samples/tutorials/>`_ repository on GitHub.

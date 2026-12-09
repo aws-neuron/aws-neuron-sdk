@@ -1,7 +1,7 @@
 .. meta::
    :description: Learn about Neuron Kernel Interface (NKI) and core concepts essential for working with it.
    :keywords: NKI, AWS Neuron, Core Concepts, Programming Model, Architecture
-   :date-modified: 10/07/2026
+   :date-modified: 11/20/2026
 
 .. _nki_about_home:
 
@@ -56,18 +56,34 @@ NKI and Neuron Architecture
 
 NKI currently supports the following NeuronDevice generations:
 
-* Trainium/Inferentia2, available on AWS ``trn1``, ``trn1n`` and ``inf2`` instances
-* Trainium2, available on AWS ``trn2`` instances and UltraServers
 * Trainium3, available on AWS ``trn3`` instances and UltraServers
+* Trainium2, available on AWS ``trn2`` instances and UltraServers
 
 The documents below provide an architecture deep dive of each NeuronDevice generation,
 with a focus on areas that NKI developers can directly control through kernel implementation.
 
-* :doc:`Trainium/Inferentia2 Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>` serves as a foundational architecture guide for understanding the basics of any NeuronDevice generation.
-* :doc:`Trainium2 Architecture Guide </nki/guides/architecture/trainium2_arch>` walks through the architecture enhancements when compared to the previous generation.
-* :doc:`Trainium3 Architecture Guide </nki/guides/architecture/trainium3_arch>` covers the enhancements for the next-generation Trainium ML accelerators.
+* :doc:`Trainium3 Architecture Guide </nki/guides/architecture/trainium3_arch>` covers the enhancements in Trainium3 compared to Trainium2.
+* :doc:`Trainium2 Architecture Guide </nki/guides/architecture/trainium2_arch>` walks through the architecture enhancements in Trainium2 compared to Trainium/Inferentia2.
+* :doc:`Trainium/Inferentia2 Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>` covers the older Trainium/Inferentia2 generation and the NeuronDevice basics that the Trainium2 and Trainium3 guides build on.
 
-Neuron recommends new NKI developers start with :doc:`Trainium/Inferentia2 Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>` before exploring newer NeuronDevice architecture.
+The Trainium2 and Trainium3 guides describe the changes from the previous generation. Read the :doc:`Trainium/Inferentia2 Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>` first for the NeuronDevice basics, then the guide for the generation that your kernels target.
+
+.. grid:: 1 1 2 2
+   :gutter: 3
+
+   .. grid-item-card:: Trainium3 Architecture Guide
+      :link: trainium3_arch
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Latest architecture features and capabilities in Trainium3 devices.
+
+   .. grid-item-card:: Trainium2 Architecture Guide
+      :link: trainium2_arch
+      :link-type: ref
+      :class-body: sphinx-design-class-title-small
+
+      Architecture enhancements and improvements in the Trainium2 generation.
 
 .. grid:: 1
    :gutter: 3
@@ -77,24 +93,7 @@ Neuron recommends new NKI developers start with :doc:`Trainium/Inferentia2 Archi
       :link-type: ref
       :class-body: sphinx-design-class-title-small
 
-      Foundational architecture guide for understanding NeuronDevice basics.
-
-.. grid:: 1 1 2 2
-   :gutter: 3
-
-   .. grid-item-card:: Trainium2 Architecture Guide
-      :link: trainium2_arch
-      :link-type: ref
-      :class-body: sphinx-design-class-title-small
-
-      Architecture enhancements and improvements in the Trainium2 generation.
-
-   .. grid-item-card:: Trainium3 Architecture Guide
-      :link: trainium3_arch
-      :link-type: ref
-      :class-body: sphinx-design-class-title-small
-
-      Latest architecture features and capabilities in Trainium3 devices.
+      Older generation. Foundational architecture guide for understanding NeuronDevice basics.
 
 NKI APIs
 -------------
@@ -280,7 +279,7 @@ For more information, see :doc:`the NKI Library documentation </nki/library/inde
 Working with NKI Kernels
 -------------------------
 
-If you're already running models on Trainium or Inferentia, you're probably using NKI kernels without realizing it. The Neuron compiler automatically adds optimized NKI kernels for common operations during compilation. Many of these kernels are already part of the standard compilation process. When you use vLLM with the Neuron plug-in, popular models already include NKI kernels. Models in NeuronXDistributed Inference also regularly use NKI kernels for you. In many cases, you get the performance benefits of these kernels without changing any code.
+If you're already running models on Trn2 or Trn3, you're probably using NKI kernels without realizing it. The Neuron compiler automatically adds optimized NKI kernels for common operations during compilation. Many of these kernels are already part of the standard compilation process. When you use vLLM with the Neuron plug-in, popular models already include NKI kernels. In many cases, you get the performance benefits of these kernels without changing any code.
 
 Beyond these automatic optimizations, developers who want more control can use NKI in two more ways. First, you can call existing kernels from the NKI Library directly in your PyTorch or JAX code. This needs only small code changes. You just import the kernel and call it where needed in your model. For example, if you need a faster attention mechanism or a special activation function, you can add the matching NKI Library kernel with just a few lines of code.
 
@@ -289,29 +288,30 @@ Beyond these automatic optimizations, developers who want more control can use N
     # Example: Authoring a custom NKI kernel in PyTorch
 
     import torch
-    from torch_neuronx import nki_op, nki
+    from torch_neuronx import nki_op
+    import nki
     import nki.language as nl
 
     # Step 1: Define NKI kernel
     @nki.jit
-    def my_kernel(in_ptr0, out_ptr):
+    def my_kernel(in_ptr0):
+        out_ptr = nl.ndarray(in_ptr0.shape, dtype=in_ptr0.dtype, buffer=nl.shared_hbm)
         ...  # kernel implementation
+        return out_ptr
 
     # Step 2: Register as PyTorch custom operator
     @nki_op("mylib::my_op", mutates_args={})
     def my_op(x: torch.Tensor) -> torch.Tensor:
-        out = torch.empty_like(x)
-        my_kernel(x, out)
-        return out
+        return my_kernel(x)
 
     # Use in PyTorch code through the registered custom operator
-    x = torch.randn(128, device="neuron")
+    x = torch.randn(128, 512, device="neuron")
     y = my_op(x)
 
 
 Second, developers can create custom kernels for operations that aren't in the library or need special optimizations. You can start from scratch using the ``nki.language`` or ``nki.isa`` APIs, or you can modify existing kernels from the NKI Library as starting points.
 
-These three approaches (automatic optimization, using library kernels, and creating custom kernels) are widely used across ML frameworks and libraries. Frameworks like PyTorch use NKI kernels through ATen operator dispatch for seamless integration. NxD Inference (NxDI), Optimum Neuron, and vLLM use all three approaches: they benefit from automatic compiler optimizations, directly call kernels from the NKI Library when appropriate, and create custom kernels for their specific needs.
+These three approaches (automatic optimization, using library kernels, and creating custom kernels) are widely used across ML frameworks and libraries. Frameworks like PyTorch use NKI kernels through ATen operator dispatch for seamless integration. vLLM with the Neuron plug-in and Optimum Neuron use all three approaches: they benefit from automatic compiler optimizations, directly call kernels from the NKI Library when appropriate, and create custom kernels for their specific needs.
 
 Profiling, Debugging, and Performance Optimization
 ----------------------------------------------------

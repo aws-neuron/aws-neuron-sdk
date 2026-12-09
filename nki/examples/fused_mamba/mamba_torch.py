@@ -7,12 +7,7 @@ Mamba-v1 PyTorch Reference Implementation.
 
 # NKI_EXAMPLE_24_BEGIN
 import torch
-import torch_xla
-import os
 import argparse
-
-os.environ["NEURON_FRAMEWORK_DEBUG"] = "1"
-os.environ["NEURON_CC_FLAGS"]= " --model-type=transformer --disable-dge "
 
 
 def associative_scan(deltaA, deltaB_u):
@@ -63,8 +58,7 @@ def parse_args():
                         default="accuracy",
                         help="""Do accuracy test or perf test.
                                 Accuracy test compares mamba_v1 kernel against PyTorch implementation.
-                                Perf test will generate a NEFF for the PyTorch implementation in local directory
-                                for a manual run of neuron-profile.
+                                Perf test runs only the PyTorch implementation on the Neuron device and prints its output.
                              """)
     args = parser.parse_args()
     return args
@@ -81,7 +75,7 @@ if __name__ == "__main__":
 
     dtype = torch.float32
 
-    device = torch_xla.device()
+    device = torch.device("neuron")
 
     delta = torch.ones(batch, channels, seq_len, dtype=dtype, device=device)
     u = torch.ones(batch, channels, seq_len, dtype=dtype, device=device)
@@ -95,9 +89,7 @@ if __name__ == "__main__":
 
     C = torch.ones(batch, state_size, seq_len, dtype=dtype, device=device)
 
-    torch_xla.sync()
     torch_out = mamba_layer(delta, A, B, u, C)
-    torch_xla.sync()
     print(torch_out)
     # NKI_EXAMPLE_24_END
 
@@ -105,9 +97,7 @@ if __name__ == "__main__":
         # Call NKI mamba_v1 kernel to check accuracy
         from mamba_nki_kernels import mamba_v1
 
-        torch_xla.sync()
         nki_out = mamba_v1(delta, u, A, B, C)
-        torch_xla.sync()
 
         allclose = torch.allclose(torch_out, nki_out, atol=1e-2, rtol=1e-2)
 

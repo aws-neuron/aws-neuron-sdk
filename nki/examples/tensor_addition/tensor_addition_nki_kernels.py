@@ -8,9 +8,6 @@ NKI implementation for tensor addition NKI tutorial.
 import nki as nki
 import nki.language as nl
 import nki.isa as nisa
-import os
-
-os.environ["NEURON_PLATFORM_TARGET_OVERRIDE"] = "trn1"
 
 @nki.jit
 def nki_tensor_add(a_input, b_input):
@@ -43,11 +40,11 @@ def nki_tensor_add(a_input, b_input):
   assert a_input.dtype == b_input.dtype, \
     f"Expected data types {a_input.dtype} and {b_input.dtype} to match"
   assert M % TILE_M == 0, \
-    f"Expected partition dimention ({M}) to be divisble by {TILE_M}"
+    f"Expected partition dimension ({M}) to be divisible by {TILE_M}"
   assert N % TILE_N == 0, \
-    f"Expected partition dimention ({N}) to be divisble by {TILE_N}"
+    f"Expected partition dimension ({N}) to be divisible by {TILE_N}"
 
-  # Lop over each tile, load the tile, do the addition, and save it back to HBM.
+  # Loop over each tile, load the tile, do the addition, and save it back to HBM.
   for m in nl.affine_range(M // TILE_M):
     for n in nl.affine_range(N // TILE_N):
       # Allocte space for the a_tile and b_tile in sbuf (uninitialized)

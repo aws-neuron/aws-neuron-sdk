@@ -1,7 +1,7 @@
 .. meta::
    :description: Conceptual overview of TorchTitan running on AWS Neuron with TorchNeuron. Covers the support matrix, architecture, supported models, and distributed strategies.
    :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, PyTorch, FSDP, DTensor, Llama, DeepSeek, GPT-OSS, pre-training
-   :date-modified: 2026-11-24
+   :date-modified: 2026-12-07
 
 .. _about-torchtitan-on-neuron:
 
@@ -265,7 +265,9 @@ otherwise.
 **Expert parallelism.** MoE token dispatch uses ``all_to_all_single`` with
 uneven split sizes. TorchNeuron implements this as a native NKI all-to-all-v
 collective that sends exactly the requested per-rank counts without dynamic
-shapes. Set ``NEURON_USE_NKI_ALLTOALLV=0`` to use the padding-based fallback.
+shapes. The native collective requires LNC=2 and an expert-parallel group of
+4, 8, or 16 ranks, or a multiple of 32 ranks. Set
+``NEURON_USE_NKI_ALLTOALLV=0`` to use the padding-based fallback.
 The MoE combine (weighting the expert outputs by their routing scores and
 scattering them back to the token positions) also has a fused NKI kernel:
 the stock fused-combine recipes

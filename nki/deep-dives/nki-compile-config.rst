@@ -683,6 +683,32 @@ write into reused HBM waits for the reads of the tensor that used it before.
 For the fix of a device out-of-memory error, see
 :ref:`nki-compile-config-tshoot`.
 
+.. _nki-compile-config-direct-loop-branches:
+
+Direct branches around rolled loops
+===================================
+
+With ``CompileConfig(direct_loop_branches=True)``, an eligible rolled loop
+initializes its registers and tests its bound in the preceding block. Both
+that test and the loop body branch directly to the code after the loop when
+iteration is complete. This removes two branch blocks and preserves the
+iteration count and carried values.
+
+The option is off by default and works in every compilation flow. It applies
+to rolled ``nl.fori_loop`` loops with constant or dynamic bounds, including
+the counted loops used for top-level ``nl.if_else`` arms. ``nl.while_loop``
+keeps its block structure. A loop nested inside another compiled loop or a
+dynamic branch also keeps its entry and exit blocks.
+
+When ``nki_alloc_fallback`` recompiles a kernel, an explicit SBUF or PSUM
+lifetime can start or end at a loop boundary. The compiler keeps the blocks
+that carry those markers. On LNC=2, a single explicit SBUF or PSUM lifetime
+anywhere in the kernel keeps the entry and exit blocks of every loop on both
+cores so their control flow matches. These lifetimes
+come from ``ne.ndarray(..., manual_free=True)``, ``ne.alloc_multibuffer``,
+``ne.tensor_free`` or ``ne.alloc_scope``, which require ``Allocation.LINEAR``.
+Plain ``nl.ndarray`` and user-pinned tensors do not introduce these markers.
+
 Related concepts
 ================
 

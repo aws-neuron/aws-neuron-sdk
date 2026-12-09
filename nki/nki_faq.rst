@@ -40,7 +40,7 @@ How do I launch a NKI kernel onto a logical NeuronCore with Trainium2 or Trainiu
 A logical NeuronCore (LNC) can consist of multiple physical NeuronCores. In the current Neuron release, an LNC on Trainium2 or Trainium3 can have up to two physical NeuronCores.
 
 For more details on NeuronCore configurations, see
-`Logical NeuronCore configurations <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html#logical-neuroncore-config>`__.
+`Logical NeuronCore configurations <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html#logical-neuroncore-config>`__.
 
 To configure the LNC degree for a NKI kernel, set the
 ``NEURON_LOGICAL_NC_CONFIG`` environment variable. For example, to use LNC=2:
