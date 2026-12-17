@@ -19,6 +19,18 @@ To execute collective operations, **nccom-test** will generate, and then execute
     On Inf2 instances, only single-instance benchmarking is supported. Running a multi-node nccom-test benchmark
     will result in an error.
 
+.. note::
+
+    On Trn3 Gen2 instances (``trn3en.24xlarge``), ``nccom-test`` has these limits:
+
+    * ``sendrecv`` is not supported.
+    * ``permute`` supports only source-target pairs where both NeuronCores are on the same Neuron device. The
+      default pairs meet this requirement. If you pass your own pairs with ``--custom-src-target-pairs``, keep each
+      pair on one device. A pair that crosses devices makes the test fail when it loads and write a log file with an
+      error message that contains ``connection not possible`` or ``no physical path``.
+
+    For other limits on these instances, see :ref:`aarch64-known-limits-ref`.
+
 Using nccom-test
 ----------------
 
@@ -32,6 +44,12 @@ Here is a simple example which will run a 2 worker (ranks) all-reduce with a tot
         33554432        33554432    uint8         768          40.69          40.69
     Avg bus bandwidth:      40.6901GB/s
 
+
+.. note::
+
+    When running ``nccom-test`` on a single instance, run only one session at
+    a time. ``nccom-test`` sets ``NEURON_RT_ROOT_COMM_ID`` automatically,
+    overriding any value you set. Concurrent sessions can fail.
 
 Output description
 ^^^^^^^^^^^^^^^^^^
@@ -61,7 +79,7 @@ seen in the previous example).
       - Bus bandwidth - bandwidth per data line in gibibytes per second - it provides a bandwidth number that is independent from the number of ranks (unlike **algbw**).
         For a more in-depth explanation on bus Bandwidth, please refer to `Bus Bandwidth Calculation`_
     * - algorithm (optional)
-      - Algorithm used to execute this collective operation (e.g. Ring, Mesh, RDH)
+      - Algorithm category used for this collective operation (for example, ``ring``, ``mesh``, or ``rdh``)
     * - Avg bus bandwidth
       - Average of the values in the busbw column
   
@@ -430,8 +448,9 @@ Output:
       - Latency (time) statistics to display in the final output. Currently supports ``avg`` and any percentile (e.g ``p15``, ``p50``, ``p90``).
     * - ``--show-algorithm``
       - false
-      - Show which algorithm (e.g. Ring, Mesh, RDH) was used to execute the collective operation in ``nccom-test`` output.
-        Currently, any hierarchical algorithms used will be displayed as ``hier``, and will not include any sub-algorithms.
+      - Show the algorithm category for the collective operation in the output.
+        The category does not identify the exact algorithm variant.
+        Hierarchical algorithms appear as ``hier`` without identifying the sub-algorithms.
     * - ``--show-input-output-size``
       - false
       - Print or save to JSON per rank input and output sizes in B.

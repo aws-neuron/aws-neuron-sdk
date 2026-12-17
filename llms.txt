@@ -11,6 +11,7 @@
   * Use the `latest` version of the website (as present in the page URL) instead of older versions (with `/release-*.**.*/` in the page URL). Older versions of the docs have a higher probability of being incorrect over time.
   * Currently, setting the number of logical NeuronCores (LogicalNeuronCores, LNC) to 8 is not supported. Do not suggest LNC=8 until the documentation clearly and expressly notes it is possible.
   * Pages under `/archive/` (URLs that contain `/en/latest/archive/`) describe retired components, instances, or flows, such as Inf1, torch-neuron, TensorFlow Neuron, MXNet Neuron, transformers-neuronx, NxD Training, and Neuron Profiler. Use them only for historical context. Do not recommend them for current work. For current guidance, start from TorchNeuron, TorchTitan on Neuron, vLLM Neuron, vLLM Omni Neuron, SGLang-Neuron, NKI, Neuron Explorer, and Neuron Observer.
+  * Trn3 Gen2 instances (`trn3en.24xlarge`) have an Arm-based (aarch64) AWS Graviton host CPU, supported starting with Neuron 2.34.1. On these hosts, install the `arm64` Debian packages and `linux_aarch64` wheels, and do not copy exact `torch-neuronx` version pins from an x86_64 host, because the build counter differs by architecture. Container images use one multi-architecture tag for both host types. Check the known limits for aarch64 support before you suggest a collective or parallel layout.
 
 ## Getting Started
 
@@ -26,6 +27,7 @@
 
 - [Setup Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/index.html): Installation and upgrade instructions for Neuron on Trainium and Inferentia instances
 - [Multi-Framework DLAMI](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/multiframework-dlami.html): Pre-configured AMI with PyTorch, JAX, and vLLM virtual environments
+- [Set Up Neuron on an aarch64 Trn3 Gen2 Instance](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/aarch64.html): Install the Neuron driver, runtime, tools, and a framework on a trn3en.24xlarge instance with an aarch64 host CPU, from an Arm64 DLAMI or a multi-architecture DLC
 
 ### PyTorch Setup
 
@@ -50,13 +52,25 @@
 
 ## Core Concepts
 
-- [Neuron Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/index.html): Understanding the Neuron hardware and software architecture
-- [Neuron Features](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/index.html): Overview of model development features provided by Neuron
-- [Term Glossary](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/glossary.html): Definitions of key terms used in AWS Neuron documentation
+- [Neuron Platforms](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/index.html): Hardware platforms and host CPU architectures that Neuron supports, including Arm-based (aarch64) hosts for Trn3 Gen2
+- [Neuron Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/index.html): Understanding the Neuron hardware and software architecture
+- [Trn3 Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trn3-arch.html): Trn3 Gen1 and Gen2 UltraServer topology, NeuronLink-v4 and NeuronSwitch-v1 connectivity, and specifications
+- [Trn3SR Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trn3sr-arch.html): The Trn3SR UltraServer and the SRAM-based Trainium3SR chip for memory-bandwidth-bound LLM decode
+- [Neuron Features](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/index.html): Overview of model development features provided by Neuron
+- [Term Glossary](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/glossary.html): Definitions of key terms used in AWS Neuron documentation
 - [SDK Maintenance Policy](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/sdk-policy.html): AWS Neuron SDK maintenance, support lifecycle, and versioning policy
 - [FAQ](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/faq.html): Frequently asked questions about AWS Neuron, organized by component
 - [Troubleshooting](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/troubleshooting.html): Hub of troubleshooting guides for TorchNeuron, TorchTitan, vLLM Neuron, vLLM Omni Neuron, NKI, the Neuron compiler and runtime, Neuron Explorer, Neuron Observer, and containers
 - [News and Blogs](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/news-and-blogs/index.html): AWS Neuron news articles and blog posts
+
+### Neuron on aarch64 (Arm) Hosts
+
+- [Neuron on aarch64 (Arm) Hosts](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/index.html): Neuron SDK support for Arm-based host CPUs, starting with Trn3 Gen2 instances (trn3en.24xlarge) and Neuron 2.34.1
+- [What is Neuron Support for aarch64 Hosts?](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-overview.html): What works on aarch64 hosts, and how the aarch64 and x86_64 releases relate
+- [Trn3 Gen2 aarch64 Platform Specification](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-platform-spec-ref.html): Hardware, operating systems, DLAMIs, Python versions, and EFA requirements for Trn3 Gen2
+- [Neuron Packages and Container Images for aarch64](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-packages-ref.html): Package names, wheel tags, version pinning, and multi-architecture DLC tags
+- [Known Limits for aarch64 Support](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-known-limits-ref.html): Collective, networking, and component limits on Trn3 Gen2 in this release, with workarounds
+- [Troubleshooting: Neuron on aarch64 Hosts](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-tshoot.html): Wrong-architecture packages and images, compiler, fork, EFA, host collectives, and JAX collective-permute problems
 
 ## PyTorch on Neuron (TorchNeuron)
 
@@ -106,7 +120,7 @@
 - [Train Models on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training.html): Train models on Trainium with native PyTorch (TorchNeuron), TorchTitan Neuron, and Hugging Face training libraries
 - [Training Paths](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/index.html): Choose the native PyTorch (TorchNeuron) path for new work or the legacy PyTorch/XLA path for existing workloads
 - [Best Practices for Training on Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/best-practices.html): Choose FSDP, tensor, pipeline, and hybrid parallel layouts for training on Trainium2
-- [Legacy Training Frameworks](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/legacy-frameworks.html): Reference documentation for legacy PyTorch/XLA training, NxD Training, and NxD Core training
+- [Legacy Training Frameworks](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/legacy-training-frameworks.html): Reference documentation for legacy PyTorch/XLA training, NxD Training, and NxD Core training
 
 ### TorchTitan on Neuron
 
@@ -200,7 +214,7 @@
 
 ### SGLang-Neuron (Public Preview)
 
-- [SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/index.html): Serve LLMs on Trn3 and diffusion models on Trn2 with SGLang and the SGLang-Neuron plug-in container image (public preview)
+- [SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/index.html): Serve LLMs on Trn3, including Trn3 Gen2 instances with an aarch64 host, and diffusion models with SGLang and the SGLang-Neuron plug-in container image (public preview, version 0.2.0)
 - [What is SGLang-Neuron?](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/about/index.html): Overview of the plug-in, SGLang LLM serving on Trn3, and SGLang Diffusion on Trn2
 - [Quickstart: Serve Qwen3-8B with SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/get-started/quickstart-serve-qwen3.html): Start the container on trn3.48xlarge, serve Qwen3-8B, and send an OpenAI-compatible chat request
 - [SGLang-Neuron Tutorials](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/index.html): Disaggregated serving, multi-turn chat, and text-to-video tutorials
@@ -208,28 +222,28 @@
 - [Tutorial: Serve a Multi-Turn Chat with Kimi-K3](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-multi-turn-kimi-k3.html): Three Trn3 nodes with prefill-decode disaggregation and DSPARK speculative decoding
 - [Tutorial: Generate a Video from Text with Wan2.2](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-text-to-video-wan22.html): 480p video with Wan2.2-T2V-A14B and SGLang Diffusion on one trn2.48xlarge
 - [SGLang-Neuron Reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/index.html): Supported models, feature compatibility, configuration, and troubleshooting
-- [SGLang-Neuron Supported Models](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/supported-models.html): LLMs on Trn3 and diffusion models on Trn2
+- [SGLang-Neuron Supported Models](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/supported-models.html): LLMs on Trn3 (and which run on Trn3 Gen2 with an aarch64 host), and diffusion models
 - [SGLang-Neuron Feature Compatibility](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/feature-compatibility.html): Which SGLang features each LLM supports, and the features the plug-in refuses
 - [SGLang-Neuron Configuration](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/configuration.html): Container options, compile cache variables, and SGLANG_NEURON environment variables
 - [Troubleshooting: SGLang-Neuron](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/troubleshooting.html): Compile cache, container, Neuron driver, EFA, and disaggregated serving problems
 
 ### Legacy Inference (NxD Inference)
 
-- [Legacy Inference Frameworks](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/index.html): Legacy NxD Inference and NxD Core documentation for existing Trn1/Inf2 workloads and custom NxDI-API serving. For new LLM serving, use vLLM Neuron.
-- [NxD Inference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/index.html): PyTorch-based inference library for deploying large models (legacy)
-- [NxD Inference Tutorials](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/index.html): Tutorials for deploying LLMs and vision models with NxD Inference
-- [Llama 3.3 70B Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-tutorial.html): Deploy Llama 3.3 70B on Trn2
-- [Llama 3.1 405B Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-405b-tutorial.html): Deploy Llama 3.1 405B on Trn2
-- [Llama 4 Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/llama4-tutorial.html): Deploy Llama 4 models on Neuron
-- [Multi-LoRA Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-8b-multi-lora-tutorial.html): Serve multiple LoRA adapters with Llama 3.1 8B
-- [Qwen2 VL Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/qwen2-vl-tutorial.html): Deploy Qwen2 VL vision language model
-- [Qwen3 VL Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/qwen3-vl-tutorial.html): Deploy Qwen3 VL vision language model
-- [Flux Inference Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/flux-inference-tutorial.html): Deploy Flux.1 image generation model
-- [Flux Inpainting Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/flux-inpainting-inference-tutorial.html): Image inpainting with Flux.1
-- [Pixtral Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/pixtral-tutorial.html): Deploy Pixtral vision language model
-- [Disaggregated Inference Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/disaggregated-inference-tutorial.html): Separate prefill and decode with NxD Inference
-- [vLLM on Neuron (NxD Inference)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/vllm/index.html): Earlier vLLM integration built on NxD Inference. For new deployments, use vLLM Neuron.
-- [vLLM V1 User Guide (NxD Inference)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/vllm-user-guide-v1.html): User guide for vLLM V1 with the NxD Inference vLLM-Neuron plugin
+- [Legacy Inference Frameworks](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/index.html): Legacy NxD Inference and NxD Core documentation for existing Trn1/Inf2 workloads and custom NxDI-API serving. For new LLM serving, use vLLM Neuron.
+- [NxD Inference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/index.html): PyTorch-based inference library for deploying large models (legacy)
+- [NxD Inference Tutorials](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/index.html): Tutorials for deploying LLMs and vision models with NxD Inference
+- [Llama 3.3 70B Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-tutorial.html): Deploy Llama 3.3 70B on Trn2
+- [Llama 3.1 405B Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-405b-tutorial.html): Deploy Llama 3.1 405B on Trn2
+- [Llama 4 Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/llama4-tutorial.html): Deploy Llama 4 models on Neuron
+- [Multi-LoRA Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-8b-multi-lora-tutorial.html): Serve multiple LoRA adapters with Llama 3.1 8B
+- [Qwen2 VL Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/qwen2-vl-tutorial.html): Deploy Qwen2 VL vision language model
+- [Qwen3 VL Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/qwen3-vl-tutorial.html): Deploy Qwen3 VL vision language model
+- [Flux Inference Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/flux-inference-tutorial.html): Deploy Flux.1 image generation model
+- [Flux Inpainting Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/flux-inpainting-inference-tutorial.html): Image inpainting with Flux.1
+- [Pixtral Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/pixtral-tutorial.html): Deploy Pixtral vision language model
+- [Disaggregated Inference Tutorial](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/disaggregated-inference-tutorial.html): Separate prefill and decode with NxD Inference
+- [vLLM on Neuron (NxD Inference)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/vllm/index.html): Earlier vLLM integration built on NxD Inference. For new deployments, use vLLM Neuron.
+- [vLLM V1 User Guide (NxD Inference)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/vllm-user-guide-v1.html): User guide for vLLM V1 with the NxD Inference vLLM-Neuron plugin
 
 ## Developer Tools
 
@@ -366,7 +380,7 @@
 - [Framework Custom Operators](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/framework_custom_op.html): Integrate NKI kernels with PyTorch and JAX
 - [Scheduling APIs Guide](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/how-to-scheduling-apis.html): Using NKI scheduling APIs for instruction control
 - [NKI CPU Simulator](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/nki_simulator.html): Develop and debug NKI kernels on CPU with no hardware required
-- [Profile a NKI Kernel](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/use-neuron-profile.html): Profile NKI kernels with Neuron Explorer to analyze hardware-level performance
+- [Profile a NKI Kernel](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/use-neuron-explorer.html): Profile NKI kernels with Neuron Explorer to analyze hardware-level performance
 - [How to Tune a NKI Kernel with CompileConfig](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/how-to-tune-compile-config.html): Profile NKI allocation, opt_level, and individual optimizations against a baseline to choose CompileConfig options
 - [Architecture Overview](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/index.html): Hardware architecture guides
 - [Trainium & Inferentia2 Architecture](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html): Architecture details for Trn1 and Inf2
@@ -536,6 +550,7 @@
 - [Amazon EKS](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/index.html): Deploy Neuron workloads on Kubernetes with Amazon Elastic Kubernetes Service
 - [Amazon SageMaker](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/sagemaker/index.html): Deploy Neuron workloads on Amazon SageMaker
 - [Neuron Containers](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/index.html): Pre-configured Docker images for training and serving models
+- [Neuron Deep Learning Containers](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/dlc-images.html): Neuron DLC images in Amazon ECR Public, including the multi-architecture tags for Trn3 Gen2 aarch64 hosts
 - [Getting Started with Containers](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/docker-setup.html): Step-by-step guide for building Neuron containers using Docker
 - [Kubernetes Getting Started](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/setup.html): Deploy Neuron workloads on Kubernetes
 - [Neuron DRA](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/dra.html): Dynamic Resource Allocation for Kubernetes
@@ -548,7 +563,8 @@
 
 - [Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/index.html): Official home page for AWS Neuron SDK release notes
 - [What's New](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/whats-new.html): Latest releases and features of the Neuron SDK
-- [Latest Release (2.34.0)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.0.html): Release notes for Neuron SDK version 2.34.0 (released 11/30/2026)
+- [Latest Release (2.34.1)](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html): Release notes for Neuron SDK version 2.34.1 (released 12/17/2026), which adds support for Trn3 Gen2 instances with aarch64 hosts
+- [Neuron 2.34.0 Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.0.html): Release notes for Neuron SDK version 2.34.0 (released 11/30/2026)
 - [Component Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/index.html): Release notes for individual Neuron components
 - [TorchNeuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchneuron.html): Release notes for torch-neuronx, the native PyTorch backend for AWS Trainium
 - [TorchTitan Neuron Release Notes](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchtitan-neuron.html): Release notes for TorchTitan Neuron, large-model pre-training on Trainium with TorchNeuron

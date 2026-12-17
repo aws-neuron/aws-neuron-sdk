@@ -16,11 +16,14 @@ Overview
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Neuron plugins overview
+   .. grid-item-card::
       :link: /deploy/infrastructure/plugins
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Neuron plugins overview**
+      :bdg-info:`overview`
+      ^^^
       Overview of all Neuron infrastructure components: device plugin, scheduler extension, node problem detector, monitor, and DRA driver.
 
 Installation
@@ -29,11 +32,14 @@ Installation
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Neuron Helm chart
+   .. grid-item-card::
       :link: /deploy/eks/helm-chart
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Neuron Helm chart**
+      :bdg-primary:`how-to`
+      ^^^
       Install all Neuron infrastructure components with a single Helm command. The recommended installation method for EKS.
 
 Scheduling and device management
@@ -42,18 +48,24 @@ Scheduling and device management
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Scheduler extension
+   .. grid-item-card::
       :link: /deploy/infrastructure/scheduler
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Scheduler extension**
+      :bdg-primary:`how-to`
+      ^^^
       Topology-aware scheduling for optimal Neuron device allocation in Kubernetes.
 
-   .. grid-item-card:: Scheduler flow diagram
+   .. grid-item-card::
       :link: /deploy/infrastructure/scheduler-flow
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Scheduler flow diagram**
+      :bdg-info:`overview`
+      ^^^
       Visual diagram of how the Neuron scheduler extension integrates with Kubernetes components.
 
 Monitoring and health
@@ -62,25 +74,34 @@ Monitoring and health
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Neuron monitor
+   .. grid-item-card::
       :link: /deploy/infrastructure/monitoring
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Neuron monitor**
+      :bdg-primary:`how-to`
+      ^^^
       Collect and expose Neuron device metrics with Prometheus integration for observability and alerting.
 
-   .. grid-item-card:: Node problem detector and recovery
+   .. grid-item-card::
       :link: /deploy/infrastructure/problem-detector
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Node problem detector and recovery**
+      :bdg-primary:`how-to`
+      ^^^
       Detect hardware failures and trigger automatic node replacement for Neuron devices.
 
-   .. grid-item-card:: NPD permissions (IRSA)
+   .. grid-item-card::
       :link: /deploy/infrastructure/problem-detector-irsa
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **NPD permissions (IRSA)**
+      :bdg-primary:`how-to`
+      ^^^
       Configure IAM roles for service accounts to grant the node problem detector necessary permissions.
 
 .. toctree::

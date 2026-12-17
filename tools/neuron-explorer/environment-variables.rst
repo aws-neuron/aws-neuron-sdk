@@ -295,7 +295,7 @@ Quick reference: recommended combinations
    # afterward needs no run-time variables.
    export NKI_DEBUG_INFO=True
 
-For the full workflow, see :doc:`/nki/guides/use-neuron-profile`.
+For the full workflow, see :doc:`/nki/guides/use-neuron-explorer`.
 
 **System profile only (lightweight):**
 

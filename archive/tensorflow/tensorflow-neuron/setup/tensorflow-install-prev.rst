@@ -16,7 +16,7 @@ Install previous TensorFlow Neuron releases
    framework support, see :doc:`/archive/frameworks/index`.
 
 
-.. include:: /setup/install-templates/inf1/note-setup-cntr.rst
+.. include:: /archive/setup/install-templates/inf1/note-setup-cntr.rst
 
 .. toctree::
    :maxdepth: 1

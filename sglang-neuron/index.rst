@@ -31,20 +31,22 @@ Learn about SGLang-Neuron
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: What is SGLang-Neuron?
+   .. grid-item-card::
       :link: sglang-neuron-overview
       :link-type: ref
       :class-card: sd-border-2
 
+      **What is SGLang-Neuron?**
       :bdg-info:`overview`
       ^^^
       What the plug-in does, how it fits in the Neuron stack, and when to use it.
 
-   .. grid-item-card:: Supported models
+   .. grid-item-card::
       :link: sglang-neuron-supported-models-ref
       :link-type: ref
       :class-card: sd-border-2
 
+      **Supported models**
       :bdg-info:`reference`
       ^^^
       The LLMs and diffusion models that SGLang-Neuron serves, with their instance types and layouts.
@@ -55,12 +57,13 @@ Get started
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Quickstart: Serve Qwen3-8B
+   .. grid-item-card::
       :link: sglang-neuron-quickstart
       :link-type: ref
       :class-card: sd-border-2
 
-      :bdg-success:`quickstart`
+      **Quickstart: Serve Qwen3-8B**
+      :bdg-primary:`quickstart`
       ^^^
       Start the container image on one trn3.48xlarge instance, serve Qwen3-8B, and send a chat request.
 
@@ -70,29 +73,32 @@ Tutorials
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Disaggregated serving with GPT-OSS-120B
+   .. grid-item-card::
       :link: sglang-neuron-gpt-oss-disaggregated-tutorial
       :link-type: ref
       :class-card: sd-border-2
 
+      **Disaggregated serving with GPT-OSS-120B**
       :bdg-primary:`tutorial`
       ^^^
       Serve GPT-OSS-120B with a prefill server and a decode server on two Trn3 nodes.
 
-   .. grid-item-card:: Multi-turn chat with Kimi-K3
+   .. grid-item-card::
       :link: sglang-neuron-kimi-k3-multi-turn-tutorial
       :link-type: ref
       :class-card: sd-border-2
 
+      **Multi-turn chat with Kimi-K3**
       :bdg-primary:`tutorial`
       ^^^
       Serve Kimi-K3 on a Trn3 UltraServer with DSPARK speculative decoding, and send a multi-turn conversation.
 
-   .. grid-item-card:: Text to video with Wan2.2
+   .. grid-item-card::
       :link: sglang-neuron-wan22-text-to-video-tutorial
       :link-type: ref
       :class-card: sd-border-2
 
+      **Text to video with Wan2.2**
       :bdg-primary:`tutorial`
       ^^^
       Generate a 480p video from a text prompt with SGLang Diffusion on one trn2.48xlarge instance.
@@ -103,30 +109,33 @@ Reference
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Feature compatibility
+   .. grid-item-card::
       :link: sglang-neuron-feature-compatibility-ref
       :link-type: ref
       :class-card: sd-border-2
 
+      **Feature compatibility**
       :bdg-info:`reference`
       ^^^
       The SGLang features that each model serves, and the features that the plug-in refuses.
 
-   .. grid-item-card:: Configuration
+   .. grid-item-card::
       :link: sglang-neuron-configuration-ref
       :link-type: ref
       :class-card: sd-border-2
 
+      **Configuration**
       :bdg-info:`reference`
       ^^^
       The container options, example script variables, and environment variables that SGLang-Neuron reads.
 
-   .. grid-item-card:: Troubleshooting
+   .. grid-item-card::
       :link: sglang-neuron-tshoot
       :link-type: ref
       :class-card: sd-border-2
 
-      :bdg-warning:`troubleshooting`
+      **Troubleshooting**
+      :bdg-info:`troubleshooting`
       ^^^
       Symptoms, causes, and fixes for common container, compile cache, and disaggregated serving problems.
 

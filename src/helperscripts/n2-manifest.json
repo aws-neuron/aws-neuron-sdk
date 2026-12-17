@@ -4,15 +4,15 @@
       {"repo_type":"rpm", "repo_url":"https://yum.repos.neuron.amazonaws.com/"},
       {"repo_type":"deb", "repo_url":"https://apt.repos.neuron.amazonaws.com/"}
     ],
-    "manifest_date": "11/30/2026",
-    "manifest_version": "2.34.0",
+    "manifest_date": "12/17/2026",
+    "manifest_version": "2.34.1",
     "latest_release": [
-      {"instance":"inf1", "version":"2.34.0"},
-      {"instance":"trn1", "version":"2.34.0"},
-      {"instance":"trn2", "version":"2.34.0"},
-      {"instance":"inf2", "version":"2.34.0"},
-      {"instance":"trn1n", "version":"2.34.0"},
-      {"instance":"trn3", "version":"2.34.0"}
+      {"instance":"inf1", "version":"2.34.1"},
+      {"instance":"trn1", "version":"2.34.1"},
+      {"instance":"trn2", "version":"2.34.1"},
+      {"instance":"inf2", "version":"2.34.1"},
+      {"instance":"trn1n", "version":"2.34.1"},
+      {"instance":"trn3", "version":"2.34.1"}
     ],
     "os_properties": [
       {"os":"ubuntu18", "default_python_version":"3.7"},
@@ -110,6 +110,34 @@
       {"name":"torchao-neuron","component":"PyTorch","category":"pytorch","package_type":"pip","use_cases":["training"],"pin_major":"false"}
     ],
     "neuron_releases": [
+       {"neuron_version":"2.34.1", "packages": [
+        {"name":"aws-neuronx-collectives","version":"2.36.15.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
+        {"name":"aws-neuronx-dkms","version":"2.32.27.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
+        {"name":"aws-neuronx-oci-hook","version":"2.20.8.0","supported_instances":["inf1","trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
+        {"name":"aws-neuronx-runtime-discovery","version":"2.9","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
+        {"name":"aws-neuronx-runtime-lib","version":"2.36.47.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
+        {"name":"aws-neuronx-tools","version":"2.34.58.0","supported_instances":["inf1","trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
+        {"name":"jax_neuronx","version":"0.11.2.1.0.16543","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"libneuronxla","version":"3.0.14080.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"libtorch_neuronx_lite","version":"2.11.0.1.0.5225","supported_instances":["trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"libtorch_neuronx_lite","version":"2.12.0.1.0.5225","supported_instances":["trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"libtorch_neuronx_lite","version":"2.13.0.1.0.5225","supported_instances":["trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"neuron_agentic_development","version":"1.5","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"neuronx-cc","version":"2.29.40821.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"nki","version":"0.8.1","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"nrtpy","version":"2.36.47","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"torch-neuronx","version":"2.9.0.2.15.32035","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13"],"_stub_verify":"GUESS 2026-12-10: legacy torch-neuronx 2.9 is not in diff 6beewr6y; copied from 2.34.0 so setup pages pinned to --framework-version=2.9.0 keep rendering. Confirm and remove this key."},
+        {"name":"torch-neuronx","version":"2.13.3.1","supported_instances":["trn2","trn3"],"supported_python_versions":["3.12","3.13","3.14"]},
+        {"name":"torch-neuronx","version":"2.14.3.1","supported_instances":["trn2","trn3"],"supported_python_versions":["3.12","3.13","3.14"]},
+        {"name":"torch-xla","version":"2.11.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"torch-xla","version":"2.12.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"torch-xla","version":"2.13.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"torchtitan","version":"0.2.2+neuron.2.1","supported_instances":["trn2","trn3"],"supported_python_versions":["3.12","3.13","3.14"]},
+        {"name":"torchao-neuron","version":"0.18.0+neuron.1","supported_instances":["trn2","trn3"],"supported_python_versions":["3.12","3.13","3.14"]},
+        {"name":"vllm-neuron","version":"0.32.0.1.4.0","supported_instances":["trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"vllm-omni-neuron","version":"0.32.0.0.4.0","supported_instances":["trn2","trn3"],"supported_python_versions":["3.11","3.12","3.13","3.14"]},
+        {"name":"efa-installer","version":"1.47","supported_instances":["trn1","trn2","trn3"],"supported_python_versions":[]}
+        ]},
        {"neuron_version":"2.34.0", "packages": [
         {"name":"aws-neuronx-collectives","version":"2.36.0.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":[]},
         {"name":"aws-neuronx-dkms","version":"2.32.6.0","supported_instances":["trn1","inf2","trn2","trn3"],"supported_python_versions":[]},

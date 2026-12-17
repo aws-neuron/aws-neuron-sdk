@@ -4,7 +4,7 @@ myst:
     description: "Reference implementation of fused adaptive LayerNorm on Trainium: one launch that fuses a gated residual add, a (Layer|RMS|no-)norm along the hidden dimension, a per-hidden affine/AdaLN modulation, and an optional per-row FP8 quantization that emits the packed H+4 layout the ROW_MX projection consumes — why each piece is fused, how the modulation vectors are broadcast once instead of per tile, and what to reconsider when adapting the pattern."
     keywords: "NKI, adaptive layer norm, AdaLN, LayerNorm, RMSNorm, modulation, scale shift, FP8, row quantization, ROW_MX, two-pass variance, gated residual, fused kernel, broadcast matmul, Wan2.2, DiT, diffusion, Trainium, trn3"
     content_type: "kernel-reference"
-    date-modified: "2026-09-15"
+    date-modified: "2026-12-01"
 ---
 
 # Kernel reference: `adaln_quant_kernel` fused adaptive-LayerNorm + modulation + FP8 quant
@@ -25,14 +25,18 @@ launch. Read it for the kernel's design and interface, or as a pattern to adapt.
   loop-invariant broadcast out of the token loop
 - **Platforms:** Trainium2/Trainium3; LNC2 by default
 - **Source:**
-  [`adaln_quant.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/norm/adaln_quant.py)
+  [`adaln_quant.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/norm/adaln_quant.py)
   (the kernel and its `@nki.jit` entry point),
-  [`adaln_quant_constants.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/norm/adaln_quant_constants.py)
+  [`adaln_quant_constants.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/norm/adaln_quant_constants.py)
   and
-  [`adaln_quant_tile_info.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/norm/adaln_quant_tile_info.py)
+  [`adaln_quant_tile_info.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/norm/adaln_quant_tile_info.py)
   (config), and
   [`adaln_kernels.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/quantization/adaln_kernels.py)
   (the `adaln_modulate` framework bridge and its unfused fallback)
+
+> **Note:** MiniMax-H3, FLUX.1-dev, FLUX.3 Action and LingBot-World call the same bridge with
+> their own clones of this kernel, under `vllm_omni_neuron/kernels/<model>/nkilib/`.
+> The links on this page point at the Wan2.2 copy.
 
 ## What you should know before reading
 
@@ -331,7 +335,7 @@ Implementation section above describes the kernel.
 adaln_modulate(
     hidden, mul=None, add=None, *,
     eps, norm_type="layer_norm", quant="none", ocp=True,
-    residual=None, gate=None, row_indices=None,
+    residual=None, gate=None, fold_mul=True, row_indices=None, load_kernel,
 )
 ```
 
@@ -348,7 +352,9 @@ Fused `Quantize(Norm(residual + gate * hidden) * mul + add)` with an unfused fal
 | `ocp` | bool | FP8 range: `True` -> e4m3fn (448), `False` -> e4m3 (240). |
 | `residual` | `[..., H]` or `None` | Residual added to `gate * hidden` before the norm; enables the two-output fused-add form. |
 | `gate` | same layout as `mul`, or `None` | Multiplier on `hidden` before the residual add (`None` = plain add). Requires `residual`. |
+| `fold_mul` | bool | "RMSNorm without a residual folds `* mul` into the norm" (`AdaLNQuantKernelArgs`). MiniMax-H3 passes `False`. |
 | `row_indices` | `[S]` or `None` | Table row per token. A multi-row `mul` / `add` / `gate` is then a `[T, H]` table of distinct rows that each token tile gathers from inside the kernel (an indirect DMA), instead of reading an `[S, H]` `index_select` expansion; a `[1, H]` input stays a shared vector. Default `None`. |
+| `load_kernel` | callable | Returns the calling model's vendored `adaln_quant` module (each calling model passes its own `_load_adaln_kernel`). The kernel, its args class and the enums come from that module. Called on the kernel path only. Required. |
 
 Returns the modulated activation when `residual` is `None`, else `(residual_out, modulated)` where
 `residual_out` is the bf16 carried residual. The bridge loops over the batch dimension because the
@@ -372,17 +378,17 @@ within a batch, `mul` / `add` are per-hidden vectors shared across its rows, or 
   because the ROW_MX projection expects it. If your downstream kernel wants a different scale layout
   (per-block MX, a separate scale tensor), the quant stage changes even though the norm does not.
 - **Validation:** compare against the dependency-light torch reference
-  ([`adaln_quant_torch.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/norm/adaln_quant_torch.py)),
+  ([`adaln_quant_torch.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/norm/adaln_quant_torch.py)),
   which defines the exact fused semantics the kernel and the unfused fallback must both satisfy.
   For a refactor that should not change numerics, A/B the generated video end to end, not one tile.
 
 ## Related reference
 
-- [`adaln_quant.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/norm/adaln_quant.py)
+- [`adaln_quant.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/norm/adaln_quant.py)
   — the kernel: entry point, tile loop, normalize, modulate, gated residual add, row quantize
 - [`adaln_kernels.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/quantization/adaln_kernels.py)
   — `adaln_modulate`, the framework bridge: dispatch, batch loop, and the unfused fallback
-- [`adaln_quant_torch.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/norm/adaln_quant_torch.py)
+- [`adaln_quant_torch.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/norm/adaln_quant_torch.py)
   — the dependency-light torch reference defining the fused semantics
 - [`wan2_2_transformer.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/models/wan2_2/wan2_2_transformer.py)
   — the DiT block's `norm1` / `norm2` / `norm3` call sites and `_leaf_quant`

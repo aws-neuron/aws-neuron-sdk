@@ -37,7 +37,6 @@ Deploy a mlp training image
     hostNetwork: true
     nodeSelector:
       beta.kubernetes.io/instance-type: trn1.32xlarge
-      beta.kubernetes.io/instance-type: trn1.2xlarge
     containers:
       - name: trn1-mlp
         command: ["/usr/local/bin/python3"]

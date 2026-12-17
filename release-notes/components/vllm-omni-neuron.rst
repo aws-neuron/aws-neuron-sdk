@@ -8,7 +8,7 @@
 vLLM Omni Neuron Release Notes
 ===============================
 
-**Latest version (in 2.34.0)**: 0.32.0.0.3.0 (Beta)
+**Latest version (in 2.34.1)**: 0.32.0.0.4.0 (Beta)
 
 The vLLM Omni Neuron plugin is the recommended serving solution for diffusion and
 multimodal generation models on AWS Trainium. It extends vLLM Omni with a Neuron

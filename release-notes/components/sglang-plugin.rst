@@ -1,16 +1,65 @@
 .. meta::
     :description: Complete release notes for the SGLang-Neuron plug-in component across all AWS Neuron SDK versions.
     :keywords: sglang, sglang plug-in, sglang-neuron, neuron sglang, sglang diffusion, release notes, aws neuron sdk, trainium
-    :date-modified: 2026-11-24
+    :date-modified: 2026-12-11
 
 .. _sglang_rn:
 
 Component Release Notes for the SGLang-Neuron plug-in
 =====================================================
 
-**Latest version**: 0.1.0 (Public Preview)
+**Latest version**: 0.2.0 (Public Preview)
 
 The release notes for SGLang-Neuron. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _sglang-2-34-1-rn:
+
+SGLang-Neuron 0.2.0 (Neuron 2.34.1 Release)
+-------------------------------------------
+
+Date of Release: 12/17/2026
+
+This release adds support for Trn3 Gen2 UltraServers, and diffusion models now run on Trn3.
+
+Highlights
+^^^^^^^^^^
+
+* Support for :ref:`Trn3 Gen2 UltraServers <aws-trn3-arch>` with an aarch64 host CPU (``trn3en.24xlarge``), including prefill-decode disaggregation across nodes. Trn3 Gen2 UltraServers have fewer Trainium3 chips per server, so medium and large models can require multi-node configurations to fit in memory and get optimal performance.
+* LingBot-World-V2, MiniMax-H3, and Wan2.2 now run on Trn3.
+* FP8 diffusion transformer (DiT) inference on Trn3 for Wan2.2 and MiniMax-H3 (``--quantization fp8``). The plug-in quantizes the linear layers from the BF16 checkpoint at load time, so you do not need a separate FP8 checkpoint. On Trn3, Wan2.2 480p text-to-video is 22% faster than with BF16.
+* Lower-cost real-time streaming for LingBot-World-V2. The default disaggregated mode now runs the VAE and the encoders on 8 dedicated cores instead of 16 (72 cores in total), so encoding and decoding overlap the next chunk of the DiT. A new aggregated mode (``--lingbot-serving monolithic``) runs them on the 64 cores of the DiT. Real-time 480p serving on Trn3 costs 20% less.
+* Fine-grained collective compute (FGCC): new NKI kernels overlap the sequence-parallel all-gather and reduce-scatter operations with the projection matmuls. This reduces the request latency of MiniMax-H3 text-to-video-and-audio (T2VA) on Trn3 by 14%.
+* FLUX.3-Action is up to 11% faster on Trn2 and supports its FP8r checkpoints (``sd-fp8r`` and ``gd-fp8r``).
+
+Other changes
+^^^^^^^^^^^^^
+
+* Support for Neuron SDK 2.34.1. The minimum Neuron driver is the Neuron SDK 2.34.0 driver (``aws-neuronx-dkms`` 2.32.6.0 or later).
+* Qwen3-0.6B, Qwen3-8B, GLM-4-9B, Qwen3-30B-A3B, and GPT-OSS-120B also run on Trn3 Gen2 instances with an aarch64 host CPU. Kimi-K3, GLM-5.2, Qwen3.5-397B-A17B, and DeepSeek-V2-Lite run on trn3.48xlarge only. See :ref:`sglang-neuron-supported-models-ref`.
+* The ``--lingbot-vae-grid`` option of LingBot-World-V2 now defaults to ``2x4`` (72 cores). To use the previous 80-core layout, set ``2x8``.
+* Wan2.2 and MiniMax-H3 fuse the Q/K RMSNorm and RoPE into the kernel that runs before attention: the QKV kernel for Wan2.2, and the FGCC all-gather for MiniMax-H3.
+* FLUX.3-Action runs its DiT as fewer, fused graphs, and it rotates K and V as one buffer in ring attention. Its VAE neighborhood attention runs as an NKI kernel.
+
+.. _sglang-0-2-0-container-image:
+
+Container image
+^^^^^^^^^^^^^^^
+
+SGLang-Neuron 0.2.0 uses one multi-architecture image tag. The same pull works on Trn3 Gen2 instances with an aarch64 host and on x86_64 hosts:
+
+.. code-block:: bash
+
+   docker pull public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04
+
+For the other Neuron 2.34.1 images, see :ref:`aarch64-neuron-dlc-images`.
+
+.. _sglang-0-2-0-known-issues:
+
+Known issues
+^^^^^^^^^^^^
+
+* Trn3 Gen2 UltraServers do not support all collective algorithms and meshes yet. Later releases add support. See :ref:`aarch64-known-limits-ref`.
+* **Pinned Neuron packages for GLM-5.2.** A GLM-5.2 launch requires the Neuron SDK 2.34.1 package versions. GLM-5.2 runs on trn3.48xlarge (x86_64 host) only.
 
 .. _sglang-2-34-0-rn:
 

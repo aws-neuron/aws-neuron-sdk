@@ -15,7 +15,7 @@ In this tutorial, we learn about:
 * Mapping different vector operations efficiently to NeuronCore compute engines, such as associative scan and element-wise
   operations between tensors
 * Leveraging data reuse and tiling to reduce excessive data movement and keep compute engines busy
-* Using :doc:`Neuron Explorer </nki/guides/use-neuron-profile>` to identify performance bottlenecks and opportunities
+* Using :doc:`Neuron Explorer </nki/guides/use-neuron-explorer>` to identify performance bottlenecks and opportunities
 
 PyTorch Reference Implementation
 --------------------------------
@@ -973,7 +973,7 @@ To print a summary of the profile, including the total execution time, run:
 
    neuron-explorer view -n mamba_v1_artifacts/kernel.neff -s profile_exec_2.ntff --output-format summary-text
 
-To view the profile in the Neuron Explorer UI, see :ref:`use-neuron-profile`.
+To view the profile in the Neuron Explorer UI, see :ref:`use-neuron-explorer`.
 
 **Accuracy mode**
 

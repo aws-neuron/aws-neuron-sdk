@@ -23,7 +23,7 @@ As shown in the below diagram Amazon SageMaker launches Trn1 instances, copies b
 onto the instance. It then runs the training script to generate model artifacts. The trained model 
 artifacts are then uploaded to S3 and finally SageMaker will terminate the provisioned instances. 
 In order to speed up the training process for successive runs you can copy the `Neuron Persistent Cache
-<https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/neuron-caching.html>`_
+<https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/neuron-caching.html>`_
 to S3 and then copied by future training jobs as they will leverage the cached artifacts. 
 (See `Hugging Face fine tuning BERT base model on Amazon SageMaker Tutorial 
 <https://github.com/aws-neuron/aws-neuron-sagemaker-samples/tree/main/training/trn1-bert-fine-tuning-on-sagemaker>`_

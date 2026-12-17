@@ -29,7 +29,7 @@ Before you start, you must be familiar with the following:
   (Vector, Scalar, GpSimd and Tensor). See
   :ref:`trainium_inferentia2_arch`.
 * How to profile a kernel and read the instruction timeline in Neuron
-  Explorer. See :doc:`/nki/guides/use-neuron-profile`.
+  Explorer. See :doc:`/nki/guides/use-neuron-explorer`.
 * How NKI traces a kernel and passes it to neuronx-cc. See
   :ref:`nki_compiler_about`.
 

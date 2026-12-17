@@ -16,46 +16,35 @@ General container tutorials
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Docker environment setup
+   .. grid-item-card::
       :link: /deploy/tutorials/docker-env-setup
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Docker environment setup**
+      :bdg-primary:`tutorial`
+      ^^^
       Configure Docker on Amazon Linux 2023 to expose Inferentia and Trainium devices to containers.
 
-   .. grid-item-card:: Build and run Neuron containers
+   .. grid-item-card::
       :link: /deploy/tutorials/build-run-container
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
-      Build Docker images with Neuron support and run containerized applications on Inf1 and Trn1 instances.
+      **Build and run Neuron containers**
+      :bdg-primary:`tutorial`
+      ^^^
+      Build Docker images with Neuron support and run containerized applications on Trn1 and Trn2 instances.
 
-   .. grid-item-card:: Docker Neuron OCI hook setup
+   .. grid-item-card::
       :link: /deploy/tutorials/oci-hook
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Docker Neuron OCI hook setup**
+      :bdg-primary:`tutorial`
+      ^^^
       Install and configure the Neuron OCI hook to expose all Neuron devices to containers using an environment variable.
-
-Inference tutorials
---------------------
-
-.. grid:: 1 1 2 2
-   :gutter: 3
-
-   .. grid-item-card:: Inference container tutorial
-      :link: /deploy/tutorials/inference/tutorial-infer
-      :link-type: doc
-      :class-card: sd-border-1
-
-      Run inference in a Neuron container with a pre-built DLC image.
-
-   .. grid-item-card:: Deploy ResNet-50 on Kubernetes
-      :link: /deploy/tutorials/inference/k8s-rn50-demo
-      :link-type: doc
-      :class-card: sd-border-1
-
-      Deploy a ResNet-50 inference service on an EKS cluster with Inferentia.
 
 Training tutorials
 -------------------
@@ -63,18 +52,24 @@ Training tutorials
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Training container tutorial
+   .. grid-item-card::
       :link: /deploy/tutorials/training/tutorial-training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Training container tutorial**
+      :bdg-primary:`tutorial`
+      ^^^
       Run training in a Neuron container with a pre-built DLC image on Trainium.
 
-   .. grid-item-card:: Deploy MLP training on Kubernetes
+   .. grid-item-card::
       :link: /deploy/eks/training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Deploy MLP training on Kubernetes**
+      :bdg-primary:`how-to`
+      ^^^
       Deploy an MLP training job on an EKS cluster with Trainium.
 
 .. toctree::
@@ -84,5 +79,4 @@ Training tutorials
    Docker Environment Setup </deploy/tutorials/docker-env-setup>
    Build and Run Containers </deploy/tutorials/build-run-container>
    OCI Hook Setup </deploy/tutorials/oci-hook>
-   Inference Tutorials </deploy/tutorials/inference/index>
    Training Tutorials </deploy/tutorials/training/index>

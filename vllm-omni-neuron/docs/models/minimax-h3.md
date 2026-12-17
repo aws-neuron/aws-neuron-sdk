@@ -220,6 +220,9 @@ the JavisScore synchrony metric, and its
 
 - [Tutorial: Deploy MiniMax-H3](../tutorials/tutorial-minimax-h3.md): set up, download the
   model, and generate `t2va` and `fl2va` videos step by step.
+- [Tutorial: Run MiniMax-H3 on a Single Device](../tutorials/tutorial-minimax-h3-single-device.md):
+  prepare the instance store for the host weights, and generate `t2va` videos on one device
+  with `examples/minimax_h3/minimax_h3_stage_single_device.yaml`.
 - `examples/minimax_h3/run.py`: a runnable `t2va` example. It writes the video and its
   soundtrack as an MP4:
 

@@ -1,10 +1,10 @@
 .. meta::
-   :description: Diagnose and fix common AWS Neuron Runtime issues on Inf1, Inf2, and Trn1, including driver installation, model load, memory, hardware, and collective communication errors.
+   :description: Diagnose and fix common AWS Neuron Runtime issues on Inf2 and Trn1, including driver installation, model load, memory, hardware, and collective communication errors.
    :date-modified: 2026-10-13
 
 .. _nrt-troubleshooting:
 
-Neuron Runtime troubleshooting on Inf1, Inf2, and Trn1
+Neuron Runtime troubleshooting on Inf2 and Trn1
 ======================================================
 
 This page covers common issues with Neuron Runtime 2.x and later. Each entry

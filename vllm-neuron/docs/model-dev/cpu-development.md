@@ -2,7 +2,7 @@
 myst:
   html_meta:
     description: "Set up CPU-mode development, compilation, debugging, and NKI simulation workflows for vLLM Neuron without Neuron hardware."
-    date-modified: "2026-06-09"
+    date-modified: "2026-11-26"
 ---
 
 # How to develop and test vLLM Neuron in CPU mode
@@ -20,7 +20,7 @@ hardware.
 ## Prerequisites
 
 - Python 3.11+
-- Git access to the `vllm-neuron` repository
+- Git access to the public `vllm-neuron` repository
 - No Neuron hardware required
 
 ## When to use each mode
@@ -37,10 +37,10 @@ hardware.
 ### 1. Clone and install in development mode
 
 ```bash
-git clone git@github.com:aws-neuron/vllm-neuron.git
+git clone https://github.com/vllm-project/vllm-neuron.git
 cd vllm-neuron
 pip install --extra-index-url=https://pip.repos.neuron.amazonaws.com \
-    -e ".[dev]"
+    -e ".[test]"
 ```
 
 ### 2. Enable CPU development mode
@@ -60,28 +60,25 @@ In CPU mode:
 - Catches wrong weight mappings, shape mismatches, incorrect collectives,
   bad RoPE variants, and transposition errors
 
-### 3. Run unit tests
+### 3. Run a CPU smoke check
+
+Run the hello-world example to check that the plugin imports, compiles a
+small model, and matches the CPU result:
 
 ```bash
-VLLM_NEURON_CPU_MODE=1 pytest test/unit -v --timeout=300
+VLLM_NEURON_CPU_MODE=1 python examples/vllm_neuron/basics/helloworld.py
 ```
 
-### 4. Run functional tests in CPU mode
+To test a specific model on CPU, see the `README.md` in its folder under
+`contrib/models/`.
 
-```bash
-VLLM_NEURON_CPU_MODE=1 pytest test/vllm_neuron/functional/ -v --timeout=60
-```
-
-### 5. Use the NKI CPU simulator (optional)
+### 4. Use the NKI CPU simulator (optional)
 
 The NKI CPU simulator executes NKI kernels on CPU using NumPy, enabling
 correctness validation without Neuron hardware. It must be explicitly
-enabled — it is not auto-activated by CPU mode.
-
-```bash
-VLLM_NEURON_CPU_MODE=1 NKI_SIMULATOR=1 pytest \
-    test/vllm_neuron/nki/test_nki_cpu_sim.py -v --timeout=60
-```
+enabled — it is not auto-activated by CPU mode. Set `NKI_SIMULATOR=1`
+together with `VLLM_NEURON_CPU_MODE=1` when you run code that calls an NKI
+kernel. See [NKI CPU simulator](nki_cpu_simulator.md) for details.
 
 :::{note}
 The simulator is slow — it runs NKI kernels through a Python-based NumPy
@@ -121,7 +118,7 @@ The simulator supports both eager mode (`--enforce-eager`) and
 - Simulator execution is not representative of hardware performance
 - Some kernels may not yet be supported by the simulator
 
-### 6. Use CPU compilation mode
+### 5. Use CPU compilation mode
 
 CPU Compilation (`VLLM_NEURON_CPU_COMPILE=1`) compiles model graphs on
 a CPU instance without executing them. This eliminates the need for
@@ -262,10 +259,8 @@ running on device.
 
 Your CPU development environment is working when:
 
-- Unit tests pass with `VLLM_NEURON_CPU_MODE=1`
+- The CPU smoke check passes with `VLLM_NEURON_CPU_MODE=1`
 - You can import `vllm_neuron` without errors
-- Functional tests detect CPU mode and skip hardware-specific
-  assertions
 - Code changes are reflected immediately (editable install)
 
 ## Environment variables reference

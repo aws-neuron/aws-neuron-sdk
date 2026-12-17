@@ -21,4 +21,4 @@ To fix this error for ``QuantizeMX``, target Trn3 or later and do not enable
 ``--experimental-unsafe-fp8e4m3fn-as-fp8e4m3``. For other operations targeting
 Trn1 or Trn2, the flag can be used to convert F8E4M3FN operands to F8E4M3.
 
-* More information on supported data types: https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/data-types.html
+* More information on supported data types: https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/data-types.html

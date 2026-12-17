@@ -16,8 +16,14 @@ This guide assumes you already have one SSH-accessible `trn2.48xlarge` or
 `trn3` instance. Choose **manual installation** on that host or
 **DLC** for a container on the same host. This guide uses vLLM 0.32.0,
 vLLM Neuron 0.32.0.1.x, and vLLM Omni 0.32.0.
-The exact vLLM package requirements are in
-[`requirements/core.txt`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/requirements/core.txt).
+The supported vLLM package versions are in
+[`requirements/core.txt`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/requirements/core.txt),
+and the exact versions that this release is tested with are in
+[`requirements/constraints.txt`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/requirements/constraints.txt).
+To install those exact versions, add
+`-c "$VLLM_OMNI_HOME/plugin/requirements/constraints.txt"` to the manual
+installation command below, or `-c /workspace/plugin/requirements/constraints.txt`
+to the DLC command.
 
 Both flows start from a compatible Neuron SDK environment that already contains
 the compiler, NKI, `libtorch-neuronx-lite`, PyTorch, vLLM, and vLLM-Neuron.

@@ -1,17 +1,18 @@
 ---
 myst:
   html_meta:
-    description: "Reference implementation of fine-grained collective compute (FGCC): sequence-parallel all-gathers and reduce-scatters chunked inside the kernel and hidden behind the adjacent projection, why in-kernel collectives replace a permute ring across chips, the rows-stationary matmul, starting on the rank's own rows, how the LNC cores split the weight, how the reduce-scatter's fused AdaLN hides its last collective, how the Q/K/V gather runs the attention's QK norm and RoPE in its eviction, and what to reconsider when adapting the pattern."
-    keywords: "NKI, FGCC, fine-grained collective compute, all-gather, reduce-scatter, sequence parallelism, collective overlap, allgather_matmul, allgather_swiglu, matmul_reduce_scatter, allgather_qkv_norm_rope, QK RMSNorm, RoPE, MXFP8, rows-stationary, SwiGLU, LNC2, scalar_offset, NCC_IGCA094, DiT, transformer, Trainium, trn2, trn3"
+    description: "Reference implementation of fine-grained collective compute (FGCC): sequence-parallel all-gathers and reduce-scatters chunked inside the kernel and hidden behind the adjacent projection, why in-kernel collectives replace a permute ring across chips, the rows-stationary matmul, starting on the rank's own rows, how the LNC cores split the weight, how the reduce-scatter's fused AdaLN hides its last collective, how the Q/K/V gather runs the attention's QK norm and RoPE in its eviction, how the MXFP8 FFN keeps its intermediate rows on chip between the gather and the scatter, and what to reconsider when adapting the pattern."
+    keywords: "NKI, FGCC, fine-grained collective compute, all-gather, reduce-scatter, sequence parallelism, collective overlap, allgather_matmul, allgather_swiglu, matmul_reduce_scatter, allgather_qkv_norm_rope, allgather_mlp_reduce_scatter_mx, fused FFN, sendrecv, QK RMSNorm, RoPE, MXFP8, rows-stationary, SwiGLU, LNC2, scalar_offset, NCC_IGCA094, DiT, transformer, Trainium, trn2, trn3"
     content_type: "kernel-reference"
-    date-modified: "2026-11-16"
+    date-modified: "2026-12-01"
 ---
 
 # Kernel reference: FGCC `allgather_matmul`, `allgather_swiglu` and `matmul_reduce_scatter`
 
 This topic documents `allgather_matmul`, `allgather_swiglu` and `matmul_reduce_scatter`, three
-fine-grained collective compute (FGCC) kernels for sequence-parallel projections, and
-`allgather_qkv_norm_rope`, the Q/K/V gather with the attention's QK norm and RoPE.
+fine-grained collective compute (FGCC) kernels for sequence-parallel projections,
+`allgather_qkv_norm_rope`, the Q/K/V gather with the attention's QK norm and RoPE, and
+`allgather_mlp_reduce_scatter_mx`, the whole MXFP8 SwiGLU FFN between the gather and the scatter.
 They implement one idea: split the collective next to a projection into row chunks and issue them
 from inside the kernel, so each chunk moves while earlier rows are multiplied. Read it for the
 kernels' design and interface, or as a pattern to adapt.
@@ -20,7 +21,8 @@ kernels' design and interface, or as a pattern to adapt.
 
 - **Component:** projections next to a sequence-parallel (SP) collective in a transformer block, at
   batch 1: all-gather + matmul (for example Q/K/V), all-gather + SwiGLU gate/up (the FFN's first
-  half), and matmul + reduce-scatter (the attention out-projection and the FFN down projection)
+  half), matmul + reduce-scatter (the attention out-projection and the FFN down projection), and on
+  MXFP8 the whole FFN from its gather to its scatter
 - **Pattern:** chunk the collective that sits next to a projection and run it from the kernel, so
   only the first chunk's transfer is exposed, and start that chunk's matmuls on the rank's own rows
   while it is in flight
@@ -28,7 +30,7 @@ kernels' design and interface, or as a pattern to adapt.
 - **Current user:** the MiniMax-H3 DiT, through the gates in
   [`minimax_h3_transformer.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/models/minimax_h3/minimax_h3_transformer.py)
 - **Source:**
-  [`fgcc.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/collectives/fgcc.py)
+  [`fgcc.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/minimax_h3/nkilib/experimental/collectives/fgcc.py)
 
 ## What you should know before reading
 
@@ -214,6 +216,26 @@ cos/sin rows are those of each row's position in the gathered sequence, which fo
 known only at run time, so the tables are read with the same `scalar_offset` access pattern as the
 slices.
 
+### 6c) The MXFP8 FFN in one kernel
+
+`allgather_mlp_reduce_scatter_mx` runs the MXFP8 SwiGLU FFN, from the gate/up gather to the down
+projection's reduce-scatter, as one kernel, so the SwiGLU's rows never make an HBM round trip. The
+gather, its schedule and the gate/up matmuls are `_allgather_matmul`'s; where `allgather_swiglu`
+stores a row tile, `_mx_down_scatter` takes it on:
+
+- **Quantize once, on the program that owns the columns.** Each program holds half of the
+  intermediate columns of every gathered row. It transposes its half of the tile into the MX lanes
+  on the PE and quantizes it, then the two programs swap their FP8 halves with `nisa.sendrecv`, as
+  nkilib's MLP kernels exchange their halves, so neither program loads the intermediate back from
+  HBM or transposes and quantizes the other's half.
+- **Multiply the whole intermediate into this program's output columns.** The down projection is
+  `matmul_reduce_scatter_mx`'s block matmul (`_mx_scatter_matmul`) on the tile, its contraction
+  tiled per half (`_mx_load_weight(..., parts=2)`), each half's last tile padded to 128 partitions.
+- **One collective chunk for both.** The rows of a gather chunk are the rows its reduce-scatter
+  sends back, so each chunk's reduce-scatter starts after the chunk's last tile and runs behind the
+  next chunk's matmuls; only the last, smallest chunk's is exposed, behind the earlier chunks'
+  epilogues. A received chunk holds both programs' slices, so it finishes as two runs of rows.
+
 ### Best practices
 
 - **Let the runtime route a collective that spans chips.** An in-kernel `ncc.all_gather` over the
@@ -238,8 +260,9 @@ slices.
 
 `allgather_matmul`, `allgather_swiglu` and `allgather_qkv_norm_rope` share `_allgather_matmul`, and
 `matmul_reduce_scatter` runs `_matmul_reduce_scatter`, as their MXFP8 variants (`allgather_matmul_mx`,
-`allgather_swiglu_mx`, `allgather_qkv_norm_rope_mx`, `matmul_reduce_scatter_mx`) do; everything else
-in the file is a private helper.
+`allgather_qkv_norm_rope_mx`, `matmul_reduce_scatter_mx`) do;
+`allgather_mlp_reduce_scatter_mx` runs `_allgather_matmul` with its `down` hook (`_mx_down_scatter`,
+see 6c). Everything else in the file is a private helper.
 `_weight_fits` and `_scatter_plan` are the shape checks the BF16 kernels assert on, which a model's gate
 mirrors (see [Interface](#interface)).
 
@@ -306,10 +329,8 @@ the slices straight into the MX matmul's layout and multiplies with `_mx_matmul_
 for c, s in enumerate(_row_chunks(m)):
     for b in range(num_ranks):
         ...  # rows [b * m + off, + s) @ this program's columns into send[b * s : (b + 1) * s]
-    if programs > 1:
-        nisa.core_barrier(send, tuple(range(programs)))
-    ncc.reduce_scatter(dsts=[recv], srcs=[send], op=nl.add, replica_group=group, collective_dim=0)
-for c, (recv, off, s) in enumerate(received):
+    recv = _reduce_scatter(send, s, group, programs, name)  # core_barrier, then ncc.reduce_scatter
+for c, (recv, r0, off, s) in enumerate(received):
     ...  # recv -> out, or adaln_epilogue on this program's columns of the chunk's rows
 ```
 
@@ -322,7 +343,12 @@ allgather_qkv_norm_rope(x, w, groups, q_gamma, k_gamma, num_heads, head_dim, eps
 matmul_reduce_scatter(a, w, groups, padded_rows, transpose_a=False,
                       adaln=None, residual=None, mul=None, add=None, gate=None,
                       row_indices=None)
+allgather_mlp_reduce_scatter_mx(x, w_gate, gate_scale, w_up, up_scale, w_down, down_scale, groups,
+                                adaln=None, residual=None, mul=None, add=None, gate=None,
+                                row_indices=None)
 ```
+
+The `*_mx` variants take each weight as `[K / 4, N, 4]` FP8 with a `[1, N]` FP32 scale per column.
 
 | Argument | Type/shape | Description |
 | -------- | ---------- | ----------- |
@@ -339,11 +365,13 @@ matmul_reduce_scatter(a, w, groups, padded_rows, transpose_a=False,
 | `residual` | `[m, N]` | The rows the epilogue adds the gated scattered rows to. |
 | `mul`, `add`, `gate` | `[m, N]`, `[1, N]` or `[N]` | The epilogue's modulation and its gate on the scattered rows; each may be `None`. |
 | `row_indices` | `[m, 1]` int32 | Table row per scattered row, or `None`. A multi-row `mul` / `add` / `gate` is then a `[T, N]` table the epilogue gathers from, as in `adaln_quant_kernel`. |
+| `w_down`, `down_scale` | `[I / 4, N, 4]` FP8, `[1, N]` FP32 | The FFN's down projection, `I` the gate/up columns; each LNC program's half of `I` must end in a 128-partition tile. |
 
 `allgather_matmul`, `allgather_swiglu` and `allgather_qkv_norm_rope` return `[R * m, N]` in shared HBM, group rank `i`'s rows
 at `[i * m, (i + 1) * m)`. `matmul_reduce_scatter` returns `[m, N]`, this rank's rows of the group
 sum, or with `adaln` the pair `(residual_out, modulated)`, which hold the same rows when the
-epilogue neither normalizes nor modulates. A shape no plan fits fails a `kernel_assert` at trace
+epilogue neither normalizes nor modulates; `allgather_mlp_reduce_scatter_mx` returns the same as
+`matmul_reduce_scatter` for the FFN of this rank's `m` rows. A shape no plan fits fails a `kernel_assert` at trace
 time.
 
 **Dispatch and fallback in the current user.** In `minimax_h3_transformer.py`,
@@ -353,8 +381,10 @@ as `minimax_h3_sp_qkv_norm_rope`), as the Wan gates
 (`_can_use_wan_mlp_kernel`) do. They require a device that can run NKI kernels and batch 1,
 then check the shape with one condition and one reason each: the rows and columns split over the
 LNC cores, the PSUM banks, and the SBUF share, from `_FGCC_*` constants mirrored from `_sbuf_bytes`
-and `_scatter_bytes` (`nl.tile_size.sbuf_fmax_bytes` needs a kernel trace). A refused site takes the
-compiler path (`sp_all_gather_seq` and a matmul, `NF.mlp`, or `o_proj` and `sp_exit`). Only the
+and `_scatter_bytes` (`nl.tile_size.sbuf_fmax_bytes` needs a kernel trace). On FP8 the FFN site
+gates `allgather_mlp_reduce_scatter_mx` (`down=`): the down weight's share beside the gate/up ones
+in SBUF, one more PSUM bank, and each core's half of the intermediate ending in a full MX tile. A
+refused site takes the compiler path (`sp_all_gather_seq` and a matmul, `NF.mlp`, or `o_proj` and `sp_exit`). Only the
 platform fallback is marked `by_design`, so `VLLM_OMNI_NEURON_REQUIRE_NKI_KERNELS=1` raises on a
 shape fallback and logs the platform one. `_local_rows` pads each sequence slice to a multiple of
 TP x LNC so the rows split across both programs.
@@ -371,8 +401,9 @@ TP x LNC so the rows split across both programs.
 - **Costs:** LNC2 and batch 1 only, and the weight share must stay resident in SBUF — a shape
   that fails `_weight_fits` or `_scatter_plan` fails the kernel's assert rather than running in
   column chunks, whose later passes would not overlap the collectives. Streaming `a` instead of
-  keeping it resident is slower and has not been tuned. A SwiGLU and its down projection stay two
-  kernels: their three weights rarely fit SBUF together.
+  keeping it resident is slower and has not been tuned. On BF16 a SwiGLU and its down projection
+  stay two kernels: their three weights rarely fit SBUF together. MXFP8 weights take half the bytes,
+  so `allgather_mlp_reduce_scatter_mx` keeps all three resident.
 
 ## Adapting this kernel
 
@@ -428,7 +459,7 @@ TP x LNC so the rows split across both programs.
 
 ## Related reference
 
-- [`fgcc.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/collectives/fgcc.py)
+- [`fgcc.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/minimax_h3/nkilib/experimental/collectives/fgcc.py)
   — the kernels
 - [`minimax_h3_transformer.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/models/minimax_h3/minimax_h3_transformer.py)
   — a model's gates and launch helpers: `_can_use_sp_gather_kernel`, `_can_use_sp_scatter_kernel`,

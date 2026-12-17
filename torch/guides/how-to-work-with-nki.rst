@@ -122,7 +122,7 @@ A kernel that you call from PyTorch follows these conventions:
    - For the tiling requirements of NKI kernels, see :ref:`NKI tiling <nki-about-tiling>`.
    - Kernels use the logical NeuronCore (LNC) configuration set by ``NEURON_LOGICAL_NC_CONFIG``.
      Don't set the LNC in the call (``kernel[lnc]``); a value that doesn't match fails to compile.
-     See :doc:`Logical NeuronCore configuration </about-neuron/arch/neuron-features/logical-neuroncore-config>`.
+     See :doc:`Logical NeuronCore configuration </platforms/arch/neuron-features/logical-neuroncore-config>`.
 
 **2:** Register the kernel as a PyTorch operator with ``nki_op``
 

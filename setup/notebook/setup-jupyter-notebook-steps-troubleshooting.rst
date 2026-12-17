@@ -8,7 +8,7 @@ Jupyter Notebook QuickStart
    :local:
    :depth: 2
 
-SSH Tunnel to the Inf1/Trn1 instance
+SSH Tunnel to the Trn1/Trn2 instance
 ------------------------------------
 The Jupyter notebook can be run via a browser on port 8888 by default. For simplicity we will use ssh port forwarding from your machine to the instance.
 
@@ -20,12 +20,12 @@ On an Ubuntu image the user will be ubuntu@, while on AL2 you should use
 ec2-user@
 
 This additional argument forwards connections to port 8888 on your
-machine to the new Inf1/Trn1 instance.
+machine to the new Trn1/Trn2 instance.
 
 
 Starting the Jupyter Notebook on the instance
 ---------------------------------------------
-From your ssh prompt on the Inf1/Trn1 instance run
+From your ssh prompt on the Trn1/Trn2 instance run
 
 ::
 
@@ -68,7 +68,7 @@ If you copy and paste the link that looks like
 into your local browser the Notebook navigation pane should pop up.
 
 This works because ssh is forwarding you local port 8888 through to the
-Inf1/Trn1 instance port 8888 where the notebook is running. Note that our new
+Trn1/Trn2 instance port 8888 where the notebook is running. Note that our new
 conda environment is visible as “kernel” with the “conda\_” prefix
 (highlighted)
 

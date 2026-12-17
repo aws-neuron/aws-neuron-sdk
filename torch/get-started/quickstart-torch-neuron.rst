@@ -1,7 +1,7 @@
 .. meta::
    :description: Install torch-neuronx and verify it on AWS Trainium.
    :keywords: TorchNeuron, torch-neuronx, install, verify, quickstart, Trainium, PyTorch, Neuron
-   :date-modified: 2026-11-19
+   :date-modified: 2026-12-17
 
 .. _torchneuron-quickstart-install-verify:
 
@@ -156,7 +156,8 @@ Install TorchNeuron and its compiler dependencies:
 
 This command installs the PyTorch 2.14 CPU wheel and its matching ``torch-neuronx``
 package. This release also supports PyTorch 2.13. Both package families support
-Python 3.12, 3.13, and 3.14 on Linux x86_64.
+Python 3.12, 3.13, and 3.14 on Linux x86_64 and aarch64. For Trn3 Gen2 instances
+with an aarch64 host CPU, see :ref:`setup-aarch64-how-to`.
 
 Step 4: Verify the installation
 -------------------------------

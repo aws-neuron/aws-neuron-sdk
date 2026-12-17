@@ -1,7 +1,7 @@
 .. meta::
    :description: Example Dockerfiles for building Neuron containers for inference and training workloads on Trainium and Inferentia.
    :keywords: Dockerfile, Neuron, Docker, containers, inference, training, examples, Trainium, Inferentia
-   :date-modified: 04/20/2026
+   :date-modified: 12/09/2026
 
 .. _deploy-docker-examples:
 
@@ -13,23 +13,31 @@ This section provides example Dockerfiles and supporting code for building Neuro
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Inference Dockerfiles
-      :link: /deploy/docker-examples/inference/Dockerfile-inference-dlc
+   .. grid-item-card::
+      :link: /deploy/docker-examples/inference/Dockerfile-libmode
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
-      Dockerfiles for building inference containers, including DLC-based, TorchServe, and TensorFlow Serving examples.
+      **Inference Dockerfiles**
+      :bdg-primary:`how-to`
+      ^^^
+      Dockerfiles for building inference containers, including an application container Dockerfile and TorchServe examples.
 
-   .. grid-item-card:: Training Dockerfiles
+   .. grid-item-card::
       :link: /deploy/docker-examples/training/Dockerfile-trainium-dlc
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Training Dockerfiles**
+      :bdg-primary:`how-to`
+      ^^^
       Dockerfiles for building training containers on Trainium, including a complete MLP training example.
 
-   .. grid-item-card:: Device plugin Dockerfile
-      :class-card: sd-border-1
+   .. grid-item-card::
+      :class-card: sd-border-2
 
+      **Device plugin Dockerfile**
+      ^^^
       The ``Dockerfile.device-plugin`` in this directory shows how to build the Neuron device plugin container for Kubernetes.
 
 Related resources
@@ -43,16 +51,9 @@ Related resources
    :maxdepth: 1
    :hidden:
 
-   Inference DLC Dockerfile </deploy/docker-examples/inference/Dockerfile-inference-dlc>
    Libmode Dockerfile </deploy/docker-examples/inference/Dockerfile-libmode>
-   TF Serving Dockerfile </deploy/docker-examples/inference/Dockerfile-tf-serving>
    TorchServe Config </deploy/docker-examples/inference/config-properties>
    Libmode Entrypoint </deploy/docker-examples/inference/dockerd-libmode-entrypoint>
    TorchServe Neuron </deploy/docker-examples/inference/torchserve-neuron>
    Training DLC Dockerfile </deploy/docker-examples/training/Dockerfile-trainium-dlc>
    MLP Training Example </deploy/docker-examples/training/mlp>
-   v1 App+RT Different Containers </deploy/docker-examples/v1/inference/Dockerfile-app-rt-diff>
-   v1 App+RT Same Container </deploy/docker-examples/v1/inference/Dockerfile-app-rt-same>
-   v1 Neuron Runtime </deploy/docker-examples/v1/inference/Dockerfile-neuron-rtd>
-   v1 Torch Neuron </deploy/docker-examples/v1/inference/Dockerfile-torch-neuron>
-   v1 Entrypoint </deploy/docker-examples/v1/inference/dockerd-entrypoint-app-rt-same>

@@ -85,7 +85,7 @@ Documentation Updates
 * Added :doc:`About the NKI Compiler </nki/deep-dives/nki-compiler>`
 * Added :doc:`MXFP Matrix Multiplication with NKI </nki/deep-dives/mxfp-matmul>`
 * Updated :doc:`Matrix Multiplication Tutorial </nki/guides/tutorials/matrix_multiplication>`
-* Updated :doc:`Profile a NKI Kernel </nki/guides/use-neuron-profile>`
+* Updated :doc:`Profile a NKI Kernel </nki/guides/use-neuron-explorer>`
 * Updated :doc:`NKI APIs </nki/api/index>`
 * Updated :doc:`NKI Library docs </nki/library/index>`
 * Removed NKI Error Guide

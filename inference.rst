@@ -1,6 +1,6 @@
 .. meta::
-   :description: Task-oriented entry point for inference on AWS Neuron — serve models with the vLLM Neuron and vLLM Omni Neuron plugins, the SGLang-Neuron plug-in, or native PyTorch. NxD Inference and NxD Core are legacy, end of support announced starting Neuron 2.34.
-   :keywords: AWS Neuron, Trainium, Inferentia, inference, vLLM, vLLM Neuron, SGLang, SGLang-Neuron, native PyTorch, NxD Inference, legacy, LLM serving, NKI
+   :description: Task-oriented entry point for inference on AWS Neuron — serve models with the vLLM Neuron and vLLM Omni Neuron plugins, the SGLang-Neuron plug-in, or native PyTorch.
+   :keywords: AWS Neuron, Trainium, Inferentia, inference, vLLM, vLLM Neuron, SGLang, SGLang-Neuron, native PyTorch, LLM serving, NKI
    :date-modified: 2026-11-16
 
 .. _inference-home:
@@ -13,9 +13,7 @@ Inference on AWS Neuron
 AWS Neuron runs inference on AWS Trainium and Inferentia for large language models (LLMs),
 image and video generation, and custom model architectures. This page helps you pick a
 serving path — the vLLM Neuron plugin, vLLM Omni Neuron, SGLang-Neuron, or native PyTorch. Neuron supports
-both low-latency online serving and high-throughput batch inference. NxD Inference and NxD Core
-are legacy frameworks, announced end of support starting the Neuron 2.34 release; see
-:ref:`Legacy inference frameworks <inference-legacy-home>` below.
+both low-latency online serving and high-throughput batch inference.
 
 .. admonition:: Does this page fit your task?
    :class: tip
@@ -26,15 +24,8 @@ are legacy frameworks, announced end of support starting the Neuron 2.34 release
    diffusion model) and want to deploy it for online or offline inference on Neuron.
    **Not this page if** you are training a model — see :ref:`training-home` instead.
 
-Choose your inference path
-==========================
-
-The recommended serving path for new inference work on Neuron is the **vLLM Neuron plugin**. For
-diffusion and multimodal generation, use **vLLM Omni Neuron**. You can also build on **native
-PyTorch** directly. Pick the path that matches your model and hardware.
-
-vLLM Neuron (recommended)
--------------------------
+vLLM Neuron
+===========
 
 The :ref:`vLLM Neuron plugin <vllm-neuron-home>` is the recommended path for serving
 LLMs such as Llama 3.3 70B and gpt-oss on Neuron. It offers continuous
@@ -47,22 +38,21 @@ Setup, CLI flags, and feature configuration live on the vLLM Neuron landing page
 than here.
 
 vLLM Omni Neuron (Beta — diffusion and multimodal)
---------------------------------------------------
+==================================================
 
 For diffusion and multimodal generation models such as video generation, use the
 :doc:`vLLM Omni Neuron plugin </vllm-omni-neuron/docs/index>`. It is an out-of-tree Neuron
 backend for `vLLM Omni <https://github.com/vllm-project/vllm-omni>`_ that reuses vLLM Omni's
-upstream serving components and adds Neuron-specific execution, caching, and sharding. The
-initial Beta release serves the Wan2.2-T2V-A14B (text-to-video) and Wan2.2-I2V-A14B
-(image-to-video) models on Trn2 and Trn3, with offline generation through the ``Omni.generate``
-API and OpenAI-compatible online serving at the ``/v1/videos`` endpoint. Start from the
+upstream serving components and adds Neuron-specific execution, caching, and sharding. See the
+:doc:`model recipes </vllm-omni-neuron/docs/models/index>` for supported models and configurations.
+To get started with Wan2.2, follow the
 :doc:`online </vllm-omni-neuron/docs/getting-started/quickstart-online-serving-wan22>` or
 :doc:`offline </vllm-omni-neuron/docs/getting-started/quickstart-offline-serving-wan22>`
 serving quickstart. vLLM Omni Neuron is also published as a Neuron Deep Learning Container; see
 the :doc:`vLLM Omni Neuron setup guide </vllm-omni-neuron/docs/getting-started/setup-guide>`.
 
 SGLang-Neuron (Public Preview)
-------------------------------
+==============================
 
 If your serving stack uses `SGLang <https://github.com/sgl-project/sglang>`_, use the
 :ref:`SGLang-Neuron plug-in <sglang-neuron-home>`. It serves LLMs such as GPT-OSS-120B,
@@ -71,7 +61,7 @@ through SGLang Diffusion. You run it from the SGLang-Neuron container image. Sta
 :ref:`SGLang-Neuron quickstart <sglang-neuron-quickstart>`.
 
 Native PyTorch
---------------
+==============
 
 All inference on Trainium runs on native PyTorch (TorchNeuron) underneath, and you can build on
 it directly — running native PyTorch models with ``torch.compile``, developing a custom
@@ -84,18 +74,21 @@ with `Optimum Neuron <https://huggingface.co/docs/optimum-neuron/index>`_, maint
 Face.
 
 Custom models and performance optimization
--------------------------------------------
+==========================================
 
 To bring up a custom diffusion or multimodal generation model on Trn2/Trn3, the vLLM Omni
 Neuron plugin (Beta) ships Neuron-optimized NKI kernels and reference implementations you can
 adapt. See its :doc:`model onboarding guide </vllm-omni-neuron/docs/model-dev/onboarding-models>`.
 
 To implement a custom model directly on native PyTorch, or to build a custom inference stack,
-see :ref:`Native PyTorch inference on Neuron <inference-native-pytorch>`. The legacy
-:ref:`NxD Inference and NxD Core frameworks <inference-legacy-home>` are also available for
-custom NxDI-API serving and for building custom models on the NxD Core primitives, but they are
-announced end of support starting Neuron 2.34. See the NKI note below for where custom kernels
-fit.
+see :ref:`Native PyTorch inference on Neuron <inference-native-pytorch>`.
+
+.. note:: Where NKI fits in inference
+
+   The serving backends use :doc:`NKI </nki/index>` kernels internally — the
+   :doc:`NKI Library </nki/library/index>` ships tuned attention, MoE, and quantization
+   kernels for supported architectures.
+   Write a custom NKI kernel when you need to close a remaining performance gap.
 
 Learn the concepts
 ==================
@@ -103,39 +96,43 @@ Learn the concepts
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: vLLM Neuron plugin
+   .. grid-item-card::
       :link: /vllm-neuron/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **vLLM Neuron plugin**
       :bdg-info:`overview`
       ^^^
-      The recommended serving path for new inference work — continuous batching, speculative decoding,
+      The recommended path for serving LLMs on Neuron, with continuous batching, speculative decoding,
       quantization, and OpenAI-compatible online serving.
 
-   .. grid-item-card:: vLLM Neuron features guide
-      :link: /vllm-neuron/docs/guides/features-guide
+   .. grid-item-card::
+      :link: /vllm-omni-neuron/docs/index
       :link-type: doc
       :class-card: sd-border-2
 
-      :bdg-info:`deep dive`
+      **vLLM Omni Neuron plugin**
+      :bdg-info:`overview`
       ^^^
-      The serving features vLLM Neuron supports and how to configure them for your workload.
+      Serve diffusion and multimodal generation models on Neuron with vLLM Omni Neuron (Beta).
 
-   .. grid-item-card:: SGLang-Neuron plug-in
+   .. grid-item-card::
       :link: sglang-neuron-overview
       :link-type: ref
       :class-card: sd-border-2
 
+      **SGLang-Neuron plug-in**
       :bdg-info:`overview`
       ^^^
       Serve models with SGLang on Trainium from the SGLang-Neuron container image (Public Preview).
 
-   .. grid-item-card:: Native PyTorch inference
+   .. grid-item-card::
       :link: inference-native-pytorch
       :link-type: ref
       :class-card: sd-border-2
 
+      **Native PyTorch inference**
       :bdg-info:`overview`
       ^^^
       Run inference with native PyTorch on Trainium, and build a custom inference stack with
@@ -147,65 +144,58 @@ Start serving
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Online serving quickstart
+   .. grid-item-card::
       :link: /vllm-neuron/docs/getting-started/quickstart-online-serving
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Online serving quickstart**
       :bdg-primary:`quickstart`
       ^^^
       Stand up an OpenAI-compatible vLLM Neuron server and send your first request.
 
-   .. grid-item-card:: Offline serving quickstart
+   .. grid-item-card::
       :link: /vllm-neuron/docs/getting-started/quickstart-offline-serving
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Offline serving quickstart**
       :bdg-primary:`quickstart`
       ^^^
       Run offline batch inference with vLLM Neuron for high-throughput workloads.
 
-   .. grid-item-card:: Llama 3 recipe
+   .. grid-item-card::
       :link: /vllm-neuron/docs/model-recipes/llama-3
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Llama 3 recipe**
+      :bdg-primary:`how-to`
       :bdg-primary:`tutorial`
       ^^^
       End-to-end recipe for serving Llama 3 on Neuron with vLLM Neuron.
 
-   .. grid-item-card:: EAGLE3 speculative decoding
+   .. grid-item-card::
       :link: /vllm-neuron/docs/tutorials/tutorial-eagle3-speculative-decoding-llama-3-1
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **EAGLE3 speculative decoding**
       :bdg-primary:`tutorial`
       ^^^
       Accelerate Llama 3.1 serving with EAGLE3 speculative decoding on Trn2/Trn3.
 
-.. note:: Where NKI fits in inference
+Archived inference frameworks
+=============================
 
-   The serving backends use :doc:`NKI </nki/index>` kernels internally — the
-   :doc:`NKI Library </nki/library/index>` ships tuned attention, MoE, and quantization
-   kernels that the vLLM Neuron plugin and NxD Inference call for supported architectures.
-   Write a custom NKI kernel when you need to close a remaining performance gap.
-
-Legacy inference frameworks
-===========================
-
-NxD Inference (NxDI, the ``neuronx-distributed-inference`` library) and NxD Core are legacy and
-are :ref:`announced end of support on Trn2 and Trn3 starting the Neuron 2.34 release
-<announce-eos-nxdi-nxd-core-inference>`. For new inference work, use the recommended paths above.
-
-The documentation for both lives under :ref:`Legacy inference frameworks
-<inference-legacy-home>`.
+NxD Inference and NxD Core are archived and :ref:`no longer supported on Trn2 and Trn3
+<announce-no-support-nxdi-nxd-core-inference-trn>`. See the
+:ref:`archived documentation <inference-legacy-home>`.
 
 Related
 =======
 
-- :ref:`vLLM Neuron <vllm-neuron-home>` — the recommended inference section for new work, with
-  setup, feature guides, model recipes, and tutorials.
-- :ref:`Legacy inference frameworks <inference-legacy-home>` — maintained
-  documentation for Trn1/Inf2 inference and custom NxDI-API serving.
+- :ref:`vLLM Neuron <vllm-neuron-home>`: setup, feature guides, model recipes, and tutorials for
+  serving LLMs on Neuron.
 - :ref:`Training on Neuron <training-home>` — the task-oriented entry point for training
   models on Neuron.

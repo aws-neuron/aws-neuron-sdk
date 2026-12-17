@@ -31,7 +31,7 @@ The Neuron Runtime is typically used transparently through ML framework plugins,
     nrtpy (Neuron Runtime Python) </neuron-runtime/nrtpy/index>
     NRT Debug Stream </neuron-runtime/api/debug-stream-api>
     Compatibility </neuron-runtime/compatibility>
-    Troubleshooting on Inf1 and Trn1 </neuron-runtime/nrt-troubleshoot>
+    Troubleshooting on Inf2 and Trn1 </neuron-runtime/nrt-troubleshoot>
     Release Notes </release-notes/components/runtime>
     FAQ </neuron-runtime/faq>
 
@@ -41,18 +41,23 @@ Get Started
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: About the NeuronX Runtime
+    .. grid-item-card::
         :link: neuron-runtime-about
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **About the NeuronX Runtime**
+        ^^^
         Learn about the AWS Neuron Runtime, its features, and capabilities for accessing Inferentia and Trainium Neuron devices.
 
-    .. grid-item-card:: Quickstart: Generating a core dump
+    .. grid-item-card::
         :link: runtime-core-dump-quickstart
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Quickstart: Generating a core dump**
+        :bdg-primary:`quickstart`
+        ^^^
         Generate your first Neuron runtime core dump in about 15 minutes, using a NKI kernel that faults on purpose.
 
 How-to guides
@@ -61,32 +66,43 @@ How-to guides
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: Runtime developer guide
+    .. grid-item-card::
         :link: nrt-api-guide
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Runtime developer guide**
+        :bdg-primary:`how-to`
+        ^^^
         Build a C/C++ application against ``libnrt`` directly. Covers runtime architecture, driver and library installation, NEFF loading, tensor staging, execution, and the collective communication library.
 
-    .. grid-item-card:: Migrate to the explicit async APIs
+    .. grid-item-card::
         :link: nrt-migrate-to-explicit-async
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Migrate to the explicit async APIs**
+        :bdg-primary:`how-to`
+        ^^^
         Move a C/C++ application off the legacy ``NEURON_RT_ASYNC_EXEC_MAX_INFLIGHT_REQUESTS`` implicit async mode and onto the ``nrta_*`` explicit async APIs for fine-grained scheduling and completion tracking.
 
-    .. grid-item-card:: Runtime configuration guide
+    .. grid-item-card::
         :link: nrt-configuration
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Runtime configuration guide**
+        :bdg-primary:`how-to`
+        ^^^
         Configure the Neuron Runtime through environment variables. Covers NeuronCore visibility and allocation, execution timeouts, logging verbosity, and other runtime knobs.
 
-    .. grid-item-card:: All how-to guides
+    .. grid-item-card::
         :link: neuron-runtime-guides
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **All how-to guides**
+        ^^^
         Browse the full set of Neuron Runtime how-to guides for developers working directly with ``libnrt``.
 
 Reference
@@ -95,32 +111,43 @@ Reference
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: Runtime API Reference Documentation
+    .. grid-item-card::
         :link: /neuron-runtime/api/index
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Runtime API Reference Documentation**
+        ^^^
         Documentation of the APIs in the public headers for the Neuron Runtime.
 
-    .. grid-item-card:: Environment variable reference
+    .. grid-item-card::
         :link: nrt-env-var-reference
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Environment variable reference**
+        :bdg-info:`reference`
+        ^^^
         Complete, categorized reference for the runtime environment variables that configure core allocation, collectives, memory, logging, profiling, and debugging.
 
-    .. grid-item-card:: Troubleshooting on Inf1 and Trn1
+    .. grid-item-card::
         :link: nrt-troubleshooting
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Troubleshooting on Inf2 and Trn1**
+        :bdg-info:`troubleshooting`
+        ^^^
         Solutions for common issues encountered when using the Neuron Runtime on Inferentia and Trainium instances.
 
-    .. grid-item-card:: Frequently Asked Questions
+    .. grid-item-card::
         :link: neuron-runtime-faq
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Frequently Asked Questions**
+        :bdg-info:`troubleshooting`
+        ^^^
         Answers to common questions about the Neuron Runtime, including compatibility, configuration, and usage.
 
 Learn More
@@ -129,11 +156,13 @@ Learn More
 .. grid:: 1
     :gutter: 2
 
-    .. grid-item-card:: Explore the Neuron Runtime
+    .. grid-item-card::
         :link: neuron-runtime-explore-home
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Explore the Neuron Runtime**
+        ^^^
         Deep dives into the Neuron Runtime, including NEFF files, compute-communication overlap, device memory, and core dumps.
 
 Collectives
@@ -142,28 +171,37 @@ Collectives
 .. grid:: 1
     :gutter: 2
 
-    .. grid-item-card:: About Collectives
+    .. grid-item-card::
         :link: /neuron-runtime/about/collectives
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **About Collectives**
+        :bdg-info:`overview`
+        ^^^
         Learn about Neuron Runtime collectives.
 
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: Deep Dive: Inter-node Collective Communication
+    .. grid-item-card::
         :link: /neuron-runtime/explore/internode-collective-comm
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Deep Dive: Inter-node Collective Communication**
+        :bdg-info:`deep dive`
+        ^^^
         Explore and understand techniques for communication across nodes in the Neuron Runtime.
 
-    .. grid-item-card:: Deep dive: Intra-node Collective Communication
+    .. grid-item-card::
         :link: /neuron-runtime/explore/intranode-collective-comm
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Deep dive: Intra-node Collective Communication**
+        :bdg-info:`deep dive`
+        ^^^
         Explore and understand techniques for communication within nodes in the Neuron Runtime.
 
 Release Notes
@@ -172,10 +210,12 @@ Release Notes
 .. grid:: 1
     :gutter: 2
 
-    .. grid-item-card:: Runtime Release Notes
+    .. grid-item-card::
         :link: /release-notes/components/runtime
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Runtime Release Notes**
+        ^^^
         Latest updates, improvements, and bug fixes for the Neuron Runtime library, driver, and collectives.
 

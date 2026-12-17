@@ -19,6 +19,7 @@ Neuron Runtime FAQ
    .. grid-item-card::
       :link: neuron-runtime-faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **Neuron Runtime FAQ**
       ^^^
@@ -33,6 +34,7 @@ Neuron Compiler FAQ
    .. grid-item-card::
       :link: neuronx_compiler_faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **Neuron Compiler (neuronx-cc) FAQ**
       ^^^
@@ -47,6 +49,7 @@ Neuron Kernel Interface (NKI) FAQ
    .. grid-item-card::
       :link: nki_faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **NKI FAQ**
       ^^^
@@ -61,6 +64,7 @@ PyTorch on Neuron
    .. grid-item-card::
       :link: torch-troubleshooting
       :link-type: ref
+      :class-card: sd-border-2
 
       **TorchNeuron troubleshooting**
       ^^^
@@ -75,6 +79,7 @@ Neuron tools FAQ
    .. grid-item-card::
       :link: neuron-explorer-faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **Neuron Explorer FAQ**
       ^^^
@@ -83,6 +88,7 @@ Neuron tools FAQ
    .. grid-item-card::
       :link: neuron-observer-troubleshooting-faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **Neuron Observer troubleshooting and FAQ**
       ^^^
@@ -97,6 +103,7 @@ Neuron DLCs FAQ
    .. grid-item-card::
       :link: container-faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **Neuron Containers FAQ**
       ^^^
@@ -111,6 +118,7 @@ Support
    .. grid-item-card::
       :link: contribute-faq
       :link-type: ref
+      :class-card: sd-border-2
 
       **Contribute FAQ**
       ^^^

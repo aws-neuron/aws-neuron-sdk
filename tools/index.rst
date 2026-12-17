@@ -13,64 +13,80 @@ AWS Neuron provides a comprehensive suite of developer tools for optimizing, mon
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Neuron Agentic Development
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/index
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron Agentic Development**
+      ^^^
       AI agents and skills for developing on AWS Trainium. Write NKI kernels, debug compilation errors, profile performance, and port Hugging Face models to vLLM Neuron using natural language.
 
-   .. grid-item-card:: Neuron Explorer
+   .. grid-item-card::
       :link: /tools/neuron-explorer/index
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron Explorer**
+      ^^^
       Neuron Explorer is a suite of tools designed to support ML engineers throughout their development journey on AWS Trainium, from model development through debugging, profiling, analysis, and optimization.
 
-   .. grid-item-card:: Neuron Observer (Beta)
+   .. grid-item-card::
       :link: /tools/neuron-observer/index
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron Observer (Beta)**
+      ^^^
       Cluster health and observability for AWS Trainium accelerators. Detect hardware faults, view device health and metrics on Amazon EKS, and export to Prometheus, CloudWatch, or OpenTelemetry. Public beta on Trn2/Trn3.
 
-   .. grid-item-card:: System Tools
+   .. grid-item-card::
       :link: /tools/neuron-sys-tools/index
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
-        
+      :class-card: sd-border-2
+
+      **System Tools**
+      ^^^
       Command-line utilities for monitoring, debugging, and managing AWS Neuron devices, including neuron-monitor, neuron-top, neuron-ls, and more.
 
-   .. grid-item-card:: Third Party Tools
+   .. grid-item-card::
       :link: /tools/third-party-solutions
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
-        
+      :class-card: sd-border-2
+
+      **Third Party Tools**
+      ^^^
       Third-party tools and integrations that support the AWS Neuron development experience, including monitoring, visualization, and optimization solutions.
 
 ..
-   .. grid-item-card:: AP Visualizer
+   .. grid-item-card::
       :link: ap-visualizer/ap-visualizer.html
       :link-type: url
-      :class-header: sd-bg-primary sd-text-white
-        
+      :class-card: sd-border-2
+
+      **AP Visualizer**
+      ^^^
       Visualize access patterns of tensors on Neuron devices.
 
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Tutorials
+   .. grid-item-card::
       :link: /tools/tutorials/index
       :link-type: doc
-      :class-header: sd-bg-secondary sd-text-white
+      :class-card: sd-border-2
 
+      **Tutorials**
+      ^^^
       Tutorials for how to utilize all Neuron Tools.
 
-   .. grid-item-card:: Release Notes
+   .. grid-item-card::
       :link: /release-notes/components/dev-tools
       :link-type: doc
-      :class-header: sd-bg-secondary sd-text-white
+      :class-card: sd-border-2
 
+      **Release Notes**
+      ^^^
       Latest updates, new features, and improvements to Neuron Tools and Neuron Explorer.
 
 .. toctree::

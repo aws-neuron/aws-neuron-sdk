@@ -8,7 +8,7 @@
    :python-versions: 3.11, 3.12, 3.13, 3.14
    :content-type: installation-guide
    :estimated-time: 15 minutes
-   :date-modified: 2026-10-08
+   :date-modified: 2026-12-17
 
 Install JAX Manually
 =====================
@@ -319,6 +319,29 @@ Installation Steps
          .. code-block:: bash
             
             sudo yum install -y kernel-devel-$(uname -r)
+
+.. _jax-install-aarch64:
+
+Install and verify JAX on Trn3 Gen2
+-----------------------------------
+
+On ``trn3en.24xlarge``, follow :ref:`setup-aarch64-how-to` to set up Neuron, then use the same JAX ``pip`` commands as on x86_64. The ``jax-neuronx`` wheel works on both architectures, and ``pip`` selects the aarch64 wheel for ``libneuronxla`` (the PJRT plugin).
+
+Use Python 3.11, 3.12, 3.13, or 3.14. Neuron 2.34.1 provides aarch64 wheels for ``neuronx-cc`` and ``nki`` for those Python versions.
+
+If ``pip`` reports no matching distribution, check your Python version and use the ``libneuronxla`` and ``neuronx-cc`` versions for the Neuron SDK release you are installing. See the :ref:`neuron_release_notes` for release-specific package information. Neuron SDK 2.34.0 and earlier do not provide aarch64 wheels for these packages.
+
+In your activated virtual environment, run:
+
+.. code-block:: bash
+
+   uname -m
+   python3 --version
+   neuron-ls
+   python3 -m pip show jax jaxlib jax-neuronx libneuronxla neuronx-cc
+   python3 -c "import jax; print(jax.__version__, jax.devices())"
+
+``uname -m`` should report ``aarch64``. On ``trn3en.24xlarge``, ``neuron-ls`` should list four Neuron devices. With LNC=2 and all NeuronCores visible, ``jax.devices()`` should list 16 logical NeuronCores.
 
 Next Steps
 ----------

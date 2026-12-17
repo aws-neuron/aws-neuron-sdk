@@ -1,7 +1,7 @@
 .. meta::
    :description: Deploy Neuron workloads on Amazon EKS with device plugins, Helm charts, Dynamic Resource Allocation, and topology-aware scheduling.
    :keywords: EKS, Kubernetes, Neuron, device plugin, DRA, Helm, scheduling, inference, training, Trainium, Inferentia
-   :date-modified: 04/20/2026
+   :date-modified: 2026-12-17
 
 .. _deploy-eks:
 .. _eks_flow:
@@ -17,18 +17,24 @@ Get started
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Set up EKS for Neuron
+   .. grid-item-card::
       :link: /deploy/eks/setup
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Set up EKS for Neuron**
+      :bdg-primary:`tutorial`
+      ^^^
       Create an EKS cluster with Neuron nodes, install the device plugin, configure the scheduler extension, and verify resource allocation.
 
-   .. grid-item-card:: Neuron Helm chart
+   .. grid-item-card::
       :link: /deploy/eks/helm-chart
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Neuron Helm chart**
+      :bdg-primary:`how-to`
+      ^^^
       Install device plugins, scheduler extensions, node problem detector, and DRA driver with a single Helm command.
 
 Run workloads
@@ -37,19 +43,25 @@ Run workloads
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Run inference on EKS
+   .. grid-item-card::
       :link: /deploy/eks/inference
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
-      Deploy inference containers on EKS using Neuron Deep Learning Containers on Inferentia and Trainium instances.
+      **Run inference on EKS**
+      :bdg-primary:`tutorial`
+      ^^^
+      Deploy an inference container to an EKS cluster with a Kubernetes manifest.
 
-   .. grid-item-card:: Run training on EKS
+   .. grid-item-card::
       :link: /deploy/eks/training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
-      Deploy distributed training workloads on EKS with Trainium instances and Neuron DLCs.
+      **Run training on EKS**
+      :bdg-primary:`tutorial`
+      ^^^
+      Deploy a simple training job to an EKS cluster with Trainium instances.
 
 Advanced topics
 ----------------
@@ -57,39 +69,54 @@ Advanced topics
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Dynamic Resource Allocation (DRA)
+   .. grid-item-card::
       :link: /deploy/eks/dra
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Dynamic Resource Allocation (DRA)**
+      :bdg-info:`overview`
+      ^^^
       Use Kubernetes DRA for attribute-based device selection and topology-aware allocation on K8s 1.34+.
 
-   .. grid-item-card:: Isolate faulty devices with device taints
+   .. grid-item-card::
       :link: /deploy/eks/neuron-device-taints-guide
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Isolate faulty devices with device taints**
+      :bdg-primary:`how-to`
+      ^^^
       Use Neuron device taints to isolate a faulty device or node so the scheduler keeps new work off it while healthy devices keep serving. Built on the Neuron DRA driver.
 
-   .. grid-item-card:: Neuron UltraServer Operator (Beta)
+   .. grid-item-card::
       :link: /deploy/eks/ultraserver-operator
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Neuron UltraServer Operator (Beta)**
+      :bdg-info:`overview`
+      ^^^
       Topology-aware provisioning and lifecycle management of Neuron UltraServer workloads on EKS, built on the Neuron DRA driver.
 
-   .. grid-item-card:: Schedule MPI jobs on UltraServers
+   .. grid-item-card::
       :link: /deploy/eks/ultraserver
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
-      Run MPI jobs across Trn2 UltraServer nodes in EKS for multi-node inference and training.
+      **Schedule MPI jobs on UltraServers**
+      :bdg-primary:`how-to`
+      ^^^
+      Run MPI jobs across Trn2 and Trn3 UltraServer nodes in EKS for multi-node inference and training.
 
-   .. grid-item-card:: EKS prerequisites
+   .. grid-item-card::
       :link: /deploy/eks/prerequisites
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **EKS prerequisites**
+      :bdg-primary:`how-to`
+      ^^^
       Detailed prerequisites for setting up an EKS cluster with Neuron support.
 
 .. toctree::

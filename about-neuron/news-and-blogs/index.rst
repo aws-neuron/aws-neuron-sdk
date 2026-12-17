@@ -24,8 +24,8 @@ Read recent blogs and technical content about Neuron, Trainium, and Inferentia f
    {% if article.locale == 'en-US' %}{% set flag = '🇺🇸' %}{% set locale_name = 'English' %}{% elif article.locale == 'ja-JP' %}{% set flag = '🇯🇵' %}{% set locale_name = 'Japanese' %}{% elif article.locale == 'zh-CN' %}{% set flag = '🇨🇳' %}{% set locale_name = 'Chinese' %}{% elif article.locale == 'ko-KR' %}{% set flag = '🇰🇷' %}{% set locale_name = 'Korean' %}{% else %}{% set flag = '🌐' %}{% set locale_name = 'Unknown' %}{% endif %}
 
       .. grid-item-card::
-         :class-card: sd-border-2
          :link: {{ article.url }}
+         :class-card: sd-border-2
 
          {{ article.icon }} **{{ article.title }}**
          ^^^
@@ -70,8 +70,8 @@ Explore the latest news, press releases, and industry coverage about AWS Neuron,
 
       .. grid-item-card::
          :link: {{ article.url }}
-         :class-card: sd-border-1 article-card
          :class-body: article-locale-{{ article.locale }}
+         :class-card: sd-border-2
 
          **{{ article.title }}**
          ^^^

@@ -504,7 +504,7 @@ instance.
 **NxD Inference**: :ref:`NxD Inference (beta) <nxdi-overview>` is a new PyTorch-based inference library for
 deploying large-scale models on AWS Inferentia and Trainium instances.
 It enables PyTorch model onboarding with minimal code changes and
-integrates with :doc:`vLLM </inference-legacy/nxd-inference/developer_guides/vllm-user-guide>`. NxDI supports various model architectures,
+integrates with :doc:`vLLM </archive/inference-legacy/nxd-inference/developer_guides/vllm-user-guide>`. NxDI supports various model architectures,
 including Llama versions for text processing (Llama 2, Llama 3, Llama
 3.1, Llama 3.2, and Llama 3.3), and Mixture-of-Experts (MoE) model architectures including
 Mixtral and DBRX. The library supports quantization methods, includes

@@ -11,7 +11,7 @@ This document explains how to build a Neuron Container using an existing Dockerf
 Pre-requisites
 --------------
 #. Docker version 18 or newer is configured according to :ref:`tutorial-docker-env-setup`
-#. Inf1/Trn1 instance with available :ref:`Neuron Devices<container-devices>`
+#. Trn1/Trn2 instance with available :ref:`Neuron Devices<container-devices>`
 #. If running a serving application such as tensorflow-model-server, torchserve or multi-model-server, make sure the appropriate ports that the server listens to are exposed using EXPOSE in the Dockerfile or the arguments ``-p 80:8080`` on the ``docker run`` command.
 
 .. _running-application-container:
@@ -20,7 +20,7 @@ Build and Run the Application Container
 ---------------------------------------
 Follow the steps below for creating neuron application containers.
 
-- Build a docker image using provided dockerfile :ref:`libmode-dockerfile` for Inf1 and :ref:`trainium-dlc-dockerfile` for Trn1 (also for Trn1 the dockerfile needs mlp train script found here at :ref:`mlp-train`
+- Build a docker image using provided dockerfile :ref:`libmode-dockerfile` for inference and :ref:`trainium-dlc-dockerfile` for Trn1 (also for Trn1 the dockerfile needs mlp train script found here at :ref:`mlp-train`
 
 .. code:: bash
 

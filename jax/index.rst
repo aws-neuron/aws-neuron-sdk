@@ -31,18 +31,22 @@ Get Started
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: Setup Guide
+    .. grid-item-card::
         :link: jax-setup
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Setup Guide**
+        ^^^
         Install JAX NeuronX on Trn1, Trn2, and Inf2 instances using a DLAMI, Deep Learning Container, or a manual pip install.
 
-    .. grid-item-card:: Neuron Kernel Interface (NKI)
+    .. grid-item-card::
         :link: /nki/index
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Neuron Kernel Interface (NKI)**
+        ^^^
         Learn about NKI for custom kernel development with JAX.
 
 .. admonition:: Beta Release
@@ -64,18 +68,23 @@ Reference
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: API Reference Guide
+    .. grid-item-card::
         :link: jax-neuronx-api-reference-guide
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **API Reference Guide**
+        ^^^
         Comprehensive API reference for JAX NeuronX features and environment variables.
 
-    .. grid-item-card:: Known Issues
+    .. grid-item-card::
         :link: /setup/jax/jax-neuronx-known-issues
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Known Issues**
+        :bdg-info:`troubleshooting`
+        ^^^
         Review known issues and limitations in the current JAX NeuronX release.
 
 Release Notes
@@ -84,9 +93,11 @@ Release Notes
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: JAX NeuronX Component Release Notes
+    .. grid-item-card::
         :link: /release-notes/components/jax
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **JAX NeuronX Component Release Notes**
+        ^^^
         Review the JAX NeuronX release notes for all versions of the Neuron SDK.

@@ -1,7 +1,7 @@
 .. meta::
     :description: Release notes for the Neuron Kernel Interface (NKI) component across all Neuron SDK versions
     :keywords: NKI, Neuron Kernel Interface, release notes, nki.language, nki.isa, kernels
-    :date-modified: 2026-11-13
+    :date-modified: 2026-12-17
 
 .. _nki_rn:
 
@@ -9,6 +9,79 @@ Release Notes for Neuron Component: Neuron Kernel Interface (NKI)
 ==================================================================
 
 The release notes for the Neuron Kernel Interface (NKI) component. Read them for the details about the changes, improvements, and bug fixes for all release versions of the AWS Neuron SDK.
+
+.. _nki-2-34-1-rn:
+
+Neuron Kernel Interface (NKI) [0.8.1] (Neuron 2.34.1 Release)
+----------------------------------------------------------------------------
+
+Date of Release: 12/17/2026
+
+AWS Neuron SDK 2.34.1 introduces NKI 0.8.1, a patch release. A new opt-in compile option removes
+the branch blocks around rolled loops. The scheduling APIs can reorder more instructions, and the
+memory-clobber check for ``Allocation.LINEAR`` rejects fewer valid kernels.
+
+NKI allocation and scheduling remain experimental and opt-in. Items marked [NKI allocation]
+apply only to kernels that set ``allocation=Allocation.LINEAR``. All other items apply to every
+kernel. See :ref:`nki-compile-config-availability`.
+
+New Features
+~~~~~~~~~~~~
+
+* **Direct loop branches**: :class:`~nki.compiler.CompileConfig` adds ``direct_loop_branches``,
+  off by default. With ``direct_loop_branches=True``, an eligible rolled
+  :func:`~nki.language.fori_loop` tests its bound in the preceding block and branches directly to
+  the code after the loop, which removes two branch blocks.
+  :func:`~nki.language.while_loop`, and loops nested inside another compiled loop or a dynamic
+  branch, keep their blocks. See :ref:`nki-compile-config-direct-loop-branches`.
+* **Reordering buffers that share pinned storage**: ``schedule_before()``, ``schedule_after()`` and
+  reorder entries in ``with_schedule()`` can swap the complete lifetimes of SBUF buffers pinned to
+  the same ``address``. The compiler checks the final order and rejects one that overwrites a value
+  before it is read with ``illegal order``. See
+  :doc:`How to use the NKI scheduling APIs </nki/guides/how-to-scheduling-apis>` for the
+  conditions.
+
+Improvements
+~~~~~~~~~~~~
+
+* Reorder requests can move matmuls that open or close independent PSUM accumulation groups past
+  each other. Bank handoffs, read-outs and explicit flags stay in order, and a matmul with a runtime
+  accumulation flag keeps its order. On Trn2, a transpose followed by an accumulating matmul across
+  a ``no_reorder`` block is still rejected by ``neuronx-cc`` (``NCC_ILMM004``).
+* Compiler-placed tensors no longer get ordering dependencies on accesses to user-pinned
+  (``address=``) SBUF or private HBM storage, because the allocator keeps them out of those bytes.
+  Pinned shared HBM and PSUM keep these dependencies. Reorder requests have fewer false
+  dependencies.
+* A write through a partition-preserving SBUF reshape keeps its partition bounds, so writes to two
+  disjoint partition ranges of one buffer no longer depend on each other.
+* Reorder validation is faster on large blocks. A requested order that breaks a dependency still
+  fails compilation with ``illegal order``.
+
+Bug Fixes
+~~~~~~~~~
+
+* :meth:`~nki.language.NkiTensor.ap` without ``dtype`` validates the pattern with the view's dtype.
+  Before, an ``ap()`` on a view such as ``tile.view(nl.uint8)`` of a float32 tile checked the
+  partition stride against the float32 row width and rejected a valid byte pattern.
+* [NKI allocation] Memory-clobber check: a read of bytes written only through another buffer at
+  the same address now warns as an uninitialized read. Before, it failed as a clobber. A
+  read whose own value was overwritten still fails.
+* [NKI allocation] Memory-clobber check: a buffer in the stride gaps of a nested strided
+  access, or in the unused partitions of an MX scale view of :func:`~nki.isa.nc_matmul_mx` or a
+  sliced :func:`~nki.isa.quantize_mx`, can share SBUF. Before, the check reported a clobber. A live
+  buffer in the padding of a full-width ``quantize_mx`` is still rejected. The check also finds a
+  clobber carried across iterations of a rolled loop.
+* Index tensors use their 4-byte storage width in address calculations. Before, the dependency
+  analysis used 8 bytes, and with ``Allocation.LINEAR`` the clobber check could miss a real
+  overwrite or report one at the wrong address.
+* :func:`~nki.isa.sequence_bounds` docs: the NumPy reference carries a segment across padding
+  elements, as the hardware and :func:`~nki.simulate` do. Before, padding inside a segment started a
+  new segment in the reference.
+
+Known Issues
+~~~~~~~~~~~~
+
+* Known issues carried forward from NKI 0.8.0 still apply unless noted above.
 
 .. _nki-2-34-0-rn:
 
@@ -1254,7 +1327,7 @@ Improvements
   * added :ref:`NKI 0.2.0 Migration Guide <nki-migration-guide>`
   * added :doc:`MXFP Matrix Multiplication with NKI </nki/deep-dives/mxfp-matmul>`
   * updated :doc:`Matrix Multiplication Tutorial </nki/guides/tutorials/matrix_multiplication>`
-  * updated :doc:`Profile a NKI Kernel </nki/guides/use-neuron-profile>`
+  * updated :doc:`Profile a NKI Kernel </nki/guides/use-neuron-explorer>`
   * updated :doc:`NKI APIs </nki/api/index>`
   * updated :doc:`NKI Library docs </nki/library/index>`
   * removed NKI Error Guide
@@ -1394,7 +1467,7 @@ Improvements
 * Documentation updates:
 
   * Kernels public repository https://aws-neuron.github.io/nki-samples
-  * Updated :doc:`profiling guide </nki/guides/use-neuron-profile>` to use ``nki.profile`` instead of ``nki.benchmark``
+  * Updated :doc:`profiling guide </nki/guides/use-neuron-explorer>` to use ``nki.profile`` instead of ``nki.benchmark``
   * NKI ISA Activation functions table now have :ref:`valid input data ranges<tbl-act-func>` listed
   * NKI ISA Supported Math operators now have :ref:`supported engine<tbl-aluop>` listed
   * Clarify ``+=`` syntax support/limitation

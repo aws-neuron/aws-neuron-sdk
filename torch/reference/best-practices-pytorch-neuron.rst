@@ -259,7 +259,7 @@ Collective cost depends on where the ranks in a group sit physically. Ranks on t
 
 
 2. **Match the rank count to the NeuronCore count.** Set ``NEURON_RT_NUM_CORES`` and ``--nproc_per_node`` to the same value. TorchNeuron sets ``NEURON_RT_VISIBLE_CORES`` for each rank from ``LOCAL_RANK``.
-3. **Choose the Logical NeuronCore (LNC) configuration on purpose.** The LNC setting changes the number of visible cores and is part of the NEFF cache key, so switching it forces a recompile. See `Logical NeuronCore Configuration <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html>`_.
+3. **Choose the Logical NeuronCore (LNC) configuration on purpose.** The LNC setting changes the number of visible cores and is part of the NEFF cache key, so switching it forces a recompile. See `Logical NeuronCore Configuration <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html>`_.
 4. **Pin host threads to the device's NUMA node.** TorchNeuron does this automatically on first device use (``NEURON_NUMA_PIN=1``). On many-rank jobs, also bind memory from process start:
 
    .. code-block:: bash

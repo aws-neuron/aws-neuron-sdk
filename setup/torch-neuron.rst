@@ -1,12 +1,12 @@
-.. _setup-torch-neuron:
+:orphan:
 
-PyTorch Neuron (``torch-neuron``) Setup
-=======================================
+.. meta::
+   :noindex:
+   :nofollow:
+   :http-equiv=refresh: 0; url=../archive/setup/torch-neuron.html
+   :description: This page moved to the archive.
 
-.. warning::
+PyTorch Neuron (torch-neuron) Setup
+===================================
 
-   ``torch-neuron`` is for Inf1 instances only (legacy NeuronCore v1).
-   For new projects, use Inf2, Trn1, Trn2, or Trn3 with ``torch-neuronx``.
-   See :doc:`/setup/pytorch/index` for current setup.
-
-For Inf1 setup instructions, see :doc:`/archive/setup/legacy-inf1/pytorch` (archived).
+This page has moved to the archive. If you are not redirected, see :doc:`/archive/setup/torch-neuron`.

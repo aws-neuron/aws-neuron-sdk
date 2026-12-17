@@ -304,7 +304,7 @@ Next steps
 Now that you've completed this quickstart, explore more advanced inference topics:
 
 - :doc:`/archive/frameworks/torch/torch-neuronx/programming-guide/inference/index` - Comprehensive inference guide
-- :doc:`/inference-legacy/nxd-inference/index` - Production inference with NeuronX Distributed
+- :doc:`/archive/inference-legacy/nxd-inference/index` - Production inference with NeuronX Distributed
 - :doc:`/vllm-neuron/docs/getting-started/quickstart-online-serving` - Deploy LLMs with vLLM
 - :doc:`/archive/models/index` - Pre-tested model samples (archived)
 - :doc:`/tools/neuron-explorer/index` - Profile and optimize inference performance

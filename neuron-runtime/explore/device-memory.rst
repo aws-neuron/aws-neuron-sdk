@@ -47,7 +47,7 @@ Logical Neuron Cores
 
 Starting with ``trn2``, multiple physical Neuron Cores are grouped into a
 single Logical Neuron Core. For details, see the :doc:`Logical NeuronCore
-configuration guide </about-neuron/arch/neuron-features/logical-neuroncore-config>`.
+configuration guide </platforms/arch/neuron-features/logical-neuroncore-config>`.
 
 .. note::
    On ``trn2``, the default configuration is LNC2. With LNC1 (``NEURON_LOGICAL_NC_CONFIG=1``), two neighboring Neuron Cores share an HBM, as shown in the following diagram (two vertically neighboring NeuronCore-V3s share an HBM).

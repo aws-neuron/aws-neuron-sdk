@@ -43,7 +43,7 @@ NxD Training and Inference Libraries
   :class-container: library-grid
 
   .. grid-item-card:: NxD Inference
-      :link: /inference-legacy/nxd-inference/index
+      :link: /archive/inference-legacy/nxd-inference/index
       :link-type: doc
       :class-header: bg-success text-white
       :class-body: library-card-body

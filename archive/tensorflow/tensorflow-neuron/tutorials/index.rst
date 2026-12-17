@@ -47,9 +47,9 @@ Natural Language Processing
 Utilizing Neuron Capabilities
 -----------------------------
 
-*  Tensorflow 2.x - Using NEURON_RT_VISIBLE_CORES with TensorFlow Serving :ref:`[html] </src/examples/tensorflow/tensorflow_serving_tutorial.rst>`
+*  Tensorflow 2.x - Using NEURON_RT_VISIBLE_CORES with TensorFlow Serving :ref:`[html] </archive/src/examples/tensorflow/tensorflow_serving_tutorial.rst>`
 
 .. toctree::
    :hidden:
 
-   /src/examples/tensorflow/tensorflow_serving_tutorial.rst
+   /archive/src/examples/tensorflow/tensorflow_serving_tutorial.rst

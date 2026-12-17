@@ -17,7 +17,7 @@ Install TensorFlow Neuron
 
 
 
-.. include:: /setup/install-templates/inf1/note-setup-cntr.rst
+.. include:: /archive/setup/install-templates/inf1/note-setup-cntr.rst
 
 .. contents:: Table of contents
    :local:
@@ -28,9 +28,9 @@ Install TensorFlow Neuron
 Develop on AWS ML accelerator instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /setup/install-templates/inf1/develop_mode.rst
+.. include:: /archive/setup/install-templates/inf1/develop_mode.rst
 
-.. include :: /setup/install-templates/inf1/note-setup-libnrt-warning.rst
+.. include :: /archive/setup/install-templates/inf1/note-setup-libnrt-warning.rst
 
 
 .. tab-set::
@@ -40,7 +40,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -50,7 +50,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -64,7 +64,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -74,7 +74,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -89,7 +89,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -99,7 +99,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -114,7 +114,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -124,7 +124,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -139,7 +139,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -149,7 +149,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -161,7 +161,7 @@ Develop on AWS ML accelerator instance
 Compile on compute instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /setup/install-templates/inf1/compile_mode.rst
+.. include:: /archive/setup/install-templates/inf1/compile_mode.rst
 
 
 .. tab-set::
@@ -171,7 +171,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -181,7 +181,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -195,7 +195,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -205,7 +205,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -220,7 +220,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -230,7 +230,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -244,7 +244,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -254,7 +254,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -268,7 +268,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -278,7 +278,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -291,9 +291,9 @@ Compile on compute instance
 Deploy on AWS ML accelerator instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /setup/install-templates/inf1/deploy_mode.rst
+.. include:: /archive/setup/install-templates/inf1/deploy_mode.rst
 
-.. include :: /setup/install-templates/inf1/note-setup-libnrt-warning.rst
+.. include :: /archive/setup/install-templates/inf1/note-setup-libnrt-warning.rst
 
 
 .. tab-set::
@@ -303,7 +303,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -313,7 +313,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -327,7 +327,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -337,7 +337,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -352,7 +352,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -362,7 +362,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -376,7 +376,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -386,7 +386,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -400,7 +400,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu 20 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 
@@ -410,7 +410,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux 2 DLAMI Base
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. note::
 

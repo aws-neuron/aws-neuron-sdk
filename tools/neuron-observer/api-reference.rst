@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference for the Neuron Observer daemon HTTP API: how to reach it, each endpoint's request and response fields, error responses, the event stream, and examples.
    :keywords: Neuron Observer, API, reference, HTTP, REST, JSON, NDJSON, event stream, health check, devices, snapshot, query, Trainium
-   :date-modified: 11/30/2026
+   :date-modified: 2026-12-17
    :content-type-template: _content-types/reference-general.rst
 
 .. _neuron-observer-api-reference:
@@ -168,7 +168,7 @@ Returns the daemon version.
 
 .. code-block:: json
 
-   {"version": "0.3.0"}
+   {"version": "0.3.1"}
 
 .. _neuron-observer-api-get-metrics:
 
@@ -190,7 +190,7 @@ Returns the daemon's version and build, its liveness and readiness, and the kern
 .. code-block:: json
 
    {
-     "version": "0.3.0",
+     "version": "0.3.1",
      "git_hash": "4921fb8",
      "live": true,
      "ready": true,

@@ -1,6 +1,6 @@
 .. meta::
    :description: Neuron Explorer documentation for performance profiling, debugging, and optimization of ML workloads on AWS Trainium and Inferentia.
-   :date-modified: 11/09/2026
+   :date-modified: 2026-12-17
 
 .. _neuron-explorer-home:
 
@@ -12,7 +12,7 @@ Neuron Explorer is a suite of tools designed to support ML engineers throughout 
 Supported hardware
 ~~~~~~~~~~~~~~~~~~~
 
-* AWS Trainium: trn3, trn2, trn1
+* AWS Trainium: trn3 (including Trn3 Gen2, ``trn3en.24xlarge``), trn2, trn1
 * AWS Inferentia 2: inf2
 
 Neuron Explorer is not supported on Inf1.
@@ -49,32 +49,44 @@ Getting Started
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Get Started
+   .. grid-item-card::
       :link: get-started
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Get Started**
+      :bdg-primary:`quickstart`
+      ^^^
       Capture a profile of your Neuron workload, launch Neuron Explorer, and upload your profile for interactive analysis in the browser or VS Code.
 
-   .. grid-item-card:: Capture Profiles
+   .. grid-item-card::
       :link: how-to-profile-workload
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Capture Profiles**
+      :bdg-primary:`how-to`
+      ^^^
       Learn how to capture profiles using JAX, environment variables, or the CLI.
 
-   .. grid-item-card:: Capture PyTorch Profiles
+   .. grid-item-card::
       :link: how-to-profile-pytorch
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Capture PyTorch Profiles**
+      :bdg-primary:`how-to`
+      ^^^
       Capture profiles from PyTorch workloads with ``torch.profiler`` and ``NeuronConfig``.
 
-   .. grid-item-card:: UI Overview
+   .. grid-item-card::
       :link: overview-ui-tour
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **UI Overview**
+      :bdg-info:`overview`
+      ^^^
       Guided tour of every viewer and tool in Neuron Explorer, grouped by use case.
 
 Visualization and Analysis
@@ -83,78 +95,108 @@ Visualization and Analysis
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Device Trace Viewer
+   .. grid-item-card::
       :link: overview-device-profiles
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Device Trace Viewer**
+      :bdg-info:`overview`
+      ^^^
       Explore hardware-level execution with timeline view, operator table, event details, annotations, dependency highlighting, search, and more analysis features.
 
-   .. grid-item-card:: System Trace Viewer
+   .. grid-item-card::
       :link: overview-system-profiles
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **System Trace Viewer**
+      :bdg-info:`overview`
+      ^^^
       Explore system-level execution with timeline view and more analysis features.
 
-   .. grid-item-card:: Unified Trace Viewer (Developer Preview)
+   .. grid-item-card::
       :link: overview-unified-trace-viewer
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Unified Trace Viewer (Developer Preview)**
+      :bdg-info:`overview`
+      ^^^
       View host and device activity on one clock-synchronized timeline, from framework operations and runtime calls down to instructions, DMA, and collectives.
 
-   .. grid-item-card:: Dependency Chain Viewer
+   .. grid-item-card::
       :link: overview-dependency-chain-viewer
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Dependency Chain Viewer**
+      :bdg-info:`overview`
+      ^^^
       See what an instruction or system event depends on, follow those dependencies back as a chain, and view them highlighted on the timeline.
 
 
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Hierarchy Viewer
+   .. grid-item-card::
       :link: overview-hierarchy-view
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Hierarchy Viewer**
+      :bdg-info:`overview`
+      ^^^
       Visualize the entire execution from model layers down to hardware execution, supporting interactivity with device viewer and source code linking.
 
-   .. grid-item-card:: Source Code Viewer
+   .. grid-item-card::
       :link: how-to-link-view-source-code
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Source Code Viewer**
+      :bdg-primary:`how-to`
+      ^^^
       Navigate between NKI and PyTorch source code and profile data with bidirectional linking and highlighting.
 
-   .. grid-item-card:: Summary Viewer
+   .. grid-item-card::
       :link: overview-summary-page
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Summary Viewer**
+      :bdg-info:`overview`
+      ^^^
       Get streamlined performance insights and optimization recommendations with high-level metrics and visualizations.
 
-   .. grid-item-card:: Tensor Viewer
+   .. grid-item-card::
       :link: overview-tensor-viewer
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Tensor Viewer**
+      :bdg-info:`overview`
+      ^^^
       View tensor information, including names, sizes, shapes, and memory usage details.
 
-   .. grid-item-card:: Memory Viewer
+   .. grid-item-card::
       :link: overview-memory-viewer
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Memory Viewer**
+      :bdg-info:`overview`
+      ^^^
       Analyze memory allocation, usage patterns, and potential inefficiencies across SBUF partitions.
 
-   .. grid-item-card:: Region Highlighter
+   .. grid-item-card::
       :link: overview-region-highlighter
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Region Highlighter**
+      :bdg-info:`overview`
+      ^^^
       Automatically identify optimization regions in your profiles based on collective operations, hierarchy data, and kernel stack frames.
 
 Optimization guides
@@ -163,25 +205,34 @@ Optimization guides
 .. grid:: 1 2 2 3
    :gutter: 3
 
-   .. grid-item-card:: Reduce host-to-device transfer overhead
+   .. grid-item-card::
       :link: how-to-reduce-host-to-device-transfer-overhead
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Reduce host-to-device transfer overhead**
+      :bdg-primary:`how-to`
+      ^^^
       Find host-to-device copies that leave the device idle, and remove them by keeping buffers on the device.
 
-   .. grid-item-card:: Reduce device-to-host transfer overhead
+   .. grid-item-card::
       :link: how-to-reduce-device-to-host-transfer-overhead
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Reduce device-to-host transfer overhead**
+      :bdg-primary:`how-to`
+      ^^^
       Find device-to-host copies that leave the device idle, and reduce results on the device before copying them back.
 
-   .. grid-item-card:: Reduce inefficient DMA transfers
+   .. grid-item-card::
       :link: how-to-reduce-inefficient-dma-transfers
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Reduce inefficient DMA transfers**
+      :bdg-primary:`how-to`
+      ^^^
       Find small, inefficient DMA transfers in a device profile, and move more data per transfer.
 
 Tutorials
@@ -190,28 +241,37 @@ Tutorials
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Profile a NKI Kernel
-      :link: /nki/guides/use-neuron-profile
+   .. grid-item-card::
+      :link: /nki/guides/use-neuron-explorer
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Profile a NKI Kernel**
+      :bdg-primary:`how-to`
+      ^^^
       Learn how to profile a NKI kernel with Neuron Explorer.
 
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: vLLM Performance
+   .. grid-item-card::
       :link: /tools/tutorials/performance-profiling-vllm
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **vLLM Performance**
+      :bdg-primary:`tutorial`
+      ^^^
       Capture and analyze system-level and device-level profiles for vLLM inference workloads on Trainium.
 
-   .. grid-item-card:: Profile Memory in TorchNeuron
+   .. grid-item-card::
       :link: /torch/guides/memory-profiling-guide
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Profile Memory in TorchNeuron**
+      :bdg-primary:`how-to`
+      ^^^
       Read memory statistics, inspect fragmentation, and record a memory snapshot in TorchNeuron, then open it in the Memory Viewer.
 
 Profile with AI agents
@@ -222,25 +282,34 @@ Profile with AI agents
 .. grid:: 1 2 3 3
    :gutter: 3
 
-   .. grid-item-card:: Capture prefill and decode profiles with an agent
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/tutorials/profiling-vllm-neuron-tutorial
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Capture prefill and decode profiles with an agent**
+      :bdg-primary:`tutorial`
+      ^^^
       Capture separate prefill and decode device profiles from a vLLM Neuron server. Deep dive: :ref:`neuron-framework-profiling-vllm-neuron`.
 
-   .. grid-item-card:: Analyze a profile with an agent
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/tutorials/profile-analysis-vllm-neuron-tutorial
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Analyze a profile with an agent**
+      :bdg-primary:`tutorial`
+      ^^^
       Localize bottlenecks in a captured profile: session timing, roofline bounds, collectives, and per-component attribution. Deep dive: :ref:`neuron-framework-profile-analysis-vllm-neuron`.
 
-   .. grid-item-card:: Find the binding operator with an agent
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/tutorials/hardware-entitlement-tutorial
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Find the binding operator with an agent**
+      :bdg-primary:`tutorial`
+      ^^^
       Compute per-operator compute and HBM floors for an LLM inference config before you profile. Deep dive: :ref:`neuron-hardware-entitlement`.
 
 
@@ -250,32 +319,44 @@ Additional Resources
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Profile Files
+   .. grid-item-card::
       :link: profile-artifacts
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Profile Files**
+      :bdg-info:`reference`
+      ^^^
       What each captured file (NEFF, NTFF, ``.pb``) contains, which files each profile type needs, and how files are named and paired.
 
-   .. grid-item-card:: Environment Variables
+   .. grid-item-card::
       :link: environment-variables
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Environment Variables**
+      :bdg-info:`reference`
+      ^^^
       Which variables each capture method needs, what each variable does, and recommended combinations.
 
-   .. grid-item-card:: Profile Parquet Schema Reference
+   .. grid-item-card::
       :link: profile-schema-reference
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Profile Parquet Schema Reference**
+      :bdg-info:`reference`
+      ^^^
       Reference for profile output data tables and fields, matching ``neuron-explorer view --show-profile-schema``.
 
-   .. grid-item-card:: Analyze Profile Output
+   .. grid-item-card::
       :link: how-to-analyze-profile-output
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Analyze Profile Output**
+      :bdg-primary:`how-to`
+      ^^^
       Query the Parquet tables or export a timeline region to CSV.
 
 .. _download-neuron-explorer-vscode:

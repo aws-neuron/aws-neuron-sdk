@@ -19,6 +19,8 @@ while taking advantage of the portability and reproducibility benefits of contai
 AWS Neuron DLCs are a set of Docker images for training and serving models on AWS Trainium and Inferentia instances using AWS Neuron SDK.
 The sections below list all of the AWS Neuron DLCs, as well as the AWS DLCs that come pre-installed with the Neuron SDK.
 
+For Neuron 2.34.1 tags that support Trn3 Gen2 instances with aarch64 hosts, see :ref:`aarch64-neuron-dlc-images`.
+
 .. note::
    Starting with Neuron 2.33.0, Neuron DLC images are published on Ubuntu 26.04 only.
    Ubuntu 26.04 image tags carry a ``-ubuntu26.04`` suffix.
@@ -48,6 +50,10 @@ Inference Containers
       - | `Neuronx PyTorch vLLM Inference Containers <https://github.com/aws-neuron/deep-learning-containers#vllm-inference-neuronx>`_
         | `Neuronx PyTorch vLLM Omni Inference Containers <https://github.com/aws-neuron/deep-learning-containers#vllm-omni-inference-neuronx>`_
       - | :ref:`quickstart_vllm_dlc_deploy`
+
+    * - SGLang-Neuron inference DLC
+      - `SGLang-Neuron images in Amazon ECR Public <https://gallery.ecr.aws/neuron/pytorch-inference-sglang-neuron>`_
+      -
 
     * - Large Model Inference (LMI)/Deep Java Library (DJL) Containers
       - `LMI Containers <https://github.com/aws/deep-learning-containers/blob/master/available_images.md#large-model-inference-containers>`_
@@ -148,7 +154,7 @@ Using containers on AWS services
 * :doc:`Amazon ECS </deploy/ecs/index>` — Run DLC tasks on ECS with node problem detection
 * :doc:`Amazon SageMaker </deploy/sagemaker/index>` — Use managed ML services with Neuron
 * :doc:`AWS Batch </deploy/batch/index>` — Execute batch training jobs with DLCs
-* :doc:`Amazon EC2 </deploy/ec2/inference-dlc>` — Run a DLC directly on EC2 with Docker
+* :doc:`Amazon EC2 </deploy/ec2/index>` — Run a DLC directly on EC2 with Docker
 
 
 Customizing Neuron Deep Learning Containers

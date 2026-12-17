@@ -196,7 +196,9 @@ evict) and fails closed if the commit pass did not write.
 served in real time over `/v1/realtime/video` on one trn2.48xlarge at LNC 1 with
 `NeuronLingBotWorldPipeline`, registered under upstream's `LingBotWorldCausalDMDPipeline`. Its
 DiT (TP8 x CP8 on 64 cores) reads the paged inputs above; the ENCODE and DECODE work runs on
-role workers on other cores beside it:
+role workers on other cores beside it (disaggregated serving), or in the pipeline on the DiT's own
+ranks (monolithic serving; see
+[Disaggregated and monolithic serving](#disaggregated-and-monolithic-serving)):
 
 ```text
 NeuronARDiffusionModelRunner (the DiT stage, 64 ranks)
@@ -207,6 +209,39 @@ NeuronARDiffusionModelRunner (the DiT stage, 64 ranks)
          ├─ ENCODE                   (UMT5 TP16, 2 x 8 streaming condition encoder)
          └─ DECODE                   (2 x 8 spatially-sharded streaming VAE decode)
 ```
+
+### Disaggregated and monolithic serving
+
+`model_config.lingbot_aux.roles` places the ENCODE and DECODE components (`text`, `condition`,
+`decode`; every entry lists the same devices), and where it places them selects the serving mode;
+the executor and the pipeline read it at load:
+
+| Role devices | Mode | Example |
+| --- | --- | --- |
+| Cores beside the DiT's | Disaggregated: ENCODE and DECODE run on role workers on their own cores and overlap the DiT across chunks (below) | `lingbot_world_v2_stepwise_neuron.yaml`: DiT 0-63, roles 64-79 (80 cores) |
+| The DiT stage's own devices | Monolithic: ENCODE and DECODE run in the pipeline on the DiT's ranks, sequentially with the DiT, on one 8 x 8 VAE grid over the 64 ranks (`lingbot_vae_grid: [8, 8]`, UMT5 `tensor_parallel_size: 64`) | `lingbot_world_v2_stepwise_neuron_64.yaml`: everything on 0-63 (64 cores) |
+
+Role devices that overlap the DiT's devices only in part are refused: UMT5 and the VAE on some of
+the DiT's cores do not fit in device memory beside the DiT's K/V pool.
+
+In monolithic serving the pipeline replaces upstream's VAE and text encoder with Neuron ones on the
+DiT's ranks: UMT5 is tensor-parallel over all of them, and the VAE (the streaming decode and the
+condition encoder) is spatially sharded over a grid with halo exchanges within each rank's grid row
+and column. The grid is one 8 x 8 grid over the DiT's 64 ranks, one block per rank, with the 60
+latent rows of 480 x 832 padded to 64 at the bottom (the pad rows are zeroed before every exchange
+and cropped around the attention and from the output, so the result is exact). On the DiT's devices
+the load refuses a grid whose blocks are not whole latent cells across the width or whose pad rows
+would reach past the last grid row, and a grid without device runs: `[8, 8]` on 64 devices is the
+validated one. Every graph goes through the DiT runtime's bounded launch queue, and every hand-off
+stays on the device: the decode graph takes the commit graph's `x0` and ends with the frame
+all-gather and the uint8 rounding, the condition graph feeds the DiT's prep, and UMT5's output
+feeds the text K/V graph. Per chunk the commit, the chunk's decode frames, the next chunk's
+condition encode (until the encoder's fixed point), its prep and its first denoise step are queued
+before rank 0 reads the frames back, so the chunk period is the device time of the DiT plus the
+decode. The KV sizing counts the UMT5 and VAE weights and one session's encoder and decoder state.
+
+Monolithic serving takes fewer cores than disaggregated serving (64 instead of 80) for a longer
+chunk period: DECODE no longer overlaps the DiT.
 
 ### The chunk loop on the stepwise interface
 
@@ -223,25 +258,28 @@ chunk's K/V into the pool in graph, and the pipeline then calls `mark_written_in
 `commit_paged_context()`. Each pass graph starts with the previous step's DMD update, so the
 latent, the noise and the flow stay on the device, and there is one host sync per chunk.
 
-**Early frame emission.** After chunk `n`'s sync, `post_decode` submits its latents to DECODE,
-launches chunk `n + 1`'s first denoise passes that fit in the runtime's in-flight budget
-(`free_launch_slots()`; the same launches on every DiT rank), then waits for the decode and
-returns chunk `n`'s frames. Each step returns its own chunk's frames, one decode after its DiT.
-Launching ahead needs the next chunk's camera: with a recorded or scripted camera
-(`action_path`, `camera_action_script`) the next chunk's prep is prefetched; with live
-`session.interaction` camera events the next pose is known only at the chunk boundary, so
-nothing is launched early and the decode follows the DiT.
+**Early frame emission.** In disaggregated serving, after chunk `n`'s sync, `post_decode` submits
+its latents to DECODE, launches chunk `n + 1`'s first denoise passes that fit in the runtime's
+in-flight budget (`free_launch_slots()`; the same launches on every DiT rank), then waits for the
+decode and returns chunk `n`'s frames. When all of chunk `n + 1`'s denoise passes fit, its commit
+pass and chunk `n + 2`'s prep are launched too, so the DiT keeps working while the host waits for a
+decode that takes longer than the queued passes; chunk `n + 1`'s `post_decode` uses that commit.
+Each step returns its own chunk's frames, one decode after its DiT. Launching ahead needs the next
+chunk's camera: with a recorded or scripted camera (`action_path`, `camera_action_script`) the next
+chunk's prep is prefetched; with live `session.interaction` camera events the next pose is known
+only at the chunk boundary, so nothing is launched early and the decode follows the DiT. Monolithic
+serving queues the same work on the device without the sync (see above).
 
 ### Encode, denoise and decode overlap
 
-The pipeline is role-aware through upstream's `DiffusionStageRole`: ENCODE (UMT5 and the
-streaming condition encoder), DENOISE (the DiT) and DECODE (the streaming VAE decode with each
-session's causal decoder state). The served stage runs the FULL role: the DiT, with the ENCODE
-and DECODE role instances on role workers on their own cores. The stage executor
+In disaggregated serving, the pipeline is role-aware through upstream's `DiffusionStageRole`:
+ENCODE (UMT5 and the streaming condition encoder), DENOISE (the DiT) and DECODE (the streaming VAE
+decode with each session's causal decoder state). The served stage runs the FULL role: the DiT,
+with the ENCODE and DECODE role instances on role workers on their own cores. The stage executor
 (`LingBotWorldExecutor`) starts the role workers with the DiT workers; DiT rank 0 calls them
-through `LingBotAuxBackend` and broadcasts what the other DiT ranks need. Payloads use
-upstream's E/G/D names, keyed `{request}_{stage}_{chunk}`, over upstream's
-`SharedMemoryConnector`. One session is served at a time.
+through `LingBotAuxBackend` and broadcasts what the other DiT ranks need. Payloads use upstream's
+E/G/D names, keyed `{request}_{stage}_{chunk}`, over upstream's `SharedMemoryConnector`. One
+session is served at a time.
 
 Per session and chunk, the work overlaps as follows:
 

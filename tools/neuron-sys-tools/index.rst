@@ -16,51 +16,70 @@ Neuron system tools provide essential utilities for monitoring, debugging, and m
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Neuron-Monitor User Guide
+   .. grid-item-card::
       :link: /tools/neuron-sys-tools/neuron-monitor-user-guide
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron-Monitor User Guide**
+      :bdg-info:`reference`
+      ^^^
       Real-time monitoring tool for tracking NeuronCore utilization, memory usage, and thermal metrics across Neuron devices with customizable output formats.
 
-   .. grid-item-card:: Neuron-Top User Guide
+   .. grid-item-card::
       :link: /tools/neuron-sys-tools/neuron-top-user-guide
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron-Top User Guide**
+      :bdg-info:`reference`
+      ^^^
       Interactive process viewer similar to htop that displays running processes on Neuron devices with real-time resource consumption metrics.
 
-   .. grid-item-card:: Neuron-LS User Guide
+   .. grid-item-card::
       :link: /tools/neuron-sys-tools/neuron-ls
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron-LS User Guide**
+      :bdg-info:`reference`
+      ^^^
       Device discovery and listing tool that provides detailed information about available Neuron devices, their capabilities, and current status.
 
-   .. grid-item-card:: Neuron-Sysfs User Guide
+   .. grid-item-card::
       :link: /tools/neuron-sys-tools/neuron-sysfs-user-guide
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Neuron-Sysfs User Guide**
+      :bdg-info:`reference`
+      ^^^
       Low-level system interface tool for accessing Neuron device information through the Linux sysfs filesystem interface.
 
-   .. grid-item-card:: NCCOM-TEST User Guide
+   .. grid-item-card::
       :link: /tools/neuron-sys-tools/nccom-test
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **NCCOM-TEST User Guide**
+      :bdg-info:`reference`
+      ^^^
       Collective communication testing and benchmarking tool for validating and measuring performance of multi-device communication patterns.
 
-   .. grid-item-card:: Tutorials
+   .. grid-item-card::
       :link: /tools/tutorials/index
       :link-type: doc
-      :class-header: sd-bg-secondary sd-text-white
+      :class-card: sd-border-2
 
+      **Tutorials**
+      ^^^
       Tutorials for how to utilize the Neuron system tools suite.
 
-   .. grid-item-card:: What's New
+   .. grid-item-card::
       :link: /release-notes/prev/2.27.0/index
       :link-type: doc
-      :class-header: sd-bg-secondary sd-text-white
+      :class-card: sd-border-2
 
+      **What's New**
+      ^^^
       Latest updates, new features, and improvements to the Neuron system tools suite.

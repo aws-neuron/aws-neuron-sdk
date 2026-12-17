@@ -50,7 +50,7 @@ Get the latest vLLM Docker image from Neuron's ECR public gallery `pytorch-infer
 
    docker pull public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:<image_tag>
 
-For example, replace ``<image_tag>`` with an SDK 2.34.0 released DLC image tag such as ``0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04``
+The Neuron 2.34.1 vLLM image tag is ``0.32.0.1.4.0-neuronx-py314-sdk2.34.1-ubuntu26.04``. For a Trn3 Gen2 setup and device check, see :ref:`setup-aarch64-dlc`.
 
 .. _quickstart_vllm_dlc_step2:
 

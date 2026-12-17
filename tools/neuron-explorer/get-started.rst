@@ -1,6 +1,6 @@
 .. meta::
    :description: Getting started guide for Neuron Explorer — capture profiles, launch the UI, start performance investigation, organize profiles into folders, and delete profiles.
-   :date_updated: 10/26/2026
+   :date_updated: 2026-12-17
 
 .. _new-neuron-profiler-setup:
 
@@ -23,7 +23,7 @@ Steps 1 to 3 run on the instance. Step 4 connects your laptop to the server. Ste
 Prerequisites
 -------------
 
-* A Trainium or Inferentia EC2 instance (e.g., trn2.48xlarge, inf2.xlarge) with the :ref:`AWS Neuron DLAMI <setup-guide-index>`
+* A Trainium or Inferentia EC2 instance (e.g., trn2.48xlarge, inf2.xlarge) with the :ref:`AWS Neuron DLAMI <setup-guide-index>`. For Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``), see :ref:`setup-aarch64-how-to`.
 * SSH key pair (``.pem`` file) for connecting to your instance
 * Local machine with SSH client and a web browser (or VS Code)
 
@@ -57,7 +57,7 @@ Capture a **system profile** (runtime events, API calls, and host CPU and memory
    * PyTorch: :doc:`how-to-profile-pytorch`
    * JAX: :ref:`JAX profiling <neuron-explorer-jax-profiling>`
    * Any framework, containers, or EKS: :ref:`Environment variable profiling <neuron-explorer-non-framework-user-experience>`
-   * A compiled NEFF or NKI kernel: :ref:`neuron-explorer capture <neuron-explorer-capture-cli>`, or follow :doc:`Profile a NKI Kernel </nki/guides/use-neuron-profile>`
+   * A compiled NEFF or NKI kernel: :ref:`neuron-explorer capture <neuron-explorer-capture-cli>`, or follow :doc:`Profile a NKI Kernel </nki/guides/use-neuron-explorer>`
    * A quick system profile with no code changes: :ref:`neuron-explorer inspect <neuron-explorer-inspect-cli>`
 
    For what each environment variable does, see :doc:`environment-variables`.

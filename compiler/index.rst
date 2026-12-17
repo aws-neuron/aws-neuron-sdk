@@ -47,10 +47,13 @@ The framework calls the compiler for you, so compilation is usually transparent.
 .. grid:: 1 
    :gutter: 3
 
-   .. grid-item-card:: Neuron Graph Compiler Component Release Notes
+   .. grid-item-card::
       :link: /release-notes/components/compiler
       :link-type: doc
+      :class-card: sd-border-2
 
+      **Neuron Graph Compiler Component Release Notes**
+      ^^^
       Review the Neuron Graph Compiler release notes for all versions of the Neuron SDK.
 
 Compiler documentation
@@ -59,40 +62,64 @@ Compiler documentation
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: About neuronx-cc
+   .. grid-item-card::
       :link: /compiler/about-neuronx-cc
       :link-type: doc
+      :class-card: sd-border-2
 
+      **About neuronx-cc**
+      :bdg-info:`overview`
+      ^^^
       What the compiler does, how TorchNeuron and JAX call it, and the files it writes.
 
-   .. grid-item-card:: About compiler artifacts
+   .. grid-item-card::
       :link: neuronx-cc-artifacts-overview
       :link-type: ref
+      :class-card: sd-border-2
 
+      **About compiler artifacts**
+      :bdg-info:`overview`
+      ^^^
       The files that TorchNeuron and the compiler write: IR dumps, NEFF files, and compile caches.
 
-   .. grid-item-card:: CLI reference guide
+   .. grid-item-card::
       :link: neuron-compiler-cli-reference-guide
       :link-type: ref
+      :class-card: sd-border-2
 
+      **CLI reference guide**
+      :bdg-info:`reference`
+      ^^^
       The ``neuronx-cc`` command line, its options, and their valid values.
 
-   .. grid-item-card:: How to generate a NEFF file
+   .. grid-item-card::
       :link: neuronx-cc-generate-neff-how-to
       :link-type: ref
+      :class-card: sd-border-2
 
+      **How to generate a NEFF file**
+      :bdg-primary:`how-to`
+      ^^^
       Compile an XLA HLO graph into a NEFF file with ``neuronx-cc`` as a standalone tool.
 
-   .. grid-item-card:: Error code reference
+   .. grid-item-card::
       :link: ncc-errors-home
       :link-type: ref
+      :class-card: sd-border-2
 
+      **Error code reference**
+      :bdg-info:`reference`
+      ^^^
       Causes and fixes for compiler error codes.
 
-   .. grid-item-card:: Compiler FAQ
+   .. grid-item-card::
       :link: neuronx_compiler_faq
       :link-type: ref
+      :class-card: sd-border-2
 
+      **Compiler FAQ**
+      :bdg-info:`troubleshooting`
+      ^^^
       Frequently asked questions about ``neuronx-cc``.
 
 .. toctree::

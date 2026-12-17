@@ -1,7 +1,7 @@
 # Example pytorch neuron container
 # To build:
-#    docker build . -f Dockerfile.pt -t neuron-container:pytorch
-# To run on EC2 Inf1 instances with AWS DLAMI:
+#    docker build . -f Dockerfile-inference -t neuron-container:pytorch
+# To run on an EC2 Inf2 or Trn instance with the Neuron DLAMI:
 #    docker run -it --device=/dev/neuron0 neuron-container:pytorch
 
 FROM ubuntu:24.04

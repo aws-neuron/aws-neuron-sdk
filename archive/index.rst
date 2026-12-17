@@ -1,7 +1,7 @@
 .. meta::
    :description: Archived AWS Neuron SDK documentation
    :keywords: AWS Neuron SDK, archived tutorials, legacy documentation
-   :date-modified: 2026-10-21
+   :date-modified: 2026-12-09
 
 =====================================
 Archived AWS Neuron SDK documentation
@@ -56,6 +56,12 @@ Archived feature docs
    * - :doc:`torch-neuron/index`
      - Neuron 2.22.0
      - Archived on: 3/11/2026
+   * - :doc:`Legacy inference frameworks (NxD Inference and NxD Core inference) <inference-legacy/index>`
+     - Neuron 2.33.0 on Trn2 and Trn3; Neuron 2.31.0 (maintenance) on Inf2 and Trn1
+     - Archived on: 12/15/2026
+   * - :doc:`Legacy training frameworks <legacy-training-frameworks>`
+     - Landing page for the archived NxD Training and NxD Core training docs
+     - Archived on: 12/15/2026
    * - :doc:`Neuron application notes <appnotes/index>`
      - Mixed — legacy per-component app notes
      - Archived on: 7/21/2026
@@ -63,8 +69,14 @@ Archived feature docs
      - Neuron 2.32.0
      - Archived on: 7/24/2026
    * - :doc:`Inf1 architecture and NeuronCore Pipeline <arch/index>`
-     - Neuron 2.26.0 (last DLAMI release with Inf1 support)
+     - Neuron 2.26 (last DLAMI release with Inf1 support)
      - Archived on: 11/16/2026
+   * - :doc:`Inf1 deployment, tutorial, and setup pages <deploy/ec2/inference>`
+     - Neuron 2.26 (last DLAMI release with Inf1 support). Includes the EC2 Inf1 deployment pages, the Inf1 container tutorials, the Inf1 install snippets, and the torch-neuron and MXNet Neuron setup stubs.
+     - Archived on: 12/8/2026
+   * - :doc:`Inf1 Docker examples <deploy/docker-examples/inference/Dockerfile-inference-dlc>`
+     - Neuron 2.26 (last DLAMI release with Inf1 support). Includes the DLC and TensorFlow Serving inference Dockerfiles and the v1 neuron-rtd, torch-neuron, and application and runtime Dockerfiles.
+     - Archived on: 12/9/2026
 
 Archived deployment flows
 --------------------------
@@ -231,6 +243,18 @@ Archived tutorials
     tutorials/training-gpt-neox
     appnotes/index
     arch/index
+    deploy/ec2/inference
+    deploy/ec2/inference-dlc
+    deploy/tutorials/inference/index
+    setup/torch-neuron
+    setup/mxnet-neuron
+    deploy/docker-examples/inference/Dockerfile-inference-dlc
+    deploy/docker-examples/inference/Dockerfile-tf-serving
+    deploy/docker-examples/v1/inference/Dockerfile-app-rt-diff
+    deploy/docker-examples/v1/inference/Dockerfile-app-rt-same
+    deploy/docker-examples/v1/inference/Dockerfile-neuron-rtd
+    deploy/docker-examples/v1/inference/Dockerfile-torch-neuron
+    deploy/docker-examples/v1/inference/dockerd-entrypoint-app-rt-same
     compiler/neuron-cc/index
     tensorboard/getting-started-tensorboard-neuron-plugin
     tensorboard/index
@@ -250,6 +274,8 @@ Archived tutorials
     containers/tutorial-docker-runtime1.0
     setup/index
     nxd-training/index
+    legacy-training-frameworks
+    inference-legacy/index
     frameworks/index
     frameworks/torch/index
     libraries/index

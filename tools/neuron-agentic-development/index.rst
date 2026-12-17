@@ -69,23 +69,33 @@ and the agent selects the right skills and iterates until the task is complete.
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Getting Started
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/getting-started
       :link-type: doc
+      :class-card: sd-border-2
 
+      **Getting Started**
+      :bdg-primary:`quickstart`
+      ^^^
       Install the package, set up your environment, and run your first agent.
 
-   .. grid-item-card:: Developer Guides
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/developer_guides/index
       :link-type: doc
+      :class-card: sd-border-2
 
+      **Developer Guides**
+      ^^^
       Deep dives on how skills work internally. Architecture analysis, porting workflows,
       compilation pipelines, and validation strategies.
 
-   .. grid-item-card:: Tutorials
+   .. grid-item-card::
       :link: /tools/neuron-agentic-development/tutorials/index
       :link-type: doc
+      :class-card: sd-border-2
 
+      **Tutorials**
+      ^^^
       Step by step walkthroughs for using agents and skills on real tasks.
 
 

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 990" width="1320" height="990" font-family="Helvetica, Arial, sans-serif" fill="#111">
+<defs>
+<marker id="sr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b3e"/></marker>
+<marker id="sr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a2bb0"/></marker>
+<marker id="sr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f7c8c"/></marker>
+<marker id="sr-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+</defs>
+<rect width="1320" height="990" fill="#fff"/>
+<rect x="20" y="40" width="700" height="700" rx="12" fill="#cfe0ee" stroke="#777" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="370.0" y="70" font-size="26" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trn3SR compute tray</text>
+<line x1="370.0" y1="135.0" x2="225.04310985675778" y2="195.04310985675775" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="370.0" y1="135.0" x2="165.0" y2="340.0" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="370.0" y1="135.0" x2="225.04310985675772" y2="484.9568901432422" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="370.0" y1="135.0" x2="369.99999999999994" y2="545.0" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="370.0" y1="135.0" x2="514.9568901432422" y2="484.9568901432423" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="370.0" y1="135.0" x2="575.0" y2="340.00000000000006" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="370.0" y1="135.0" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675778" y1="195.04310985675775" x2="165.0" y2="340.0" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675778" y1="195.04310985675775" x2="225.04310985675772" y2="484.9568901432422" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675778" y1="195.04310985675775" x2="369.99999999999994" y2="545.0" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675778" y1="195.04310985675775" x2="514.9568901432422" y2="484.9568901432423" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675778" y1="195.04310985675775" x2="575.0" y2="340.00000000000006" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675778" y1="195.04310985675775" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="165.0" y1="340.0" x2="225.04310985675772" y2="484.9568901432422" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="165.0" y1="340.0" x2="369.99999999999994" y2="545.0" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="165.0" y1="340.0" x2="514.9568901432422" y2="484.9568901432423" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="165.0" y1="340.0" x2="575.0" y2="340.00000000000006" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="165.0" y1="340.0" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675772" y1="484.9568901432422" x2="369.99999999999994" y2="545.0" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675772" y1="484.9568901432422" x2="514.9568901432422" y2="484.9568901432423" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675772" y1="484.9568901432422" x2="575.0" y2="340.00000000000006" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="225.04310985675772" y1="484.9568901432422" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="369.99999999999994" y1="545.0" x2="514.9568901432422" y2="484.9568901432423" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="369.99999999999994" y1="545.0" x2="575.0" y2="340.00000000000006" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="369.99999999999994" y1="545.0" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="514.9568901432422" y1="484.9568901432423" x2="575.0" y2="340.00000000000006" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="514.9568901432422" y1="484.9568901432423" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<line x1="575.0" y1="340.00000000000006" x2="514.9568901432423" y2="195.04310985675778" stroke="#2e8b3e" stroke-width="1.6"/>
+<rect x="300.0" y="110.0" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="370.0" y="135.0" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [0]</text>
+<rect x="155.04310985675778" y="170.04310985675775" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="225.04310985675778" y="195.04310985675775" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [1]</text>
+<rect x="95.0" y="315.0" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="165.0" y="340.0" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [2]</text>
+<rect x="155.04310985675772" y="459.9568901432422" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="225.04310985675772" y="484.9568901432422" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [3]</text>
+<rect x="299.99999999999994" y="520.0" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="369.99999999999994" y="545.0" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [4]</text>
+<rect x="444.95689014324216" y="459.9568901432423" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="514.9568901432422" y="484.9568901432423" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [5]</text>
+<rect x="505.0" y="315.00000000000006" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="575.0" y="340.00000000000006" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [6]</text>
+<rect x="444.9568901432423" y="170.04310985675778" width="140" height="50" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="514.9568901432423" y="195.04310985675778" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trainium3SR [7]</text>
+<rect x="60" y="620" width="400" height="64" rx="6" fill="#ececec" stroke="#555" stroke-width="1.2"/>
+<text x="260.0" y="652" font-size="16" text-anchor="middle" font-weight="normal" dominant-baseline="central">Shared DRAM pool</text>
+<rect x="490" y="620" width="190" height="64" rx="6" fill="#dff2f4" stroke="#0f7c8c" stroke-width="1.5"/>
+<text x="585.0" y="652" font-size="16" text-anchor="middle" font-weight="normal" dominant-baseline="central">Nitro v7 EFA</text>
+<rect x="860" y="40" width="440" height="730" rx="12" fill="#f7f7f7" stroke="#777" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1080.0" y="70" font-size="22" text-anchor="middle" font-weight="normal" dominant-baseline="central">Trn3SR UltraServer (logical view)</text>
+<rect x="904" y="100" width="326" height="26" rx="3" fill="#ececec" stroke="#555" stroke-width="1.2"/>
+<text x="1067.0" y="113.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Host CPU [0]</text>
+<rect x="904" y="130" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="143.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [0]</text>
+<rect x="904" y="160" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="173.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [1]</text>
+<rect x="904" y="190" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="203.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [2]</text>
+<rect x="904" y="220" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="233.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [3]</text>
+<rect x="904" y="250" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="263.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [4]</text>
+<rect x="904" y="280" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="293.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [5]</text>
+<rect x="904" y="310" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="323.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [6]</text>
+<rect x="904" y="340" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="353.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [7]</text>
+<rect x="904" y="370" width="326" height="26" rx="3" fill="#fdd18a" stroke="#c98a1a" stroke-width="1.2"/>
+<text x="1067.0" y="383.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">NeuronSwitch-v1 tray [0]</text>
+<rect x="904" y="400" width="326" height="26" rx="3" fill="#fdd18a" stroke="#c98a1a" stroke-width="1.2"/>
+<text x="1067.0" y="413.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">NeuronSwitch-v1 tray [1]</text>
+<rect x="904" y="430" width="326" height="26" rx="3" fill="#fdd18a" stroke="#c98a1a" stroke-width="1.2"/>
+<text x="1067.0" y="443.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">NeuronSwitch-v1 tray [2]</text>
+<rect x="904" y="460" width="326" height="26" rx="3" fill="#fdd18a" stroke="#c98a1a" stroke-width="1.2"/>
+<text x="1067.0" y="473.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">NeuronSwitch-v1 tray [3]</text>
+<rect x="904" y="490" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="503.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [8]</text>
+<rect x="904" y="520" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="533.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [9]</text>
+<rect x="904" y="550" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="563.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [10]</text>
+<rect x="904" y="580" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="593.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [11]</text>
+<rect x="904" y="610" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="623.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [12]</text>
+<rect x="904" y="640" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="653.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [13]</text>
+<rect x="904" y="670" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="683.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [14]</text>
+<rect x="904" y="700" width="326" height="26" rx="3" fill="#cfe0ee" stroke="#333" stroke-width="1.2"/>
+<text x="1067.0" y="713.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Compute tray [15]</text>
+<rect x="904" y="730" width="326" height="26" rx="3" fill="#ececec" stroke="#555" stroke-width="1.2"/>
+<text x="1067.0" y="743.0" font-size="14" text-anchor="middle" font-weight="normal" dominant-baseline="central">Host CPU [1]</text>
+<rect x="874" y="127" width="362" height="242" rx="6" fill="none" stroke="#2b5d8a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="887" y="248.0" font-size="14" text-anchor="middle" font-weight="bold" dominant-baseline="central" fill="#2b5d8a" transform="rotate(-90 887 248.0)">Server [0]</text>
+<rect x="874" y="487" width="362" height="242" rx="6" fill="none" stroke="#2b5d8a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="887" y="608.0" font-size="14" text-anchor="middle" font-weight="bold" dominant-baseline="central" fill="#2b5d8a" transform="rotate(-90 887 608.0)">Server [1]</text>
+<line x1="1260" y1="143.0" x2="1260" y2="713.0" stroke="#6a2bb0" stroke-width="3"/>
+<line x1="1230" y1="143.0" x2="1260" y2="143.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="173.0" x2="1260" y2="173.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="203.0" x2="1260" y2="203.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="233.0" x2="1260" y2="233.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="263.0" x2="1260" y2="263.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="293.0" x2="1260" y2="293.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="323.0" x2="1260" y2="323.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="353.0" x2="1260" y2="353.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="503.0" x2="1260" y2="503.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="533.0" x2="1260" y2="533.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="563.0" x2="1260" y2="563.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="593.0" x2="1260" y2="593.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="623.0" x2="1260" y2="623.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="653.0" x2="1260" y2="653.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="683.0" x2="1260" y2="683.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1230" y1="713.0" x2="1260" y2="713.0" stroke="#6a2bb0" stroke-width="1.5"/>
+<line x1="1260" y1="428.0" x2="1230" y2="428.0" stroke="#6a2bb0" stroke-width="5"/>
+<line x1="720" y1="40" x2="904" y2="130" stroke="#999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="720" y1="740" x2="904" y2="156" stroke="#999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="1080.0" y1="770" x2="1080.0" y2="840" stroke="#0f7c8c" stroke-width="3" marker-end="url(#sr-red)" marker-start="url(#sr-red)"/>
+<text x="1080.0" y="864" font-size="15" text-anchor="middle" font-weight="normal" dominant-baseline="central">EFA network</text>
+<line x1="40" y1="920" x2="90" y2="920" stroke="#2e8b3e" stroke-width="4"/>
+<text x="104" y="920" font-size="16" text-anchor="start" font-weight="normal" dominant-baseline="central">Chip-to-chip mesh links in a compute tray</text>
+<line x1="680" y1="920" x2="730" y2="920" stroke="#6a2bb0" stroke-width="4"/>
+<text x="744" y="920" font-size="16" text-anchor="start" font-weight="normal" dominant-baseline="central">Scale-up links through NeuronSwitch-v1 trays</text>
+<line x1="40" y1="954" x2="90" y2="954" stroke="#0f7c8c" stroke-width="4"/>
+<text x="104" y="954" font-size="16" text-anchor="start" font-weight="normal" dominant-baseline="central">EFA</text>
+</svg>

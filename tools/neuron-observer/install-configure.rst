@@ -1,7 +1,7 @@
 .. meta::
    :description: Install Neuron Observer on an Amazon EKS cluster with Trainium nodes: full prerequisites, Neuron Helm chart components and values, verification, and upgrades.
    :keywords: Neuron Observer, install, configure, upgrade, EKS, Helm, DaemonSet, Trainium, Prometheus
-   :date-modified: 10/21/2026
+   :date-modified: 2026-12-17
    :content-type-template: _content-types/procedural-how-to.rst
 
 .. _neuron-observer-install-configure:
@@ -24,12 +24,12 @@ To send metrics to Amazon CloudWatch or Amazon Managed Service for Prometheus (A
 Prerequisites
 -------------
 
-- **EKS cluster** with Trainium 2 (Trn2) or Trainium 3 (Trn3) node groups.
+- **EKS cluster** with Trainium 2 (Trn2) or Trainium 3 (Trn3, including Trn3 Gen2) node groups.
 - **Neuron driver loaded** on nodes (``/dev/neuron0`` must exist on each Neuron node).
 - **Nodes labeled** with ``neuron.amazonaws.com/present: "true"`` (applied automatically by the Neuron device plugin).
 - **Network access to Amazon ECR Public** from the workstation and cluster nodes:
 
-  - Image — ``public.ecr.aws/neuron/neuron-observer:0.3.0``
+  - Image — ``public.ecr.aws/neuron/neuron-observer:0.3.1``
   - Chart — ``oci://public.ecr.aws/neuron/neuron-helm-chart`` version ``1.12.0``
 
 - **Prometheus installed in-cluster** to scrape the daemon's native ``/metrics`` endpoint. If Prometheus is not installed, see Step 1 of the :doc:`quickstart </tools/neuron-observer/get-started>` to install the ``kube-prometheus-stack`` Helm chart. For CloudWatch or AMP export, see :doc:`/tools/neuron-observer/configure-metrics-export` for the additional prerequisites.

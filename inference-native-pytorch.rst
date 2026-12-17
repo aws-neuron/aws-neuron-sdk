@@ -151,57 +151,63 @@ plugins, which run on the same TorchNeuron compile backend.
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: TorchNeuron (overview)
+   .. grid-item-card::
       :link: torch-neuron-home
       :link-type: ref
       :class-card: sd-border-2
 
+      **TorchNeuron (overview)**
       :bdg-info:`overview`
       ^^^
       TorchNeuron, the ``PrivateUse1`` backend, and the eager and ``torch.compile`` execution
       modes.
 
-   .. grid-item-card:: Get started with TorchNeuron
+   .. grid-item-card::
       :link: /torch/get-started/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **Get started with TorchNeuron**
       :bdg-primary:`quickstart`
       ^^^
       Running a first model on Trainium with ``torch.compile``.
 
-   .. grid-item-card:: torch.compile on Neuron
+   .. grid-item-card::
       :link: /torch/compile/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **torch.compile on Neuron**
       :bdg-info:`deep dive`
       ^^^
       The Neuron ``torch.compile`` backend and its supported parameters.
 
-   .. grid-item-card:: TorchNeuron reference
+   .. grid-item-card::
       :link: /torch/reference/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **TorchNeuron reference**
       :bdg-info:`reference`
       ^^^
       Operator coverage, environment variables, best practices, and troubleshooting.
 
-   .. grid-item-card:: vLLM Neuron plugin
+   .. grid-item-card::
       :link: vllm-neuron-home
       :link-type: ref
       :class-card: sd-border-2
 
+      **vLLM Neuron plugin**
       :bdg-info:`overview`
       ^^^
       Serving LLMs on Trainium with the full vLLM serving stack.
 
-   .. grid-item-card:: vLLM Omni Neuron plugin
+   .. grid-item-card::
       :link: /vllm-omni-neuron/docs/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **vLLM Omni Neuron plugin**
       :bdg-info:`overview`
       ^^^
       Serving diffusion and multimodal generation models on Trainium.

@@ -17,7 +17,7 @@ MXNet Tutorial Setup
 
 
 #. Launch an Inf1.6xlarge Instance:
-    .. include:: /setup/install-templates/inf1/launch-inf1-dlami.rst
+    .. include:: /archive/setup/install-templates/inf1/launch-inf1-dlami.rst
 
 #. Set up a development environment:
     * Enable or install MXNet-Neuron: :ref:`install-neuron-mxnet`.

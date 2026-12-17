@@ -8,7 +8,7 @@ Developer Guide
     :hidden:
     
     /archive/libraries/neuronx-distributed/developer-guide-training.rst
-    /inference-legacy/nxd-core/developer-guide-inference.rst
+    /archive/inference-legacy/nxd-core/developer-guide-inference.rst
 
 .. include:: /archive/libraries/neuronx-distributed/developer-guide.txt
 

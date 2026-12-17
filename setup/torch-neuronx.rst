@@ -15,30 +15,42 @@ For the full setup guide with all options, see :doc:`Install PyTorch for Neuron 
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: 🚀 DLAMI Installation
+   .. grid-item-card::
       :link: /setup/pytorch/dlami
       :link-type: doc
       :class-card: sd-border-2
 
+      **🚀 DLAMI Installation**
+      :bdg-primary:`how-to`
+      ^^^
       Pre-configured environment with all dependencies. Recommended for most users.
 
-   .. grid-item-card:: 🚀 Multi-Framework DLAMI
+   .. grid-item-card::
       :link: /setup/multiframework-dlami
       :link-type: doc
       :class-card: sd-border-2
 
+      **🚀 Multi-Framework DLAMI**
+      :bdg-primary:`quickstart`
+      ^^^
       Pre-configured AMI with PyTorch, JAX, and vLLM virtual environments ready to use.
 
-   .. grid-item-card:: � Deep Learning Container
+   .. grid-item-card::
       :link: /setup/pytorch/dlc
       :link-type: doc
       :class-card: sd-border-2
 
+      **� Deep Learning Container**
+      :bdg-primary:`how-to`
+      ^^^
       Pre-configured Docker images from AWS ECR for containerized deployments.
 
-   .. grid-item-card:: 🔧 Manual Installation
+   .. grid-item-card::
       :link: /setup/pytorch/manual
       :link-type: doc
       :class-card: sd-border-2
 
+      **🔧 Manual Installation**
+      :bdg-primary:`how-to`
+      ^^^
       Install on bare OS AMIs or existing systems with full control over dependencies.

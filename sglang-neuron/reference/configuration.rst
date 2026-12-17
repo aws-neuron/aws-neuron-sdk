@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference for SGLang-Neuron configuration. Container options, example script variables, compile cache variables, and the SGLANG_NEURON environment variables that the plug-in reads on AWS Trainium.
    :keywords: SGLang, SGLang-Neuron, configuration, environment variables, SGLANG_NEURON_SAMPLER, SGLANG_PLATFORM, NEURON_RT_VISIBLE_CORES, docker run, compile cache, AWS Neuron, Trn3, Trn2
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-configuration-ref:
 
@@ -15,7 +15,7 @@ Reference: SGLang-Neuron configuration
 Applies to
 ----------
 
-SGLang-Neuron 0.1.0 in the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04``.
+SGLang-Neuron 0.2.0 in the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04``.
 
 Overview
 --------

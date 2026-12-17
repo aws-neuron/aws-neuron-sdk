@@ -15,4 +15,4 @@ Compile with Framework API and Deploy on EC2 Inf1 — Archived (MXNet)
    framework support, see :doc:`/archive/frameworks/index`.
 
 For the current EC2 Inf1 compile-and-deploy flow, see
-:ref:`ec2-then-ec2-devflow`.
+:doc:`/archive/deploy/ec2/inference`.

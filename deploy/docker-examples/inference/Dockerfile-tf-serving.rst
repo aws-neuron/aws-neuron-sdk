@@ -1,7 +1,12 @@
-.. _tensorflow-model-server-neuron-dockerfile:
+:orphan:
 
-tensorflow-model-server-neuron Dockerfile
-=========================================
+.. meta::
+   :noindex:
+   :nofollow:
+   :http-equiv=refresh: 0; url=../../../archive/deploy/docker-examples/inference/Dockerfile-tf-serving.html
+   :description: This page moved to the archive.
 
-.. literalinclude:: Dockerfile.tf-serving
-   :linenos:
+tensorflow-model-server-neuron Dockerfile (Inf1)
+================================================
+
+This page has moved to the archive. If you are not redirected, see :doc:`/archive/deploy/docker-examples/inference/Dockerfile-tf-serving`.

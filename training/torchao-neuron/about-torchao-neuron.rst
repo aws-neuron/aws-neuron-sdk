@@ -46,7 +46,7 @@ Requirements
    * - ``torch-neuronx``
      - 2.14.3.1
    * - ``torchtitan-neuron``
-     - 0.2.2+neuron.2, for the MXFP8 training recipes
+     - ``0.2.2+neuron.2.1``, for the MXFP8 training recipes
 
 
 Supported configurations

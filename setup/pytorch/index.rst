@@ -4,7 +4,7 @@
    :framework: pytorch
    :instance-types: trn2, trn3
    :content-type: framework-setup-hub
-   :date-modified: 2026-10-13
+   :date-modified: 2026-12-17
 
 .. _pytorch-setup:
 
@@ -16,6 +16,10 @@ Install TorchNeuron, the native PyTorch backend for AWS Trainium, for training a
 **Supported Instances**: Trn2, Trn3
 
 **PyTorch Version**: 2.13 or 2.14 (``torch-neuronx`` 2.13.3.0 or 2.14.3.1)
+
+.. note::
+
+   Trn3 Gen2 instances (``trn3en.24xlarge``) have Trainium3 chips and an AWS Graviton (aarch64) host CPU. To set up Neuron on these instances, see :ref:`setup-aarch64-how-to`.
 
 Choose installation method
 ---------------------------
@@ -40,11 +44,14 @@ Choose installation method
 .. grid:: 1 1 3 3
    :gutter: 3
 
-   .. grid-item-card:: 🚀 AWS Deep Learning AMI
+   .. grid-item-card::
       :link: dlami
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🚀 AWS Deep Learning AMI**
+      :bdg-primary:`how-to`
+      ^^^
       **Recommended for most users**
       
       Pre-configured environment with all dependencies
@@ -57,11 +64,14 @@ Choose installation method
       
       ⏱️ **Setup time**: ~5 minutes
 
-   .. grid-item-card:: 🐳 Deep Learning Container
+   .. grid-item-card::
       :link: dlc
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🐳 Deep Learning Container**
+      :bdg-primary:`how-to`
+      ^^^
       **For containerized deployments**
       
       Pre-configured Docker images from AWS ECR
@@ -74,11 +84,14 @@ Choose installation method
       
       ⏱️ **Setup time**: ~10 minutes
 
-   .. grid-item-card:: 🔧 Manual Installation
+   .. grid-item-card::
       :link: manual
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🔧 Manual Installation**
+      :bdg-primary:`how-to`
+      ^^^
       **For custom environments**
       
       Install on existing systems or custom setups
@@ -165,25 +178,34 @@ Already have PyTorch Neuron installed and need to update to a newer PyTorch vers
 .. grid:: 1 1 3 3
    :gutter: 3
 
-   .. grid-item-card:: 🔄 Update DLAMI
+   .. grid-item-card::
       :link: update-dlami
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🔄 Update DLAMI**
+      :bdg-primary:`how-to`
+      ^^^
       Update PyTorch and drivers on an existing Deep Learning AMI
 
-   .. grid-item-card:: 🔄 Update DLC
+   .. grid-item-card::
       :link: update-dlc
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🔄 Update DLC**
+      :bdg-primary:`how-to`
+      ^^^
       Pull the latest container image and update the host driver
 
-   .. grid-item-card:: 🔄 Update manual install
+   .. grid-item-card::
       :link: update-manual
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🔄 Update manual install**
+      :bdg-primary:`how-to`
+      ^^^
       Update PyTorch packages and drivers on a manual installation
 
 .. toctree::

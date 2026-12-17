@@ -490,7 +490,7 @@ For multi-node jobs, run ``neuron-explorer capture`` on each node. Use
 .. tip::
 
    For NKI kernel profiling workflows — including source code linking, hierarchy navigation,
-   and instruction-level analysis — see :doc:`/nki/guides/use-neuron-profile`.
+   and instruction-level analysis — see :doc:`/nki/guides/use-neuron-explorer`.
 
 .. _neuron-explorer-inspect-cli:
 

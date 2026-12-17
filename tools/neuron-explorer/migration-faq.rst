@@ -106,7 +106,7 @@ Neuron Explorer provides the ``neuron-explorer capture`` command for standalone 
    # Capture a device profile
    neuron-explorer capture -n file.neff -s profile.ntff
 
-You can also use the framework profiling APIs or environment variables to capture profiles during your actual workload execution. For NKI kernel profiling, continue using the ``nki.benchmark`` or ``nki.profile`` APIs as documented in the :ref:`NKI profiling guide <use-neuron-profile>`.
+You can also use the framework profiling APIs or environment variables to capture profiles during your actual workload execution. For NKI kernel profiling, continue using the ``nki.benchmark`` or ``nki.profile`` APIs as documented in the :ref:`NKI profiling guide <use-neuron-explorer>`.
 
 What new features does Neuron Explorer provide?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

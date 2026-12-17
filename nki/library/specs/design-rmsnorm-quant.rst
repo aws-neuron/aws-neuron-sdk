@@ -145,7 +145,7 @@ The Stack Allocator is generally recommended for all kernels since it enables co
 SPMD Sharding
 ^^^^^^^^^^^^^
 
-This kernel supports SPMD sharding as a way to split the computation across the constituent cores of a :doc:`Logical Neuron Core </about-neuron/arch/neuron-features/logical-neuroncore-config>`. It shards on the outer-most dimension.
+This kernel supports SPMD sharding as a way to split the computation across the constituent cores of a :doc:`Logical Neuron Core </platforms/arch/neuron-features/logical-neuroncore-config>`. It shards on the outer-most dimension.
 
 
 Gamma Broadcast

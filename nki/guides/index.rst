@@ -92,7 +92,7 @@ How-To Guides
       Select CompileConfig options for a kernel by profiling NKI allocation and each optimization against a baseline.
 
    .. grid-item-card:: Profiling a NKI Kernel with Neuron Explorer
-      :link: /nki/guides/use-neuron-profile
+      :link: /nki/guides/use-neuron-explorer
       :link-type: doc
       :class-body: sphinx-design-class-title-small
 
@@ -108,4 +108,4 @@ How-To Guides
    Insert NKI Kernels into Models </nki/guides/framework_custom_op>
    Use NKI Scheduling APIs </nki/guides/how-to-scheduling-apis>
    Tune a kernel with CompileConfig </nki/guides/how-to-tune-compile-config>
-   Profile a NKI Kernel </nki/guides/use-neuron-profile>
+   Profile a NKI Kernel </nki/guides/use-neuron-explorer>

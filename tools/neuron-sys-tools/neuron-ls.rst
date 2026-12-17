@@ -33,14 +33,10 @@ To use this command, simply type ``neuron-ls`` in your terminal.
 ``--json-output, -j``
     Output in JSON format.
 
-.. note::
-
-  ``neuron-ls`` fully supports the newly launched Trn2 instances.
-
 Examples
 ^^^^^^^^
 
-``neuron-ls`` is compatible with all Neuron instance types: inf1, inf2, trn1, trn2, and trn3.
+``neuron-ls`` is compatible with all Neuron instance types: inf2, trn1, trn2, and trn3.
 These are a few examples on running the tool on a trn2n.48xlarge:
 
 ::

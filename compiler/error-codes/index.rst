@@ -27,6 +27,9 @@ This page lists the error codes you can encounter while developing with the Neur
    * - :ref:`NCC_EBIR029 <error-code-ebir029>`
      - A dma_compute with a dynamic access pattern uses a scale other than 1.0.
      - Use scales of 1.0 and apply the scale with a compute instruction such as nisa.tensor_scalar, or use static access patterns.
+   * - :ref:`NCC_EBIR062 <error-code-ebir062>`
+     - A GpSimd TopK instruction's operands are not in the layout the compiler encodes.
+     - Put the source tensor first, followed by the index offset register only when index_offset_reg_valid is 1. From a kernel that only calls nki.isa.topk, report it to the Neuron team.
    * - :ref:`NCC_EBVF030 <error-code-ebvf030>`
      - The number of instructions generated exceeds the limit.
      - Partition the model with tensor or pipeline parallelism (``torch.distributed`` on the ``neuron`` backend, or TorchTitan Neuron) so that each rank compiles a smaller graph.
@@ -243,6 +246,7 @@ This page lists the error codes you can encounter while developing with the Neur
     EBIR009
     EBIR023
     EBIR029
+    EBIR062
     EBVF030
     EDVR003
     EDVR004

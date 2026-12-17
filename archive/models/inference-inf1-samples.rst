@@ -147,7 +147,7 @@ Convolutional Neural Networks(CNN)
 
    * - resnet
      - tensorflow-neuron
-     - * Tensorflow 2.x - Using NEURON_RT_VISIBLE_CORES with TensorFlow Serving :doc:`[html] </src/examples/tensorflow/tensorflow_serving_tutorial>`
+     - * Tensorflow 2.x - Using NEURON_RT_VISIBLE_CORES with TensorFlow Serving :doc:`[html] </archive/src/examples/tensorflow/tensorflow_serving_tutorial>`
    
    * - resnet
      - mxnet-neuron

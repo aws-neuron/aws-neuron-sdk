@@ -1,21 +1,12 @@
+:orphan:
 
-.. dropdown::  Select a Different Framework or Platform
-    :class-title: sphinx-design-class-title-small
-    :class-body: sphinx-design-class-body-small
-    :animate: fade-in
-     
+.. meta::
+   :noindex:
+   :nofollow:
+   :http-equiv=refresh: 0; url=../archive/setup/torch-neuron-ubuntu20.html
+   :description: This page moved to the archive.
 
-.. raw:: html
+PyTorch Neuron (torch-neuron) Setup on Ubuntu 20 (Inf1)
+=======================================================
 
-        <script>
-            var framework = document.getElementById("framework-select");
-            framework.value = "torch-neuron";
-
-            var platform = document.getElementById("platform-select");
-            platform.value = "ubuntu-20";
-
-        </script>
-
-
-Get Started with PyTorch Neuron ("torch-neuron") on Ubuntu 20
-==============================================================
+This page has moved to the archive. If you are not redirected, see :doc:`/archive/setup/torch-neuron-ubuntu20`.

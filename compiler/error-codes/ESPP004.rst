@@ -36,4 +36,4 @@ Use a supported data type:
     dtype = jnp.bfloat16
     val = lax_internal._convert_element_type(0, dtype, weak_type=False)
 
-More information on supported data types https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/data-types.html
+More information on supported data types https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/data-types.html

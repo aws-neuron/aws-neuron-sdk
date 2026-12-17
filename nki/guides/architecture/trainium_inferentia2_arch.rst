@@ -10,7 +10,7 @@ Trainium/Inferentia2 Architecture Guide for NKI
 
 In this guide, we will dive into hardware architecture of second-generation NeuronDevices: Trainium/Inferentia2.
 Our goal is to equip advanced Neuron users with sufficient architectural knowledge to write performant NKI kernels and
-troubleshoot performance issues on NeuronDevices using :doc:`Neuron Explorer </nki/guides/use-neuron-profile>`,
+troubleshoot performance issues on NeuronDevices using :doc:`Neuron Explorer </nki/guides/use-neuron-explorer>`,
 a profiler tool designed specifically for NeuronDevices. This guide is also written assuming readers have read
 through :doc:`NKI Language Guide </nki/get-started/nki-language-guide>` and familiarized themselves with key NKI concepts.
 
@@ -404,7 +404,7 @@ depending on the output tile of the previous instruction, we need to add a stati
 to the above execution cost estimate.
 
 The above rules are for general guidance only. To find out the exact instruction costs for your NKI kernel, you may capture
-a detailed instruction execution trace on device using :doc:`neuron-profiler </nki/guides/use-neuron-profile>`.
+a detailed instruction execution trace on device using :doc:`Neuron Explorer </nki/guides/use-neuron-explorer>`.
 
 
 Scalar Engine

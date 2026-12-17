@@ -17,7 +17,7 @@ from sphinx.util.nodes import nested_parse_with_titles
 # explicitly overridden.
 
 add_inf1_tag = [
-    'about-neuron/arch',
+    'platforms/arch',
     'archive/mxnet-neuron',
     'about-neuron/announcements/index',
     'archive/tensorflow/tensorflow-neuron/',
@@ -34,8 +34,8 @@ add_trn2_tag = [
 ]
 
 add_trn3_tag = [
-    'about-neuron/arch/neuron-hardware/neuron-core-v4',
-    'about-neuron/arch/neuron-hardware/trn3-arch',
+    'platforms/arch/neuron-hardware/neuron-core-v4',
+    'platforms/arch/neuron-hardware/trn3-arch',
 ]
 
 add_neuronx_tag = [
@@ -48,22 +48,22 @@ add_neuronx_tag = [
 ]
 
 clear_inf1_tag = [
-    'about-neuron/arch/neuron-features/neuron-caching',
-    'about-neuron/arch/neuron-features/eager-debug-mode',
-    'about-neuron/arch/neuron-features/collective-communication-operations',
-    'about-neuron/arch/neuron-features/dynamic-shapes',
-    'about-neuron/arch/neuron-features/control-flow',
-    'about-neuron/arch/neuron-features/collective-communication',
-    'about-neuron/arch/neuron-features/rounding-modes',
-    'about-neuron/arch/neuron-hardware/trn1-arch',
-    'about-neuron/arch/neuron-hardware/inf2-arch',
-    'about-neuron/arch/neuron-hardware/inferentia2',
-    'about-neuron/arch/neuron-hardware/trainium',
-    'about-neuron/arch/neuron-hardware/neuron-core-v2',
-    'about-neuron/arch/neuron-hardware/trn2-arch',
-    'about-neuron/arch/neuron-hardware/trn3-arch',
-    'about-neuron/arch/neuron-hardware/neuron-core-v3',
-    'about-neuron/arch/neuron-hardware/neuron-core-v4',
+    'platforms/arch/neuron-features/neuron-caching',
+    'platforms/arch/neuron-features/eager-debug-mode',
+    'platforms/arch/neuron-features/collective-communication-operations',
+    'platforms/arch/neuron-features/dynamic-shapes',
+    'platforms/arch/neuron-features/control-flow',
+    'platforms/arch/neuron-features/collective-communication',
+    'platforms/arch/neuron-features/rounding-modes',
+    'platforms/arch/neuron-hardware/trn1-arch',
+    'platforms/arch/neuron-hardware/inf2-arch',
+    'platforms/arch/neuron-hardware/inferentia2',
+    'platforms/arch/neuron-hardware/trainium',
+    'platforms/arch/neuron-hardware/neuron-core-v2',
+    'platforms/arch/neuron-hardware/trn2-arch',
+    'platforms/arch/neuron-hardware/trn3-arch',
+    'platforms/arch/neuron-hardware/neuron-core-v3',
+    'platforms/arch/neuron-hardware/neuron-core-v4',
     'about-neuron/announcements/neuron2.x/dlami-pytorch-introduce',
     'about-neuron/announcements/neuron2.x/sm-training-trn1-introduce',
     'about-neuron/announcements/neuron2.x/sm-training-dlc-2.9.1',
@@ -104,13 +104,13 @@ clear_inf2_tag = [
     'archive/torch-neuron/inference-torch-neuron',
     'archive/tensorflow/tensorflow-neuron-inference',
     'frameworks/jax/',
-    'about-neuron/arch/neuron-hardware/trn1-arch',
-    'about-neuron/arch/neuron-hardware/trainium',
-    'about-neuron/arch/neuron-hardware/trn2-arch',
-    'about-neuron/arch/neuron-hardware/trn3-arch',
-    'about-neuron/arch/neuron-hardware/neuron-core-v3',
-    'about-neuron/arch/neuron-hardware/neuron-core-v4',
-    'about-neuron/arch/neuron-features/logical-neuroncore-config',
+    'platforms/arch/neuron-hardware/trn1-arch',
+    'platforms/arch/neuron-hardware/trainium',
+    'platforms/arch/neuron-hardware/trn2-arch',
+    'platforms/arch/neuron-hardware/trn3-arch',
+    'platforms/arch/neuron-hardware/neuron-core-v3',
+    'platforms/arch/neuron-hardware/neuron-core-v4',
+    'platforms/arch/neuron-features/logical-neuroncore-config',
     'neuronx-distributed/nxd-training',
     'libraries/nxd-training/',
     'tools/neuron-sys-tools/nccom-test',
@@ -118,32 +118,32 @@ clear_inf2_tag = [
 ]
 
 clear_trn1_tag = [
-    'about-neuron/arch/neuron-hardware/inf2-arch',
-    'about-neuron/arch/neuron-hardware/inferentia2',
-    'about-neuron/arch/neuron-hardware/trn2-arch',
-    'about-neuron/arch/neuron-hardware/trn3-arch',
-    'about-neuron/arch/neuron-hardware/trainium2',
-    'about-neuron/arch/neuron-hardware/neuron-core-v3',
-    'about-neuron/arch/neuron-hardware/neuron-core-v4',
+    'platforms/arch/neuron-hardware/inf2-arch',
+    'platforms/arch/neuron-hardware/inferentia2',
+    'platforms/arch/neuron-hardware/trn2-arch',
+    'platforms/arch/neuron-hardware/trn3-arch',
+    'platforms/arch/neuron-hardware/trainium2',
+    'platforms/arch/neuron-hardware/neuron-core-v3',
+    'platforms/arch/neuron-hardware/neuron-core-v4',
 ]
 
 clear_trn2_tag = [
     'archive/tensorflow/',
     'libraries/transformers-neuronx/',
-    'about-neuron/arch/neuron-hardware/trn1-arch',
-    'about-neuron/arch/neuron-hardware/trainium',
-    'about-neuron/arch/neuron-hardware/neuron-core-v2',
-    'about-neuron/arch/neuron-hardware/neuron-core-v4',
-    'about-neuron/arch/neuron-hardware/trn3-arch',
+    'platforms/arch/neuron-hardware/trn1-arch',
+    'platforms/arch/neuron-hardware/trainium',
+    'platforms/arch/neuron-hardware/neuron-core-v2',
+    'platforms/arch/neuron-hardware/neuron-core-v4',
+    'platforms/arch/neuron-hardware/trn3-arch',
 ]
 
 clear_trn3_tag = [
     'archive/tensorflow/',
     'libraries/transformers-neuronx/',
-    'about-neuron/arch/neuron-hardware/trn1-arch',
-    'about-neuron/arch/neuron-hardware/trainium',
-    'about-neuron/arch/neuron-hardware/neuron-core-v2',
-    'about-neuron/arch/neuron-hardware/neuron-core-v3',
+    'platforms/arch/neuron-hardware/trn1-arch',
+    'platforms/arch/neuron-hardware/trainium',
+    'platforms/arch/neuron-hardware/neuron-core-v2',
+    'platforms/arch/neuron-hardware/neuron-core-v3',
     'libraries/neuronx-distributed/context_parallelism_overview',
 ]
 
@@ -192,7 +192,27 @@ NEURON1_DIRS = ['n1']
 COMMON_DIRS = [
     'tools', 'neuron-runtime', 'release-notes', 'containers', 'compiler',
     'frameworks', 'src', 'about-neuron', 'setup', 'devflows', 'dlami', 'libraries',
+    'platforms',
 ]
+
+INF1_REDIRECT_STUBS = (
+    'deploy/ec2/inference',
+    'deploy/ec2/inference-dlc',
+    'deploy/tutorials/inference/index',
+    'deploy/tutorials/inference/k8s-rn50-demo',
+    'deploy/tutorials/inference/tutorial-infer',
+    'setup/torch-neuron',
+    'setup/mxnet-neuron',
+    'setup/torch-neuron-ubuntu20',
+    'src/examples/tensorflow/tensorflow_serving_tutorial',
+    'deploy/docker-examples/inference/Dockerfile-inference-dlc',
+    'deploy/docker-examples/inference/Dockerfile-tf-serving',
+    'deploy/docker-examples/v1/inference/Dockerfile-app-rt-diff',
+    'deploy/docker-examples/v1/inference/Dockerfile-app-rt-same',
+    'deploy/docker-examples/v1/inference/Dockerfile-neuron-rtd',
+    'deploy/docker-examples/v1/inference/Dockerfile-torch-neuron',
+    'deploy/docker-examples/v1/inference/dockerd-entrypoint-app-rt-same',
+)
 
 TEXT_TEMPLATE = '**This document is relevant for**: '
 
@@ -203,19 +223,20 @@ TEXT_TEMPLATE = '**This document is relevant for**: '
 
 HW_ARCH_MAP = {
     'archive/arch/neuron-hardware/inf1-arch': ['Inf1'],
-    'about-neuron/arch/neuron-hardware/inf2-arch': ['Inf2'],
+    'platforms/arch/neuron-hardware/inf2-arch': ['Inf2'],
     'archive/arch/neuron-hardware/inferentia': ['Inf1'],
-    'about-neuron/arch/neuron-hardware/inferentia2': ['Inf2'],
+    'platforms/arch/neuron-hardware/inferentia2': ['Inf2'],
     'archive/arch/neuron-hardware/neuron-core-v1': ['Inf1'],
-    'about-neuron/arch/neuron-hardware/neuron-core-v2': ['Inf2', 'Trn1'],
-    'about-neuron/arch/neuron-hardware/neuron-core-v3': ['Trn2'],
-    'about-neuron/arch/neuron-hardware/neuron-core-v4': ['Trn3'],
-    'about-neuron/arch/neuron-hardware/trainium': ['Trn1'],
-    'about-neuron/arch/neuron-hardware/trainium2': ['Trn2'],
-    'about-neuron/arch/neuron-hardware/trainium3': ['Trn3'],
-    'about-neuron/arch/neuron-hardware/trn1-arch': ['Trn1'],
-    'about-neuron/arch/neuron-hardware/trn2-arch': ['Trn2'],
-    'about-neuron/arch/neuron-hardware/trn3-arch': ['Trn3'],
+    'platforms/arch/neuron-hardware/neuron-core-v2': ['Inf2', 'Trn1'],
+    'platforms/arch/neuron-hardware/neuron-core-v3': ['Trn2'],
+    'platforms/arch/neuron-hardware/neuron-core-v4': ['Trn3'],
+    'platforms/arch/neuron-hardware/trainium': ['Trn1'],
+    'platforms/arch/neuron-hardware/trainium2': ['Trn2'],
+    'platforms/arch/neuron-hardware/trainium3': ['Trn3'],
+    'platforms/arch/neuron-hardware/trn1-arch': ['Trn1'],
+    'platforms/arch/neuron-hardware/trn2-arch': ['Trn2'],
+    'platforms/arch/neuron-hardware/trn3-arch': ['Trn3'],
+    'platforms/arch/neuron-hardware/trn3sr-arch': ['Trn3SR'],
 }
 
 # NxD Core training-specific pages (no Inf2)
@@ -479,9 +500,26 @@ def _get_explicit_override(cur_file):
     if cur_file == 'compiler/neuronx-cc' or cur_file.startswith('compiler/neuronx-cc/'):
         return ['Inf2', 'Trn1', 'Trn2', 'Trn3'], True
 
+    # --- aarch64 (Arm) hosts ---------------------------------------------------
+
+    # aarch64 host support applies to Trn3 Gen2 instances (trn3en.24xlarge).
+    if cur_file.startswith('platforms/aarch64/') or cur_file == 'setup/aarch64':
+        return ['Trn3 Gen2'], True
+
+    # The 2.34.1 patch release adds aarch64 host support for Trn3 Gen2, so
+    # its release notes page carries the Trn3 Gen2 banner only.
+    if cur_file in ('release-notes/2.34.1', 'release-notes/prev/2.34.1'):
+        return ['Trn3 Gen2'], True
+
+    # --- Platforms landing page ------------------------------------------------
+
+    # The landing page covers every platform, so it carries no banner.
+    if cur_file == 'platforms/index':
+        return [], True
+
     # --- Setup ---------------------------------------------------------------
 
-    if cur_file.startswith('setup/install-templates/inf1/'):
+    if cur_file.startswith('archive/setup/install-templates/inf1/'):
         return ['Inf1'], True
     if cur_file.startswith('setup/install-templates/inf2/'):
         return ['Inf2'], True
@@ -489,7 +527,7 @@ def _get_explicit_override(cur_file):
        cur_file == 'setup/install-templates/launch-trn1-dlami':
         return ['Trn1'], True
 
-    if cur_file in ['setup/setup-neuron', 'setup/torch-neuron', 'setup/torch-neuron-ubuntu20']:
+    if cur_file in ['setup/setup-neuron', 'archive/setup/torch-neuron', 'archive/setup/torch-neuron-ubuntu20']:
         return ['Inf1'], True
 
     if cur_file.startswith('setup/neuron-setup/pytorch/neuronx/'):
@@ -546,7 +584,7 @@ def _get_page_override(cur_file):
 
     # OCI Hooks
     if 'tutorial-oci-hook' in cur_file:
-        return ['Inf1', 'Inf2', 'Trn1', 'Trn2'], True
+        return ['Inf2', 'Trn1', 'Trn2'], True
 
     # DRA
     if cur_file == 'containers/neuron-dra' or cur_file.startswith('containers/files/'):
@@ -628,7 +666,7 @@ def _get_page_override(cur_file):
 
     if cur_file == 'archive/neuron-features/custom-c++-operators':
         return ['Inf2', 'Trn1'], True
-    if cur_file == 'about-neuron/arch/neuron-features/logical-neuroncore-config':
+    if cur_file == 'platforms/arch/neuron-features/logical-neuroncore-config':
         return ['Trn2', 'Trn3'], True
 
     # --- Quickstarts landing page (Neuron 2.33+) -----------------------------
@@ -684,6 +722,19 @@ def _get_page_override(cur_file):
                     'archive/transformers-neuronx/neuron-calculator']:
         return ['Inf2', 'Trn1'], True
 
+    # Redirect stubs left at the old paths of the pages archived in December 2026
+    if cur_file in INF1_REDIRECT_STUBS:
+        return [], True
+
+    # Live Docker examples: the folder name 'inference' must not imply Inf1
+    if cur_file.startswith('deploy/docker-examples/inference/'):
+        return ['Inf2', 'Trn1', 'Trn2', 'Trn3'], True
+
+    # Archived Inf1 deployment, tutorial, install-snippet, and setup pages
+    if cur_file.startswith(('archive/deploy/', 'archive/src/examples/tensorflow/',
+                            'archive/setup/torch-neuron', 'archive/setup/mxnet-neuron')):
+        return ['Inf1'], True
+
     # Archived quickstarts
     if cur_file == 'archive/quick-start/training-quickstart':
         return ['Trn1'], True
@@ -708,7 +759,7 @@ class NeuronTag(SphinxDirective):
         if path_split[0] in NEURON1_DIRS:
             return_instances = ['Inf1']
         elif path_split[0] in COMMON_DIRS:
-            return_instances = ['Inf1', 'Inf2', 'Trn1', 'Trn2', 'Trn3']
+            return_instances = ['Inf2', 'Trn1', 'Trn2', 'Trn3']
 
         # Step 2: Check explicit overrides (CSV-based, highest priority)
         explicit_override = False

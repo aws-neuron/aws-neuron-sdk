@@ -17,6 +17,8 @@ environment with all Neuron components pre-installed.
 The multi-framework DLAMI supports Inf2, Trn1, Trn1n, Trn2, and Trn3 instances and is
 updated with each Neuron SDK release.
 
+For Trn3 Gen2, select the Arm64 multi-framework image in :ref:`neuron-dlami-arm64`.
+
 .. contents:: On this page
    :local:
    :depth: 2
@@ -83,7 +85,7 @@ Common virtual environments include:
      - Virtual environment
      - Use case
    * - vLLM 0.32.0
-     - ``aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0``
+     - ``aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_4_0``
      - LLM inference serving
    * - JAX 0.11.2
      - ``aws_neuronx_venv_jax_0_11_2``
@@ -113,7 +115,7 @@ After activating a virtual environment, verify the installation:
       .. code-block::
 
          vllm                          0.32.0
-         vllm-neuron                   0.32.0.1.3.0
+         vllm-neuron                   0.32.0.1.4.0
          torch                         2.13.0
          $ neuron-ls
          instance-type: trn2.48xlarge
@@ -159,5 +161,5 @@ After setup, explore the framework documentation:
 
 - :doc:`/torch/index` - TorchNeuron
 - :doc:`/jax/index` - JAX on Neuron
-- :doc:`/inference-legacy/nxd-inference/vllm/index` - vLLM on Neuron
+- :doc:`/archive/inference-legacy/nxd-inference/vllm/index` - vLLM on Neuron
 - :doc:`/deploy/environments/dlami` - Full DLAMI documentation and SSM parameters

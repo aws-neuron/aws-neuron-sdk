@@ -74,8 +74,8 @@ gathers every rank's keys and values and attends locally). Do not run the distil
 config: it has no second guidance branch. The TeaCache configs are listed in
 [`examples/hunyuan/README.md`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/hunyuan/README.md#stage-config).
 
-The Qwen2.5-VL text encoder is staged in `/dev/shm` (about 17.8 GiB on 64 cores) and loaded for each
-encode, so start the container with a `--shm-size` that leaves room for it on top of the
+The Qwen2.5-VL text encoder is staged in `/dev/shm` (about 17.8 GiB on 64 cores) when the model loads,
+so start the container with a `--shm-size` that leaves room for it on top of the
 [setup guide](../getting-started/setup-guide.md)'s `2g`, for example `--shm-size=20g`.
 
 ## Usage
@@ -111,7 +111,10 @@ back-to-back steps after 5 warm-up steps. A CFG step runs both guidance branches
 
 ## Accuracy Evaluation
 
-No VBench result has been published for this model. Accuracy is tested at two levels:
+VBench T2V accuracy (the 248-prompt suite, six dimensions) is gated in CI against an 8×H200 GPU
+golden for each of the five configurations: 480p distilled, 480p CFG and 720p CFG at 121 frames, and
+480p distilled and 480p CFG at 241 frames (`eval/vbench/README.md`). Accuracy is also tested at two
+levels:
 
 - **Per component:** the DiT, text encoder, VAE and the full pipeline's denoised latents are each
   compared three ways with `assert_close_three_way` (`vllm_neuron.accuracy.testing`): an FP32 CPU
@@ -138,13 +141,14 @@ No VBench result has been published for this model. Accuracy is tested at two le
 - **Each CP rank needs at least 128 video tokens.** The DiT raises `ValueError` for a geometry that
   gives fewer (latent frames × H/16 × W/16, divided by CP): on the CP16 config, 256x256 needs at
   least 29 frames. The stage configs' default geometries are far above it.
-- **A too-small `--shm-size` fails the first request, not startup.** The text encoder (about 17.8 GiB)
-  is written to `/dev/shm` on the first request, so a container started with the setup guide's `2g`
-  comes up and then fails its first generate. Start it with `--shm-size=20g` or more; rank 0's error
-  states the free and needed sizes.
+- **A too-small `--shm-size` fails at model load.** The text encoder (about 17.8 GiB) is written to
+  `/dev/shm` when the model loads, so a container started with the setup guide's `2g` fails to start.
+  Start it with `--shm-size=20g` or more; rank 0's error states the free and needed sizes.
 - **A killed run leaves its staged text encoder in `/dev/shm`.** The next run must stage a full new
-  copy before replacing it, so with `--shm-size=20g` its first request fails the same way. Delete
+  copy before replacing it, so with `--shm-size=20g` its model load fails the same way. Delete
   `/dev/shm/vllm_omni_offload_*.pt` before restarting in the same container.
+- **The VAE gathers its decoded tiles through `/dev/shm`.** With too little free space it gathers on
+  the device instead; `VLLM_OMNI_NEURON_HY_VAE_HOST_GATHER=0` always gathers on the device.
 
 ## Tutorials
 

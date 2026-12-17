@@ -25,9 +25,9 @@ Install PyTorch Neuron (Neuron 2.5.0)
 Develop on AWS ML accelerator instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /setup/install-templates/inf1/develop_mode.rst
+.. include:: /archive/setup/install-templates/inf1/develop_mode.rst
 
-.. include :: /setup/install-templates/inf1/note-setup-libnrt-warning.rst
+.. include :: /archive/setup/install-templates/inf1/note-setup-libnrt-warning.rst
 
 .. tab-set::
 
@@ -37,7 +37,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -105,7 +105,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -168,7 +168,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -209,7 +209,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -255,7 +255,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -323,7 +323,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -386,7 +386,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -449,7 +449,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -511,7 +511,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -579,7 +579,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -642,7 +642,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -705,7 +705,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -767,7 +767,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -835,7 +835,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -898,7 +898,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -942,7 +942,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -992,7 +992,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1060,7 +1060,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1123,7 +1123,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1164,7 +1164,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1212,7 +1212,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1280,7 +1280,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1343,7 +1343,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1387,7 +1387,7 @@ Develop on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1438,7 +1438,7 @@ Develop on AWS ML accelerator instance
 Compile on compute instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /setup/install-templates/inf1/compile_mode.rst
+.. include:: /archive/setup/install-templates/inf1/compile_mode.rst
 
 
 .. tab-set::
@@ -1449,7 +1449,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1476,7 +1476,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1496,7 +1496,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1511,7 +1511,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1531,7 +1531,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1558,7 +1558,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1578,7 +1578,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1608,7 +1608,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1637,7 +1637,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1664,7 +1664,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1684,7 +1684,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1714,7 +1714,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1743,7 +1743,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1770,7 +1770,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1790,7 +1790,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1808,7 +1808,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1833,7 +1833,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1860,7 +1860,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1880,7 +1880,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1895,7 +1895,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1916,7 +1916,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1943,7 +1943,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1963,7 +1963,7 @@ Compile on compute instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -1981,7 +1981,7 @@ Compile on compute instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2003,9 +2003,9 @@ Compile on compute instance
 Deploy on AWS ML accelerator instance
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: /setup/install-templates/inf1/deploy_mode.rst
+.. include:: /archive/setup/install-templates/inf1/deploy_mode.rst
 
-.. include :: /setup/install-templates/inf1/note-setup-libnrt-warning.rst
+.. include :: /archive/setup/install-templates/inf1/note-setup-libnrt-warning.rst
 
 
 .. tab-set::
@@ -2016,7 +2016,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2073,7 +2073,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2125,7 +2125,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2162,7 +2162,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2204,7 +2204,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2261,7 +2261,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2313,7 +2313,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2365,7 +2365,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2416,7 +2416,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2473,7 +2473,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2525,7 +2525,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2577,7 +2577,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2629,7 +2629,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2686,7 +2686,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2738,7 +2738,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2778,7 +2778,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2824,7 +2824,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2881,7 +2881,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2933,7 +2933,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -2970,7 +2970,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -3014,7 +3014,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -3071,7 +3071,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux AMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -3123,7 +3123,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Ubuntu DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 
@@ -3163,7 +3163,7 @@ Deploy on AWS ML accelerator instance
 
          .. tab-item:: Amazon Linux DLAMI
 
-            .. include :: /setup/install-templates/inf1/note-setup-general.rst
+            .. include :: /setup/install-templates/note-setup-general.rst
 
             .. code-block:: text
 

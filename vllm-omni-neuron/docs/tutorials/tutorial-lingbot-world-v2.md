@@ -24,7 +24,8 @@ Generation runs **online**: `vllm-omni serve` streams each chunk as fragmented M
 
 | Task | Endpoint | Resolution | Cores |
 |------|----------|------------|-------|
-| Camera-controlled image-to-video | `/v1/realtime/video` | 832x480 | 80 at LNC 1 (DiT TP8 × CP8 on 64, encode / decode on 16) |
+| Camera-controlled image-to-video | `/v1/realtime/video` | 832x480 | 72 at LNC 1 (DiT TP8 × CP8 on 64, encode / decode on 8) |
+| Camera-controlled image-to-video, 64 cores (`lingbot_world_v2_stepwise_neuron_64.yaml`) | `/v1/realtime/video` | 832x480 | 64 at LNC 1 (DiT TP8 × CP8, UMT5 TP64 and the 8 × 8 VAE grid on the same 64; decode not overlapped with the DiT) |
 
 **Prerequisites:**
 
@@ -45,7 +46,7 @@ run the commands in the activated environment, omit
 Python commands: neither expands `$VLLM_OMNI_HOME`.
 
 LingBot-World-V2 runs at a logical NeuronCore size of 1 (LNC 1): its role workers use
-NeuronCores 64-79, which exist only with one logical core per physical core. Step 4 starts the
+NeuronCores 64-71, which exist only with one logical core per physical core. Step 4 starts the
 server with `NEURON_LOGICAL_NC_CONFIG=1`; for manual installation, export it before you start the
 server.
 
@@ -67,8 +68,10 @@ on first start.
 
 ## Step 3: Review the deploy configuration
 
-The placement and the sampling defaults live in
-[`examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml):
+This tutorial uses the 72-core configuration. The placement and the sampling defaults live in
+[`examples/lingbot_world/lingbot_world_v2_stepwise_neuron_72.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron_72.yaml);
+the 80-core configuration of the [model card](../models/lingbot-world-v2.md) differs only in
+`lingbot_aux.roles`:
 
 ```yaml
 pipeline: lingbot_world
@@ -95,25 +98,25 @@ stages:
     model_config:
       ar_diffusion_height: 480
       ar_diffusion_width: 832
-      lingbot_aux:                 # the role workers, one 16-rank world on cores 64-79
+      lingbot_aux:                 # the role workers, one 8-rank world on cores 64-71
         roles:
           text:                    # UMT5, once per prompt
-            devices: "64-79"
+            devices: "64-71"
             parallel_config:
-              tensor_parallel_size: 16
+              tensor_parallel_size: 8
           condition:               # the image condition of each chunk
-            devices: "64-79"
+            devices: "64-71"
             model_config:
-              lingbot_vae_grid: [2, 8]
+              lingbot_vae_grid: [2, 4]
           decode:                  # the streaming VAE decode of each chunk
-            devices: "64-79"
+            devices: "64-71"
             model_config:
-              lingbot_vae_grid: [2, 8]
+              lingbot_vae_grid: [2, 4]
 ```
 
 - **`engine_backend`** selects vLLM Omni's AR-Diffusion engine. The plugin runs it with the
   Neuron AR-Diffusion model runner and a paged K/V pool on the device.
-- **`distributed_executor_backend`** starts the role workers on cores 64-79 beside the DiT
+- **`distributed_executor_backend`** starts the role workers on cores 64-71 beside the DiT
   workers. The DECODE role decodes chunk `n` while the DiT computes chunk `n + 1`.
 - **`ar_diffusion_height` / `ar_diffusion_width`** fix the video size; every graph is compiled
   for it at load.
@@ -123,7 +126,7 @@ These `model_config` keys can be set under `stages[0].model_config`:
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `ar_diffusion_height`, `ar_diffusion_width` | 480, 832 | The video size. The graphs are compiled for this size at load |
-| `lingbot_aux.roles` | see above | The devices and layout of the text encoder (`text`, TP degree), the condition encoder (`condition`) and the VAE decode (`decode`), whose VAE grid is `[rows, columns]` |
+| `lingbot_aux.roles` | 16 cores, 64-79 | The role workers' devices, the text encoder's TP degree (equal to the device count) and the VAE grid `[rows, columns]` of the condition encoder and the VAE decode: `[2, 4]` on 8 cores or `[2, 8]` on 16, the two grids served on Neuron (as in [`lingbot_world_v2_stepwise_neuron.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml)). Both stream in real time with a camera action script or trajectory. Roles on cores beside the DiT's run on role workers (disaggregated serving); roles on the DiT stage's own devices run in the pipeline on the DiT's cores (monolithic serving, `lingbot_world_v2_stepwise_neuron_64.yaml`), with the `[8, 8]` grid on 64 devices and UMT5 TP64 only |
 | `lingbot_action_root` | unset | A trusted directory on the server for camera trajectories. A session's `extra_params.action_path` must name a directory inside it |
 | `lingbot_max_inflight` | 8 | The number of DiT launches kept queued on the device |
 | `lingbot_timing_file` | unset | A JSON lines file that receives one timing row per chunk |
@@ -136,7 +139,7 @@ Step 5 streams a camera trajectory, so write a copy of the file with a trusted d
 ```bash
 sudo docker exec vllm-omni-neuron python -c '
 import yaml
-src = "/workspace/plugin/examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml"
+src = "/workspace/plugin/examples/lingbot_world/lingbot_world_v2_stepwise_neuron_72.yaml"
 config = yaml.safe_load(open(src))
 config["stages"][0]["model_config"]["lingbot_action_root"] = "/workspace/lingbot_actions"
 yaml.safe_dump(config, open("/workspace/lingbot_world_v2.yaml", "w"), sort_keys=False)'
@@ -297,7 +300,11 @@ The command prints the last message of the session: `session.done`, or the serve
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
-| `LingBot role workers on cores [64, ...] need 80 logical cores` | The environment sets an LNC other than 1 | Set `NEURON_LOGICAL_NC_CONFIG=1` for the server. |
+| `LingBot role workers on cores [64, ...] need 72 logical cores` | The environment sets an LNC other than 1 | Set `NEURON_LOGICAL_NC_CONFIG=1` for the server. |
+| `LingBot monolithic serving needs one logical core per physical core; NEURON_LOGICAL_NC_CONFIG is 2` | The 64-core configuration with an LNC other than 1 | Set `NEURON_LOGICAL_NC_CONFIG=1` for the server. |
+| `lingbot_aux.roles: devices ... overlap the DiT's devices ... in part` | The role entries list some, but not all, of the DiT stage's devices | List exactly the stage's `devices` (64-core configuration) or cores beside them (80-core configuration). |
+| `lingbot_aux.roles: lingbot_vae_grid [...] on the DiT's ... devices is not device-validated for monolithic serving` | The role entries are on the DiT's devices with a grid other than `[8, 8]`, or on a DiT stage that is not 64 ranks | Keep the stage at `devices: "0-63"` with TP8 × CP8 and give `lingbot_vae_grid: [8, 8]` in the `condition` and `decode` entries, or place the roles on cores beside the DiT. |
+| `the ... VAE grid splits width ...` / `the ... VAE grid cannot pad height ...` | The video size does not split into the grid's blocks | Use 480 x 832 with `[8, 8]`. |
 | `NRT_FAILURE` in `nrt_init()` / "Logical Neuron Core(s) not available" | Driver/runtime incompatibility, unavailable devices, or another process holds the cores | Follow the host prerequisites and device checks in the setup guide; stop leftover `vllm-omni` worker processes. |
 | The server exits during start with a timeout | The first start compiles every graph | Keep `--stage-init-timeout 7200 --init-timeout 7200`. |
 | The session's `action_path` is refused | `lingbot_action_root` is unset, or the directory is outside it | Set `model_config.lingbot_action_root` and name a directory inside it. |

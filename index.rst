@@ -12,13 +12,15 @@ AWS Neuron Documentation
 .. grid:: 1
    :gutter: 2
 
-   .. grid-item-card:: :octicon:`tag;1em;sd-text-primary` Current release: Neuron 2.34.0
-      :link: /release-notes/2.34.0
+   .. grid-item-card::
+      :link: /release-notes/2.34.1
       :link-type: doc
-      :class-card: sd-border-2
       :class-title: sd-fs-6
+      :class-card: sd-border-2
 
-      **Released November 30, 2026**. Select this card for the details!
+      :octicon:`tag;1em;sd-text-primary` **Current release: Neuron 2.34.1**
+      ^^^
+      **Released December 17, 2026**. Select this card for the details!
 
 ----
 
@@ -30,36 +32,44 @@ Neuron now supports native PyTorch on Trn2 and Trn3 platforms with TorchNeuron. 
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`flame;1em;sd-text-primary` TorchNeuron: Native PyTorch on Trainium (Beta)
+   .. grid-item-card::
       :link: torch-neuron-home
       :link-type: ref
-      :class-card: sd-border-2
       :class-title: sd-fs-5
+      :class-card: sd-border-2
 
+      :octicon:`flame;1em;sd-text-primary` **TorchNeuron: Native PyTorch on Trainium (Beta)**
+      ^^^
       Use standard PyTorch APIs on Trainium: eager mode, ``torch.compile`` with ``backend="neuron"``, and the FSDP, DTensor, DDP, and Tensor Parallelism distributed APIs. Most PyTorch workflows run with few or no changes.
 
-   .. grid-item-card:: :octicon:`zap;1em;sd-text-primary` SGLang-Neuron (Public Preview)
+   .. grid-item-card::
       :link: sglang-neuron-home
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`zap;1em;sd-text-primary` **SGLang-Neuron (Public Preview)**
+      ^^^
       Serve LLMs on Trn3 and diffusion models on Trn2 with SGLang and the SGLang-Neuron plug-in container image.
 
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`graph;1em;sd-text-primary` Train models on Neuron
+   .. grid-item-card::
       :link: training-home
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`graph;1em;sd-text-primary` **Train models on Neuron**
+      ^^^
       What Neuron provides for model training: native PyTorch (TorchNeuron), TorchTitan Neuron, and Hugging Face.
 
-   .. grid-item-card:: :octicon:`server;1em;sd-text-primary` Deploy models on Neuron
+   .. grid-item-card::
       :link: inference-home
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`server;1em;sd-text-primary` **Deploy models on Neuron**
+      ^^^
       What Neuron provides for inference: vLLM Neuron and vLLM Omni Neuron for model serving.
 
 ----
@@ -72,18 +82,22 @@ Use Neuron Observer to monitor the health of your Trainium cluster, and use Neur
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`pulse;1em;sd-text-primary` Neuron Observer (Beta)
+   .. grid-item-card::
       :link: neuron-observer-index
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`pulse;1em;sd-text-primary` **Neuron Observer (Beta)**
+      ^^^
       Monitor the health of Trainium clusters on Amazon EKS. Neuron Observer detects hardware faults and finds the affected node and device. Supported on Trn2 and Trn3.
 
-   .. grid-item-card:: :octicon:`telescope;1em;sd-text-primary` Neuron Explorer
+   .. grid-item-card::
       :link: neuron-explorer-home
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`telescope;1em;sd-text-primary` **Neuron Explorer**
+      ^^^
       Profile and debug your model and kernels on Trainium and Inferentia. Use the CLI, the UI, or the VS Code integration, and get AI-driven optimization recommendations.
 
 ----
@@ -94,11 +108,13 @@ Develop with agent support
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`dependabot;1em;sd-text-primary` Neuron Agentic Development
+   .. grid-item-card::
       :link: neuron-agentic-development
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`dependabot;1em;sd-text-primary` **Neuron Agentic Development**
+      ^^^
       Use open-source AI agents and skills in coding environments such as Kiro and Claude Code to develop on Trainium. Write, debug, and profile NKI kernels, or port Hugging Face transformer models to run on Trainium, with natural-language prompts.
 
 ----
@@ -122,42 +138,54 @@ Pick the task that matches what you want to do.
 .. grid:: 1 1 1 1
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`rocket;1em;sd-text-primary` Get started with a Neuron DLAMI and PyTorch
+   .. grid-item-card::
       :link: /deploy/environments/dlami
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`rocket;1em;sd-text-primary` **Get started with a Neuron DLAMI and PyTorch**
+      :bdg-primary:`quickstart`
+      ^^^
       Launch a Trainium or Inferentia EC2 instance with a pre-configured **Neuron Deep Learning AMI (DLAMI)** and PyTorch. The DLAMI bundles the Neuron SDK, framework virtual environments (PyTorch, JAX, vLLM), and the system tools — no manual install required. See :doc:`Install PyTorch via Deep Learning AMI </setup/pytorch/dlami>` and get started!
 
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`server;1em;sd-text-primary` Serve a large language model
+   .. grid-item-card::
       :link: /vllm-neuron/docs/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`server;1em;sd-text-primary` **Serve a large language model**
+      ^^^
       Run LLM inference on Trainium and Inferentia with **vLLM Neuron**. Supports OpenAI-compatible APIs, continuous batching, and speculative decoding. See the :doc:`offline </vllm-neuron/docs/getting-started/quickstart-offline-serving>` or :doc:`online </vllm-neuron/docs/getting-started/quickstart-online-serving>` serving quickstart.
 
-   .. grid-item-card:: :octicon:`device-camera-video;1em;sd-text-primary` Serve a diffusion or video model
+   .. grid-item-card::
       :link: /vllm-omni-neuron/docs/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`device-camera-video;1em;sd-text-primary` **Serve a diffusion or video model**
+      ^^^
       Run diffusion and multimodal generation models (such as WAN 2.2 video generation) on Trainium 2 and Trainium 3 with **vLLM Omni Neuron** (Beta). See the :doc:`offline </vllm-omni-neuron/docs/getting-started/quickstart-offline-serving-wan22>` or :doc:`online </vllm-omni-neuron/docs/getting-started/quickstart-online-serving-wan22>` serving quickstart.
 
-   .. grid-item-card:: :octicon:`graph;1em;sd-text-primary` Train a model with PyTorch
+   .. grid-item-card::
       :link: /torch/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`graph;1em;sd-text-primary` **Train a model with PyTorch**
+      ^^^
       Use **native PyTorch on Trainium** (TorchNeuron) with eager mode, ``torch.compile``, and the standard distributed APIs (FSDP, DTensor, DDP). Existing PyTorch code runs with minimal changes; primarily swap ``cuda`` for ``neuron`` on your tensors.
 
-   .. grid-item-card:: :octicon:`code;1em;sd-text-primary` Write custom NKI kernels
+   .. grid-item-card::
       :link: /nki/get-started/quickstart-implement-run-kernel
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      :octicon:`code;1em;sd-text-primary` **Write custom NKI kernels**
+      :bdg-primary:`quickstart`
+      ^^^
       Program NeuronCores directly with **NKI** when you need finer control than framework-level compilation provides. NKI offers tile-level programming with Python and NumPy-like syntax, and ships with a library of pre-optimized kernels (attention, MoE, and others).
 
 ----
@@ -203,8 +231,8 @@ The Neuron SDK includes these major components.
      - Skills and context for AI coding agents that work with Neuron. Use them to speed up model and kernel development.
    * - :octicon:`container;1em;sd-text-primary` :doc:`Deploy on AWS </deploy/index>`
      - Pre-configured Deep Learning AMIs (DLAMIs) and Deep Learning Containers (DLCs) for Amazon EC2, EKS, ECS, SageMaker, and ParallelCluster. Use them to set up an environment without a manual install.
-   * - :octicon:`archive;1em;sd-text-primary` :doc:`Legacy inference frameworks </inference-legacy/index>` · :doc:`Legacy training frameworks </training/legacy-frameworks>`
-     - Earlier components, such as PyTorch NeuronX (``torch-neuronx``) and the NeuronX Distributed (NxD) libraries. Use them only to maintain existing workloads.
+   * - :octicon:`archive;1em;sd-text-primary` :doc:`Archived documentation </archive/index>`
+     - Archived documentation for earlier components, such as PyTorch NeuronX (``torch-neuronx``), NxD Inference, NxD Core, and NxD Training. Use it only to maintain existing workloads.
 
 ----
 
@@ -223,7 +251,7 @@ Learn more
    :hidden:
 
    About Neuron </about-neuron/index>
-   Neuron architecture </about-neuron/arch/index>
+   Neuron platforms </platforms/index>
    What's new </about-neuron/whats-new>
    Release notes </release-notes/index>
    Announcements </about-neuron/announcements/index>
@@ -268,12 +296,10 @@ Learn more
 
 .. toctree::
    :maxdepth: 1
-   :caption: Other frameworks (reference)
+   :caption: Other frameworks
    :hidden:
 
    JAX </jax/index>
-   Legacy inference frameworks </inference-legacy/index>
-   Legacy training frameworks </training/legacy-frameworks>
 
 .. toctree::
    :maxdepth: 1

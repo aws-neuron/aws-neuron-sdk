@@ -135,21 +135,6 @@ Neuron Machine Learning Accelerators (or Neuron Devices) are custom accelerators
       - inf2.48xlarge
       - 12
       - Available Now!
-    * - Inference
-      - Inferentia (v1)
-      - inf1.xlarge, inf1.2xlarge
-      - 1
-      - Available Now!
-    * - Inference
-      - Inferentia (v1)
-      - inf1.6xlarge
-      - 4
-      - Available Now!
-    * - Inference
-      - Inferentia (v1)
-      - inf1.24xlarge
-      - 16
-      - Available Now!
     * - Training
       - Trainium (v2)
       - trn1.2xlarge
@@ -1069,7 +1054,7 @@ Environment variables used to configure the Runtime Library
 
 
 ``NEURON_RT_STOCHASTIC_ROUNDING_SEED=<value>``
-    Allows setting a value for the stochastic rounding seed. Has no effect on inf1.
+    Allows setting a value for the stochastic rounding seed.
 
 
 ``NEURON_RT_DEBUG_MEMLOG_MAX_SIZE=<value>, default=1024*1024``
@@ -1098,7 +1083,7 @@ The Model API
     :param neff_bytes: Pointer to existing NEFF file data
     :param size: Size of data in ``neff_bytes``
     :param start_nc: Index of the NeuronCore on which to stage the model. The first NeuronCore owned by the application will always have the index ``0`` - for example, even if when setting ``NEURON_RT_VISIBLE_CORES=3,4``, the two NeuronCores will be referred to as ``0`` and ``1``. If -1, an optimal index will be automatically determined (based on current NeuronCore usage).
-    :param nc_count: Number of NeuronCores on which to stage the model. If its value is a multiple of the amount of NeuronCores needed by the model, the model will be replicated on the number of NeuronCores specified in the argument. This feature is called **TBD** and it will be explained in detail in a separate section. If its value is -1, the model will be staged a single time, using the number of cores needed by a single instance of the model.
+    :param nc_count: Number of NeuronCores on which to stage the model. If its value is a multiple of the amount of NeuronCores needed by the model, the model will be replicated on the number of NeuronCores specified in the argument. If its value is -1, the model will be staged a single time, using the number of cores needed by a single instance of the model.
     :param model: Model handle returned by the call which can be passed to other functions that operate on models (such as ``nrt_execute``).
 
 
@@ -1124,7 +1109,7 @@ Environment variables used to configure a model being loaded
     :param neff_bytes: Pointer to existing NEFF file data
     :param size: Size of data in ``neff_bytes``
     :param start_nc: Index of NeuronCore on which to stage the model. If -1, an optimal index will be automatically determined (based on current NeuronCore usage).
-    :param nc_count: Number of NeuronCores on which to stage the model. If its value is a multiple of the amount of NeuronCores needed by the model, the model will be replicated on the number of NeuronCores specified in the argument. This feature is called **TBD** and it will be explained in detail in a separate section. If its value is -1, the model will be staged a single time, using the number of cores needed by a single instance of the model.
+    :param nc_count: Number of NeuronCores on which to stage the model. If its value is a multiple of the amount of NeuronCores needed by the model, the model will be replicated on the number of NeuronCores specified in the argument. If its value is -1, the model will be staged a single time, using the number of cores needed by a single instance of the model.
     :param g_device_id: Globally unique ID within the Collective Communication world associated with this model instance.
     :param g_device_count: Size of the Collective Communication world (total number of participating unique IDs).
     :param model: Model handle returned by the call which can be passed to other functions that operate on models (such as ``nrt_execute``).

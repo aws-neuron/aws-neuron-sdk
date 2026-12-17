@@ -315,7 +315,7 @@ column-parallel, row-parallel, fused-QKV, and a scaled-bias pattern (each rank a
 all-gathers the full sequence after. Self-attention has two paths:
 
 - *Default — ring attention:* K/V stay local and the NKI `ring_attention_const_max_fwd` kernel
-  (vendored in `vllm_omni_neuron/kernels/nkilib/`) drives its own `collective_permute` ring
+  (vendored in `vllm_omni_neuron/kernels/wan2_2/nkilib/`) drives its own `collective_permute` ring
   across the CP group, merging partial results with a per-query-row constant-max softmax bound.
 - *Capability fallback — all-gather:* each rank all-gathers K/V across the CP group to the full
   sequence, then runs local flash attention (the "Naive AllGather CP" in
@@ -349,6 +349,7 @@ through the Lite mesh registry, keyed by each c10d process group's `group_name`.
   |---|---|---|
   | `VLLM_NEURON_BACKEND` | *(unset)* | Selects the execution backend; `neuron_native` uses the native compile backend supplied by `libtorch-neuronx-lite`. |
   | `VLLM_NEURON_CPU_MODE` | `0` | Runs the init/model path on CPU without a Neuron device (limited functionality; used by unit tests). |
+  | `VLLM_NEURON_CPU_COMPILE` | `0` | Compiles the graphs of the cases in `additional_config["precompile_cases"]` with no Neuron device and serves no request (see the features guide, CPU compile). |
   | `NEURON_PLATFORM_TARGET_OVERRIDE` | *(auto-detect)* | Overrides hardware detection, e.g. `trn2` or `trn3`, so compilation targets the intended instance. |
   | `VLLM_NEURON_DEBUG_MODE` | `0` | Enables verbose logging and additional diagnostics. |
   | `VLLM_NEURON_SWITCH_CC` | `0` | Uses contiguous collective-communication groups for the 8×8 topology instead of the custom Trn2 mesh mapping. |

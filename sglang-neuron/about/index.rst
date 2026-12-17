@@ -1,7 +1,7 @@
 .. meta::
    :description: Overview of the SGLang-Neuron plug-in, which runs SGLang LLM serving on AWS Trainium3 and SGLang Diffusion on Trainium2 from a Neuron container image.
    :keywords: SGLang, SGLang-Neuron, SGLang Diffusion, AWS Neuron, Trainium, Trn3, Trn2, prefill-decode disaggregation, NIXL, EFA, overview
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-overview:
 
@@ -19,7 +19,7 @@ Applies to
 
 - **LLMs:** trn3.48xlarge instances. Kimi-K3 needs a Trn3 UltraServer, with at least two trn3.48xlarge instances connected by a switch.
 - **Diffusion models:** trn2.48xlarge instances.
-- **Software:** SGLang-Neuron 0.1.0 on Neuron SDK 2.33.0, in the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04``.
+- **Software:** SGLang-Neuron 0.2.0 on Neuron SDK 2.34.1, in the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04``.
 
 How SGLang-Neuron works
 -----------------------
@@ -49,7 +49,7 @@ In this public preview, the container image is the only supported way to run SGL
 
 - SGLang at commit ``43881a7``, with its runtime dependencies and the SGLang Diffusion packages for all five diffusion models in :ref:`sglang-neuron-supported-models-ref`.
 - The SGLang-Neuron plug-in.
-- The Neuron SDK 2.33.0 packages: the compiler, the runtime, ``torch``, and ``torch-neuronx``.
+- The Neuron SDK 2.34.1 packages: the compiler, the runtime, ``torch``, and ``torch-neuronx``.
 - NIXL, with the patches that disaggregated serving needs.
 - Example scripts for each model at ``/opt/sglang-neuron/examples/<folder>/``.
 - The Hugging Face CLI (``hf``), to download checkpoints.

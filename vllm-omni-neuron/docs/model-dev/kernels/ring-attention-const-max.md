@@ -4,7 +4,7 @@ myst:
     description: "Reference implementation of ring attention with a constant softmax max on Trainium: why dropping the online-max pass buys the K-stationary layout that lets the K/V rotation collective overlap attention compute, how the per-row Cauchy-Schwarz bound keeps that safe on a cross-head-normalized model, and what to reconsider when adapting the pattern."
     keywords: "NKI, ring attention, context parallelism, const-max, constant max, softmax bound, Cauchy-Schwarz, collective_permute, K-stationary, P-transpose, collective overlap, Wan2.2, DiT, diffusion, Trainium, trn2, trn3"
     content_type: "kernel-reference"
-    date-modified: "2026-10-22"
+    date-modified: "2026-12-01"
 ---
 
 # Kernel reference: `ring_attention_const_max_fwd` const-max ring attention
@@ -22,14 +22,16 @@ overlap attention compute. Read it for the kernel's design and interface, or as 
   matmul can stay K-stationary and the ring's K/V rotation hides behind attention compute
 - **Platforms:** Trainium2 and Trainium3 (Trainium1 is rejected at trace time); LNC1 and LNC2
 - **Source:**
-  [`ring_attention_const_max_fwd.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/attention/ring_attention_const_max_fwd.py)
+  [`ring_attention_const_max_fwd.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/attention/ring_attention_const_max_fwd.py)
   (the ring driver and the only entry point) and
-  [`attention_const_max.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/attention/attention_const_max.py)
+  [`attention_const_max.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/attention/attention_const_max.py)
   (the per-step attention it drives)
 
 > **Note:** This copy is a fork. It was vendored from the NKI Library
 > (KaenaNeuronKernelLibrary) and then modified in-tree for Wan2.2, so it is not byte-identical to
-> any upstream revision.
+> any upstream revision. MiniMax-H3, FLUX.1-dev, FLUX.3 Action and LTX-2 run their own clones
+> of it, under `vllm_omni_neuron/kernels/<model>/nkilib/`. The links on this page point at the
+> Wan2.2 copy.
 
 ## What you should know before reading
 
@@ -319,6 +321,14 @@ The collectives stay outside the loop, in the unrolled ring-step code. The path 
 runs one Q-block loop per head it owns, and on LNC2 both cores must run the same number of loop
 iterations. An uneven split (for example 5 heads per rank, 3 + 2) keeps every Q-block static.
 
+Compile time follows the emitted instruction count, and part of it is the kernel's own Python
+rather than NKI's. `_process_kv_tiles_pipelined` issues one MM2 per 128-row output tile for every
+KV tile, and each MM2 needs views of its PSUM tile (a neurotile lookup that builds new objects on
+the host) and of the probabilities buffer. `_OperandViews` builds each of these views, and the
+views of the rotating `shifted` and `probs` buffers, once per Q-block and reuses them. A reused
+view emits the same instructions, so the cache changes only host time while tracing, not the
+compiled kernel.
+
 ## Interface
 
 ```python
@@ -359,8 +369,13 @@ check only:
 ```python
 if cp_size > 1 and _can_use_wan_ring_attention_kernel(value):
     return _nf_ring_attend(query, key, value, replica_groups=cp_replica_groups,
-                           num_workers=cp_size, scale=scale)
+                           num_workers=cp_size, scale=scale, load_kernel=load_kernel)
 ```
+
+`load_kernel` returns the calling model's vendored `ring_attention_const_max_fwd` module (each
+calling model passes its own `_load_ring_kernel`, for example the one in `wan2_2_transformer.py`
+imports the copy under `vllm_omni_neuron/kernels/wan2_2/`). It
+only picks whose copy of the kernel runs; the capability check alone picks the path.
 
 Where the kernel cannot run (CPU mode, fake-tensor tracing, NKI kernels disabled) the fallback
 all-gathers K/V across the CP group and runs local flash attention.
@@ -455,9 +470,9 @@ full partition.
 
 ## Related reference
 
-- [`ring_attention_const_max_fwd.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/attention/ring_attention_const_max_fwd.py)
+- [`ring_attention_const_max_fwd.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/attention/ring_attention_const_max_fwd.py)
   — the ring driver: prologue, norms, bound assembly, ring loop, normalize
-- [`attention_const_max.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/attention/attention_const_max.py)
+- [`attention_const_max.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/experimental/attention/attention_const_max.py)
   — the per-step K-stationary attention the driver folds into its accumulator
 - [`cp_attention.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/attention/cp_attention.py)
   — `cp_self_attention` (dispatch) and `_nf_ring_attend` (the launch wrapper)

@@ -353,7 +353,7 @@ Two of the queries behind the numbers in this guide, on the ``Summary`` and ``Dm
    -- Profile 1: 8192 packets of 2048 B, 123 ns each
    -- Profile 2: 4096 packets of 4096 B, 170 ns each
 
-The investigation's last step attributes the inefficient transfers to NKI source lines through the ``Instruction`` table's ``nki_source_location`` and ``bir_debug_info_source_location`` columns. In the profiles captured for this guide those columns are empty for the kernel's instructions, even when the kernel is compiled with the full set of debug variables from :doc:`Profile a NKI kernel </nki/guides/use-neuron-profile>`, so the agent reports the transfer sizes and counts but not the ``nisa.dma_copy`` line that issued them; read that from the kernel source as in the example above.
+The investigation's last step attributes the inefficient transfers to NKI source lines through the ``Instruction`` table's ``nki_source_location`` and ``bir_debug_info_source_location`` columns. In the profiles captured for this guide those columns are empty for the kernel's instructions, even when the kernel is compiled with the full set of debug variables from :doc:`Profile a NKI kernel </nki/guides/use-neuron-explorer>`, so the agent reports the transfer sizes and counts but not the ``nisa.dma_copy`` line that issued them; read that from the kernel source as in the example above.
 
 Common issues
 -------------
@@ -379,7 +379,7 @@ Related information
 * :doc:`NKI DMA bandwidth guide </nki/deep-dives/nki-dma-bandwidth-guide>`: bandwidth by transfer size per partition, and minimum free-dimension sizes per data type.
 * :doc:`NKI DMA overview </nki/get-started/about/nki-dma-overview>`: how transfers map to engines, queues and packets.
 * :doc:`NKI performance guide </nki/deep-dives/nki_perf_guide>`
-* :doc:`Profile a NKI kernel </nki/guides/use-neuron-profile>`: debug variables, the Source Code Viewer and :ref:`NKI regions <nki-define-regions>`.
+* :doc:`Profile a NKI kernel </nki/guides/use-neuron-explorer>`: debug variables, the Source Code Viewer and :ref:`NKI regions <nki-define-regions>`.
 * :doc:`Neuron Explorer device profiles <overview-device-profiles>`: the Device Trace Viewer and :ref:`Profile Comparison <profile-comparison>`.
 * :doc:`Region Highlighter <overview-region-highlighter>`
 * :doc:`Analyze profile output <how-to-analyze-profile-output>`: the Parquet tables and CSV exports, to run the queries above outside Neuron Explorer.

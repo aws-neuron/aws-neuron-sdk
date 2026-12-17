@@ -1,12 +1,12 @@
-Containers -- Inference Tutorials
-=================================
+:orphan:
 
-.. toctree::
-    :maxdepth: 1
-    :hidden:
+.. meta::
+   :noindex:
+   :nofollow:
+   :http-equiv=refresh: 0; url=../../../archive/deploy/tutorials/inference/index.html
+   :description: This page moved to the archive.
 
-    /deploy/tutorials/inference/tutorial-infer
-    /deploy/tutorials/inference/k8s-rn50-demo
+Containers: Inference Tutorials (Inf1)
+======================================
 
-
-.. include:: /deploy/includes/tutorials-inference-index.txt
+This page has moved to the archive. If you are not redirected, see :doc:`/archive/deploy/tutorials/inference/index`.

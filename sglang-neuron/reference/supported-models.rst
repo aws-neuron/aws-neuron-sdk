@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference list of the models that SGLang-Neuron serves on AWS Trainium. LLMs on Trn3 (trn3.48xlarge and Trn3 UltraServer) and diffusion models on Trn2 (trn2.48xlarge).
    :keywords: SGLang, SGLang-Neuron, supported models, Kimi-K3, GLM-5.2, Qwen3.5, Qwen3, GPT-OSS-120B, GLM-4, DeepSeek-V2-Lite, FLUX.1-dev, Wan2.2, MiniMax-H3, LingBot-World-V2, AWS Neuron, Trn3, Trn2
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-supported-models-ref:
 
@@ -15,7 +15,7 @@ Reference: SGLang-Neuron supported models
 Applies to
 ----------
 
-SGLang-Neuron 0.1.0 in the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04``.
+SGLang-Neuron 0.2.0 in the container image ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04``.
 
 Overview
 --------
@@ -23,6 +23,7 @@ Overview
 This page lists the models that SGLang-Neuron serves. The plug-in refuses to launch a model architecture that is not in its model catalog.
 
 - The LLMs run on trn3.48xlarge instances. Kimi-K3 needs a Trn3 UltraServer, with at least two trn3.48xlarge instances connected by a switch. The LLMs are served text only.
+- Starting with SGLang-Neuron 0.2.0, Qwen3-0.6B, Qwen3-8B, GLM-4-9B, Qwen3-30B-A3B, and GPT-OSS-120B also run on Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``). Trn3 Gen2 has fewer Trainium3 chips per server, so medium and large models can need more than one node. Kimi-K3, GLM-5.2, Qwen3.5-397B-A17B, and DeepSeek-V2-Lite run on trn3.48xlarge only.
 - The diffusion models run on trn2.48xlarge instances through SGLang Diffusion.
 
 Abbreviations in the tables: TP is tensor parallelism, EP is expert parallelism, CP is context parallelism, DP is data parallelism, PP is pipeline parallelism, DCP is decode context parallelism, and CFG is classifier-free guidance parallelism. *Aggregated* means one server does both prefill and decode. *Disaggregated* means a prefill server and a decode server on different nodes.
@@ -44,30 +45,30 @@ Large language models
      - ``kimi_k3``
    * - GLM-5.2 (MXFP4)
      - Two trn3.48xlarge
-     - Disaggregated only. A prefill server of 4 pipeline stages at TP32 or 16 stages at TP8, and a decode server that runs a giga kernel at TP128 with 32 slots of 128K or 1M positions. Asynchronous multi-token prediction (MTP) speculative decoding. Requires the Neuron SDK 2.33.0 package versions.
+     - Disaggregated only. A prefill server of 4 pipeline stages at TP32 or 16 stages at TP8, and a decode server that runs a giga kernel at TP128 with 32 slots of 128K or 1M positions. Asynchronous multi-token prediction (MTP) speculative decoding. Requires the Neuron SDK 2.34.1 package versions. Runs on trn3.48xlarge (x86_64 host) only.
      - ``glm52``
    * - Qwen3.5-397B-A17B
      - One or two trn3.48xlarge
      - Aggregated and disaggregated (one prefill server and one decode server). TP128 as eight DP-attention replicas of attention TP16, with EP128. A whole-model megakernel with MXFP8 experts, from the FP8 checkpoint. Greedy sampling only. Context of up to 256K tokens.
      - ``qwen35``
    * - GPT-OSS-120B
-     - One or two trn3.48xlarge
+     - One or two trn3.48xlarge. Also Trn3 Gen2 (``trn3en.24xlarge``, aarch64 host)
      - Aggregated (TP8 x EP8) and disaggregated. MXFP4 experts and an FP8 KV cache. The disaggregated decode uses DP attention or the giga kernel.
      - ``gpt_oss_120b``
    * - Qwen3-8B
-     - One or two trn3.48xlarge
+     - One or two trn3.48xlarge. Also Trn3 Gen2 (``trn3en.24xlarge``, aarch64 host)
      - Aggregated (TP4 or TP8) and disaggregated (TP4).
      - ``qwen3_8b``
    * - Qwen3-0.6B
-     - One or two trn3.48xlarge
+     - One or two trn3.48xlarge. Also Trn3 Gen2 (``trn3en.24xlarge``, aarch64 host)
      - Aggregated and disaggregated. TP4.
      - ``qwen3_0p6b``
    * - Qwen3-30B-A3B
-     - One or two trn3.48xlarge
+     - One or two trn3.48xlarge. Also Trn3 Gen2 (``trn3en.24xlarge``, aarch64 host)
      - Aggregated and disaggregated. TP4 with EP4.
      - None
    * - GLM-4-9B
-     - One or two trn3.48xlarge
+     - One or two trn3.48xlarge. Also Trn3 Gen2 (``trn3en.24xlarge``, aarch64 host)
      - Aggregated and disaggregated. TP4. Checkpoint ``zai-org/GLM-4-9B-0414``.
      - ``glm4_9b``
    * - DeepSeek-V2-Lite
@@ -79,6 +80,7 @@ Diffusion models
 ----------------
 
 All diffusion models run on one trn2.48xlarge instance.
+
 
 .. list-table::
    :header-rows: 1

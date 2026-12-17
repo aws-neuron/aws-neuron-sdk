@@ -14,11 +14,14 @@ AWS Batch provides scalable batch computing for Neuron training workloads. Confi
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Train on AWS Batch
+   .. grid-item-card::
       :link: /deploy/batch/training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Train on AWS Batch**
+      :bdg-primary:`how-to`
+      ^^^
       Build a training container, configure a Batch compute environment with Trainium instances, and submit distributed training jobs.
 
 .. toctree::

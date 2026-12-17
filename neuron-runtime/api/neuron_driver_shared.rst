@@ -1,6 +1,6 @@
 .. meta::
    :description: Reference for the neuron_driver_shared.h header in the AWS Neuron Runtime: Shared definitions between the Neuron driver and the Neuron Runtime.
-   :date-modified: 2026-10-13
+   :date-modified: 2026-12-07
 
 .. _api_neuron_driver_shared_h:
 
@@ -64,7 +64,7 @@ neuron_ultraserver_mode
        NEURON_ULTRASERVER_MODE_X1 = 4,
    };
 
-Ultraserver configuration modes.
+Ultraserver configuration modes. You select a mode with the ``NEURON_RT_ULTRASERVER_MODE`` environment variable; see :ref:`nrt-env-var-reference`.
 
 **Source**: `neuron_driver_shared.h:47 <https://github.com/aws-neuron/aws-neuron-sdk/blob/master/src/libnrt/include/ndl/neuron_driver_shared.h#L47>`_
 

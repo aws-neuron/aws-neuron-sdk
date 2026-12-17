@@ -1,7 +1,7 @@
 .. meta::
    :description: Install Neuron Observer on an Amazon EKS Trainium cluster with the Helm chart, verify it with the nobs CLI, and view the cluster overview dashboard in Grafana.
    :keywords: Neuron Observer, getting started, EKS, Trainium, nobs, Prometheus, Grafana, metrics
-   :date-modified: 10/21/2026
+   :date-modified: 2026-12-17
    :content-type-template: _content-types/procedural-quickstart.rst
 
 .. _neuron-observer-get-started:
@@ -34,7 +34,7 @@ In this quickstart, you:
 Prerequisites
 -------------
 
-- An Amazon EKS cluster with Trainium 2 (Trn2) or Trainium 3 (Trn3) node groups, with the Neuron driver loaded and the Neuron device plugin installed. This quickstart is validated for Trn2 and Trn3 nodes.
+- An Amazon EKS cluster with Trainium 2 (Trn2) or Trainium 3 (Trn3, including Trn3 Gen2) node groups, with the Neuron driver loaded and the Neuron device plugin installed. This quickstart is validated for Trn2 and Trn3 nodes.
 - ``helm`` 3.8+ and ``kubectl`` configured for the cluster.
 - Network access to Amazon ECR Public from the workstation and cluster nodes.
 

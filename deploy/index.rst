@@ -34,31 +34,40 @@ DLAMIs and DLCs share the same Neuron SDK and frameworks; the difference is the 
 .. grid:: 1 1 3 3
    :gutter: 3
 
-   .. grid-item-card:: **Deep Learning AMIs**
+   .. grid-item-card::
       :link: /deploy/environments/dlami
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Deep Learning AMIs****
+      :bdg-info:`overview`
+      ^^^
       An EC2 AMI with Neuron SDK, frameworks, and virtual environments pre-installed. Multi-framework, single-framework, and base variants. Fastest path from zero to running code on a single instance.
 
       +++
-      *Use for: EC2 development on Inf1, Inf2, Trn1, or Trn2; prototyping; Jupyter notebooks; Slurm clusters*
+      *Use for: EC2 development on Inf2, Trn1, or Trn2; prototyping; Jupyter notebooks; Slurm clusters*
 
-   .. grid-item-card:: **Deep Learning Containers**
+   .. grid-item-card::
       :link: /deploy/environments/dlc-images
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Deep Learning Containers****
+      :bdg-info:`reference`
+      ^^^
       Pre-built Docker images on Amazon ECR with Neuron SDK and a specific framework. PyTorch training, PyTorch inference, vLLM inference, and JAX training images.
 
       +++
       *Use for: EKS, ECS, AWS Batch, SageMaker, vLLM serving, multi-node training*
 
-   .. grid-item-card:: **Custom Docker builds**
+   .. grid-item-card::
       :link: /deploy/environments/docker-setup
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Custom Docker builds****
+      :bdg-primary:`how-to`
+      ^^^
       Install Neuron drivers, configure Docker, and build containers from scratch — or extend a DLC with :doc:`custom packages </deploy/environments/customize-dlc>`. Full control over every dependency.
 
       +++
@@ -74,61 +83,73 @@ Choose where to run your workload. EC2 pairs with a DLAMI; every other service c
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: **Amazon EC2**
+   .. grid-item-card::
       :link: /deploy/ec2/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
-      Direct access to Neuron hardware on individual instances. Launch a DLAMI, SSH in, and start training or serving models. Supports Inf1, Inf2, Trn1, and Trn2 instances.
+      ****Amazon EC2****
+      ^^^
+      Direct access to Neuron hardware on individual instances. Launch a DLAMI, SSH in, and start training or serving models. Supports Inf2, Trn1, and Trn2 instances.
 
       +++
       *Use for: Development, prototyping, single-node training and inference*
 
-   .. grid-item-card:: **Amazon EKS**
+   .. grid-item-card::
       :link: /deploy/eks/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Amazon EKS****
+      ^^^
       Kubernetes orchestration with Neuron device plugins, topology-aware scheduling, and :doc:`Dynamic Resource Allocation (DRA) </deploy/eks/dra>` for Trn2. Includes :doc:`Helm chart </deploy/eks/helm-chart>` for one-command infrastructure setup, :doc:`UltraServer support </deploy/eks/ultraserver>`, and :doc:`device taints </deploy/eks/neuron-device-taints-guide>` for per-device health isolation.
 
       +++
       *Use for: Production inference services, distributed training, auto-scaling*
 
-   .. grid-item-card:: **Amazon ECS**
+   .. grid-item-card::
       :link: /deploy/ecs/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Amazon ECS****
+      ^^^
       Task-based container orchestration without Kubernetes. Run Neuron DLCs as ECS tasks with :doc:`node problem detection </deploy/ecs/npd>` for automatic health monitoring and recovery.
 
       +++
       *Use for: Container workloads without Kubernetes, simpler orchestration*
 
-   .. grid-item-card:: **AWS Batch**
+   .. grid-item-card::
       :link: /deploy/batch/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****AWS Batch****
+      ^^^
       Submit training jobs and let Batch manage compute provisioning, scaling, and cleanup. Build a container, configure a compute environment, and submit jobs.
 
       +++
       *Use for: Scheduled training, batch processing, variable compute demand*
 
-   .. grid-item-card:: **AWS ParallelCluster**
+   .. grid-item-card::
       :link: /deploy/parallelcluster/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****AWS ParallelCluster****
+      ^^^
       HPC cluster management with Slurm for large-scale distributed training. Set up a head node and Trn1 compute fleet with EFA networking and shared storage.
 
       +++
       *Use for: Multi-node distributed training, Slurm-based workflows*
 
-   .. grid-item-card:: **Amazon SageMaker**
+   .. grid-item-card::
       :link: /deploy/sagemaker/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Amazon SageMaker****
+      ^^^
       Fully managed ML platform. Use JumpStart for model fine-tuning, HyperPod for resilient distributed training, or SageMaker Training for on-demand compute.
 
       +++
@@ -144,32 +165,41 @@ Kubernetes plugins, monitoring, and operational tools for running Neuron workloa
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: **Infrastructure components**
+   .. grid-item-card::
       :link: /deploy/infrastructure/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Infrastructure components****
+      ^^^
       Neuron device plugin, scheduler extension, DRA driver, node problem detector, and monitoring. These components manage device discovery, topology-aware scheduling, and health monitoring in Kubernetes.
 
-   .. grid-item-card:: **Container tutorials**
+   .. grid-item-card::
       :link: /deploy/tutorials/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Container tutorials****
+      ^^^
       Step-by-step guides for Docker environment setup, building Neuron containers, configuring OCI hooks, and running inference and training in containers.
 
-   .. grid-item-card:: **Third-party solutions**
+   .. grid-item-card::
       :link: /deploy/third-party/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****Third-party solutions****
+      ^^^
       Partner integrations including Ray for distributed orchestration and Domino for enterprise ML platforms.
 
-   .. grid-item-card:: **FAQ and troubleshooting**
+   .. grid-item-card::
       :link: /deploy/faq
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      ****FAQ and troubleshooting****
+      :bdg-info:`troubleshooting`
+      ^^^
       Common questions about Neuron containers, device exposure, EFA networking, and Kubernetes scheduling.
 
 ----

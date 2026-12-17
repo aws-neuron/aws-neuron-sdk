@@ -152,4 +152,4 @@ Related topics
 * :ref:`neuron-runtime-guides` — all Neuron Runtime how-to guides
 * :ref:`nrt-api-guide` — Neuron Runtime developer guide for C/C++ applications
 * :ref:`nrt-migrate-to-explicit-async` — migrate to the explicit async APIs
-* :ref:`nrt-troubleshooting` — troubleshooting runtime issues on Inf1 and Trn1
+* :ref:`nrt-troubleshooting` — troubleshooting runtime issues on Inf2 and Trn1

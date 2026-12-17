@@ -1,19 +1,20 @@
 .. _neuron_release_notes:
 
 .. meta::
-   :description: The AWS Neuron SDK release notes home page. Current release version: 2.34.0.
+   :description: The AWS Neuron SDK release notes home page. Current release version: 2.34.1.
    :keywords: aws, neuron, what's new, release notes
-   :date-modified: 2026-11-30
+   :date-modified: 2026-12-17
 
 AWS Neuron SDK Release Notes
 ============================
 
-**Last updated**:  November 30, 2026
+**Last updated**:  December 17, 2026
 
 .. toctree::
     :maxdepth: 1
     :hidden:
 
+    Neuron 2.34.1 </release-notes/2.34.1>
     Neuron 2.34.0 </release-notes/2.34.0>
     Previous Neuron versions </release-notes/prev/rn>
     Component release notes </release-notes/components/index>
@@ -27,14 +28,14 @@ This is the official home page for the AWS Neuron SDK release notes. Release not
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: 
-      :class-card: sd-border-2
-      :link: /release-notes/2.34.0
+   .. grid-item-card::
+      :link: /release-notes/2.34.1
       :link-type: doc
+      :class-card: sd-border-2
 
-      **Latest AWS Neuron SDK release: 2.34.0**
+      **Latest AWS Neuron SDK release: 2.34.1**
       ^^^
-      On **11/30/2026**, AWS released version **2.34.0** of the Neuron SDK.
+      On **12/17/2026**, AWS released version **2.34.1** of the Neuron SDK.
 
       For more details, select this card and browse the release notes. 
 
@@ -43,7 +44,7 @@ This is the official home page for the AWS Neuron SDK release notes. Release not
 Neuron Component Release Notes
 ------------------------------
 
-Each Neuron component has specific release notes across Neuron versions. 
+Each Neuron component has specific release notes across Neuron versions. For changes in the latest Neuron release, see the :ref:`latest release notes <latest-neuron-release>`.
 
 .. list-table::
    :widths: 40 30 30
@@ -54,53 +55,53 @@ Each Neuron component has specific release notes across Neuron versions.
      - Updated in Neuron Version
      - Latest Component Version
    * - :doc:`TorchNeuron (Beta) </release-notes/components/torchneuron>`
-     - **2.34.0**
+     - **2.34.1**
      - 2.14.3.1 and 2.13.3.1
    * - :doc:`TorchTitan Neuron (Beta) </release-notes/components/torchtitan-neuron>`
-     - **2.34.0**
-     - 0.2.2+neuron.2
+     - **2.34.1**
+     - 0.2.2+neuron.2.1
    * - :doc:`TorchAO Neuron (Beta) </release-notes/components/torchao-neuron>`
      - **2.34.0**
      - 0.18.0+neuron.1
    * - :doc:`JAX NeuronX </release-notes/components/jax>`
-     - **2.34.0**
-     - 0.11.2.1.0.15910 (supports JAX 0.10.0 to 0.11.2)
+     - **2.34.1**
+     - 0.11.2.1.0.16543 (supports JAX 0.10.0 to 0.11.2)
    * - :doc:`vLLM Neuron </release-notes/components/vllm-neuron>`
-     - **2.34.0**
-     - 0.32.0.1.3.0
+     - **2.34.1**
+     - 0.32.0.1.4.0
    * - :doc:`vLLM Omni Neuron (Beta) </release-notes/components/vllm-omni-neuron>`
-     - **2.34.0**
-     - 0.32.0.0.3.0
+     - **2.34.1**
+     - 0.32.0.0.4.0
    * - :doc:`SGLang-Neuron (Public Preview) </release-notes/components/sglang-plugin>`
-     - **2.33.0**
-     - 0.1.0
+     - **2.34.1**
+     - 0.2.0
    * - :doc:`Neuron Kernel Interface </release-notes/components/nki>` 
-     - **2.34.0**
-     - 0.8.0
+     - **2.34.1**
+     - 0.8.1
    * - :doc:`NKI Library </release-notes/components/nki-lib>`
      - **2.34.0**
      - 2.34.0
    * - :doc:`Neuron Compiler </release-notes/components/compiler>`
-     - **2.34.0**
-     - 2.29.16866.0
+     - **2.34.1**
+     - 2.29.40821.0
    * - :doc:`Neuron Runtime Library </release-notes/components/runtime>`
-     - **2.34.0**
-     - 2.36.8.0
+     - **2.34.1**
+     - 2.36.47.0
    * - :doc:`Neuron Driver </release-notes/components/runtime>`
-     - **2.34.0**
-     - 2.32.6.0
+     - **2.34.1**
+     - 2.32.27.0
    * - :doc:`Neuron Collectives </release-notes/components/runtime>`
-     - **2.34.0**
-     - 2.36.0.0
+     - **2.34.1**
+     - 2.36.15.0
    * - :doc:`nrtpy (Beta) </release-notes/components/runtime>`
-     - **2.34.0**
-     - 2.36.8
+     - **2.34.1**
+     - 2.36.47
    * - :doc:`Neuron Developer Tools </release-notes/components/dev-tools>`
-     - **2.34.0**
-     - 2.34.29.0
+     - **2.34.1**
+     - 2.34.58.0
    * - :doc:`Neuron Observer (Beta) </release-notes/components/observer>`
-     - **2.34.0**
-     - 0.3.0
+     - **2.34.1**
+     - 0.3.1
    * - :doc:`Neuron Agentic Development </release-notes/components/agentic-development>`
      - **2.34.0**
      - 1.5
@@ -122,9 +123,9 @@ Current Release Package Versions
         .. grid-item-card::
                 :link: latest-neuron-release-artifacts
                 :link-type: ref
-                :class-card: sd-border-1
+                :class-card: sd-border-2
         
-                **Neuron 2.34.0 release artifacts**
+                **Neuron 2.34.1 release artifacts**
                 ^^^
                 The libraries and packages updated in the latest Neuron release.
 
@@ -144,6 +145,8 @@ Release notes for prior versions from the past 12 months.
 
    * - Neuron version
      - Date released
+   * - :doc:`2.34.0 <2.34.0>`
+     - 11/30/26
    * - :doc:`2.33.0 <prev/2.33.0>`
      - 10/19/26
    * - :doc:`2.32.0 <prev/2.32.0>`

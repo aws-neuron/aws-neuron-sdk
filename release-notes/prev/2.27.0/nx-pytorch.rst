@@ -1,7 +1,7 @@
 .. _neuron-2-27-0-pytorch:
 
 .. meta::
-   :description: The official release notes for the AWS Neuron SDK PyTorch support component, version 2.27.0. Release date: TBD.
+   :description: The official release notes for the AWS Neuron SDK PyTorch support component, version 2.27.0.
 
 AWS Neuron SDK 2.27.0: PyTorch support release notes
 ====================================================

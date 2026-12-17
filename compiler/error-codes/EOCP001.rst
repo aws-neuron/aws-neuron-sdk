@@ -32,4 +32,4 @@ every kernel it calls. For example, if the model stores data in
 well. The error message names one tensor of each type to help you find the
 mismatch.
 
-* More information on supported data types: https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/data-types.html
+* More information on supported data types: https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/data-types.html

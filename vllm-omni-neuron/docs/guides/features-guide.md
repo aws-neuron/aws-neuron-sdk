@@ -103,6 +103,39 @@ or another model-supported value.
 Keep the output shape fixed while tuning prompts, guidance, or denoising steps
 to avoid unnecessary recompilation.
 
+### CPU compile
+
+CPU compile mode compiles the graphs of a diffusion pipeline on a host with no
+Neuron device. A later device run with the same NEFF cache directory, code and
+compile settings loads the NEFFs instead of compiling them. Wan2.2 T2V, Wan2.2
+I2V, and FLUX.1 support it.
+
+Set `VLLM_NEURON_CPU_COMPILE=1`, set `NEURON_PLATFORM_TARGET_OVERRIDE` to the
+device target (for example `trn2`), and list the request shapes to compile in
+`additional_config["precompile_cases"]` of the engine arguments:
+
+```python
+omni = Omni(
+    model="Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+    deploy_config="wan22_stage.yaml",
+    additional_config={
+        "precompile_cases": [
+            {"height": 480, "width": 832, "num_frames": 81,
+             "num_inference_steps": 40, "guidance_scale": 4.0},
+        ]
+    },
+)
+```
+
+Each case takes the sampling parameter names (`height`, `width`, `num_frames`,
+`num_inference_steps`, `guidance_scale`, `num_outputs_per_prompt`, and other
+sampling parameters such as `guidance_scale_2`). At load, the model runner runs
+one request for each case on empty placeholder tensors, then serves no request.
+Compile a case for each output shape and step count that you serve. When the
+stage batches requests (`max_num_seqs` above 1), add `num_requests` to the case
+to compile the batch as one: the batch size is part of some graph shapes. The mode
+needs compiled execution, so `enforce_eager` must be off.
+
 ## Generation modes
 
 ### Text-to-video
@@ -479,6 +512,15 @@ vllm-omni serve robbyant/lingbot-world-v2-14b-causal-fast-diffusers --omni \
   --deploy-config examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml \
   --host 127.0.0.1 --port 8091
 ```
+
+LingBot-World serves in one of two modes. In disaggregated serving, the stages run on separate
+cores and overlap across chunks (on role workers beside the DiT): the DiT on 64 cores, and ENCODE
+(UMT5, the condition encoder) and DECODE (the VAE decode) on 16 more, as in the config above (80
+cores). In monolithic serving, all stages run sequentially on one group of cores:
+`examples/lingbot_world/lingbot_world_v2_stepwise_neuron_64.yaml` runs ENCODE and DECODE on the
+DiT's 64 cores, with the same stepwise serving (`/v1/realtime/video`) at a longer chunk period.
+`model_config.lingbot_aux.roles` selects the mode: role entries on cores beside the DiT's serve
+disaggregated, role entries on the DiT stage's own devices serve monolithic.
 
 A WebSocket client of `/v1/realtime/video` sends `session.start` with the prompt, the source
 image (`image_reference`), the size and the number of frames, and the camera: a recorded

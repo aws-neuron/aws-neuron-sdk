@@ -4,7 +4,7 @@ myst:
     description: "End-to-end tutorial for serving the FLUX.3 Action DROID robot policy with vLLM Omni Neuron on Trn2, covering environment setup (manual or DLC installation), model download, the deploy configurations of the base, gd and sd variants, the OpenPI WebSocket endpoint, and a plan latency measurement for the gd variant."
     keywords: "vLLM Omni, Neuron, FLUX.3 Action, flux-3-action-droid, robot policy, vision-language-action, DROID, OpenPI, WebSocket, online serving, BF16, tensor parallelism, context parallelism, CFG parallelism, tutorial, Trn2, Trainium"
     content_type: "procedural-tutorial"
-    date-modified: "2026-11-20"
+    date-modified: "2026-11-21"
 ---
 
 # Tutorial: Deploy FLUX.3 Action with vLLM Omni Neuron
@@ -136,6 +136,7 @@ stages:
         variant: gd                # base = repository root, else variants/<variant>
         text_encoder_path: Qwen/Qwen3-VL-4B-Instruct
         video_vae_path: black-forest-labs/flux-3-action-base
+        action_world_tp: true      # action mode blocks of the denoising steps on all 8 ranks
         policy_server_config:      # sent to each OpenPI client on connect
           image_resolution: [360, 640]
           n_external_cameras: 2
@@ -153,6 +154,10 @@ stages:
 - **`cfg_parallel_size: 2`** appears only in the `base` TP4 × CFG2 config. CFG parallelism
   runs the conditional and unconditional passes of each step on separate TP groups. `gd`
   and `sd` run one pass per step.
+- **`action_world_tp: true`** runs the action stream's mode blocks over all 8 ranks (TP8)
+  in the denoising steps after the first, instead of on each chip's 4. The first step keeps
+  the TP4 blocks, because it runs them on one chip while the other encodes the views. The
+  `gd` TP4 × CP2 config sets it; it adds 153 MB of weights per rank.
 - **`policy_server_config`** is required for the OpenPI endpoint. Without it, the server
   logs `Rejecting robot OpenPI WebSocket: policy serving is disabled`. It then sends a JSON
   error frame and closes the connection.

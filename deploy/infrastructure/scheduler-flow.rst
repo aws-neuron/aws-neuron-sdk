@@ -19,7 +19,7 @@ Neuron Scheduler Extension Flow Diagram
                                             |                                |           |
                                             |                                |           | 3
              +------------------------------+-----+                          |           |
-             |           Kubelet in INF1/TRN1 Node|                          |           |
+             |           Kubelet in INF2/TRN1 Node|                          |           |
              |                                    +<-----------+             |           |
              +-----+---------------------+--------+            |       +-----v-----------v--------------+
                    |                     ^                     |       |          Kube-Scheduler        |
@@ -32,7 +32,7 @@ Neuron Scheduler Extension Flow Diagram
                    v                     |                     |          |      |               |
              +-----+---------------------+--------+            |       +--+------v---------------v------+
              |    neuron-device-plugin            |            +-------+       neuron|scheduler|ext     |
-             |    in INF1/TRN1 node               |                    +---------------------+----------+
+             |    in INF2/TRN1 node               |                    +---------------------+----------+
              +----+----------------------+--------+                                          |
                   |                      |                                                   |7
                   |                      |10                                                 |

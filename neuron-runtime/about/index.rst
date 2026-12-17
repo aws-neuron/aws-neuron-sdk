@@ -27,11 +27,14 @@ Neuron Runtime Collectives
 .. grid:: 1
    :gutter: 2
 
-   .. grid-item-card:: About Neuron Runtime Collectives
+   .. grid-item-card::
       :link: collectives
       :link-type: doc
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **About Neuron Runtime Collectives**
+      :bdg-info:`overview`
+      ^^^
       Learn about "Collectives", distributed communication primitives that enable efficient data exchange between NeuronCores.
    
 
@@ -42,11 +45,14 @@ Neuron Runtime core dumps
 .. grid:: 1
    :gutter: 2
 
-   .. grid-item-card:: Quickstart: Generating a Neuron runtime core dump
+   .. grid-item-card::
       :link: runtime-core-dump-quickstart
       :link-type: ref
-      :class-header: sd-bg-primary sd-text-white
+      :class-card: sd-border-2
 
+      **Quickstart: Generating a Neuron runtime core dump**
+      :bdg-primary:`quickstart`
+      ^^^
       Generate your first core dump by running a NKI kernel that faults, then find the dump on disk. To interpret the contents, see the :ref:`core dump deep dive <runtime-core-dump-deep-dive>`.
 
 .. toctree::

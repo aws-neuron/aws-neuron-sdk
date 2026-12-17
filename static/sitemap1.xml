@@ -2,31 +2,135 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-native-pytorch.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/quickstarts.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/vllm-neuron/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/glossary.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trn1-arch.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/inferentia2.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium3.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium2.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trn2-arch.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trn3-arch.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/neuron-core-v4.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/inf2-arch.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/neuron-core-v2.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/neuron-core-v3.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/rounding-modes.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/data-types.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/neuron-caching.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/neuroncore-batching.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-features/logical-neuroncore-config.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-tshoot.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-platform-spec-ref.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-overview.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-known-limits-ref.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/aarch64/aarch64-packages-ref.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/third-party-solutions.html</loc>
@@ -34,11 +138,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/nccom-test.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/neuron-top-user-guide.html</loc>
@@ -46,7 +150,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/neuron-sysfs-user-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/neuron-monitor-user-guide.html</loc>
@@ -54,15 +158,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-sys-tools/neuron-ls.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/getting-started.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/hardware-entitlement-tutorial.html</loc>
@@ -70,167 +174,167 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/autoport-vllm-neuron-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/autoport-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/equivalence-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/profile-analysis-vllm-neuron-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/parallelism-planner-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/profiling-vllm-neuron-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/tutorials/framework-optimization-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-profile-analysis-vllm-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-autoport-vllm-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-optimization.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-hardware-entitlement.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-parallelism-planner.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-autoport.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-equivalence.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-agentic-development/developer_guides/neuron-framework-profiling-vllm-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/tutorials/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/tutorials/tutorial-neuron-monitor-mnist.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/tutorials/performance-profiling-vllm.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/health-check.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/metrics-fault-reference.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/install-configure.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/api-reference.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/configuration-reference.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/get-started.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/troubleshooting-faq.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/configure-metrics-export.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-observer/uninstall.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-system-profiles.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-profile-pytorch.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-hierarchy-view.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-link-view-source-code.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-ui-tour.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-reduce-inefficient-dma-transfers.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/migration-faq.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-device-profiles.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/get-started.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-reduce-device-to-host-transfer-overhead.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-region-highlighter.html</loc>
@@ -238,11 +342,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-profile-workload.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/viewers-index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-analyze-profile-output.html</loc>
@@ -250,19 +354,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/profile-schema-reference.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-summary-page.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/optimization-guides-index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/reference-index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-memory-viewer.html</loc>
@@ -270,7 +374,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/troubleshooting.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/view-perfetto.html</loc>
@@ -278,7 +382,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/environment-variables.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-tensor-viewer.html</loc>
@@ -290,19 +394,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-dependency-chain-viewer.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-unified-trace-viewer.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/how-to-reduce-host-to-device-transfer-overhead.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/glossary.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/tools/neuron-explorer/overview-ai-recommendations.html</loc>
@@ -310,11 +414,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/amazonq-getstarted.html</loc>
     <lastmod>2026-10-19</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/legacy-training-frameworks.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/nemo-megatron/index.html</loc>
@@ -378,7 +486,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/ec2-then-ec2-devflow.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/mxnet-neuron-quickstart.html</loc>
@@ -402,27 +510,27 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-update-u20.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-neuron-al2-base-dlami.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-neuron-al2.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-neuron-al2023.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-neuron-ubuntu22.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-install-prev-al2.html</loc>
@@ -438,11 +546,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-neuron-ubuntu20.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-neuron-ubuntu20-base-dlami.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-install-prev-al2023.html</loc>
@@ -450,39 +558,39 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/mxnet-update.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.17.2-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.15.2-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.14.2-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.19.0-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.16.3-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.18.0-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.15.0-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/setup/prev-releases/neuron-1.15.1-mxnet-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/tutorials/tutorials-mxnet-utilizing-neuron-capabilities.html</loc>
@@ -506,7 +614,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/mxnet-neuron/tutorials/mxnet-tutorial-setup.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/faq/index.html</loc>
@@ -585,8 +693,56 @@
     <lastmod>2025-12-01</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/v1/inference/Dockerfile-torch-neuron.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/v1/inference/Dockerfile-app-rt-same.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/v1/inference/Dockerfile-app-rt-diff.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/v1/inference/dockerd-entrypoint-app-rt-same.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/v1/inference/Dockerfile-neuron-rtd.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/inference/Dockerfile-tf-serving.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/docker-examples/inference/Dockerfile-inference-dlc.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/tutorials/inference/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/tutorials/inference/k8s-rn50-demo.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/tutorials/inference/tutorial-infer.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/ec2/inference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/deploy/ec2/inference-dlc.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/appnotes/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/appnotes/torch-neuronx/introducing-pytorch-2-7.html</loc>
@@ -630,7 +786,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/appnotes/neuronx-cc/how-to-convolution-in-unet.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/appnotes/neuronx-cc/neuronx-cc-training-mixed-precision.html</loc>
@@ -638,7 +794,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/appnotes/neuron-cc/mixed-precision.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/appnotes/neuronx-distributed/introducing-nxd-inference.html</loc>
@@ -677,8 +833,16 @@
     <lastmod>2026-08-13</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/torch-neuron-ubuntu20.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/index.html</loc>
     <lastmod>2026-08-13</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/mxnet-neuron.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/pytorch-install-prev-u20.html</loc>
@@ -697,6 +861,10 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/torch-neuron.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/setup-rocky-linux-9.html</loc>
     <lastmod>2026-08-13</lastmod>
   </url>
@@ -705,8 +873,60 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/neuron-pip-install.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/note-setup-cntr.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/launch-inf1-dlami-aws-cli.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/launch-inf1-dlami.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/launch-inf1-ami.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/neuron-pip-setup.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/compile_mode.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/develop_mode.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/tensorboard-plugin-neuron-pip-install.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/dlami-enable-neuron-mxnet.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/note-setup-libnrt-warning.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/dlami-enable-neuron-pytorch.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/install-templates/inf1/deploy_mode.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/legacy-inf1/index.html</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/setup/legacy-inf1/pytorch.html</loc>
@@ -714,11 +934,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/api-reference-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/tp_developer_guide.html</loc>
@@ -746,7 +966,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/developer-guide-training.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/lora_finetune_developer_guide.html</loc>
@@ -774,7 +994,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/developer-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/activation_memory_reduction.html</loc>
@@ -782,7 +1002,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/api_guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/neuronx-distributed-misc.html</loc>
@@ -794,7 +1014,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/tutorials/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/libraries/neuronx-distributed/tutorials/training_tutorials.html</loc>
@@ -830,7 +1050,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/devflows/inference/byoc-hosting-devflow.html</loc>
-    <lastmod>2026-06-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/devflows/inference/container-sm-hosting-devflow.html</loc>
@@ -842,7 +1062,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/models/inference-inf1-samples.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/models/training-trn1-samples.html</loc>
@@ -850,11 +1070,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/models/inference-inf2-trn1-samples.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/transformers-neuronx/api-reference-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/transformers-neuronx/index.html</loc>
@@ -1078,7 +1298,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/misc-inference-torch-neuron.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/index.html</loc>
@@ -1086,15 +1306,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/pytorch-install-prev.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/pytorch-update.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/pytorch-install-prev-al2.html</loc>
@@ -1106,63 +1326,63 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/pytorch-update-al2-dlami.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/pytorch-update-u20-dlami.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.19.0-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.17.2-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-2.4.0-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.15.2-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.15.1-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.15.0-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.18.0-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-2.3.0-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.16.1-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-2.5.0-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.16.2-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.16.3-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/setup/prev-releases/neuron-1.14.2-pytorch-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/guides/torch-lstm-support.html</loc>
@@ -1178,7 +1398,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/tutorials/transformers-marianmt.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/tutorials/tutorials-utilizing-neuron-capabilities.html</loc>
@@ -1190,7 +1410,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/tutorials/neuroncore_pipeline_pytorch.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/tutorials/tutorial-libtorch.html</loc>
@@ -1198,7 +1418,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/tutorials/pytorch-tutorial-setup.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/torch-neuron/tutorials/tutorial-torchserve.html</loc>
@@ -1222,11 +1442,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/neuron-agentic-development/autoport-tutorial.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/neuron-agentic-development/neuron-framework-autoport.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/benchmarks/index.html</loc>
@@ -1250,23 +1470,23 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/arch/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/arch/neuron-hardware/inf1-arch.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/arch/neuron-hardware/inferentia.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/arch/neuron-hardware/neuron-core-v1.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/arch/neuron-features/neuroncore-pipeline.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/index.html</loc>
@@ -1326,7 +1546,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/dlc-then-ec2-devflow.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/api-auto-replication-api.html</loc>
@@ -1338,7 +1558,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/ec2-then-ec2-devflow.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/misc-tensorflow-neuron.html</loc>
@@ -1366,11 +1586,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/tensorflow-install-prev.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/tensorflow-install-prev-al2023.html</loc>
@@ -1378,59 +1598,59 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/tensorflow-update.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/tensorflow-update-u22.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/tensorflow-update-u20.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.17.0-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.17.2-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.16.3-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.17.1-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.15.2-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.15.1-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.18.0-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.19.0-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.15.0-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/setup/prev-releases/neuron-1.14.2-tensorflow-install.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/tutorials/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/tutorials/tutorials-tensorflow-neuron.html</loc>
@@ -1442,7 +1662,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/tutorials/tensorflow-tutorial-setup.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorflow/tensorflow-neuron/tutorials/tutorials-tensorflow-utilizing-neuron-capabilities.html</loc>
@@ -1554,11 +1774,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/tensorboard/getting-started-tensorboard-neuron-plugin.html</loc>
-    <lastmod>2025-12-01</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/quick-start/inference-quickstart.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/quick-start/training-quickstart.html</loc>
@@ -1610,7 +1830,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/profiler/neuron-profile-user-guide.html</loc>
-    <lastmod>2026-08-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/profiler/neuron-profiler-2-0-beta-user-guide.html</loc>
@@ -1626,11 +1846,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-setup.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/inference-torch-neuronx.html</loc>
@@ -1662,7 +1882,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/misc-inference-torch-neuronx.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/additional-examples-inference-torch-neuronx.html</loc>
@@ -1686,11 +1906,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/setup/pytorch-update-u20.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/setup/pytorch-update-u22.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/setup/pytorch-update-al2023.html</loc>
@@ -1718,7 +1938,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/setup/pytorch-update-al2-dlami.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/setup/pytorch-neuronx-install-cxx11.html</loc>
@@ -1730,7 +1950,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/setup/pytorch-update-u20-dlami.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/api-reference-guide/torch-neuronx-profiling-api.html</loc>
@@ -1754,11 +1974,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/inference-api-guide-torch-neuronx.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/api-torch-neuronx-trace.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/torch-neuronx/api-reference-guide/inference/api-torch-neuronx-data-parallel.html</loc>
@@ -1798,39 +2018,247 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/frameworks/torch/about/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/compiler/neuron-cc/api-reference-guide.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/compiler/neuron-cc/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/compiler/neuron-cc/command-line-reference.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/compiler/neuron-cc/developer-guide.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/compiler/neuron-cc/faq.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/neuron-features/custom-c++-operators.html</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/overview-index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/nxdi-setup.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/misc/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/misc/nxdi-troubleshooting.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/app-notes/parallelism.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/app-notes/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/vllm/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/vllm/quickstart-vllm-offline-serving.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/vllm/quickstart-vllm-online-serving.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/models/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/models/llama3/llama_33_70b.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/models/qwen3/qwen3_moe_235b.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/disaggregated-inference-tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn3-gpt-oss-120b-tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/sd-inference-tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-405b-tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-fp8.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-405b-speculative-tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/tutorials/disaggregated-inference-tutorial-1p1d.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/nxd-examples-migration-guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/model-reference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/weights-sharding-guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/vllm-user-guide-v1.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/performance-cli-params.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/moe-arch-deep-dive.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/onboarding-models.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/vllm-user-guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/llm-inference-benchmarking-guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/disaggregated-inference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/custom-quantization.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/migrate-from-tnx-to-nxdi.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/how-to-use-fpem.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/accuracy-eval-with-datasets.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/writing-tests.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/developer_guides/feature-guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/api-guides/index.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-inference/api-guides/api-guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/index.html</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/model_optimizer_wrapper_developer_guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/neuronx_distributed_inference_developer_guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/developer-guide-inference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/api-reference-guide-inference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/model_builder_v2_api_reference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/save_load_developer_guide.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/tutorials/inference.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/inference-legacy/nxd-core/tutorials/inference_tutorials.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/src/examples/tensorflow/tensorflow_serving_tutorial.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/nki_faq.html</loc>
-    <lastmod>2026-10-16</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/index.html</loc>
@@ -1862,7 +2290,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/specs/design-rmsnorm-quant.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/about/index.html</loc>
@@ -1870,559 +2298,567 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/transformer-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-block-mx.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/foreach-elementwise.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/blockwise-mm-forward-mxfp8.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ring-attention-unpermute.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-mxfp8-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ring-attention-bwd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mlp-deepseek-mx.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gpt-oss-tail-chunked-megakernel.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/matmul-mxfp8-generic-kernel.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/cross-entropy.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/deepseek-v3-router.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/flash-attention-2.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-segmented-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/deepseek-v32-sparse-indexer.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/quantize-mxfp8.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv3d-temporal-unroll.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/matmul-mxfp8-generic-backward-kernel.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/unpermute-a2av.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/chunked-topk.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-cte-bwd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mlp-fwd-mxfp8-kernel.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gpsimd-topk.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/avg-pooling-3d.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv1d.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/avg-pooling-3d-backward.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/scatter-add-dedup.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-mx-prefill.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ring-attention-fwd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/grid-sample.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/qkv-cte-mla.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-bwd-packed.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/find-nonzero-indices.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-vup-oproj-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-decode-qkv.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/output-projection-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/build-all-to-all-v-metadata.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/dynamic-elementwise-add.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/blockwise-mm-backward.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mlp.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/foreach-norm.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/fgcc.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/blockwise-mm-backward-mxfp8.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mx-moe-block-tkg-wrapper.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/sparse-attention-indexer-mx-bf16score.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ms-deformable-attention-bwd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-residual-prefill.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/depthwise-conv1d.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/pad.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/build-packed-routing.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/permute-routed-tokens.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/adaln-quant.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-decode-attention.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/glm-indexer.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv3d-transpose.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-quant.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-attention-block-gather-decode.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ssd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/qkv.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/moe-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/max-pooling-3d-backward.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-router-topk-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/kda-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/selective-scan.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/output-projection-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/collectives.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-block-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/swa-fused-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mlp-bwd-mxfp8-kernel.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/fg-allgather.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/kda-block-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/fp8-quantize.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/permute-a2av.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/batch-shard.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/topk-reduce.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/sb2sb-allgather.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-const-max.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/build-all2all-dispatch-metadata.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/fused-adam.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/linear-scan.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-block-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rng.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/max-pooling-3d.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv3d-bwd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-shard-on-block-v2.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-conv1d.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ms-deformable-attention.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/cumsum.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-sparse-attention-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gdn-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/mla-qkv-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/batch-norm-bwd.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/gather.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/moe-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-kv-parallel-segmented-cte.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/scatter-add.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/bwmm-shard-on-I-packed.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/ms-deformable-attention-quad.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/attention-tkg.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rmsnorm-router-topk-a2av.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/argsort-unstable.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/conv3d.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/router-topk.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/rope.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/mxfp-matmul-kernel.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-dge.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-compile-config-tshoot.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-compiler.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/mxfp-matmul.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-standalone.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-tensor-indirection.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-dma-bandwidth-guide.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-aps.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-scalar.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-compile-config.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki_perf_guide.html</loc>
-    <lastmod>2026-10-14</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/deep-dives/nki-control-flow.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/how-to-scheduling-apis.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/use-neuron-profile.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/nki_simulator.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/use-neuron-explorer.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/framework_custom_op.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/how-to-tune-compile-config.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/index.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium2_arch.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium3_arch.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-fundamentals.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-blocks.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/index.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/matrix_multiplication.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-selection.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-mlp-cte.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/fused_mamba.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/tiled-grid-streaming.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/kernel-optimization.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/tutorials/transpose2d.html</loc>
@@ -2434,31 +2870,31 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.isa.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/index.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.compiler.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.collectives.html</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.api.shared.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.language.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.language.tile_size.html</loc>
@@ -2466,7 +2902,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/nki.lnc.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.isa.set_rng_seed.html</loc>
@@ -2482,7 +2918,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.isa.NkiInstruction.html</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.language.gelu_apprx_tanh.html</loc>
@@ -2630,7 +3066,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.isa.VirtualRegister.html</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.language.exp.html</loc>
@@ -2850,7 +3286,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.language.NkiTensor.html</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.language.zeros.html</loc>
@@ -3082,7 +3518,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.compiler.CompileConfig.html</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.isa.nc_find_index8.html</loc>
@@ -3182,7 +3618,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.collectives.ReplicaGroup.html</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/api/generated/nki.isa.nc_match_replace8.html</loc>
@@ -3438,15 +3874,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/migration/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/reference/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/reference/nki-compile-config-ref.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/index.html</loc>
@@ -3454,11 +3890,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/quickstart-implement-run-kernel.html</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/nki-language-guide.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/setup-env.html</loc>
@@ -3466,11 +3902,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/about/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/about/tiling-overview.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/about/indexing-overview.html</loc>
@@ -3482,11 +3918,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/about/lnc.html</loc>
-    <lastmod>2026-10-16</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/about/nki-dma-overview.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/get-started/about/memory-hierarchy-overview.html</loc>
@@ -3494,7 +3930,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/overview.html</loc>
@@ -3510,19 +3946,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/dlami.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/dlc-images.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/docker-setup.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/customize-dlc.html</loc>
@@ -3530,7 +3966,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/environments/quickstart-deploy-dlc.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/includes/k8s-neuron-device-plugin.html</loc>
@@ -3546,11 +3982,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ecs/inference.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ecs/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ecs/npd.html</loc>
@@ -3562,27 +3998,27 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/v1/inference/Dockerfile-torch-neuron.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/v1/inference/Dockerfile-app-rt-same.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/v1/inference/Dockerfile-app-rt-diff.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/v1/inference/dockerd-entrypoint-app-rt-same.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/v1/inference/Dockerfile-neuron-rtd.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/training/Dockerfile-trainium-dlc.html</loc>
@@ -3606,7 +4042,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/inference/Dockerfile-tf-serving.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/inference/Dockerfile-libmode.html</loc>
@@ -3614,19 +4050,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/docker-examples/inference/Dockerfile-inference-dlc.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/inference.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/neuron-device-taints-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/prerequisites.html</loc>
@@ -3642,23 +4078,23 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/setup.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/ultraserver.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/helm-chart.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/eks/training.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/batch/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/batch/training.html</loc>
@@ -3670,11 +4106,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/oci-hook.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/docker-env-setup.html</loc>
@@ -3682,7 +4118,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/build-run-container.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/training/index.html</loc>
@@ -3694,15 +4130,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/inference/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/inference/k8s-rn50-demo.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/tutorials/inference/tutorial-infer.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/third-party/index.html</loc>
@@ -3710,7 +4146,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/infrastructure/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/infrastructure/plugins.html</loc>
@@ -3722,15 +4158,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/infrastructure/scheduler.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/infrastructure/scheduler-flow.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/infrastructure/problem-detector.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/infrastructure/problem-detector-irsa.html</loc>
@@ -3738,7 +4174,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/parallelcluster/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/parallelcluster/training.html</loc>
@@ -3750,7 +4186,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/sagemaker/training.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ec2/inference-inf2.html</loc>
@@ -3758,15 +4194,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ec2/inference.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ec2/index.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ec2/inference-dlc.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/deploy/ec2/training.html</loc>
@@ -3774,39 +4210,63 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/best-practices.html</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/legacy-frameworks.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchao-neuron/index.html</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchao-neuron/about-torchao-neuron.html</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchao-neuron/troubleshooting.html</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchao-neuron/get-started/index.html</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchao-neuron/get-started/setup-torchao-neuron.html</loc>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/about-torchtitan-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/best-practices.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/troubleshooting.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/guides/how-to-use-ep-to-train-model.html</loc>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/concepts/mxfp8-weight-all-gather.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-mxfp8-autotuning.html</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-basic-training.html</loc>
@@ -3821,8 +4281,20 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-expert-parallelism-training.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-pipeline-parallel-training.html</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/tutorials/tutorial-mxfp8-training.html</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/get-started/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/training/torchtitan/get-started/setup-torchtitan-neuron.html</loc>
@@ -3830,15 +4302,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/torch-neuron-ubuntu20.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/mxnet-neuron.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/jax-neuronx.html</loc>
@@ -3850,23 +4322,31 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/torch-neuron.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/multiframework-dlami.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/troubleshooting.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/torch-neuronx.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/aarch64.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/al2-python.html</loc>
     <lastmod>2026-08-28</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/note-setup-general.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/launch-trn1-dlami.html</loc>
@@ -3882,71 +4362,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf2/dlami-enable-neuron-pytorch.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/trn1/dlami-notes.html</loc>
     <lastmod>2026-08-28</lastmod>
   </url>
   <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/neuron-pip-install.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/note-setup-cntr.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/launch-inf1-dlami-aws-cli.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/launch-inf1-dlami.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/launch-inf1-ami.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/note-setup-general.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/neuron-pip-setup.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/compile_mode.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/develop_mode.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/tensorboard-plugin-neuron-pip-install.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/dlami-enable-neuron-mxnet.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/note-setup-libnrt-warning.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/dlami-enable-neuron-pytorch.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/install-templates/inf1/deploy_mode.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/notebook/setup-jupyter-notebook-steps-troubleshooting.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/notebook/running-jupyter-notebook-as-script.html</loc>
@@ -3954,35 +4378,35 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/dlami.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/update-dlc.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/manual.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/update-manual.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/update-dlami.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/dlc.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/jax/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/jax/dlami.html</loc>
@@ -3990,11 +4414,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/jax/jax-neuronx-known-issues.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/jax/manual.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/jax/dlc.html</loc>
@@ -4002,19 +4426,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/about-pytorch-neuron.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/troubleshooting.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/compile/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/compile/about-torch-compile.html</loc>
@@ -4022,35 +4446,35 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/compile/how-to-optimize-with-torch-compile.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/compile/reference-torch-compile.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/guides/torch-distributed.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/guides/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/guides/memory-profiling-guide.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/guides/how-to-work-with-nki.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-hf-fine-tuning.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-torch-distributed.html</loc>
@@ -4058,23 +4482,23 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-hf-inference-torch-compile.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/tutorials/tutorial-simple-training.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/random-number-generation.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/best-practices-pytorch-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/torchneuron-resources.html</loc>
@@ -4082,51 +4506,55 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/env-vars.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/guidelines-memory-management.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/api/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/api/torch-neuron-module.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/reference/api/supported-operators.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/get-started/quickstart-nki-kernel.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/get-started/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/get-started/quickstart-build-first-model.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/torch/get-started/quickstart-torch-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/releasecontent.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.1.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/2.34.0.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.27.1.html</loc>
@@ -4134,7 +4562,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/content.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.26.1.html</loc>
@@ -4142,7 +4570,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.31.0.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.28.1.html</loc>
@@ -4150,7 +4578,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.28.0.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.31.1.html</loc>
@@ -4158,19 +4586,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.33.1.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.33.0.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/rn.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.32.0.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.29.1.html</loc>
@@ -4178,15 +4606,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.30.0.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.29.0.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.25.0/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.25.0/nx-jax.html</loc>
@@ -4202,7 +4630,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.25.0/nxd-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.25.0/nx-pytorch.html</loc>
@@ -4250,7 +4678,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.26.0/nxd-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.26.0/nx-pytorch.html</loc>
@@ -4286,7 +4714,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.27.0/nxd-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.27.0/nki-lib.html</loc>
@@ -4298,11 +4726,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.27.0/tools.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.27.0/nki.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/prev/2.27.0/containers.html</loc>
@@ -4314,7 +4742,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/mxnet-neuron.html</loc>
@@ -4322,7 +4750,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/nxd-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/torch-neuron.html</loc>
@@ -4335,6 +4763,10 @@
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/nxd-training.html</loc>
     <lastmod>2026-10-19</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/pytorch.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/archive/libneuronxla.html</loc>
@@ -4422,15 +4854,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/runtime.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/agentic-development.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/nxd-inference.html</loc>
@@ -4438,43 +4870,43 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/nki-lib.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/dlamis.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/sglang-plugin.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/dev-tools.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/nki.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/observer.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchtitan-neuron.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/containers.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/vllm-omni-neuron.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchao-neuron.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/nxd-training.html</loc>
@@ -4482,23 +4914,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/compiler.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/vllm-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/jax.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/torchneuron.html</loc>
-    <lastmod>2026-11-23</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/pytorch.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/release-notes/components/nxd-core.html</loc>
@@ -4586,55 +5014,55 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/about/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-multi-turn-kimi-k3.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-disaggregated-gpt-oss.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/tutorials/tutorial-text-to-video-wan22.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/configuration.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/feature-compatibility.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/troubleshooting.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/reference/supported-models.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/sglang-neuron/get-started/quickstart-serve-qwen3.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/rn.html</loc>
@@ -4642,11 +5070,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrt-troubleshoot.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/compatibility.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/faq.html</loc>
@@ -4654,15 +5082,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/errors.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/tensor.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/nrtpy-troubleshooting.html</loc>
@@ -4682,7 +5110,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/tensor_compute.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/nrtpy/tutorial-debug-neff-nrtpy.html</loc>
@@ -4694,7 +5122,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/about/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/about/core-dump.html</loc>
@@ -4710,7 +5138,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/work-with-neff-files.html</loc>
@@ -4722,7 +5150,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/core-dump-deep-dive.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/intranode-collective-comm.html</loc>
@@ -4730,11 +5158,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/device-memory.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/runtime-performance-tips.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/explore/internode-collective-comm.html</loc>
@@ -4742,19 +5170,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/nrt-developer-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/configuration-guide.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/secure-mode.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/guides/how-to-migrate-async-apis.html</loc>
@@ -4818,7 +5246,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/api/neuron_driver_shared.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/api/nrt_experimental.html</loc>
@@ -4826,7 +5254,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/api/nrt-env-var-reference.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/neuron-runtime/api/neuron_ds.html</loc>
@@ -4851,6 +5279,14 @@
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/.kiro/scratch/wn-2-33-0.html</loc>
     <lastmod>2026-10-16</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/.kiro/scratch/2026-12-11-trn3sr-how-decode-runs-section.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/.kiro/scratch/t3sr_section_v2.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/.kiro/scratch/whats-new-233/torchneuron-pr3337.html</loc>
@@ -4982,11 +5418,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/.git/logs/refs/remotes/origin/VRF004.html</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/jax/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/jax/api-reference-guide/index.html</loc>
@@ -4998,7 +5434,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/agentic-development-overview.html</loc>
@@ -5006,7 +5442,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/whats-new.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/troubleshooting.html</loc>
@@ -5014,23 +5450,19 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/faq.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/sdk-policy.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/what-is-neuron.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/security.html</loc>
     <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/faq/contributing-faq.html</loc>
-    <lastmod>2026-10-19</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/index.html</loc>
@@ -5082,7 +5514,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-eos-nki-virtualregister-lnc-apis.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/sm-training-trn1-introduce.html</loc>
@@ -5090,15 +5522,15 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-torch-xla-inference-trn.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-nxdi-nxd-core-inference-trn.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-explorer-utv-default-timeline.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-nemo-megatron.html</loc>
@@ -5114,7 +5546,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-eos-libtorch-neuronx-lite.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-nki-specialization-change.html</loc>
@@ -5138,7 +5570,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-removal-neuronxcc-nki-2-34.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-eos-torch-neuronx-nki-jit.html</loc>
@@ -5198,7 +5630,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-reject-vector-dma-element-size.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announcement-nki-library-kernel-migration.html</loc>
@@ -5206,7 +5638,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-support-jax-0-11-2.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-support-jax-0-9-0.html</loc>
@@ -5214,7 +5646,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-jax-0-8-0-9.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-eol-ubuntu-18.html</loc>
@@ -5246,7 +5678,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-vllm-neuron-ga.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/sm-training-dlc-2.9.1.html</loc>
@@ -5278,7 +5710,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-eos-explorer-vscode-ai-recommendation.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-longer-support-nxd-examples.html</loc>
@@ -5358,7 +5790,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-eos-explorer-summary-fields.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-implicit-async-mode.html</loc>
@@ -5366,11 +5798,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-eos-explorer-csv-export.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announcement-end-of-support-neuronxcc-nki.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-eos-tensorflow-inf2.html</loc>
@@ -5410,7 +5842,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-maintain-explorer-json.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-eos-neuron-profiler-2.html</loc>
@@ -5434,7 +5866,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-vllm-v0.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-no-support-tensorboard-plugin.html</loc>
@@ -5454,7 +5886,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announcement-end-of-support-vllm-v0.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-support-python-3-13.html</loc>
@@ -5526,7 +5958,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announcement-end-of-support-parallel-model-trace.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-eos-probuf.html</loc>
@@ -5606,7 +6038,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron2.x/announce-intent-eos-explorer-json.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/announcements/neuron1.x/eol-pt-15.html</loc>
@@ -5645,116 +6077,44 @@
     <lastmod>2026-08-28</lastmod>
   </url>
   <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/glossary.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trn1-arch.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/inferentia2.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trainium3.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trainium2.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trn2-arch.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trn3-arch.html</loc>
-    <lastmod>2026-11-11</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/neuron-core-v4.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/inf2-arch.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/trainium.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/neuron-core-v2.html</loc>
-    <lastmod>2026-08-28</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-hardware/neuron-core-v3.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/rounding-modes.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/data-types.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/neuron-caching.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/neuroncore-batching.html</loc>
-    <lastmod>2026-11-21</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/neuron-features/logical-neuroncore-config.html</loc>
-    <lastmod>2026-11-23</lastmod>
-  </url>
-  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/oss/index.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/oss/contributing-faq.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/news-and-blogs/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/about-compiler-artifacts.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/neuronx-cc.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/about-neuronx-cc.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/neuronx-cc/faq.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/neuronx-cc/how-to-generate-neff.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/neuronx-cc/api-reference-guide/index.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF039.html</loc>
@@ -5762,7 +6122,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF005.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF011.html</loc>
@@ -5770,7 +6130,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/ENKI007.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/ESPP047.html</loc>
@@ -5790,7 +6150,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF006.html</loc>
@@ -5798,7 +6158,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF007.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF013.html</loc>
@@ -5810,7 +6170,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EBVF030.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF016.html</loc>
@@ -5818,7 +6178,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EMOD025.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EHCA005.html</loc>
@@ -5826,11 +6186,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EARG001.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/ENKI003.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF015.html</loc>
@@ -5854,19 +6214,27 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF067-ENKI006.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF059.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF065.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EMNK001.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EBIR009.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EXTP004.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF064.html</loc>
@@ -5902,11 +6270,11 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EDVR004.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EOOM001.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF047.html</loc>
@@ -5917,12 +6285,16 @@
     <lastmod>2026-08-28</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EOCP002.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/ESPP004.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF052.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF046.html</loc>
@@ -5930,7 +6302,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EOOM002.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF050.html</loc>
@@ -5941,8 +6313,12 @@
     <lastmod>2026-08-28</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EBIR029.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EOCP001.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF045.html</loc>
@@ -5950,7 +6326,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF051.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF055.html</loc>
@@ -5970,7 +6346,7 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EDVR003.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF042.html</loc>
@@ -5989,6 +6365,10 @@
     <lastmod>2026-08-28</lastmod>
   </url>
   <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EXCG002.html</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF018.html</loc>
     <lastmod>2026-08-28</lastmod>
   </url>
@@ -5999,6 +6379,10 @@
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF019.html</loc>
     <lastmod>2026-08-28</lastmod>
+  </url>
+  <url>
+    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EBIR062.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF036.html</loc>
@@ -6018,222 +6402,18 @@
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EVRF009.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/EXSP001.html</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/compiler/error-codes/ESFH002.html</loc>
     <lastmod>2026-08-28</lastmod>
   </url>
   <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/overview-index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/nxdi-setup.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/misc/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/misc/nxdi-troubleshooting.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/app-notes/parallelism.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/app-notes/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/vllm/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/vllm/quickstart-vllm-offline-serving.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/vllm/quickstart-vllm-online-serving.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/models/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/models/llama3/llama_33_70b.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/models/qwen3/qwen3_moe_235b.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/disaggregated-inference-tutorial.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn3-gpt-oss-120b-tutorial.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-tutorial.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/sd-inference-tutorial.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-405b-tutorial.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-fp8.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-405b-speculative-tutorial.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/tutorials/disaggregated-inference-tutorial-1p1d.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/nxd-examples-migration-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/model-reference.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/weights-sharding-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/vllm-user-guide-v1.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/performance-cli-params.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/moe-arch-deep-dive.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/onboarding-models.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/vllm-user-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/llm-inference-benchmarking-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/disaggregated-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/custom-quantization.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/migrate-from-tnx-to-nxdi.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/how-to-use-fpem.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/accuracy-eval-with-datasets.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/writing-tests.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/developer_guides/feature-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/api-guides/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-inference/api-guides/api-guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/index.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/model_optimizer_wrapper_developer_guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/neuronx_distributed_inference_developer_guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/developer-guide-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/api-reference-guide-inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/model_builder_v2_api_reference.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/save_load_developer_guide.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/tutorials/inference.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
-    <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/inference-legacy/nxd-core/tutorials/inference_tutorials.html</loc>
-    <lastmod>2026-10-19</lastmod>
-  </url>
-  <url>
     <loc>https://awsdocs-neuron.readthedocs-hosted.com/en/latest/src/examples/tensorflow/tensorflow_serving_tutorial.html</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
 </urlset>

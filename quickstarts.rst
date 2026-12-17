@@ -30,42 +30,54 @@ Use TorchNeuron, the native PyTorch backend for Trainium, to train with eager mo
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Install and verify TorchNeuron
+   .. grid-item-card::
       :link: torchneuron-quickstart-install-verify
       :link-type: ref
       :class-card: sd-border-2
 
+      **Install and verify TorchNeuron**
+      :bdg-primary:`quickstart`
+      ^^^
       Install ``torch-neuronx`` and confirm that PyTorch can use the Neuron device.
 
       **Time**: ~10–15 minutes
 
       :bdg-primary:`Trn2` :bdg-primary:`Trn3`
 
-   .. grid-item-card:: Build your first model with TorchNeuron
+   .. grid-item-card::
       :link: torchneuron-quickstart-build-first-model
       :link-type: ref
       :class-card: sd-border-2
 
+      **Build your first model with TorchNeuron**
+      :bdg-primary:`quickstart`
+      ^^^
       Run a PyTorch model in eager mode, with ``torch.compile``, and in a short training loop.
 
       **Time**: ~10 minutes
 
       :bdg-primary:`Trn2` :bdg-primary:`Trn3`
 
-   .. grid-item-card:: Set up TorchTitan Neuron
+   .. grid-item-card::
       :link: torchtitan-neuron-setup
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Set up TorchTitan Neuron**
+      :bdg-primary:`quickstart`
+      ^^^
       Install and configure TorchTitan for pre-training on Trainium with TorchNeuron.
 
       :bdg-primary:`Trn2` :bdg-primary:`Trn3`
 
-   .. grid-item-card:: Run a basic TorchTitan training
+   .. grid-item-card::
       :link: torchtitan-neuron-tutorial-basic
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Run a basic TorchTitan training**
+      :bdg-primary:`tutorial`
+      ^^^
       Complete a first pre-training run with TorchTitan on Trainium.
 
       :bdg-primary:`Trn2` :bdg-primary:`Trn3`
@@ -78,29 +90,38 @@ Use the vLLM Neuron plugin to serve large language models with the standard ``vl
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Online serving with vLLM Neuron
+   .. grid-item-card::
       :link: /vllm-neuron/docs/getting-started/quickstart-online-serving
       :link-type: doc
       :class-card: sd-border-2
 
+      **Online serving with vLLM Neuron**
+      :bdg-primary:`quickstart`
+      ^^^
       Launch an OpenAI-compatible API server and send your first request.
 
       :bdg-info:`Trn2` :bdg-info:`Trn3`
 
-   .. grid-item-card:: Offline batch inference with vLLM Neuron
+   .. grid-item-card::
       :link: /vllm-neuron/docs/getting-started/quickstart-offline-serving
       :link-type: doc
       :class-card: sd-border-2
 
+      **Offline batch inference with vLLM Neuron**
+      :bdg-primary:`quickstart`
+      ^^^
       Run high-throughput batch inference without a server.
 
       :bdg-info:`Trn2` :bdg-info:`Trn3`
 
-   .. grid-item-card:: Deploy a vLLM server with a Neuron DLC
+   .. grid-item-card::
       :link: quickstart_vllm_dlc_deploy
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Deploy a vLLM server with a Neuron DLC**
+      :bdg-primary:`quickstart`
+      ^^^
       Start a vLLM server from a prebuilt Neuron Deep Learning Container.
 
 Generate images and video
@@ -111,20 +132,26 @@ Use the vLLM Omni Neuron plugin to run diffusion models, such as Wan2.2 text-to-
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Offline video generation with Wan2.2
+   .. grid-item-card::
       :link: /vllm-omni-neuron/docs/getting-started/quickstart-offline-serving-wan22
       :link-type: doc
       :class-card: sd-border-2
 
+      **Offline video generation with Wan2.2**
+      :bdg-primary:`quickstart`
+      ^^^
       Generate a video clip from a text prompt with Wan2.2-T2V-A14B.
 
       :bdg-info:`Trn2` :bdg-info:`Trn3`
 
-   .. grid-item-card:: Online video generation with Wan2.2
+   .. grid-item-card::
       :link: /vllm-omni-neuron/docs/getting-started/quickstart-online-serving-wan22
       :link-type: doc
       :class-card: sd-border-2
 
+      **Online video generation with Wan2.2**
+      :bdg-primary:`quickstart`
+      ^^^
       Serve Wan2.2-T2V-A14B with the vLLM Omni OpenAI-compatible video API.
 
       :bdg-info:`Trn2` :bdg-info:`Trn3`
@@ -137,31 +164,40 @@ Use the Neuron Kernel Interface (NKI) to write kernels with direct access to the
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Implement and run your first NKI kernel
+   .. grid-item-card::
       :link: quickstart-run-nki-kernel
       :link-type: ref
       :class-card: sd-border-2
 
+      **Implement and run your first NKI kernel**
+      :bdg-primary:`quickstart`
+      ^^^
       Write a simple NKI kernel and run it on a NeuronCore.
 
       **Time**: ~10 minutes
 
-   .. grid-item-card:: Run an NKI kernel from TorchNeuron
+   .. grid-item-card::
       :link: torchneuron-quickstart-nki-kernel
       :link-type: ref
       :class-card: sd-border-2
 
+      **Run an NKI kernel from TorchNeuron**
+      :bdg-primary:`quickstart`
+      ^^^
       Call an NKI kernel from a PyTorch model with ``nki_op``, in eager mode and with ``torch.compile``.
 
       **Time**: ~15 minutes
 
       :bdg-primary:`Trn2` :bdg-primary:`Trn3`
 
-   .. grid-item-card:: Use the NKI Library
+   .. grid-item-card::
       :link: nki-library-quickstart
       :link-type: ref
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Use the NKI Library**
+      :bdg-primary:`quickstart`
+      ^^^
       Add pre-optimized NKI Library kernels to your model code.
 
       **Time**: ~10 minutes
@@ -174,11 +210,14 @@ Use Neuron Explorer to capture profiles and find performance bottlenecks.
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Get started with Neuron Explorer
+   .. grid-item-card::
       :link: new-neuron-profiler-setup
       :link-type: ref
       :class-card: sd-border-2
 
+      **Get started with Neuron Explorer**
+      :bdg-primary:`quickstart`
+      ^^^
       Set up Neuron Explorer, capture a profile, and view it in the web UI.
 
 Monitor cluster health
@@ -189,11 +228,14 @@ Use Neuron Observer to detect hardware faults and find the node and device that 
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Get started with Neuron Observer
+   .. grid-item-card::
       :link: neuron-observer-get-started
       :link-type: ref
       :class-card: sd-border-2
 
+      **Get started with Neuron Observer**
+      :bdg-primary:`quickstart`
+      ^^^
       Install Neuron Observer on Amazon EKS, verify it with the ``nobs`` CLI, and view metrics.
 
       **Time**: ~25 minutes
@@ -214,20 +256,24 @@ Framework setup guides
 .. grid:: 1 1 2 2
    :gutter: 2
 
-   .. grid-item-card:: PyTorch
+   .. grid-item-card::
       :link: /setup/pytorch/index
       :link-type: doc
-      :class-card: sd-border-1
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
 
+      **PyTorch**
+      ^^^
       Set up TorchNeuron with a DLAMI, a DLC, or a manual installation.
 
-   .. grid-item-card:: JAX
+   .. grid-item-card::
       :link: /setup/jax/index
       :link-type: doc
-      :class-card: sd-border-1
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
 
+      **JAX**
+      ^^^
       Set up JAX 0.7+ with a DLAMI, a DLC, or a manual installation.
 
 Related information
@@ -240,4 +286,4 @@ Related information
 
 .. note::
 
-   Quickstarts for legacy stacks, such as NxD Inference, PyTorch/XLA, and the Inf1 frameworks, are in the :doc:`legacy inference </inference-legacy/index>` and :doc:`archive </archive/index>` sections.
+   Quickstarts for legacy stacks, such as NxD Inference, PyTorch/XLA, and the Inf1 frameworks, are in the :doc:`archive </archive/index>` section.

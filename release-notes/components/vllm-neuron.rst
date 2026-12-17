@@ -1,14 +1,14 @@
 .. meta::
     :description: Release notes for vLLM Neuron — high-performance LLM inference serving on AWS Trainium.
     :keywords: vllm neuron, vllm, inference, serving, release notes, aws neuron sdk
-    :date-modified: 2026-11-17
+    :date-modified: 2026-12-17
 
 .. _vllm-neuron_rn:
 
 vLLM Neuron Release Notes
 ==========================
 
-**Latest version (in 2.34.0)**: 0.32.0.1.3.0
+**Latest version (in 2.34.1)**: 0.32.0.1.4.0
 
 vLLM Neuron is an open-source vLLM plugin for high-performance LLM inference
 serving on AWS Trainium. For an introduction, see

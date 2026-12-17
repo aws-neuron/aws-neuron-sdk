@@ -230,7 +230,7 @@ Neuron Runtime
 --------------
 
 - See :ref:`Neuron Runtime configuration <nrt-configuration>` for all runtime variables.
-- See :doc:`Logical NeuronCore Configuration </about-neuron/arch/neuron-features/logical-neuroncore-config>` for LNC details.
+- See :doc:`Logical NeuronCore Configuration </platforms/arch/neuron-features/logical-neuroncore-config>` for LNC details.
 
 Metrics
 -------

@@ -20,6 +20,7 @@ Install PyTorch with Neuron support using pre-configured AWS Deep Learning AMIs.
 .. note::
    Want to read about Neuron's Deep Learning machine images (DLAMIs) before diving in? Check out the :doc:`/deploy/environments/dlami`.
 
+   For Trn3 Gen2, use the Arm64 image and lookup instructions in :ref:`neuron-dlami-arm64`.
 
 ----
 
@@ -46,14 +47,15 @@ Installation steps
 
 **Step 1: Find the latest AMI**
 
-List the Neuron DLAMIs for Neuron SDK 2.34.0 with the AWS CLI. In the output, find the multi-framework DLAMI for your operating system and record its ``ImageId``:
+List the Neuron DLAMIs for Neuron SDK 2.34.1 with the AWS CLI. In the output, find the multi-framework DLAMI for your operating system and record its ``ImageId``:
 
 .. code-block:: bash
    
    aws ec2 describe-images \
      --owners amazon \
      --filters "Name=name,Values=Deep Learning *Neuron*" \
-               "Name=description,Values=*Neuron SDK 2.34.0*" \
+               "Name=architecture,Values=x86_64" \
+               "Name=description,Values=*Neuron SDK 2.34.1*" \
      --query 'Images[].{Name:Name, ImageId:ImageId}' \
      --output table \
      --region us-east-1
@@ -104,7 +106,7 @@ The multi-framework DLAMI includes pre-configured virtual environments. Activate
 
 .. code-block:: bash
    
-   source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0/bin/activate
+   source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_4_0/bin/activate
 
 Or activate the JAX environment:
 
@@ -202,14 +204,14 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       **Step 1: Find the latest AMI**
       
-      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 26.04)** DLAMI for Neuron SDK 2.34.0. Record its ``ImageId``:
+      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 26.04)** DLAMI for Neuron SDK 2.34.1. Record its ``ImageId``:
       
       .. code-block:: bash
          
          aws ec2 describe-images \
            --owners amazon \
            --filters "Name=name,Values=Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 26.04)*" \
-                     "Name=description,Values=*Neuron SDK 2.34.0*" \
+                     "Name=description,Values=*Neuron SDK 2.34.1*" \
            --query 'Images[].{Name:Name, ImageId:ImageId}' \
            --output table \
            --region us-east-1
@@ -307,14 +309,14 @@ To use a single-framework PyTorch DLAMI instead of the multi-framework DLAMI, fo
       
       **Step 1: Find the latest AMI**
       
-      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04)** DLAMI for Neuron SDK 2.34.0. Record its ``ImageId``:
+      Use the AWS CLI to find the **Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04)** DLAMI for Neuron SDK 2.34.1. Record its ``ImageId``:
       
       .. code-block:: bash
          
          aws ec2 describe-images \
            --owners amazon \
            --filters "Name=name,Values=Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04)*" \
-                     "Name=description,Values=*Neuron SDK 2.34.0*" \
+                     "Name=description,Values=*Neuron SDK 2.34.1*" \
            --query 'Images[].{Name:Name, ImageId:ImageId}' \
            --output table \
            --region us-east-1
@@ -544,12 +546,12 @@ To update PyTorch versions or Neuron drivers on an existing DLAMI, see
 .. tip:: **vLLM for LLM inference**
    
    Neuron provides a dedicated vLLM DLAMI with vLLM and the vLLM-Neuron Plugin pre-installed.
-   Launch the **Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 26.04)** and activate
+   Launch the **Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.4.0 (Ubuntu 26.04)** and activate
    the pre-configured environment:
    
    .. code-block:: bash
       
-      source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0/bin/activate
+      source /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_4_0/bin/activate
    
    vLLM provides an OpenAI-compatible API, continuous batching, and supports models like
    Llama 2/3.1/3.3/4, Qwen 2.5/3, and multimodal models with quantization support (INT8/FP8).

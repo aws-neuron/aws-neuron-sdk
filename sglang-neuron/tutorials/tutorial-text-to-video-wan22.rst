@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorial for SGLang-Neuron. Generate a 480p video from a text prompt with Wan2.2-T2V-A14B and SGLang Diffusion on one AWS Trainium2 trn2.48xlarge instance.
    :keywords: SGLang, SGLang-Neuron, SGLang Diffusion, Wan2.2, Wan2.2-T2V-A14B, text to video, diffusion, AWS Neuron, Trainium2, Trn2, trn2.48xlarge
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-wan22-text-to-video-tutorial:
 
@@ -37,7 +37,7 @@ Model details
 Prerequisites
 -------------
 
-- A trn2.48xlarge instance with Docker Engine and the Neuron driver of Neuron SDK 2.33.0 (``aws-neuronx-dkms`` 2.31.7.0 or later).
+- A trn2.48xlarge instance with Docker Engine and the Neuron driver from Neuron SDK 2.34.0 (``aws-neuronx-dkms`` 2.32.6.0 or later).
 - A bash shell.
 - Internet access from the instance, to pull the image and download the checkpoint.
 - Three host directories: one for the checkpoints, one for the compile cache, and one for the output videos.
@@ -50,7 +50,7 @@ Prepare your environment
 
    .. code-block:: bash
 
-      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04
       MODELS=/path/to/models
       CACHE=/path/to/cache
       OUT=/path/to/out

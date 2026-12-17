@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorial for SGLang-Neuron. Serve Kimi-K3 on three Trainium3 nodes with prefill-decode disaggregation and DSPARK speculative decoding, and send a multi-turn chat through the chat front.
    :keywords: SGLang, SGLang-Neuron, Kimi-K3, DSPARK, speculative decoding, multi-turn chat, prefix cache, kimi-prompt, Trn3 UltraServer, AWS Neuron, Trainium3, trn3.48xlarge
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-kimi-k3-multi-turn-tutorial:
 
@@ -47,7 +47,7 @@ Model details
 Prerequisites
 -------------
 
-- Three trn3.48xlarge instances with Docker Engine and the Neuron driver of Neuron SDK 2.33.0 (``aws-neuronx-dkms`` 2.31.7.0 or later). In this tutorial, the instances are the *prefill node*, *decode node 0*, and *decode node 1*.
+- Three trn3.48xlarge instances with Docker Engine and the Neuron driver from Neuron SDK 2.34.0 (``aws-neuronx-dkms`` 2.32.6.0 or later). In this tutorial, the instances are the *prefill node*, *decode node 0*, and *decode node 1*.
 - Decode node 0 and decode node 1 in one Trn3 UltraServer, on two nodes whose UltraServer indices are 1 and 2, or 0 and 3. The cross-node collectives of the decode server are slower between other pairs. To see the indices, run ``neuron-ls`` in the container. It prints ``ultraserver-id`` and ``ultraserver-instance-index`` for each node.
 - EFA devices on all three instances.
 - One security group for all three instances that allows all traffic between them.
@@ -66,7 +66,7 @@ Do these steps on **all three** nodes.
 
    .. code-block:: bash
 
-      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04
 
 2. Download the two checkpoints to the host models directory:
 

@@ -324,13 +324,13 @@ Neuron Explorer helps you profile your NKI kernel by making it easier to capture
 
 For NKI kernels specifically, Neuron Explorer shows source-code level information, helping you find bottlenecks by connecting kernel code directly with device-level profiles. The tool works with familiar framework APIs in both PyTorch and JAX. You can view the results in several ways:
 
-* The Neuron Profiler UI
+* The Neuron Explorer UI
 * Perfetto integration
 * JSON export for custom analysis
 
 This makes it easier than ever to optimize your NKI kernel performance.
 
-For a more in-depth example of profiling a NKI kernel with Neuron Explorer, see :doc:`/nki/guides/use-neuron-profile` and the :doc:`Neuron Explorer documentation </tools/neuron-explorer/index>`.
+For a more in-depth example of profiling a NKI kernel with Neuron Explorer, see :doc:`/nki/guides/use-neuron-explorer` and the :doc:`Neuron Explorer documentation </tools/neuron-explorer/index>`.
 
 Core Concepts
 ---------------

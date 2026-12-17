@@ -2,7 +2,7 @@
 myst:
   html_meta:
     description: "Detailed reference companion to the quickstarts, covering every significant feature and configuration option for vLLM on Neuron."
-    date-modified: "2026-11-20"
+    date-modified: "2026-12-10"
 ---
 
 # How to use vLLM Neuron features in your deployment
@@ -516,6 +516,42 @@ parallelism to your bottleneck.
   [Encoder parallelism design](../design/parallelism/encoder_parallelism.md)
   for block-level DP semantics, process groups, and configuration details.
 
+### Run vLLM Neuron on multiple nodes
+
+If a model is too large for one node, or to increase performance, you can run
+one server on multiple nodes. Run the same command on each node, with these
+flags:
+
+- `--nnodes <n>`: the number of nodes.
+- `--node-rank <k>`: the position of this node, from 0 to `<n>` - 1.
+- `--headless`: on each node other than the first. The first node serves the
+  API.
+
+```bash
+# <this-ip> is the IP address of this node. <head-ip> is the IP address of
+# the first node.
+export VLLM_HOST_IP=<this-ip>
+export MASTER_ADDR=<head-ip>   # TP and TP + EP only
+
+# TP
+vllm serve <model> \
+    --tensor-parallel-size <tp> \
+    --nnodes <n> --node-rank <k> \
+    --master-addr <head-ip>
+
+# TP + EP
+vllm serve <model> \
+    --tensor-parallel-size <tp> --enable-expert-parallel \
+    --nnodes <n> --node-rank <k> \
+    --master-addr <head-ip>
+
+# DP
+vllm serve <model> \
+    --data-parallel-size <dp> \
+    --nnodes <n> --node-rank <k> \
+    --master-addr <head-ip>
+```
+
 ## Logical NeuronCore configuration (LNC)
 
 The Logical NeuronCore configuration (LNC) sets how many physical NeuronCores
@@ -531,9 +567,10 @@ the degree changes the hardware that a parallel configuration uses:
 |---|---|---|
 | Physical NeuronCores in one logical NeuronCore | 1 | 2 |
 | Logical NeuronCores on a `trn2.48xlarge` or a `trn3.48xlarge` | 128 | 64 |
+| Logical NeuronCores on a `trn3en.24xlarge` | 32 | 16 |
 | Physical NeuronCores for `--tensor-parallel-size 8` | 8 | 16 |
 | HBM for each rank on a `trn2.48xlarge` | 12 GiB | 24 GiB |
-| HBM for each rank on a `trn3.48xlarge` | 18 GiB | 36 GiB |
+| HBM for each rank on a `trn3.48xlarge` or a `trn3en.24xlarge` | 18 GiB | 36 GiB |
 
 ### Default degree
 
@@ -777,6 +814,19 @@ automatically based on the detected platform.
 On-device sampling performs the sampling step (argmax, top-k, top-p)
 directly on the Neuron device rather than transferring logits back to
 CPU. This is enabled by default and reduces latency.
+
+### Logprobs
+
+vLLM Neuron keeps the vLLM default `--max-logprobs` value of `20`. This
+default lets each request ask for a maximum of 20 token log probabilities.
+
+Start the server with `--max-logprobs 0` when requests do not need token log
+probabilities. This option lets the compiled graph omit the full-vocabulary
+logits output. It can reduce decode latency and memory use.
+
+A request that sets `logprobs` fails when the server uses
+`--max-logprobs 0`. Keep a positive value when requests need logprobs. Use
+`--max-logprobs -1` when requests need full-vocabulary logprobs.
 
 ### Supported sampling parameters
 

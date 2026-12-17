@@ -69,4 +69,4 @@ Pipeline for 16 NeuronCores (instance size inf1.6xlarge).
                            model_feed_dict={'input_1:0' : example_input },
                            compiler_args = ['--neuroncore-pipeline-cores', '16'])
 
-.. |Image:| image:: /about-neuron/arch/neuron-features/images/NeuronCorePipelining.png
+.. |Image:| image:: /platforms/arch/neuron-features/images/NeuronCorePipelining.png

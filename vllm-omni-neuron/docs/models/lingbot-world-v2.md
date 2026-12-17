@@ -52,16 +52,18 @@ Per-model feature availability for LingBot-World-V2. See the [tutorial](../tutor
 
 ### Recommended configuration
 
-The recommended configuration runs on 80 of the 128 physical NeuronCores of one `trn2.48xlarge` or `trn3.48xlarge`, at a logical NeuronCore size of 1 (`NEURON_LOGICAL_NC_CONFIG=1`), matching the [deploy config](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml):
+The recommended configuration runs on 72 or 80 of the 128 physical NeuronCores of one `trn2.48xlarge` or `trn3.48xlarge`, at a logical NeuronCore size of 1 (`NEURON_LOGICAL_NC_CONFIG=1`), matching the [72-core](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron_72.yaml) and [80-core](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron.yaml) deploy configs:
 
 - **DiT**, cores 0-63: `tensor_parallel_size=8` × `ulysses_degree=8` (context parallelism) = 64.
-- **Text encoder, condition encoder and VAE decode**, cores 64-79: the UMT5 text encoder at TP16; the VAE encode of each chunk's image condition and the VAE decode of each chunk, both split over a 2 x 8 spatial grid of 16 ranks.
+- **Text encoder, condition encoder and VAE decode**, cores 64-71 or 64-79: the UMT5 text encoder at TP8/16; the VAE encode of each chunk's image condition and the VAE decode of each chunk, both split over a 2 x 4 or 2 x 8 spatial grid of 8 or 16 ranks.
 
-The DiT and the encoders and decoder run on separate cores, so the VAE decode of a chunk runs while the DiT generates the next chunk.
+The DiT and the encoders and decoder run on separate cores (disaggregated serving), so the VAE decode of a chunk runs while the DiT generates the next chunk.
+
+A 64-core configuration ([`lingbot_world_v2_stepwise_neuron_64.yaml`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/examples/lingbot_world/lingbot_world_v2_stepwise_neuron_64.yaml)) runs everything on cores 0-63 (monolithic serving): the DiT, the UMT5 text encoder at TP64, and the condition encoder and VAE decode on an 8 x 8 spatial grid; the VAE decode does not overlap the DiT.
 
 Context parallelism shards the chunk's latent tokens across the 8 CP ranks; each rank attends over the whole chunk and its cached history.
 
-VAE patch parallelism splits each decoded frame into a 2 x 8 grid of disjoint blocks, one per rank, and exchanges a 1-pixel halo between neighboring blocks at each convolution, so the result equals the decode on one core. The VAE decoder decodes one chunk at a time with the causal cache of the chunks before it (temporal chunking), so no spatial tiling is needed.
+VAE patch parallelism splits each decoded frame into a 2 x 8 grid of disjoint blocks (8 x 8 with padded rows in the 64-core configuration), one per rank, and exchanges a 1-pixel halo between neighboring blocks at each convolution, so the result equals the decode on one core. The VAE decoder decodes one chunk at a time with the causal cache of the chunks before it (temporal chunking), so no spatial tiling is needed.
 
 The KV cache holds the keys and values of the chunks before the current one, paged on the device with one block per latent frame. See [AR-Diffusion in vLLM Omni Neuron](../design/ar_diffusion.md#kv-cache-and-pool) for details.
 
@@ -107,7 +109,7 @@ Scores depend on the source images, prompts, camera paths and seeds, and on the 
 - **Camera interaction streams slower.** With camera interaction, the next chunk's camera is known only at the chunk boundary, so the next chunk's denoise cannot start while the current chunk decodes. A camera action script or a camera trajectory, whose next chunk's camera is known in advance, streams in real time.
 - **One session at a time.** The pipeline generates one video per session; concurrent sessions run serially.
 - **480p only.** The graphs are compiled for 832x480 at load.
-- **LNC 1 only.** The 80-core configuration needs one logical NeuronCore per physical core.
+- **LNC 1 only.** All configurations need one logical NeuronCore per physical core.
 - **Long first start.** The server compiles and warms up every graph at load, which takes about an hour on a cold cache.
 
 ## Tutorials

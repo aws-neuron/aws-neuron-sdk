@@ -4148,7 +4148,7 @@ Profile performance metrics which summarize execution. For profile metadata and 
      - integer (int64)
      - cycles
      - No
-     - Number of NeuronCore cycles over total_time i.e. total_time in seconds multiplied by the NeuronCore base clock rate. The NeuronCore base clock rate for Inferentia1 is 1.0 GHz, Trainium1 is 1.4 GHz, and Trainium2 is 1.2 GHz.
+     - Number of NeuronCore cycles over total_time i.e. total_time in seconds multiplied by the NeuronCore base clock rate. The NeuronCore base clock rate for Trainium1 is 1.4 GHz, and Trainium2 is 1.2 GHz.
    * - ``model_flops``
      - integer (int64)
      - flops

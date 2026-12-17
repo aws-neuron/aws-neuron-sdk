@@ -21,7 +21,7 @@ using a custom container.
 
 For current guidance, see:
 
-- :doc:`Compile with Framework API and Deploy on EC2 Inf1 </deploy/ec2/inference>`
+- :doc:`Compile with Framework API and Deploy on EC2 Inf1 </archive/deploy/ec2/inference>`
   for the EC2 Inf1 deployment flow.
 - The AWS guide to `Adapting Your Own Inference Container
   <https://docs.aws.amazon.com/sagemaker/latest/dg/adapt-inference-container.html>`_

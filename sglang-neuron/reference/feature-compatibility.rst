@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference matrix of the SGLang features that each LLM serves on SGLang-Neuron, including disaggregated serving, parallelism, speculative decoding, prefix caching, and sampling, and the features the plug-in refuses.
    :keywords: SGLang, SGLang-Neuron, feature compatibility, disaggregated serving, expert parallelism, pipeline parallelism, speculative decoding, DSPARK, MTP, prefix cache, HiCache, sampler, AWS Neuron, Trn3
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-feature-compatibility-ref:
 
@@ -15,7 +15,7 @@ Reference: SGLang-Neuron feature compatibility
 Applies to
 ----------
 
-SGLang-Neuron 0.1.0 LLM serving on Trn3 instances.
+SGLang-Neuron 0.2.0 LLM serving on Trn3 instances.
 
 Overview
 --------

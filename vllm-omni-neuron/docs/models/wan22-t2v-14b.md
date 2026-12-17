@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    description: "Model card for Wan2.2-T2V-A14B on AWS Trainium with the vLLM Omni Neuron plugin — supported features (resolutions, frame counts, BF16, TP/CP/CFG parallelism, VAE tiling), FP8 quantization, the recommended 64-core configuration, VBench accuracy on Neuron, and known issues."
-    keywords: "Wan2.2, Wan2.2-T2V-A14B, model card, text-to-video, video generation, diffusion, MoE, vLLM, vLLM Omni, Neuron, Trainium, trn2, trn3, BF16, FP8, fp8_row_mx, quantization, tensor parallelism, context parallelism, Megatron sequence parallelism, CFG parallelism, VAE tiling, VBench"
+    description: "Model card for Wan2.2-T2V-A14B on AWS Trainium with the vLLM Omni Neuron plugin — supported features (resolutions, frame counts, BF16, TP/CP/PP/CFG parallelism, VAE tiling), FP8 quantization, the recommended 64-core configuration, VBench accuracy on Neuron, and known issues."
+    keywords: "Wan2.2, Wan2.2-T2V-A14B, model card, text-to-video, video generation, diffusion, MoE, vLLM, vLLM Omni, Neuron, Trainium, trn2, trn3, BF16, FP8, fp8_row_mx, quantization, tensor parallelism, context parallelism, pipeline parallelism, Megatron sequence parallelism, CFG parallelism, VAE tiling, VBench"
     content_type: "model-card"
-    date-modified: "2026-09-23"
+    date-modified: "2026-11-12"
 ---
 
 # Wan2.2-T2V-A14B Model Card
@@ -41,6 +41,7 @@ Per-model feature availability for Wan2.2-T2V-A14B. See the [README](https://git
 | **Parallelism** | Tensor Parallelism (TP) | ✅ |
 | | Context Parallelism (CP) | ✅ |
 | | Megatron Sequence Parallelism (SP) | ✅ |
+| | Pipeline Parallelism (PP; `cfg_parallel_size=1`) | ✅ |
 | | CFG Parallelism | ✅ |
 | | [VAE Patch Parallelism](https://docs.vllm.ai/projects/vllm-omni/en/latest/design/feature/vae_parallel/) | ✅ |
 | **Performance** | Classifier-Free Guidance | ✅ |
@@ -65,6 +66,8 @@ CFG parallelism (size=2) runs the conditional and unconditional denoising passes
 Context parallelism shards the sequence dimension (temporal-spatial latent tokens) across up to 8 ranks, enabling generation of longer videos within per-device HBM limits. The CP degree is configured with **`ring_degree`, not `sequence_parallel_size`**: vLLM Omni enforces `sequence_parallel_size = ulysses_degree * ring_degree`, so the stage config sets `ring_degree` and leaves `ulysses_degree` (default 1) and `sequence_parallel_size` unset — vLLM Omni then derives `sequence_parallel_size = 1 * ring_degree`. `ring_degree` sizes the sequence-parallel group; the CP self-attention itself runs ring attention (K/V stay sharded and are streamed around the CP group), falling back to all-gather + flash only where the ring kernel cannot run. See the [context parallelism design doc](../design/context_parallelism.md#configuration) for details.
 
 Megatron sequence parallelism (SP) is layered **within** the TP group (orthogonal to CP): the normalization and MLP regions that TP would otherwise replicate are instead sharded along the sequence dimension across the TP ranks, cutting activation memory at large resolutions. It is enabled with `model_config.tp_sequence_parallel: true` and requires `tensor_parallel_size > 1`.
+
+Pipeline parallelism (PP) splits the 40 transformer blocks of each expert into `pipeline_parallel_size` stages, so each rank holds only the blocks of its stage. For example, `tensor_parallel_size=1` × `ring_degree=8` × `pipeline_parallel_size=2` uses 16 NeuronCores with 20 blocks per stage. PP requires `cfg_parallel_size=1`, and the stages run both CFG branches. With `max_num_seqs` of 2 or more, the pipeline denoises each batched request separately, so the stages work on different requests at the same time. PP reduces the time for one request and the weight memory on each rank. It does not raise throughput over independent replicas on the same cores.
 
 ## Quantization
 

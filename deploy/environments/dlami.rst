@@ -1,7 +1,7 @@
 .. meta::
    :description: Neuron Deep Learning AMIs (DLAMIs) are pre-configured Amazon Machine Images with the Neuron SDK for easy deployment on AWS Inferentia and Trainium instances.
    :keywords: Neuron DLAMI, Deep Learning AMI, AWS Neuron SDK, Inferentia, Trainium, PyTorch, JAX, TensorFlow, vLLM, SSM Parameters
-   :date-modified: 01/22/2026
+   :date-modified: 2026-12-17
 
 .. _neuron-dlami-overview:
 .. _setup-ubuntu22-multi-framework-dlami:
@@ -36,6 +36,61 @@ All Neuron DLAMIs support automated discovery through AWS Systems Manager (SSM) 
 .. note::
   Starting with Neuron 2.34.0, the vLLM and vLLM Omni virtual environments no longer include libraries for other accelerators.
   See :ref:`neuron-dlami-other-accelerator-libraries`.
+
+.. _neuron-dlami-arm64:
+
+Arm64 DLAMIs for Trn3 Gen2
+--------------------------
+
+Use an Arm64 Neuron DLAMI from SDK 2.34.1 to launch a Trn3 Gen2 instance (``trn3en.24xlarge``). Choose a DLAMI based on your operating system and workload.
+
+.. list-table::
+    :header-rows: 1
+
+    * - DLAMI
+      - Operating systems
+      - SSM flavor
+    * - Base
+      - Amazon Linux 2023, Ubuntu 24.04, Ubuntu 26.04
+      - ``base``
+    * - Multi-Framework
+      - Ubuntu 24.04, Ubuntu 26.04
+      - ``multi-framework``
+    * - JAX 0.11.2
+      - Amazon Linux 2023, Ubuntu 24.04, Ubuntu 26.04
+      - ``jax-0.11.2``
+    * - TorchNeuron 2.14.3.1
+      - Ubuntu 24.04, Ubuntu 26.04
+      - ``torch-neuronx-2.14.3.1``
+    * - vLLM Neuron 0.32.0.1.4.0
+      - Ubuntu 24.04, Ubuntu 26.04
+      - ``pytorch-inference-vllm-0.32.0.1.4.0``
+    * - vLLM Omni Neuron 0.32.0.0.4.0
+      - Ubuntu 24.04
+      - ``pytorch-inference-vllm-omni-0.32.0.0.4.0``
+
+Use ``/aws/service/neuron/dlami/arm64/<flavor>/<os>/latest/image_id`` to find the latest Arm64 AMI for a flavor. Replace ``<flavor>`` with a value in the table and ``<os>`` with ``amazon-linux-2023``, ``ubuntu-24.04``, or ``ubuntu-26.04`` as supported for that flavor. Set ``AWS_REGION`` to the Region where you plan to launch your instance.
+
+.. code-block:: bash
+
+    aws ssm get-parameter \
+      --region "$AWS_REGION" \
+      --name /aws/service/neuron/dlami/arm64/multi-framework/ubuntu-24.04/latest/image_id \
+      --query 'Parameter.Value' \
+      --output text
+
+To find Arm64 AMIs for SDK 2.34.1 specifically, filter the public AMI catalog by architecture and SDK version.
+
+.. code-block:: bash
+
+    aws ec2 describe-images \
+      --region "$AWS_REGION" \
+      --owners amazon \
+      --filters 'Name=architecture,Values=arm64' \
+                'Name=name,Values=Deep Learning ARM64 *Neuron* SDK 2.34.1 *' \
+                'Name=state,Values=available' 'Name=is-public,Values=true' \
+      --query 'Images[].{Name:Name,ImageId:ImageId}' \
+      --output table
 
 ----
 
@@ -94,11 +149,11 @@ Virtual Environments pre-installed
     * - JAX 0.11.2 NeuronX (Ubuntu 24.04, 26.04)
       - /opt/aws_neuronx_venv_jax_0_11_2
 
-    * - vLLM 0.32.0, vllm-neuron 0.32.0.1.3.0 (Ubuntu 24.04, 26.04)
-      - /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0
+    * - vLLM 0.32.0, vllm-neuron 0.32.0.1.4.0 (Ubuntu 24.04, 26.04)
+      - /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_4_0
 
-    * - vLLM Omni 0.32.0, vllm-omni-neuron 0.32.0.0.3.0 (Ubuntu 24.04)
-      - /opt/aws_neuronx_venv_pytorch_inference_vllm_omni_0_32_0_0_3_0
+    * - vLLM Omni 0.32.0, vllm-omni-neuron 0.32.0.0.4.0 (Ubuntu 24.04)
+      - /opt/aws_neuronx_venv_pytorch_inference_vllm_omni_0_32_0_0_4_0
 
     * - PyTorch 2.14.0, torch-neuronx 2.14.3.1 (Ubuntu 24.04, 26.04)
       - /opt/aws_neuronx_venv_torch_neuronx_2_14_3_1
@@ -147,20 +202,20 @@ Single Framework DLAMIs supported
       - Inf2, Trn1, Trn1n, Trn2, Trn3
       - Deep Learning AMI Neuron JAX 0.11.2 (Ubuntu 26.04)
 
-    * - vLLM 0.32.0.1.3.0
+    * - vLLM 0.32.0.1.4.0
       - Ubuntu 24.04
       - Trn2, Trn3
-      - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 24.04)
+      - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.4.0 (Ubuntu 24.04)
 
-    * - vLLM 0.32.0.1.3.0
+    * - vLLM 0.32.0.1.4.0
       - Ubuntu 26.04
       - Trn2, Trn3
-      - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 26.04)
+      - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.4.0 (Ubuntu 26.04)
 
-    * - vLLM Omni 0.32.0.0.3.0
+    * - vLLM Omni 0.32.0.0.4.0
       - Ubuntu 24.04
       - Trn2, Trn3
-      - Deep Learning AMI Neuron PyTorch Inference vLLM Omni 0.32.0.0.3.0 (Ubuntu 24.04)
+      - Deep Learning AMI Neuron PyTorch Inference vLLM Omni 0.32.0.0.4.0 (Ubuntu 24.04)
 
     * - torch-neuronx 2.14.3.1
       - Ubuntu 24.04
@@ -190,13 +245,13 @@ Virtual Environments pre-installed
       - JAX NeuronX 0.11.2
       - /opt/aws_neuronx_venv_jax_0_11_2
 
-    * - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 24.04, Ubuntu 26.04)
-      - vLLM 0.32.0, vllm-neuron 0.32.0.1.3.0
-      - /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_3_0
+    * - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.4.0 (Ubuntu 24.04, Ubuntu 26.04)
+      - vLLM 0.32.0, vllm-neuron 0.32.0.1.4.0
+      - /opt/aws_neuronx_venv_pytorch_inference_vllm_0_32_0_1_4_0
 
-    * - Deep Learning AMI Neuron PyTorch Inference vLLM Omni 0.32.0.0.3.0 (Ubuntu 24.04)
-      - vLLM Omni 0.32.0, vllm-omni-neuron 0.32.0.0.3.0
-      - /opt/aws_neuronx_venv_pytorch_inference_vllm_omni_0_32_0_0_3_0
+    * - Deep Learning AMI Neuron PyTorch Inference vLLM Omni 0.32.0.0.4.0 (Ubuntu 24.04)
+      - vLLM Omni 0.32.0, vllm-omni-neuron 0.32.0.0.4.0
+      - /opt/aws_neuronx_venv_pytorch_inference_vllm_omni_0_32_0_0_4_0
 
     * - Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04, Ubuntu 26.04)
       - PyTorch 2.14.0, torch-neuronx 2.14.3.1, TorchTitan
@@ -373,14 +428,14 @@ SSM Parameter Prefix
     * - Deep Learning AMI Neuron JAX 0.11.2 (Ubuntu 26.04)
       - /aws/service/neuron/dlami/jax-0.11.2/ubuntu-26.04
 
-    * - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 24.04)
-      - /aws/service/neuron/dlami/pytorch-inference-vllm-0.32.0.1.3.0/ubuntu-24.04
+    * - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.4.0 (Ubuntu 24.04)
+      - /aws/service/neuron/dlami/pytorch-inference-vllm-0.32.0.1.4.0/ubuntu-24.04
 
-    * - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.3.0 (Ubuntu 26.04)
-      - /aws/service/neuron/dlami/pytorch-inference-vllm-0.32.0.1.3.0/ubuntu-26.04
+    * - Deep Learning AMI Neuron PyTorch Inference vLLM 0.32.0.1.4.0 (Ubuntu 26.04)
+      - /aws/service/neuron/dlami/pytorch-inference-vllm-0.32.0.1.4.0/ubuntu-26.04
 
-    * - Deep Learning AMI Neuron PyTorch Inference vLLM Omni 0.32.0.0.3.0 (Ubuntu 24.04)
-      - /aws/service/neuron/dlami/pytorch-inference-vllm-omni-0.32.0.0.3.0/ubuntu-24.04
+    * - Deep Learning AMI Neuron PyTorch Inference vLLM Omni 0.32.0.0.4.0 (Ubuntu 24.04)
+      - /aws/service/neuron/dlami/pytorch-inference-vllm-omni-0.32.0.0.4.0/ubuntu-24.04
 
     * - Deep Learning AMI Neuron torch-neuronx 2.14.3.1 (Ubuntu 24.04)
       - /aws/service/neuron/dlami/torch-neuronx-2.14.3.1/ubuntu-24.04
@@ -428,14 +483,14 @@ Use SSM Parameter to launch instance directly via CLI
 
 You can use the AWS CLI to resolve the latest DLAMI ID and launch an instance in a single command. This is particularly useful for scripting and automation workflows.
 
-Below is an example of launching a Trn2 instance using the vLLM 0.32.0.1.3.0 single-framework DLAMI: 
+The following command launches a Trn2 instance using the vLLM 0.32.0.1.4.0 single-framework DLAMI.
 
 
 .. code-block::
 
     aws ec2 run-instances \
     --region us-east-1 \
-    --image-id resolve:ssm:/aws/service/neuron/dlami/pytorch-inference-vllm-0.32.0.1.3.0/ubuntu-24.04/latest/image_id \
+    --image-id resolve:ssm:/aws/service/neuron/dlami/pytorch-inference-vllm-0.32.0.1.4.0/ubuntu-24.04/latest/image_id \
     --count 1 \
     --instance-type trn2.48xlarge \
     --key-name <my-key-pair> \
@@ -461,12 +516,14 @@ Each Neuron DLAMI includes the SDK version in its description. To find DLAMIs as
     aws ec2 describe-images \
       --owners amazon \
       --filters "Name=name,Values=Deep Learning *Neuron*" \
-                "Name=description,Values=*Neuron SDK 2.34.0*" \
+                "Name=description,Values=*Neuron SDK 2.34.1*" \
       --query 'Images[].{Name:Name, ImageId:ImageId}' \
       --output table \
       --region us-east-1
 
-Replace ``2.34.0`` with the desired SDK version. This is useful for finding DLAMIs from previous releases when a specific DLAMI type is no longer published in newer releases.
+Replace ``2.34.1`` with the desired SDK version. This is useful for finding DLAMIs from previous releases when a specific DLAMI type is no longer published in newer releases.
+
+Starting with Neuron 2.34.1, the results include both x86_64 and Arm64 DLAMIs. To list only one architecture, add ``"Name=architecture,Values=x86_64"`` (or ``arm64``) to the ``--filters``.
 
 The SDK version also appears in each DLAMI's name (format: ``<DLAMI name> (<OS>) SDK <version> <build-date>``), so you can filter on ``Name=name`` instead if you prefer:
 
@@ -474,7 +531,7 @@ The SDK version also appears in each DLAMI's name (format: ``<DLAMI name> (<OS>)
 
     aws ec2 describe-images \
       --owners amazon \
-      --filters "Name=name,Values=Deep Learning *Neuron* SDK 2.34.0 *" \
+      --filters "Name=name,Values=Deep Learning *Neuron* SDK 2.34.1 *" \
       --query 'Images[].{Name:Name, ImageId:ImageId}' \
       --output table \
       --region us-east-1

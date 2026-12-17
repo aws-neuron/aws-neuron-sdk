@@ -6,7 +6,9 @@ Kubernetes environment setup for Neuron
 Introduction
 ------------
 
-Customers that use Kubernetes can conveniently integrate Inf1/Trn1 instances into their workflows. This tutorial will go through deploying the neuron device plugin daemonset and also how to allocate neuron cores or devices to application pods.
+You can run Neuron workloads on Kubernetes with Inf2, Trn1, Trn2, and Trn3 instances. This tutorial shows how to deploy the Neuron device plugin DaemonSet and how to allocate NeuronCores or Neuron devices to application pods.
+
+To install the device plugin and the other Neuron components with one command, see :ref:`Neuron Helm chart <k8s-neuron-helm-chart>`. For attribute-based device selection and topology-aware allocation on Kubernetes 1.34 and later, see :ref:`neuron-dra`.
 
 .. dropdown:: Prerequisite
       :class-title: sphinx-design-class-title-small

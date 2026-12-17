@@ -24,7 +24,7 @@ If you already have a previous Neuron release installed, this section provide li
 
     .. tab-item:: TensorFlow 2.10.1
 
-        .. include:: /setup/install-templates/inf1/note-setup-general.rst
+        .. include:: /setup/install-templates/note-setup-general.rst
 
         .. note::
 
@@ -35,7 +35,7 @@ If you already have a previous Neuron release installed, this section provide li
 
     .. tab-item:: TensorFlow 2.9.3
 
-        .. include:: /setup/install-templates/inf1/note-setup-general.rst
+        .. include:: /setup/install-templates/note-setup-general.rst
 
         .. note::
 
@@ -46,7 +46,7 @@ If you already have a previous Neuron release installed, this section provide li
 
     .. tab-item:: TensorFlow 2.8.4
 
-        .. include:: /setup/install-templates/inf1/note-setup-general.rst
+        .. include:: /setup/install-templates/note-setup-general.rst
 
         .. note::
 

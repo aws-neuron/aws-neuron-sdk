@@ -1,9 +1,9 @@
 .. meta::
    :description: Install AWS Neuron SDK for PyTorch and JAX on Inferentia and Trainium instances
    :keywords: neuron, installation, setup, pytorch, jax, inferentia, trainium, inf2, trn1, trn2, trn3
-   :instance-types: inf2, trn1, trn2, trn3, inf1
+   :instance-types: inf2, trn1, trn2, trn3
    :content-type: navigation-hub
-   :date-modified: 2026-10-13
+   :date-modified: 2026-12-17
 
 .. _setup-guide-index:
 
@@ -45,19 +45,19 @@ Instance Comparison
      - Use Case
      - Status
    * - Trn3
-     - :doc:`v4 </about-neuron/arch/neuron-hardware/neuron-core-v4>`
+     - :doc:`v4 </platforms/arch/neuron-hardware/neuron-core-v4>`
      - Training and inference (latest generation)
      - Current
    * - Trn2
-     - :doc:`v3 </about-neuron/arch/neuron-hardware/neuron-core-v3>`
+     - :doc:`v3 </platforms/arch/neuron-hardware/neuron-core-v3>`
      - Training and inference
      - Current
    * - Trn1
-     - :doc:`v2 </about-neuron/arch/neuron-hardware/neuron-core-v2>`
+     - :doc:`v2 </platforms/arch/neuron-hardware/neuron-core-v2>`
      - Training and inference
      - Current
    * - Inf2
-     - :doc:`v2 </about-neuron/arch/neuron-hardware/neuron-core-v2>`
+     - :doc:`v2 </platforms/arch/neuron-hardware/neuron-core-v2>`
      - Inference
      - Current
    * - Inf1
@@ -71,11 +71,13 @@ Installation by Framework
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: PyTorch
+   .. grid-item-card::
       :link: pytorch/index
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **PyTorch**
+      ^^^
       **Recommended for most users**
       
       - PyTorch 2.13 or 2.14 with TorchNeuron, the native Neuron backend
@@ -84,11 +86,13 @@ Installation by Framework
       
       :bdg-success:`Most Popular`
 
-   .. grid-item-card:: JAX
+   .. grid-item-card::
       :link: jax/index
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **JAX**
+      ^^^
       **For JAX users**
       
       - JAX 0.10.0 - 0.11.2 with Neuron backend
@@ -101,12 +105,35 @@ Multi-framework DLAMI
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: 🚀 Neuron multi-framework DLAMI
+   .. grid-item-card::
       :link: multiframework-dlami
       :link-type: doc
       :class-card: sd-border-2
 
+      **🚀 Neuron multi-framework DLAMI**
+      :bdg-primary:`quickstart`
+      ^^^
       Pre-configured AMI with PyTorch, JAX, and vLLM virtual environments ready to use. The fastest way to get started with any framework.
+
+Arm-based (aarch64) hosts
+-------------------------
+
+.. grid:: 1
+   :gutter: 3
+
+   .. grid-item-card::
+      :link: setup-aarch64-how-to
+      :link-type: ref
+      :class-card: sd-border-2
+
+      **Set up Neuron on an aarch64 Trn3 Gen2 instance**
+      :bdg-primary:`how-to`
+      ^^^
+      Install the Neuron driver, runtime, tools, and a framework on Trn3 Gen2 (``trn3en.24xlarge``) instances, which use an Arm-based (aarch64) host CPU.
+
+      - Supports: Trn3 Gen2
+
+      :bdg-info:`New in 2.34.1`
 
 Common Issues
 -------------
@@ -160,11 +187,13 @@ Legacy Inf1 Support
 
 .. grid:: 1
 
-   .. grid-item-card:: Inf1 Installation (Legacy, Archived)
+   .. grid-item-card::
       :link: /archive/setup/legacy-inf1/index
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **Inf1 Installation (Legacy, Archived)**
+      ^^^
       Install Neuron SDK for Inferentia 1 instances (archived)
       
       :bdg-danger:`Archived`
@@ -184,4 +213,5 @@ Additional Resources
    PyTorch <pytorch/index>
    JAX <jax/index>
    Multi-framework <multiframework-dlami>
+   aarch64 (Arm) hosts <aarch64>
    Troubleshooting <troubleshooting>

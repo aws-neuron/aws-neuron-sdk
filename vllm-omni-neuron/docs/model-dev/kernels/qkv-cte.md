@@ -4,7 +4,7 @@ myst:
     description: "What the vendored MXFP8 QKV context-encode projection adds on top of the NKI Library's qkv kernel for Wan2.2: an across-heads (Distributed) RMSNorm with an in-kernel cross-TP all-reduce, a bundled rotate-half RoPE in the same apply pass, PSUM I-group tiling that decouples the S-multibuffering degree from the output width, graduated MX weight prefetch, and individual QKV projections — plus the interface Wan calls it through."
     keywords: "NKI, QKV projection, qkv, qkv_cte, context encoding, MXFP8, ROW_MX, FP8, DistributedRMSNorm, RMS_NORM_ACROSS_HEADS, qk-norm, rotate-half RoPE, PSUM banks, I-group tiling, weight prefetch, multi-buffering, replica_groups, all_reduce, Wan2.2, DiT, diffusion, Trainium, trn3, NeuronCore-v4"
     content_type: "kernel-reference"
-    date-modified: "2026-11-04"
+    date-modified: "2026-12-01"
 ---
 
 # Kernel reference: `qkv_cte` — Wan2.2 additions to the NKI Library QKV CTE MXFP8 projection
@@ -31,13 +31,13 @@ pattern onto another model.
   runs the same across-heads norm and RoPE on the BF16 path: `WanSelfAttentionBF16Fused` at
   LNC2 and `LingBotSelfAttention` at LNC1.
 - **Source:**
-  [`qkv_cte.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv_cte.py)
+  [`qkv_cte.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/core/qkv/qkv_cte.py)
   (the MX path; the BF16 path has its own I-group schedule, `_bf16_across_heads_schedule`),
-  [`qkv_cte_utils.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv_cte_utils.py)
+  [`qkv_cte_utils.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/core/qkv/qkv_cte_utils.py)
   (arg validation, `QKV_CTE_Config` / `QKV_CTE_Dims`),
-  [`qkv.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv.py)
+  [`qkv.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/core/qkv/qkv.py)
   (the CTE-only dispatch closure),
-  [`qkv_shim.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/qkv_shim.py)
+  [`qkv_shim.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/qkv_shim.py)
   (the `@nki.jit` torch shim), and
   [`row_mx_kernels.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/quantization/row_mx_kernels.py)
   / [`row_mx_modules.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/quantization/row_mx_modules.py)
@@ -361,7 +361,7 @@ Returns the projected activation in the requested layout, BF16.
 - NKI Library [QKV Kernel API reference](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/api/qkv.html)
   and [aws-neuron/nki-library](https://github.com/aws-neuron/nki-library) `nkilib/core/qkv/` — the
   upstream kernel this page is a delta against
-- [`qkv_cte.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/core/qkv/qkv_cte.py)
+- [`qkv_cte.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/wan2_2/nkilib/core/qkv/qkv_cte.py)
   — the MX path: I-group loop, graduated prefetch, the degree cost model, and the norm/RoPE pass
 - [`row_mx_modules.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/quantization/row_mx_modules.py)
   — the projection wrapper and the two Wan attention classes that call it

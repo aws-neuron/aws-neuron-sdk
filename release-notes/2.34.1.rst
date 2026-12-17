@@ -1,0 +1,132 @@
+.. _neuron-2-34-1-whatsnew:
+.. _latest-neuron-release:
+
+.. meta::
+   :description: The official release notes for the AWS Neuron SDK, version 2.34.1. Adds initial support for Trn3 Gen2 instances (aarch64 hosts). Release date: 12/17/2026.
+   :keywords: AWS Neuron, release notes, 2.34.1, patch release, aarch64, arm64, Trn3 Gen2, trn3en.24xlarge
+   :date-modified: 2026-12-17
+
+AWS Neuron SDK 2.34.1 release notes
+===================================
+
+**Date of release**: December 17, 2026
+
+Neuron 2.34.1 is a patch release for Neuron 2.34.0. It adds initial support for Arm-based (aarch64) host CPUs, starting with Amazon EC2 Trn3 Gen2 instances (``trn3en.24xlarge``). These instances have Trainium3 chips and an AWS Graviton host CPU. For the full set of changes in 2.34.0, see :doc:`the Neuron 2.34.0 release notes </release-notes/2.34.0>`.
+
+What's in this release
+----------------------
+
+**Support for Trn3 Gen2 instances with aarch64 hosts**: Neuron components ship aarch64 builds for Trn3 Gen2. Debian packages use the ``arm64`` architecture suffix, Python wheels use the ``linux_aarch64`` platform tag, and container images use one release tag for both x86_64 and aarch64 hosts. Support in this release is functional. See :ref:`aarch64-overview` and :ref:`aarch64-packages-ref`.
+
+Neuron Deep Learning Containers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* The vLLM Neuron, vLLM Omni Neuron, TorchNeuron training, and JAX training DLCs support aarch64 and x86_64 hosts through multi-architecture image tags. The vLLM Neuron and vLLM Omni Neuron DLCs include plug-in versions 0.32.0.1.4.0 and 0.32.0.0.4.0, respectively. See :ref:`aarch64-neuron-dlc-images`.
+* The SGLang-Neuron inference DLC includes plug-in version 0.2.0. The same image tag works on Trn3 Gen2 aarch64 hosts and supported x86_64 hosts. See :ref:`aarch64-neuron-dlc-images` for the image tag and :ref:`aarch64-known-limits-ref` for limits on aarch64 hosts.
+
+Neuron Deep Learning AMIs
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* This release adds Arm64 Base, Multi-Framework, and single-framework Neuron DLAMIs for Trn3 Gen2. The vLLM and vLLM Omni DLAMIs include Neuron plug-in versions 0.32.0.1.4.0 and 0.32.0.0.4.0, respectively. See :ref:`neuron-dlami-arm64` for the available operating systems and how to find an AMI.
+
+Neuron Kernel Interface (NKI)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* NKI 0.8.1 adds the opt-in ``CompileConfig(direct_loop_branches=True)`` option, lets the scheduling APIs swap the lifetimes of SBUF buffers pinned to the same ``address``, and fixes false memory-clobber errors with ``Allocation.LINEAR``. See :ref:`nki-2-34-1-rn`.
+
+JAX NeuronX
+~~~~~~~~~~~
+
+* JAX NeuronX and the PJRT plugin (``libneuronxla``) support Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``) with JAX 0.10.0 and 0.11.2. Run one JAX process per node, with 16 logical NeuronCores per node at LNC=2. Data parallel, FSDP, and expert parallel workloads run on up to 18 instances in one rack. Tensor parallelism within a chip is supported on one instance. Across instances, see :ref:`aarch64-known-limits-ref`.
+
+Neuron Observer
+~~~~~~~~~~~~~~~
+
+* Neuron Observer 0.3.1 supports Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``) on Amazon EKS. See :ref:`neuron-observer-index`.
+
+TorchNeuron
+~~~~~~~~~~~
+
+* TorchNeuron supports Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``). See :ref:`torch-neuron-home`.
+
+TorchTitan Neuron
+~~~~~~~~~~~~~~~~~
+
+* TorchTitan Neuron supports Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``). See :ref:`about-torchtitan-on-neuron`.
+
+TorchAO Neuron
+~~~~~~~~~~~~~~
+
+* TorchAO Neuron supports Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``). See :ref:`about-torchao-neuron`.
+
+Neuron Developer Tools and Neuron Explorer
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Neuron Explorer, neuron-monitor, neuron-top, neuron-ls, and nccom-test support Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``). To install the tools on these instances, see :ref:`setup-aarch64-how-to`.
+
+vLLM Neuron
+~~~~~~~~~~~
+
+* vLLM Neuron 0.32.0.1.4.0 supports Trn3 Gen2 instances with an aarch64 host CPU (``trn3en.24xlarge``), including improved support for multi-node deployments. Not all collective algorithms and meshes are supported yet. See :ref:`aarch64-known-limits-ref` and the `0.32.0.1.4.0 release on GitHub <https://github.com/vllm-project/vllm-neuron/releases/tag/v0.32.0.1.4.0>`_.
+
+vLLM Omni Neuron
+~~~~~~~~~~~~~~~~
+
+* vLLM Omni Neuron 0.32.0.0.4.0 (Beta) adds lower-core serving options and reduces latency for select video generation models. See the :doc:`vLLM Omni Neuron documentation </vllm-omni-neuron/docs/index>` for setup and model guides, and the `vLLM Omni Neuron releases on GitHub <https://github.com/aws-neuron/vllm-omni-neuron/releases>`_ for the full list of changes and known issues.
+* Validation of vLLM Omni Neuron on Trn3 Gen2 instances (``trn3en.24xlarge``) is ongoing. Full support is planned for the next vLLM Omni Neuron release.
+
+SGLang-Neuron
+~~~~~~~~~~~~~
+
+* SGLang-Neuron 0.2.0 (Public Preview) supports Trn3 Gen2 UltraServers with an aarch64 host CPU (``trn3en.24xlarge``), including prefill-decode disaggregation across nodes. LingBot-World-V2, MiniMax-H3, and Wan2.2 now run on Trn3, with FP8 DiT inference for Wan2.2 and MiniMax-H3. See :ref:`sglang-2-34-1-rn`.
+* The container image uses one multi-architecture tag for aarch64 and x86_64 hosts: ``public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04``.
+
+Known limits
+------------
+
+Collective communication operations on aarch64 hosts do not use optimized algorithms yet, and other limits apply. See :ref:`aarch64-known-limits-ref`.
+
+* **Neuron Developer Tools**: On Trn3 Gen2 instances, ``nccom-test`` does not support the ``sendrecv`` operation. See :ref:`nccom-test`.
+* **JAX NeuronX**: Run one JAX process per node. Collective-permute operations work only between directly linked NeuronCores, in closed rings. See :ref:`aarch64-known-limits-ref`.
+
+* **TorchNeuron**: On aarch64 hosts with the upstream ``torch`` wheel, a forked process can hang on its first CPU operation if the parent process already ran multi-threaded CPU work. This affects ``DataLoader`` workers that use ``multiprocessing_context="fork"`` (the default on Python 3.12 and 3.13) and more than one CPU thread. Use ``multiprocessing_context="spawn"`` or ``"forkserver"`` instead. ``forkserver`` is the default on Python 3.14.
+
+* **All workloads**: On Trn3 Gen2 instances, set
+  ``NEURON_RT_DBG_MESH_CHANNEL_BUFFER_SIZE=67108864`` in the environment of
+  every process before you start a workload. Collective communication
+  operations on Trn3 Gen2 need this 64 MiB mesh channel buffer.
+
+* **Multi-node jobs**: Use the latest EFA installer on Trn3 Gen2 instances with an aarch64 host CPU.
+
+Bug fixes
+---------
+
+* **Neuron Runtime**: Fixed host collectives (``nrta_cc_*``) aborting the process when an input or output tensor is too small for the operation. The operation now fails with ``NRT_INVALID``.
+* **Neuron Runtime**: ``nrt_async_sendrecv_*`` is deprecated. It is only supported on Trn1, Inf2 and Trn2 instances and will not be supported on other instance types. On unsupported instances, ``nrt_async_sendrecv_init()`` fails with an error that says so and points to the libfabric API as the alternative.
+* **JAX NeuronX (PJRT plugin)**: Fixed incorrect gradients for gather and scatter operations on an operand that is sharded along the indexed dimension, for example an embedding lookup or ``jnp.take_along_axis`` over a vocabulary sharded with tensor parallelism.
+
+Package and library updates
+---------------------------
+
+.. grid:: 1
+        :gutter: 2
+
+        .. grid-item-card::
+                :link: latest-neuron-release-artifacts
+                :link-type: ref
+                :class-card: sd-border-2
+
+                **Neuron 2.34.1 release artifacts**
+                ^^^
+                The libraries and packages updated in this Neuron release.
+
+Component release notes
+-----------------------
+
+* For the full set of component release notes across Neuron versions, see :doc:`/release-notes/components/index`.
+
+Previous releases
+-----------------
+
+* :doc:`Neuron 2.34.0 </release-notes/2.34.0>`
+* :doc:`Neuron 2.33.0 </release-notes/prev/2.33.0>`

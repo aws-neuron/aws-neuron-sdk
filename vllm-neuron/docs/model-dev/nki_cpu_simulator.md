@@ -3,7 +3,7 @@ myst:
   html_meta:
     description: "NKI CPU simulator for kernel testing"
     content_type: "conceptual-deep-dive"
-    date-modified: "2026-06-23"
+    date-modified: "2026-11-26"
 ---
 
 # NKI CPU Simulator
@@ -76,16 +76,12 @@ Always use a timeout (e.g. `--timeout 60`) when running tests with the simulator
 
 ## Running tests
 
-``` bash
-# NKI unit tests (dtype conversion, can_run_kernel)
-VLLM_NEURON_CPU_MODE=1 pytest test/vllm_neuron/nki/test_nki_cpu_sim.py -v --timeout=60
+Follow the [CPU development workflow](cpu-development.md) to install the
+plugin and run the CPU smoke check.
 
-# Functional tests in CPU mode (no simulator — fast)
-VLLM_NEURON_CPU_MODE=1 pytest test/vllm_neuron/functional/ -v --timeout=60
-
-# Functional tests with simulator (slow — small shapes only)
-VLLM_NEURON_CPU_MODE=1 NKI_SIMULATOR=1 pytest test/vllm_neuron/functional/ -v --timeout=60
-```
+To run code that calls an NKI kernel through the simulator, set both
+`VLLM_NEURON_CPU_MODE=1` and `NKI_SIMULATOR=1`, keep input shapes small, and
+pass a timeout (for example `--timeout=60` with pytest).
 
 ## Limitations
 

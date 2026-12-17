@@ -23,7 +23,7 @@ If you already have a previous Neuron release installed, this section provide li
 
     .. tab-item:: PyTorch 1.13.1
 
-        .. include:: /setup/install-templates/inf1/note-setup-general.rst
+        .. include:: /setup/install-templates/note-setup-general.rst
 
         .. note::
 

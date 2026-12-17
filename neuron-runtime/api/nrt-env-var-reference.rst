@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference for AWS Neuron Runtime (NRT) environment variables that configure NeuronCore allocation, collectives, memory, logging, profiling, and debugging on Trainium and Inferentia.
-   :date-modified: 2026-11-15
-   :keywords: Neuron, Neuron Runtime, NRT, libnrt, environment variables, NEURON_RT, NEURON_RT_VISIBLE_CORES, NEURON_RT_LOG_LEVEL, configuration, logging, profiling
+   :date-modified: 2026-12-09
+   :keywords: Neuron, Neuron Runtime, NRT, libnrt, environment variables, NEURON_RT, NEURON_RT_VISIBLE_CORES, NEURON_RT_LOG_LEVEL, NEURON_RT_ULTRASERVER_MODE, NEURON_RT_IO_RING_CACHE_SIZE, UltraServer, configuration, logging, profiling
 
 .. _nrt-env-var-reference:
 
@@ -76,6 +76,10 @@ runtime do something specific that the framework does not configure for you.
      - Unsigned integer; default: ``2`` (``1`` on Trn1)
      - Core allocation & topology
      - Set the LNC size: how many physical NeuronCores fuse into one logical core. Must be a power of two dividing the per-device core count; only ``2`` is publicly supported on Trn2+.
+   * - ``NEURON_RT_ULTRASERVER_MODE``
+     - Unsigned integer enum; default: unset. Required on Trn2 UltraServer nodes
+     - Core allocation & topology
+     - Sets the UltraServer configuration that this node runs in: ``1`` four-node, ``2`` two-node horizontal, ``3`` two-node vertical, or ``4`` single-node. Required on Trn2 UltraServer nodes: if the variable is unset, runtime initialization fails with ``UltraServer mode has not been set``. On Trn3 UltraServer nodes it is optional; if it is unset, the runtime uses the mode already configured on the server. When you set it, the value must be a mode that the node's reservation supports; otherwise initialization fails with ``mode requested (N) is not available``. Requesting a mode that differs from the one already set on the server also fails, with ``attempting to override existing UltraServer mode``. The node lists its supported modes in ``/sys/class/neuron_device/ultraserver_mode``. On Amazon EKS, the UltraServer init script sets this variable for each worker pod; see :ref:`containers-how-to-ultraserver`. Without that script, set it yourself; for example, set it to ``4`` to run one Trn2 UltraServer node on its own. The variable is ignored on instances that are not UltraServer nodes. The values match the ``neuron_ultraserver_mode`` enumeration in :ref:`api_neuron_driver_shared_h`.
    * - ``NEURON_RT_ROOT_COMM_ID``
      - Host-and-port string; default: unset
      - Networking & barriers
@@ -136,6 +140,21 @@ runtime do something specific that the framework does not configure for you.
    cause silent data corruption in model outputs or hangs at runtime, among
    other unexpected failures.
 
+.. _nrt-env-ultraserver-single-node:
+
+To run on one Trn2 UltraServer node without the Amazon EKS UltraServer init script,
+first confirm that the node supports single-node mode (``4``), then set the
+mode before you start the process:
+
+.. code-block:: bash
+
+   # List the UltraServer modes that this node supports
+   cat /sys/class/neuron_device/ultraserver_mode
+
+   # Run in single-node mode
+   export NEURON_RT_ULTRASERVER_MODE=4
+   python myapp.py
+
 .. _nrt-env-performance:
 
 Performance tuning
@@ -161,6 +180,10 @@ bottleneck in collectives, scratchpad memory, or the networking proxy path.
      - Unsigned integer; default: ``8``, max ``63``
      - DMA & execution
      - In-flight request depth for the hardware execution queue. Capped at 63 by the 4 MB host DMA allocation limit; higher values warn and clamp rather than fail.
+   * - ``NEURON_RT_IO_RING_CACHE_SIZE``
+     - Unsigned integer; default: ``1``
+     - DMA & execution
+     - Sets the maximum number of IO DMA descriptor-ring sets that the runtime keeps for each IO queue of each loaded model (NEFF). Each model has its own cache; models do not share it. The cache key is the device addresses of the tensors that the queue moves. If an execution uses the same tensor addresses as a cached entry, the runtime uses the cached rings again. If not, the runtime builds the descriptors again from the NEFF and uploads them before the execution starts, which adds host time and host-to-device traffic to the submit path. When the cache is full, the runtime removes the least recently used entry. Each entry uses device memory equal to one copy of the queue's descriptor rings. The runtime allocates an entry only on a cache miss, so this value is an upper limit, not a reservation. ``0`` disables the cache. Increase the value when a model runs with a small set of input and output buffers that rotate. To get cache hits, keep the per-step input and output buffers at the same device addresses instead of allocating new buffers for each step.
    * - ``NEURON_RT_XU_WORKER_ENABLE_LOW_LATENCY_COMPLETION``
      - Boolean; default: ``true``
      - DMA & execution
@@ -470,8 +493,10 @@ Related reference
 -----------------
 
 - :ref:`nrt-configuration` — the Neuron Runtime configuration guide, with worked examples for core allocation, logging, and timeouts.
-- :ref:`nrt-troubleshooting` — diagnose and resolve runtime failures on Inf1, Inf2, and Trn1.
+- :ref:`nrt-troubleshooting` — diagnose and resolve runtime failures on Inf2 and Trn1.
 - :doc:`Neuron Runtime core dumps </neuron-runtime/explore/core-dump-deep-dive>` — how the core-dump directory variables are used.
+- :ref:`containers-how-to-ultraserver` — how the UltraServer init script sets ``NEURON_RT_ULTRASERVER_MODE`` on Amazon EKS.
+- :ref:`api_neuron_driver_shared_h` — the ``neuron_ultraserver_mode`` enumeration that ``NEURON_RT_ULTRASERVER_MODE`` uses.
 
 Learn more
 ----------

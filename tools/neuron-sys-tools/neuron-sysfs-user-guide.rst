@@ -196,7 +196,7 @@ Neuron Device fields
 
   * ``arch_type``: The architecture type of the Neuron Device. Sample architecture types are v1, v2, and v3. You can only read the value. You cannot change it.
 
-  * ``instance_type``: The instance type of the Neuron Device. Sample instance types are Inf1, Inf2, and Trn1. You can only read the value. You cannot change it.
+  * ``instance_type``: The instance type of the Neuron Device. Sample instance types are Inf2 and Trn1. You can only read the value. You cannot change it.
 
   * ``device_name``: The Neuron Device type. Sample Neuron Device types are Inferentia, Inferentia2, and Trainium1. You can only read the value. You cannot change it.
 
@@ -373,7 +373,7 @@ Starting with Neuron Driver 2.31, the Neuron Driver describes the instance's har
 
 ``platform/``: Information about the instance's platform and its interconnect topology.
 
-* ``family``: The platform family. For details, see `Neuron AWS EC2 Platform Architecture <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/about-neuron/arch/index.html#neuron-aws-ec2-platform-architecture>`__.
+* ``family``: The platform family. For details, see `Neuron AWS EC2 Platform Architecture <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/index.html#neuron-aws-ec2-platform-architecture>`__.
 
 * ``num_chips``: The number of Neuron Devices in the instance.
 

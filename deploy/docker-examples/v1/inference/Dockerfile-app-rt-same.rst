@@ -1,7 +1,12 @@
-.. _app-rt-same-dockerfile:
+:orphan:
 
-Dockerfile with Application and Runtime in same Container
-=========================================================
+.. meta::
+   :noindex:
+   :nofollow:
+   :http-equiv=refresh: 0; url=../../../../archive/deploy/docker-examples/v1/inference/Dockerfile-app-rt-same.html
+   :description: This page moved to the archive.
 
-.. literalinclude:: Dockerfile.torch-neuron
-   :linenos:
+Dockerfile with Application and Runtime in same Container (Inf1)
+================================================================
+
+This page has moved to the archive. If you are not redirected, see :doc:`/archive/deploy/docker-examples/v1/inference/Dockerfile-app-rt-same`.

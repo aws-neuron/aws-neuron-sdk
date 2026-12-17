@@ -24,7 +24,7 @@ If you already have a previous Neuron release installed, this section provide li
 
     .. tab-item:: MXNet 1.8.0
 
-        .. include:: /setup/install-templates/inf1/note-setup-general.rst
+        .. include:: /setup/install-templates/note-setup-general.rst
 
         .. note::
 
@@ -35,7 +35,7 @@ If you already have a previous Neuron release installed, this section provide li
 
     .. tab-item:: MXNet 1.5.1
 
-        .. include:: /setup/install-templates/inf1/note-setup-general.rst
+        .. include:: /setup/install-templates/note-setup-general.rst
 
         .. note::
 

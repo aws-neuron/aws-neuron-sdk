@@ -43,7 +43,7 @@ This section provide links that will assist you to quickly start with a fresh in
        This document is retained for archival reference only.
 
 
-.. include:: /includes/setup/tab-inference-mxnet-neuron-al2.txt
+.. include:: /archive/includes/setup/tab-inference-mxnet-neuron-al2.txt
 
 .. include:: /archive/mxnet-neuron/setup/mxnet-update-u20.rst
 

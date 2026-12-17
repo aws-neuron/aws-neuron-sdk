@@ -42,7 +42,7 @@ Catch up on the latest Neuron news
    .. grid-item-card::
       :link: /about-neuron/whats-new
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **What's New in Neuron**
       ^^^
@@ -57,7 +57,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /about-neuron/what-is-neuron
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **What is AWS Neuron?**
       ^^^
@@ -67,18 +67,18 @@ Learn about AWS Neuron
    :gutter: 2
 
    .. grid-item-card::
-      :link: /about-neuron/arch/index
+      :link: /platforms/arch/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Neuron architecture**
       ^^^
       Understand the Neuron hardware and software architecture
 
    .. grid-item-card::
-      :link: /about-neuron/arch/neuron-features/index
+      :link: /platforms/arch/neuron-features/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Neuron features**
       ^^^
@@ -87,7 +87,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /torch/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **TorchNeuron (native PyTorch)**
       ^^^
@@ -96,7 +96,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /jax/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **JAX on Neuron**
       ^^^
@@ -105,7 +105,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Training on Neuron**
       ^^^
@@ -114,7 +114,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /inference
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Inference on Neuron**
       ^^^
@@ -123,7 +123,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /vllm-neuron/docs/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **vLLM Neuron**
       ^^^
@@ -132,7 +132,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /vllm-omni-neuron/docs/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **vLLM Omni Neuron**
       ^^^
@@ -141,7 +141,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /nki/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Neuron Kernel Interface (NKI)**
       ^^^
@@ -150,7 +150,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /compiler/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Neuron Compiler**
       ^^^
@@ -159,7 +159,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /neuron-runtime/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Neuron Runtime**
       ^^^
@@ -168,7 +168,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /tools/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Neuron developer tools**
       ^^^
@@ -177,7 +177,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /deploy/environments/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Deep Learning AMIs and Containers**
       ^^^
@@ -186,7 +186,7 @@ Learn about AWS Neuron
    .. grid-item-card::
       :link: /deploy/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
       **Deploy on AWS**
       ^^^
@@ -199,10 +199,10 @@ Resources
 * :ref:`Setup guide <setup-guide-index>`
 * :ref:`Release notes <neuron_release_notes>`
 * :ref:`Neuron open source repositories <neuron-oss>`
-* :doc:`Term glossary <arch/glossary>`
+* :doc:`Term glossary </platforms/arch/glossary>`
 * :ref:`Neuron FAQ <neuron_faq>`
 * :doc:`Contributing guidelines FAQ </about-neuron/oss/contributing-faq>`
-* :doc:`Legacy inference frameworks (NxD Inference and NxD Core) </inference-legacy/index>` (support on Trn2 and Trn3 ends in Neuron 2.34)
+* :doc:`Legacy inference frameworks (NxD Inference and NxD Core) </archive/inference-legacy/index>` (archived; support on Trn2 and Trn3 ended in Neuron 2.34)
 * :doc:`Archived documentation </archive/index>`
 
 Support
@@ -226,9 +226,9 @@ If you want to request a feature or report a critical issue, you can contact us 
 
    What is AWS Neuron? <what-is-neuron>
    Neuron FAQ <faq>
-   Neuron features </about-neuron/arch/neuron-features/index>
+   Neuron features </platforms/arch/neuron-features/index>
    SDK maintenance policy <sdk-policy>
    Security <security>
-   Term glossary <arch/glossary>
+   Term glossary </platforms/arch/glossary>
    Troubleshooting <troubleshooting>
    

@@ -1,7 +1,7 @@
 .. meta::
    :description: Conceptual overview of TorchTitan running on AWS Neuron with TorchNeuron. Covers the support matrix, architecture, supported models, and distributed strategies.
    :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, PyTorch, FSDP, DTensor, Llama, DeepSeek, GPT-OSS, pre-training
-   :date-modified: 2026-12-07
+   :date-modified: 2026-12-15
 
 .. _about-torchtitan-on-neuron:
 
@@ -49,16 +49,42 @@ Support matrix
    * - ``torch-neuronx``
      - 2.14.3.1 package family
    * - Python
-     - 3.12, 3.13, 3.14 (Linux x86_64)
+     - 3.12, 3.13, 3.14 (Linux x86_64 and aarch64)
    * - TorchTitan
      - Use `<https://github.com/aws-neuron/torchtitan-neuron>`_, the Neuron fork of upstream ``pytorch/torchtitan`` commit `7cdf0aa9 <https://github.com/pytorch/torchtitan/commit/7cdf0aa9>`_
    * - Instance types
-     - Trn2 and Trn3. Most TorchTitan tutorials use a single ``trn2.48xlarge``
-       with 64 logical NeuronCores (one process per NeuronCore). The Llama3-70B,
-       Llama3-8B HSDP, and Qwen3-235B-A22B tutorials use four nodes.
+     - Trn2 and Trn3. Most tutorials use a single ``trn2.48xlarge`` with
+       64 logical NeuronCores. The Llama3-70B, Llama3-8B HSDP, and
+       Qwen3-235B-A22B tutorials use four nodes as written. A Trn3 Gen2
+       ``trn3en.24xlarge`` has 16 logical NeuronCores per node at LNC=2.
+       Use one training process per logical NeuronCore. See
+       :ref:`torchtitan-neuron-trn3-gen2-tutorials`.
    * - Execution modes
      - Eager, and ``torch.compile`` with ``--compile.backend neuron``
        (static shapes only)
+
+.. _torchtitan-neuron-trn3-gen2-tutorials:
+
+Tutorials on Trn3 Gen2
+~~~~~~~~~~~~~~~~~~~~~~
+
+For the single-node :ref:`basic training <torchtitan-neuron-tutorial-basic>`,
+:ref:`Llama3-8B SimpleFSDP <torchtitan-neuron-tutorial-simple-fsdp>`, and
+:ref:`GPT-OSS 20B <torchtitan-neuron-tutorial-gpt-oss>` examples, set
+``NGPU=16`` and, where set in the launch environment, ``NEURON_RT_NUM_CORES=16``.
+These configurations ran for 10 steps on one Trn3 Gen2 node with
+``NEURON_RT_DBG_MESH_CHANNEL_BUFFER_SIZE=67108864``.
+
+The Qwen3-32B examples in the :ref:`MXFP8 training <torchtitan-neuron-tutorial-mxfp8>`
+and :ref:`MXFP8 auto-tuning <torchtitan-neuron-tutorial-mxfp8-autotuning>`
+tutorials ran out of device memory on one Trn3 Gen2 node. Matching their
+64-core mesh takes four nodes. Matching the 256-core mesh in the four-node
+:ref:`pipeline parallelism <torchtitan-neuron-tutorial-pp>` and
+:ref:`expert parallelism <torchtitan-neuron-tutorial-expert-parallelism>`
+examples takes 16 nodes. In testing, the expert parallelism tutorial
+configuration completed 50 training steps on 16 Trn3 Gen2 nodes in a single
+rack. The four-node MXFP8 configurations and the 16-node pipeline
+parallelism configuration have not been validated.
 
 .. list-table:: Parallelism support
    :header-rows: 1

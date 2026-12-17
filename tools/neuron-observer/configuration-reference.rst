@@ -1,7 +1,7 @@
 .. meta::
    :description: Reference for the Neuron Observer Helm chart configuration values under observer.* — daemon deployment and runtime, Prometheus scraping, Grafana dashboards, AMP, OTel export, and namespace.
    :keywords: Neuron Observer, configuration, reference, Helm, values.yaml, observer, daemon, Prometheus, Grafana, AMP, OTel, namespace, Trainium
-   :date-modified: 10/15/2026
+   :date-modified: 2026-12-17
    :content-type-template: _content-types/reference-general.rst
 
 .. _neuron-observer-configuration-reference:
@@ -42,7 +42,7 @@ Daemon image and scheduling
      - Container image repository.
    * - ``observer.image.tag``
      - string
-     - ``0.3.0``
+     - ``0.3.1``
      - Container image tag.
    * - ``observer.image.pullPolicy``
      - string

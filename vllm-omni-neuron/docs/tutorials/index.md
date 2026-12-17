@@ -19,6 +19,13 @@ End-to-end walkthrough for Wan2.2 A14B video generation on Trainium.
 End-to-end walkthrough for MiniMax-H3 video and soundtrack generation on Trainium.
 :::
 
+:::{grid-item-card} Run MiniMax-H3 on a Single Device
+:link: tutorial-minimax-h3-single-device
+:link-type: doc
+
+Walkthrough for MiniMax-H3 video and soundtrack generation on one Trainium2 device.
+:::
+
 :::{grid-item-card} Deploy LingBot-World-V2
 :link: tutorial-lingbot-world-v2
 :link-type: doc
@@ -41,6 +48,7 @@ End-to-end walkthrough for serving the FLUX.3 Action robot policy over the OpenP
 
 Deploy Wan2.2-A14B <tutorial-wan22-14b>
 Deploy MiniMax-H3 <tutorial-minimax-h3>
+Run MiniMax-H3 on a Single Device <tutorial-minimax-h3-single-device>
 Deploy LingBot-World-V2 <tutorial-lingbot-world-v2>
 Deploy FLUX.3 Action <tutorial-flux3-action>
 :::

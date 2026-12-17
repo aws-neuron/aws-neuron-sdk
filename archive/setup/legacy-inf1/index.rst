@@ -81,7 +81,7 @@ Choose your framework
 Additional resources
 --------------------
 
-- :doc:`/setup/torch-neuron` - Original PyTorch Neuron setup (Inf1)
+- :doc:`/archive/setup/torch-neuron` - Original PyTorch Neuron setup (Inf1)
 - :doc:`/archive/tensorflow/tensorflow-neuron-inference` - TensorFlow Neuron inference (Inf1)
 - :doc:`/release-notes/index` - Version compatibility
 

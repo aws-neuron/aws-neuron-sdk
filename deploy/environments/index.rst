@@ -44,32 +44,44 @@ Get started
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Deep Learning AMIs
+   .. grid-item-card::
       :link: /deploy/environments/dlami
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Deep Learning AMIs**
+      :bdg-info:`overview`
+      ^^^
       Pre-configured EC2 machine images with Neuron SDK, frameworks, and virtual environments. Available in multi-framework, single-framework, and base variants.
 
-   .. grid-item-card:: Deep Learning Container images
+   .. grid-item-card::
       :link: /deploy/environments/dlc-images
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Deep Learning Container images**
+      :bdg-info:`reference`
+      ^^^
       Find the right pre-built Docker image for your framework and workload type. Includes PyTorch, JAX, and vLLM inference containers.
 
-   .. grid-item-card:: Customize a Deep Learning Container
+   .. grid-item-card::
       :link: /deploy/environments/customize-dlc
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Customize a Deep Learning Container**
+      :bdg-primary:`how-to`
+      ^^^
       Extend a Neuron DLC with additional packages or modify published Dockerfiles to fit your project.
 
-   .. grid-item-card:: Build and run Neuron containers with Docker
+   .. grid-item-card::
       :link: /deploy/environments/docker-setup
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Build and run Neuron containers with Docker**
+      :bdg-primary:`how-to`
+      ^^^
       Install Neuron drivers, configure Docker, and build custom containers from scratch on EC2 instances.
 
 Quickstarts
@@ -78,11 +90,14 @@ Quickstarts
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Quickstart: Deploy a DLC with vLLM
+   .. grid-item-card::
       :link: /deploy/environments/quickstart-deploy-dlc
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Quickstart: Deploy a DLC with vLLM**
+      :bdg-primary:`quickstart`
+      ^^^
       Configure and deploy a Deep Learning Container with vLLM for inference. ~30 minutes.
 
 .. toctree::

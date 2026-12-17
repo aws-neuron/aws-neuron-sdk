@@ -4,7 +4,7 @@ myst:
     description: "How to reason about high-quality offline text-to-video generation with diffusion models on vLLM Omni Neuron — the three-stage cost model, the denoising loop as the quality lever, a formal treatment of the parallelism-selection problem (why CFG parallelism, tensor parallelism, and context parallelism differ in efficiency and how to allocate a fixed core budget across them), the per-core HBM budget that decides feasibility, fitting the VAE decode in memory, and ready-to-run deployment commands."
     keywords: "vLLM, Neuron, diffusion, text-to-video, video generation, Wan2.2, DiT, denoiser, VAE, MoE, guidance scale, CFG, inference steps, flow matching, tensor parallelism, context parallelism, CFG parallelism, VAE tiling, NKI kernels, Trainium"
     content_type: "conceptual-deep-dive"
-    date-modified: "2026-07-28"
+    date-modified: "2026-12-01"
 ---
 
 # Optimizing High-Quality Offline Video Generation
@@ -343,7 +343,7 @@ parallel_config:
 
 ## NKI kernels
 
-Wan2.2 uses both kernels vendored under `vllm_omni_neuron/kernels/nkilib/`
+Wan2.2 uses both kernels vendored under `vllm_omni_neuron/kernels/wan2_2/nkilib/`
 and kernels imported from the installed [NKI Library](https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/library/index.html).
 The vendored kernels are adapted for the DiT; the installed library supplies
 additional attention, output-projection, and MLP paths:
@@ -356,11 +356,11 @@ additional attention, output-projection, and MLP paths:
 | `attention_cte` | Installed `nkilib.core.attention` | DiT local attention and VAE decoder attention | Flash attention when the ring path does not apply. |
 | `output_projection_cte` | Installed `nkilib.core.output_projection` | DiT BF16 and FP8 attention output | Output projection. |
 | `mlp` | Installed `nkilib.core.mlp` | DiT BF16 feed-forward | Gate-less GELU up/down projections. |
-| `mlp` | Vendored `vllm_omni_neuron.kernels.nkilib.core.mlp` | DiT FP8 feed-forward | ROW_MX up/down projections. |
+| `mlp` | Vendored `vllm_omni_neuron.kernels.wan2_2.nkilib.core.mlp` | DiT FP8 feed-forward | ROW_MX up/down projections. |
 
 See the [vendored kernel reference](kernels/index.md) for implementation details
 and adaptation guidance. Rows marked "Installed" refer to imports from the
-installed NKI Library, not the copies under `vllm_omni_neuron/kernels/nkilib/`.
+installed NKI Library, not the copies under `vllm_omni_neuron/kernels/wan2_2/nkilib/`.
 
 ## Deployment
 

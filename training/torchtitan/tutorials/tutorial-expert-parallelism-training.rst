@@ -1,7 +1,7 @@
 .. meta::
    :description: Expert parallelism (EP) training with TorchTitan on AWS Neuron. Train the full 94-layer Qwen3-235B-A22B mixture-of-experts model with EP 128 on a four-node Trn3 UltraServer.
    :keywords: TorchTitan, TorchNeuron, AWS Neuron, Trainium, Trainium3, Trn3, UltraServer, tutorial, expert parallelism, EP, mixture of experts, MoE, Qwen3-235B
-   :date-modified: 2026-11-24
+   :date-modified: 2026-12-09
 
 .. _torchtitan-neuron-tutorial-expert-parallelism:
 
@@ -83,10 +83,11 @@ Prerequisites
 
 - A Trn3 Gen1 UltraServer: four Trn3 servers in two racks. All four nodes
   must be in the same UltraServer. See :ref:`aws-trn3-arch`.
-- The four nodes set up for UltraServer mode: the Neuron runtime on each node
-  needs ``NEURON_RT_ULTRASERVER_MODE``, ``NEURON_RT_ULTRASERVER_SERVER_ID``, and
-  ``NEURON_RT_ULTRASERVER_NODE_ID``. This tutorial covers Amazon EKS, where the
-  Neuron UltraServer init container sets them. See
+- The four nodes set up for UltraServer mode. This tutorial covers Amazon EKS,
+  where the Neuron UltraServer init container sets ``NEURON_RT_ULTRASERVER_MODE``
+  for the Neuron runtime on each node. The init container also exports
+  ``NEURON_RT_ULTRASERVER_SERVER_ID`` and ``NEURON_RT_ULTRASERVER_NODE_ID`` for
+  the workload; the Neuron runtime does not read them. See
   :ref:`containers-how-to-ultraserver`.
 - Neuron SDK 2.34 with PyTorch 2.14 and ``torch-neuronx`` verified on each
   node. See :doc:`/torch/get-started/quickstart-torch-neuron`.

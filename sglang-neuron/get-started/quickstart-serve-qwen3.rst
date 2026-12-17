@@ -1,7 +1,7 @@
 .. meta::
    :description: Quickstart for SGLang-Neuron. Start the SGLang-Neuron container image on a trn3.48xlarge instance, serve Qwen3-8B, and send an OpenAI-compatible chat request.
    :keywords: SGLang, SGLang-Neuron, quickstart, Qwen3-8B, AWS Neuron, Trainium3, Trn3, trn3.48xlarge, container image, chat completions
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-quickstart:
 
@@ -24,7 +24,7 @@ Prerequisites
 Before you begin, make sure that you have:
 
 - A trn3.48xlarge instance with Docker Engine.
-- The Neuron driver of Neuron SDK 2.33.0 (``aws-neuronx-dkms`` 2.31.7.0 or later) on the host.
+- The Neuron driver of Neuron SDK 2.34.0 (``aws-neuronx-dkms`` 2.32.6.0 or later) on the host.
 - A bash shell. The commands rely on bash to split ``$DEVICES`` into separate arguments. zsh does not do this.
 - Internet access from the instance, to pull the image and download the checkpoint.
 - Approximately 50 GB of free disk space for the container image and the Qwen3-8B checkpoint.
@@ -51,7 +51,7 @@ In this step, you set the shell variables that the next steps use, and you pull 
 
    .. code-block:: bash
 
-      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04
       MODELS=/path/to/models                 # the checkpoints, mounted at /models
       CACHE=/path/to/cache                   # the compile cache: persistent and local, one directory per image version
       DEVICES=$(for d in /dev/neuron*; do printf -- '--device %s ' "$d"; done)

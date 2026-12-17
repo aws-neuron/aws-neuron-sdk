@@ -23,7 +23,7 @@ Prerequisites
 * A NKI kernel that compiles and gives correct results with the default
   ``CompileConfig``.
 * Neuron Explorer, and a way to profile the kernel on a Trainium instance. See
-  :doc:`/nki/guides/use-neuron-profile`.
+  :doc:`/nki/guides/use-neuron-explorer`.
 * Familiarity with the allocation and scheduling modes. See
   :ref:`Deep dive: NKI compile configuration <nki-compile-config>`.
 
@@ -181,4 +181,4 @@ Related information
 
 * :ref:`NKI CompileConfig options reference <nki-compile-config-ref>`
 * :ref:`Deep dive: NKI compile configuration <nki-compile-config>`
-* :doc:`Profile a NKI kernel with Neuron Explorer </nki/guides/use-neuron-profile>`
+* :doc:`Profile a NKI kernel with Neuron Explorer </nki/guides/use-neuron-explorer>`

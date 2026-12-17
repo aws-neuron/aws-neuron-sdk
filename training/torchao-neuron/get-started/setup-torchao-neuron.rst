@@ -1,5 +1,5 @@
 .. meta::
-   :description: How to install the torchao-neuron wheel from the Neuron pip repository and verify the fused MXFP8 linear on Trn3.
+   :description: Set up TorchAO Neuron on Trn3 with a training container or the Neuron pip repository, then verify MXFP8.
    :keywords: TorchAO, torchao-neuron, MXFP8, AWS Neuron, Trainium, setup, install
    :date-modified: 2026-11-06
    :content-type-template: _content-types/procedural-how-to.rst
@@ -14,31 +14,63 @@ How to set up TorchAO Neuron
 Task overview
 -------------
 
-This topic shows how to install TorchAO Neuron on an AWS Trainium instance and
-verify that the MXFP8 linear layer runs with TorchNeuron. It covers the
-supported install path and a verification step you can use before working
-through the MXFP8 training tutorials.
+Set up TorchAO Neuron on a Trn3 instance and verify that the MXFP8 linear
+layer runs with TorchNeuron.
 
 Prerequisites
 -------------
 
 - **Trainium instance:** Access to a Trn3 instance.
-- **Neuron SDK >= 2.34**
-- **torch-neuronx >= 2.14.3.1:** Run
-  :doc:`/torch/get-started/quickstart-torch-neuron` and confirm the
-  verification script passes before continuing. In particular, confirm
-  ``device='neuron'`` resolves in a plain PyTorch script.
-- **TorchTitan Neuron installed** if you plan to follow the MXFP8 training
-  tutorials: :doc:`/training/torchtitan/get-started/setup-torchtitan-neuron`.
+- **TorchTitan Neuron:** If you plan to follow the MXFP8 training tutorials,
+  check that your environment includes TorchTitan Neuron. For setup instructions, see
+  :doc:`/training/torchtitan/get-started/setup-torchtitan-neuron`.
 
 Instructions
 ------------
 
-**1:** Install TorchAO Neuron on the Trainium instance
+**1:** Choose a setup method
 
-TorchAO Neuron ships as the ``torchao-neuron`` wheel on the Neuron pip
-repository, the same repository that serves ``torch-neuronx``.  Install
-it into the environment where you verified ``torch-neuronx``:
+Choose one setup method, then continue to :ref:`Step 2 <torchao-verify-installation>`.
+
+.. rubric:: Option A: Use a Deep Learning Container (DLC)
+
+Follow :doc:`/setup/pytorch/dlc` to select and start a TorchNeuron training
+container on your Trn3 instance. Inside the container, check whether TorchAO
+Neuron is installed:
+
+.. code-block:: bash
+
+   python -m pip show torchao-neuron
+
+If the package is installed, skip the wheel install and run
+:ref:`Step 2 <torchao-verify-installation>` inside the container. Otherwise,
+choose an image that includes it from the
+`training image package list <https://github.com/aws-neuron/deep-learning-containers#torch-neuronx>`__,
+or follow **Option C** below in a supported environment.
+
+.. rubric:: Option B: Run directly on a Deep Learning AMI (DLAMI)
+
+Follow :doc:`/setup/pytorch/dlami` to select a DLAMI with Neuron SDK 2.34 or
+later and activate its TorchNeuron environment. Verify that
+``torch-neuronx`` 2.14.3.1 or later is available in that environment using
+:doc:`/torch/get-started/quickstart-torch-neuron`. Then check whether
+TorchAO Neuron is already installed:
+
+.. code-block:: bash
+
+   python -m pip show torchao-neuron
+
+If the package is installed, continue to :ref:`Step 2 <torchao-verify-installation>`
+in the activated environment.
+Otherwise, run the wheel install command in **Option C** in that same environment.
+
+.. rubric:: Option C: Install from the Neuron pip repository
+
+If you do not already have a compatible environment, use Neuron SDK 2.34 or
+later and follow :doc:`/torch/get-started/quickstart-torch-neuron` to install
+and verify ``torch-neuronx`` 2.14.3.1 or later.
+
+Install ``torchao-neuron`` in the same Python environment as ``torch-neuronx``:
 
 .. code-block:: bash
 
@@ -46,9 +78,11 @@ it into the environment where you verified ``torch-neuronx``:
      --extra-index-url https://pip.repos.neuron.amazonaws.com
 
 The wheel installs the ``torchao`` Python package. Do not install the
-upstream ``torchao`` wheel into the same environment, because both 
-provide the same package name.
+upstream ``torchao`` wheel into the same environment because both provide
+the same package name.
 
+
+.. _torchao-verify-installation:
 
 **2:** Verify the installation
 
@@ -153,8 +187,9 @@ Common issues
 .. rubric:: ``import torchao`` fails
 
 - **Possible solution:** Confirm you are in the same Python environment where
-  ``torch-neuronx`` is installed, and that ``pip install torchao-neuron``
-  completed. ``pip show torchao-neuron`` lists the installed version.
+  ``torch-neuronx`` is installed. Run ``python -m pip show torchao-neuron`` to
+  check whether the package is installed. If you use a DLC, run the check
+  inside the container and confirm that the image tag includes the package.
 
 .. rubric:: The import check prints ``False``
 

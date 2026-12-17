@@ -1,7 +1,7 @@
 .. meta::
    :description: Troubleshoot common Neuron Observer installation and export issues on Amazon EKS, and review FAQs and public beta limitations.
    :keywords: Neuron Observer, troubleshooting, FAQ, EKS, beta limitations, CloudWatch, Prometheus, AMP
-   :date-modified: 10/15/2026
+   :date-modified: 2026-12-17
    :content-type-template: _content-types/reference-troubleshooting.rst
 
 .. _neuron-observer-troubleshooting-faq:
@@ -96,7 +96,7 @@ Access and image pull
      - Retrieve the admin password with ``kubectl --namespace monitoring get secrets prometheus-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo``.
    * - Cannot pull image
      - - Run ``kubectl describe pod -n neuron-observer <pod>`` and inspect the image-pull events.
-       - Confirm the image is ``public.ecr.aws/neuron/neuron-observer:0.3.0``.
+       - Confirm the image is ``public.ecr.aws/neuron/neuron-observer:0.3.1``.
        - Confirm the node can reach Amazon ECR Public. The public image does not require an ECR repository access grant or ECR permissions on the node role.
 
 Diagnostic steps
@@ -125,7 +125,7 @@ General
    Neuron Observer collects accelerator and system telemetry for AWS Trainium clusters. It reports device health and hardware faults for each node.
 
 **Which instances does Neuron Observer support?**
-   In the public beta, Neuron Observer is supported on Trainium 2 (Trn2) and Trainium 3 (Trn3) instances running on Amazon EKS.
+   In the public beta, Neuron Observer is supported on Trainium 2 (Trn2) and Trainium 3 (Trn3, including Trn3 Gen2) instances running on Amazon EKS.
 
 **What does Neuron Observer not monitor?**
    Neuron Observer monitors accelerator and system health. It does not diagnose application-level issues such as model convergence, data pipeline stalls, or hyperparameter problems.

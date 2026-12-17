@@ -35,7 +35,7 @@ PIL Images/Video (variable count, variable resolution)
        │                 ▼
        │  ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
        │    HF Preprocessor (CPU)
-       │  │   Resize, patch, normalize → pixel_values                     │
+       │  │   Resize, patch → raw uint8 pixel_values                      │
        │      Compute grid_thw per image → tokens_per_image (VARIABLE)
        │  │   Generate mm_hash per item, placeholder token positions      │
        │  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┬─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
@@ -117,6 +117,7 @@ When the scheduler dispatches new multimodal inputs for encoding:
 
 1. `EncoderCacheBlocks.allocate()` reserves blocks from the free queue for each mm_item.
 2. The encoder graph executes with the cache buffer as an input-output alias (same pattern as KV cache). It scatter-writes merged embeddings directly into the allocated block positions.
+   For Qwen3-VL, the graph takes raw `uint8` pixels (`mm_device_do_normalize`, on by default). The processor skips rescale and normalize. The graph computes `pixels * scale[c] + shift[c]` in fp32 before the patch embedding, with `scale = rescale_factor / image_std` and `shift = -image_mean / image_std` from the processor config. The input shape does not change, so the buckets do not change. Set `--no-mm-device-do-normalize` to normalize on the host. The graph then takes bf16 pixels.
 3. `mark_written()` records the write timestamp (used by the minimum-hold-time guard).
 
 No device→host transfer occurs. The encoder graph writes directly into the cache buffer.

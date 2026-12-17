@@ -2,7 +2,7 @@
 
 .. meta::
     :description: Blog posts for the latest features and updates for the AWS Neuron SDK
-    :date-modified: 11/30/2026
+    :date-modified: 2026-12-17
 
 What's New in the AWS Neuron SDK
 ================================
@@ -12,12 +12,36 @@ What's New in the AWS Neuron SDK
 .. grid:: 1
     :gutter: 2
 
-    .. grid-item-card:: Neuron Release Notes
+    .. grid-item-card::
         :link: /release-notes/index
         :link-type: doc
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
-        **Latest release**: 2.34.0 (11/30/2026)
+        **Neuron Release Notes**
+        ^^^
+        **Latest release**: 2.34.1 (12/17/2026)
+
+----
+
+.. _whats-new-2026-12-15-v2_34_1:
+
+Neuron Release 2.34.1: support for Trn3 Gen2 instances with Arm-based (aarch64) hosts
+-------------------------------------------------------------------------------------
+
+**Posted on**: December 17, 2026
+
+Today we are releasing Neuron 2.34.1. This release adds support for Arm-based (aarch64) host CPUs, starting with Amazon EC2 Trn3 Gen2 instances (``trn3en.24xlarge``). These instances have Trainium3 chips and an AWS Graviton host CPU. Neuron components now ship aarch64 builds, and container images use one release tag for both x86_64 and aarch64 hosts. Support in this release is functional, and some limits apply. See :ref:`aarch64-support`. 
+
+What's in this release
+^^^^^^^^^^^^^^^^^^^^^^^
+
+* **Neuron on aarch64 hosts** – Adds functional support for Trn3 Gen2 instances with an aarch64 host CPU. Debian packages use the ``arm64`` architecture suffix, Python wheels use the ``linux_aarch64`` platform tag, and container images use a multi-architecture release tag. See :ref:`aarch64-support` and :ref:`aarch64-known-limits-ref`.
+
+* **SGLang-Neuron 0.2.0 (Public Preview)** – Supports Trn3 Gen2 UltraServers with an aarch64 host CPU, including prefill-decode disaggregation across nodes. LingBot-World-V2, MiniMax-H3, and Wan2.2 now run on Trn3, and FP8 DiT inference makes Wan2.2 480p text-to-video 22% faster than BF16 on Trn3. Real-time 480p serving of LingBot-World-V2 on Trn3 costs 20% less, and new NKI kernels reduce MiniMax-H3 text-to-video-and-audio latency on Trn3 by 14%. One multi-architecture image tag works on aarch64 and x86_64 hosts. See :ref:`sglang-2-34-1-rn`.
+
+* **NKI 0.8.1** – A patch release. The new opt-in ``CompileConfig(direct_loop_branches=True)`` option removes the branch blocks around eligible rolled loops. The scheduling APIs can swap the lifetimes of SBUF buffers pinned to the same ``address`` and can reorder more instructions, and the experimental memory-clobber check for ``Allocation.LINEAR`` rejects fewer valid kernels. See :ref:`nki-2-34-1-rn`.
+
+For the full release notes, see :ref:`neuron-2-34-1-whatsnew`.
 
 ----
 
@@ -81,7 +105,7 @@ Software lifecycle updates
 * NKI Library – Several MXFP8 matrix multiplication, MXFP8 MLP, MXFP8 MoE, quantization, Conv3D, and multi-head latent attention (MLA) sparse attention kernels change their signatures or configuration objects. Update the calls (:ref:`nki-lib-2-34-0-rn`).
 * Neuron Compiler – The switch to native ``int64`` execution by default, which Neuron 2.33.0 postponed to this release, is not in this release. ``--native-int64`` still defaults to ``disabled``, so ``int64`` operations are downcast to ``int32`` unless you set ``--native-int64=enabled`` (:ref:`compiler-2-34-0-rn`).
 * Neuron Runtime – Host-initiated collective operations now return an error when host collectives are not set up. Call ``nrt_cc_create_stream()`` before you load a NEFF that contains collective operations (:ref:`runtime-2-34-0-rn`).
-* Neuron Driver – The ``ham_throttle/throttle`` sysfs node now reports the sources of throttling and prints its timestamps in hexadecimal, and on Trn2 with the elevated power profile, ``power/utilization`` can report up to 200 percent. Update tools that parse these nodes (:ref:`runtime-2-34-0-rn`).
+* Neuron Driver – The ``ham_throttle/throttle`` sysfs node now reports the sources of throttling and prints its timestamps in hexadecimal. Update tools that parse these nodes (:ref:`runtime-2-34-0-rn`).
 * Neuron Explorer – MBU in the ``mbu_estimated_percent`` field now counts only model traffic, and the metric previously reported as MBU is now HBU. Update tools that read the ``Summary`` table (:ref:`dev-tools-2-34-0-rn`).
 * Neuron Explorer – The full-profile JSON output (``--output-format json``) is no longer maintained. Use the Parquet output, which is the default (:ref:`announce-no-maintain-explorer-json`).
 * Neuron Explorer – Neuron 2.34 is the last release with the Visual Studio Code extension and the AI Recommendation Viewer. Starting with Neuron 2.35, use the Neuron Explorer web UI (:ref:`announce-intent-eos-explorer-vscode-ai-recommendation`).
@@ -727,7 +751,7 @@ At re:Invent 2025, AWS Neuron introduces support for `Trainium3 UltraServer <htt
 
 **Expanded capabilities and enhancements include**:
 
-* :doc:`Trainium3 UltraServer support </about-neuron/arch/neuron-hardware/trn3-arch>`: Enabling customers to scale AI workloads with improved performance
+* :doc:`Trainium3 UltraServer support </platforms/arch/neuron-hardware/trn3-arch>`: Enabling customers to scale AI workloads with improved performance
 * :doc:`Native PyTorch support </torch/about-pytorch-neuron>`: Standard PyTorch runs unchanged on Trainium without platform-specific modifications
 * :doc:`Enhanced Neuron Kernel Interface (NKI) </nki/get-started/about/index>` with open source :doc:`NKI Compiler </nki/deep-dives/nki-compiler>`: Improved programming capabilities with direct access to Trainium hardware instructions and fine-grained optimization control, compiler built on MLIR
 * :doc:`NKI Library </nki/library/index>`: Open source collection of optimized, ready-to-use kernels for common ML operations

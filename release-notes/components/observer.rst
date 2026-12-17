@@ -8,7 +8,7 @@
 Component Release Notes for Neuron Observer
 ============================================
 
-**Latest version (in 2.34.0)**: Neuron Observer 0.3.0 (Public Beta)
+**Latest version (in 2.34.1)**: Neuron Observer 0.3.1 (Public Beta)
 
 The release notes for **Neuron Observer**, a low-overhead observability tool for AWS
 Trainium clusters. Read these notes for the changes, improvements, and bug fixes in each

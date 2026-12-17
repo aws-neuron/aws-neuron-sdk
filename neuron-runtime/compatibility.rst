@@ -1,7 +1,7 @@
 .. meta::
    :description: Operating system, Linux kernel, and GLIBC versions tested with the AWS Neuron Runtime library and the Neuron Driver on Inf2, Trn1, Trn2, and Trn3 instances.
    :keywords: Neuron Runtime, Neuron Driver, compatibility, operating system, Linux kernel, GLIBC, Ubuntu 26.04, Ubuntu 24.04, Amazon Linux 2023, Rocky Linux, Red Hat Enterprise Linux, Debian, aws-neuronx-dkms, aws-neuronx-runtime-lib
-   :date-modified: 2026-11-30
+   :date-modified: 2026-12-17
 
 .. _neuron-runtime-compatibility:
 
@@ -29,6 +29,10 @@ The Neuron Driver is a kernel module that DKMS compiles for the running kernel w
 Neuron Deep Learning AMIs (DLAMIs) and Deep Learning Containers (DLCs) support a smaller set of operating systems. For those lists, see :ref:`Neuron DLAMIs <neuron-dlami-overview>`.
 
 This page shows the configurations for the current release. For the configurations that were tested with an earlier release, see the Compatibility Support Table for that release in the :ref:`Neuron Runtime release notes <runtime_rn>`.
+
+.. note::
+
+   The tables on this page do not include aarch64 hosts yet. Trn3 Gen2 instances (``trn3en.24xlarge``) have Trainium3 chips and an AWS Graviton (aarch64) host CPU. For their configurations, see :ref:`aarch64-platform-spec-ref`.
 
 Usage
 -----

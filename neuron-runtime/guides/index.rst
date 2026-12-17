@@ -29,42 +29,54 @@ for where these guides fit in the larger runtime surface area.
 .. grid:: 2
     :gutter: 2
 
-    .. grid-item-card:: Runtime developer guide
+    .. grid-item-card::
         :link: nrt-api-guide
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Runtime developer guide**
+        :bdg-primary:`how-to`
+        ^^^
         Build a C/C++ application against ``libnrt`` directly. Covers the
         runtime architecture, driver and library installation, NEFF loading,
         tensor staging, execution, and the collective communication library
         used for distributed workloads.
 
-    .. grid-item-card:: Migrate to the Explicit Async APIs
+    .. grid-item-card::
         :link: nrt-migrate-to-explicit-async
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Migrate to the Explicit Async APIs**
+        :bdg-primary:`how-to`
+        ^^^
         Move a C/C++ application off the legacy
         ``NEURON_RT_ASYNC_EXEC_MAX_INFLIGHT_REQUESTS`` implicit async mode
         and onto the ``nrta_*`` explicit async APIs. Covers scheduling with
         sequence numbers, polling and event-based completion tracking,
         per-request error handling, and queue backpressure.
 
-    .. grid-item-card:: Runtime Configuration Guide
+    .. grid-item-card::
         :link: nrt-configuration
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Runtime Configuration Guide**
+        :bdg-primary:`how-to`
+        ^^^
         Configure the Neuron Runtime through environment variables. Covers
         NeuronCore visibility and allocation, execution timeouts, logging
         verbosity, core dump behavior, and other runtime knobs you set
         before launching your application.
 
-    .. grid-item-card:: Enable Neuron Secure Mode
+    .. grid-item-card::
         :link: nrt-secure-mode
         :link-type: ref
-        :class-header: sd-bg-primary sd-text-white
+        :class-card: sd-border-2
 
+        **Enable Neuron Secure Mode**
+        :bdg-primary:`how-to`
+        ^^^
         Restrict each Neuron device on Trn2 and Trn3 to a reserved region
         of host memory. Covers the ``reserve_mem`` kernel reservation, the
         ``NEURON_RT_SECURE_MODE`` environment variable, disabling Secure
@@ -78,4 +90,4 @@ Related topics
 * :ref:`neuron-runtime-explore-home` — deep dives into runtime internals
   (NEFF files, device memory, collectives, core dumps)
 * :doc:`/neuron-runtime/api/index` — Neuron Runtime API reference
-* :ref:`nrt-troubleshooting` — troubleshooting runtime issues on Inf1 and Trn1
+* :ref:`nrt-troubleshooting` — troubleshooting runtime issues on Inf2 and Trn1

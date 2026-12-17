@@ -52,12 +52,6 @@ Install the package that has oci hook software
 
     This step should run on the Linux host and not inside the container.
 
-For Inf1 install the following package
-
-.. code:: bash
-
-    sudo apt-get install aws-neuron-runtime-base -y
-
 For Trn1 install the following package
 
 .. code:: bash

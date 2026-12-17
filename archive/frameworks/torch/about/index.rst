@@ -156,15 +156,15 @@ Read More
 
 * :doc:`Inference with torch-neuronx </archive/frameworks/torch/inference-torch-neuronx>` - Inference guides for Inf2 and Trn1/Trn2
 * :doc:`Inference with torch-neuron </archive/torch-neuron/inference-torch-neuron>` - Inference guides for Inf1
-* :doc:`NeuronX Distributed Inference (NxDI) </inference-legacy/nxd-inference/index>` - Inference library for large language models
+* :doc:`NeuronX Distributed Inference (NxDI) </archive/inference-legacy/nxd-inference/index>` - Inference library for large language models
 * :ref:`torch-neuron vs torch-neuronx Comparison <torch-neuron_vs_torch-neuronx>` - Detailed comparison for inference workloads
 
 **Architecture and Hardware**
 
 * :doc:`AWS Inferentia Architecture </archive/arch/neuron-hardware/inferentia>` - Inf1 hardware architecture
-* :doc:`AWS Inferentia2 Architecture </about-neuron/arch/neuron-hardware/inferentia2>` - Inf2 hardware architecture
-* :doc:`AWS Trainium Architecture </about-neuron/arch/neuron-hardware/trainium>` - Trn1 hardware architecture
-* :doc:`AWS Trainium2 Architecture </about-neuron/arch/neuron-hardware/trainium2>` - Trn2 hardware architecture
-* :doc:`AWS Trainium3 Architecture </about-neuron/arch/neuron-hardware/trainium3>` - Trn3 hardware architecture
+* :doc:`AWS Inferentia2 Architecture </platforms/arch/neuron-hardware/inferentia2>` - Inf2 hardware architecture
+* :doc:`AWS Trainium Architecture </platforms/arch/neuron-hardware/trainium>` - Trn1 hardware architecture
+* :doc:`AWS Trainium2 Architecture </platforms/arch/neuron-hardware/trainium2>` - Trn2 hardware architecture
+* :doc:`AWS Trainium3 Architecture </platforms/arch/neuron-hardware/trainium3>` - Trn3 hardware architecture
 
 

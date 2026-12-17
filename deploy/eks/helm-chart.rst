@@ -1,5 +1,8 @@
 .. _k8s-neuron-helm-chart:
 
+Neuron Helm chart
+=================
+
 The Neuron Helm Chart simplifies the deployment and management of Neuron infrastructure components on Kubernetes clusters. It provides a unified installation method for all essential Neuron components, streamlining the setup process and ensuring consistent configuration across your cluster.
 
 Components Included

@@ -13,7 +13,7 @@ For a graphical depiction of how the Neuron Scheduler Extension works, see :ref:
 
 The Neuron Scheduler Extension applies topology-aware scheduling rules based on instance type to ensure consistent and high performance regardless of which cores and devices are assigned to containers.
 
-**Inf1 and Inf2 Instances (Ring Topology)**
+**Inf2 Instances (Ring Topology)**
 
 Devices are connected through a ring topology with no restrictions on the number of devices requested (as long as it is fewer than the total devices on a node). When N devices are requested, the scheduler finds a node where N contiguous devices are available to minimize communication latency. It will never allocate non-contiguous devices to the same container.
 

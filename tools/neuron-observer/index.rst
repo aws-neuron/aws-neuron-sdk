@@ -1,7 +1,7 @@
 .. meta::
    :description: Neuron Observer collects device health, hardware fault, and performance metrics from AWS Trainium clusters.
    :keywords: AWS Neuron, Neuron Observer, Trainium, observability, cluster health, hardware faults, metrics, nobs, EKS
-   :date-modified: 11/19/2026
+   :date-modified: 2026-12-17
    :content-type-template: _content-types/conceptual-overview.rst
 
 .. _neuron-observer-index:
@@ -14,13 +14,13 @@ Neuron Observer collects accelerator and system telemetry from AWS Trainium clus
 
 .. note::
 
-   Neuron Observer is in public beta. It is supported on Trainium 2 (Trn2) and Trainium 3 (Trn3) instances only. APIs, metric names, and installation steps can change before general availability. During the beta, ``neuron-monitor`` remains fully supported and no migration is required. For more information about ``neuron-monitor``, see the :ref:`neuron-monitor user guide <neuron-monitor-ug>`.
+   Neuron Observer is in public beta. It is supported on Trainium 2 (Trn2) and Trainium 3 (Trn3, including Trn3 Gen2) instances only. APIs, metric names, and installation steps can change before general availability. During the beta, ``neuron-monitor`` remains fully supported and no migration is required. For more information about ``neuron-monitor``, see the :ref:`neuron-monitor user guide <neuron-monitor-ug>`.
 
 Applies to
 ----------
 
 - Cluster health monitoring for training and inference workloads on Trainium.
-- Trainium 2 (Trn2) and Trainium 3 (Trn3) instances running on Amazon EKS.
+- Trainium 2 (Trn2) and Trainium 3 (Trn3, including Trn3 Gen2, ``trn3en.24xlarge``) instances running on Amazon EKS.
 
 Core capabilities
 -----------------
@@ -68,67 +68,94 @@ Further reading
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Get started
+   .. grid-item-card::
       :link: /tools/neuron-observer/get-started
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Get started**
+      :bdg-primary:`quickstart`
+      ^^^
       Install Neuron Observer on your Trainium cluster and view your first metrics in Grafana.
 
-   .. grid-item-card:: Install and configure
+   .. grid-item-card::
       :link: /tools/neuron-observer/install-configure
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Install and configure**
+      :bdg-primary:`how-to`
+      ^^^
       Install options, Helm chart components and settings, verification, and upgrades.
 
-   .. grid-item-card:: Configure metrics export
+   .. grid-item-card::
       :link: /tools/neuron-observer/configure-metrics-export
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Configure metrics export**
+      :bdg-primary:`how-to`
+      ^^^
       Export metrics to Amazon CloudWatch or Amazon Managed Service for Prometheus, or configure Prometheus scraping.
 
-   .. grid-item-card:: Configuration reference
+   .. grid-item-card::
       :link: /tools/neuron-observer/configuration-reference
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Configuration reference**
+      :bdg-info:`reference`
+      ^^^
       Look up the Neuron Observer Helm chart values, their types, and defaults.
 
-   .. grid-item-card:: Metrics and faults
+   .. grid-item-card::
       :link: /tools/neuron-observer/metrics-fault-reference
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Metrics and faults**
+      :bdg-info:`reference`
+      ^^^
       Reference for the metrics and fault events Neuron Observer reports.
 
-   .. grid-item-card:: API reference
+   .. grid-item-card::
       :link: /tools/neuron-observer/api-reference
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **API reference**
+      :bdg-info:`reference`
+      ^^^
       Reference for the daemon HTTP API: endpoints, request and response fields, errors, and the event stream.
 
-   .. grid-item-card:: Health check
+   .. grid-item-card::
       :link: /tools/neuron-observer/health-check
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Health check**
+      :bdg-info:`reference`
+      ^^^
       Reference for the on-demand hardware health check: test suite, outcomes, failure reasons, and limitations.
 
-   .. grid-item-card:: Uninstall
+   .. grid-item-card::
       :link: /tools/neuron-observer/uninstall
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Uninstall**
+      :bdg-primary:`how-to`
+      ^^^
       Remove Neuron Observer and the resources you created for it.
 
-   .. grid-item-card:: Troubleshooting and FAQs
+   .. grid-item-card::
       :link: /tools/neuron-observer/troubleshooting-faq
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Troubleshooting and FAQs**
+      :bdg-info:`troubleshooting`
+      ^^^
       Common issues, FAQs, and public beta limitations.
 
 .. toctree::

@@ -8,7 +8,7 @@ Tutorials for NeuronX Distributed
     :hidden:
 
     Training Tutorials </archive/libraries/neuronx-distributed/tutorials/training_tutorials>
-    Inference Tutorials </inference-legacy/nxd-core/tutorials/inference_tutorials>
+    Inference Tutorials </archive/inference-legacy/nxd-core/tutorials/inference_tutorials>
 
 .. include:: /archive/libraries/neuronx-distributed/tutorials/index.txt
 

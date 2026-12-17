@@ -39,58 +39,64 @@ Learn the concepts
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: About TorchNeuron
+   .. grid-item-card::
       :link: /torch/about-pytorch-neuron
       :link-type: doc
       :class-card: sd-border-2
 
+      **About TorchNeuron**
       :bdg-info:`overview`
       ^^^
       Understand TorchNeuron's execution modes and how it maps to the PyTorch
       ecosystem.
 
-   .. grid-item-card:: TorchNeuron landing
+   .. grid-item-card::
       :link: torch-neuron-home
       :link-type: ref
       :class-card: sd-border-2
 
+      **TorchNeuron landing**
       :bdg-info:`overview`
       ^^^
       The native PyTorch section home: quickstarts, tutorials, guides, and reference.
 
-   .. grid-item-card:: torch.compile on Neuron
+   .. grid-item-card::
       :link: /torch/compile/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **torch.compile on Neuron**
       :bdg-info:`deep dive`
       ^^^
       How JIT compilation with ``backend="neuron"`` works, including the compilation
       pipeline and caching.
 
-   .. grid-item-card:: TorchTitan Neuron
+   .. grid-item-card::
       :link: /training/torchtitan/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **TorchTitan Neuron**
       :bdg-info:`overview`
       ^^^
       Large-scale pre-training on Trainium with TorchNeuron and TorchTitan.
 
-   .. grid-item-card:: TorchAO Neuron
+   .. grid-item-card::
       :link: /training/torchao-neuron/index
       :link-type: doc
       :class-card: sd-border-2
 
+      **TorchAO Neuron**
       :bdg-info:`overview`
       ^^^
       Fused MXFP8 linear for low-precision training with TorchTitan Neuron.
 
-   .. grid-item-card:: Training paths (native and legacy XLA)
+   .. grid-item-card::
       :link: training-section-index
       :link-type: ref
       :class-card: sd-border-2
 
+      **Training paths (native and legacy XLA)**
       :bdg-info:`overview`
       ^^^
       Compare the native PyTorch path with the legacy PyTorch/XLA (``torch-neuronx``
@@ -102,48 +108,54 @@ Start training
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: Get started with TorchNeuron
+   .. grid-item-card::
       :link: /torch/get-started/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Get started with TorchNeuron**
       :bdg-primary:`quickstart`
       ^^^
       Launch a Trainium instance and run your first TorchNeuron training check.
 
-   .. grid-item-card:: TorchNeuron tutorials
+   .. grid-item-card::
       :link: /torch/tutorials/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **TorchNeuron tutorials**
       :bdg-primary:`tutorial`
       ^^^
       End-to-end walk-throughs: a simple training loop and distributed training with
       ``torch.distributed``.
 
-   .. grid-item-card:: Distributed training how-to
+   .. grid-item-card::
       :link: /torch/guides/torch-distributed
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Distributed training how-to**
       :bdg-primary:`how-to`
       ^^^
       Use FSDP, DTensor, DDP, and functional collectives on Neuron.
 
-   .. grid-item-card:: TorchTitan tutorials
+   .. grid-item-card::
       :link: /training/torchtitan/tutorials/index
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **TorchTitan tutorials**
       :bdg-primary:`tutorial`
       ^^^
       Pre-train Llama, DeepSeek (FSDP), GPT-OSS, and Qwen3 with expert parallelism on Trainium with TorchTitan.
 
-   .. grid-item-card:: Training best practices
+   .. grid-item-card::
       :link: /training/best-practices
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Training best practices**
+      :bdg-info:`best practice`
       :bdg-primary:`how-to`
       ^^^
       Guidance for training performance on Trainium.

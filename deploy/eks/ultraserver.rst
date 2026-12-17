@@ -35,9 +35,16 @@ The environment variables that are being written are:
 
 * NEURON_GLOBAL_TOPOID: The topology ID of the worker pod
 * NEURON_GLOBAL_TOPOID0_HOST: The FQDN of the worker pod that's the “leader” (topology ID of 0)
-* NEURON_RT_ULTRASERVER_MODE: The mode of the UltraServer node that’s passed to the Neuron runtime
-* NEURON_RT_ULTRASERVER_SERVER_ID: The server ID of the UltraServer node that’s passed to the Neuron runtime
-* NEURON_RT_ULTRASERVER_NODE_ID: The node ID of the UltraServer node that’s passed to the Neuron runtime
+* NEURON_RT_ULTRASERVER_MODE: The mode of the UltraServer node that’s passed to the Neuron runtime: ``1`` four-node,
+  ``2`` two-node horizontal, ``3`` two-node vertical, or ``4`` single-node. On Trn2 UltraServer nodes, the Neuron
+  runtime fails to initialize if this variable is unset.
+* NEURON_RT_ULTRASERVER_SERVER_ID: The server ID of the UltraServer node. The init script exports this value
+  for your workload to use. The Neuron runtime does not read it.
+* NEURON_RT_ULTRASERVER_NODE_ID: The node ID of the UltraServer node. The init script exports this value for
+  your workload to use. The Neuron runtime does not read it.
+
+For the full description of ``NEURON_RT_ULTRASERVER_MODE``, and for how to set the mode by hand on a single
+node outside Amazon EKS, see :ref:`nrt-env-var-reference`.
 
 The affinity performs two functions:
 

@@ -81,6 +81,7 @@ For conceptual overview, see [On-device sampling](features-guide.md#on-device-sa
 | Option | Type | Default | Description |
 | ---- | ---- | ---- | ---- |
 | `on_device_sampling_config` | dict or null | null (CPU sampling) | Enable on-device sampling. Supported sub-parameters: `temperature`, `top_k`, `top_p`, `all_greedy`. Required for async scheduling, speculative decoding, and structured output enforcement. |
+| `--max-logprobs` (CLI flag) | int | 20 | Set the maximum token log probabilities that a request can ask for. Set it to `0` to disable logprobs and omit the full-vocabulary logits output. Set it to `-1` to allow full-vocabulary logprobs. |
 
 ```python
 # Greedy on-device sampling
@@ -277,6 +278,7 @@ For full details on cache key composition, see [Compilation cache design](../des
 | Variable | Type | Default | Description |
 | ---- | ---- | ---- | ---- |
 | `VLLM_NEURON_CPU_MODE` | bool | 0 | Enable CPU fallback mode (no Neuron hardware needed). For development/testing only. |
+| `VLLM_NEURON_CPU_DISABLE_ONEDNN` | bool | 0 | CPU mode only: turn PyTorch's oneDNN backend off at plugin import. On Arm, oneDNN's bf16 matmul rounds differently from x86, so CPU-mode results drift from x86. |
 | `VLLM_NEURON_LOG_LEVEL` | str | INFO | Logging level for vLLM Neuron components. |
 | `VLLM_NEURON_DISABLE_NKI_KERNELS` | bool | 0 | Disable all NKI kernels, forcing torch fallback paths. |
 | `VLLM_NEURON_ATTN_MASK_TORCH` | bool | 0 | Build the decode attention mask in PyTorch, in place of the `gen_mask_tkg_hbm` NKI kernel. |

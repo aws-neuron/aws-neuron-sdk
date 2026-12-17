@@ -1,7 +1,7 @@
 .. meta::
    :description: Launch Neuron workers, run a collective, use DDP, FSDP2, DTensor, and pipeline parallelism, and overlap communication with compute using HostCC and streams.
    :keywords: TorchNeuron, torch-neuronx, AWS Neuron, Trainium, torch.distributed, process group, collectives, EFA, DDP, FSDP, DTensor, pipeline parallelism, HostCC, streams
-   :date-modified: 2026-10-15
+   :date-modified: 2026-12-15
 
 .. _torchneuron-torch-distributed-guide:
 
@@ -25,6 +25,9 @@ Prerequisites
   Follow the `Step 3: Install EFA in the Neuron manual setup instructions <https://awsdocs-neuron.readthedocs-hosted.com/en/latest/setup/pytorch/manual.html#installation-steps>`_.
   Use the same package versions and script on all nodes, and ensure network
   connectivity between workers.
+- **On Trn3 Gen2 instances:** set
+  ``NEURON_RT_DBG_MESH_CHANNEL_BUFFER_SIZE=67108864`` in the environment of
+  every process, on every node, before Python starts.
 
 Instructions
 ------------

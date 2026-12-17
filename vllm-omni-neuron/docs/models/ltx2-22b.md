@@ -4,7 +4,7 @@ myst:
     description: "Model card for LTX-2.3 22B on AWS Trainium with the vLLM Omni Neuron plugin: components, supported features, parallel configurations, kernel and precision switches, accuracy evaluation, and known limitations."
     keywords: "LTX-2, LTX-2.3, model card, text-to-video, image-to-video, audio, diffusion, vLLM Omni, Neuron, Trainium, trn2, trn3"
     content_type: "model-card"
-    date-modified: "2026-11-03"
+    date-modified: "2026-12-01"
 ---
 
 # LTX-2.3 22B Model Card
@@ -67,7 +67,7 @@ the LTX-2 pipeline uses `ltx-core`, `ltx-pipelines`, `av` and `OpenImageIO`. PyP
 have version 1.1.2 of `ltx-core` or `ltx-pipelines`. Thus the requirement files of the
 plugin do not list these four packages.
 
-This plugin runs LTX-2.3 on the vLLM-Omni version that `requirements/core.txt` pins (0.32 on
+This plugin runs LTX-2.3 on the vLLM-Omni version that `requirements/constraints.txt` pins (0.32 on
 2026-11-03), with PyTorch 2.13 and Python 3.13. This card calls it the pinned version.
 
 ## Components
@@ -86,7 +86,7 @@ This plugin runs LTX-2.3 on the vLLM-Omni version that `requirements/core.txt` p
 | Guidance | CFG, STG and modality guidance, as the reference runs them | Neuron |
 
 The plugin includes the source of these NKI kernels, in
-`vllm_omni_neuron/kernels/nkilib_ltx2` and `vllm_omni_neuron/kernels/hf_ffn.py`.
+`vllm_omni_neuron/kernels/ltx2/nkilib_ltx2` and `vllm_omni_neuron/kernels/hf_ffn.py`.
 
 ## Supported Features
 
@@ -175,12 +175,17 @@ are by design, so they do not cause the error: the STG branch, an STG block with
 a masked attention, and an fp32 attention.
 
 The pipeline also sets the ring-attention schedule of `attention_ltx2`. `LTX2_CM_WEXP=2` runs
-one exp over two K/V tiles. With `LTX2_SP_HOP_AFTER=4` and `LTX2_SP_HOP_DEP=1`, each ring hop
-starts after the K/V loads of the last head chunk. The `env_profiles.LTX2` profile sets these
-values. Each worker also writes them before the kernel import, so a server without the profile
-gets the same schedule. A value that you set yourself wins. The kernel reads these variables at
-import. The compile cache key does not include these variables. After you change one, use an
-empty `TORCH_NEURONX_NEFF_CACHE_DIR`.
+one exp over two K/V tiles. With `LTX2_SP_HOP_AFTER=4` and `LTX2_SP_HOP_DEP=1`, each one-channel
+ring hop (the trn2 default) starts after the K/V loads of the last head chunk. With
+`LTX2_SP_RING_P2P=1`, a two-channel ring hop (the trn3 default) is a point-to-point hop: four
+`collective_permute` calls with one-way pairs on the SP ring. In each call, a rank only sends or
+only receives. The four calls go out one after the other, so a point-to-point hop always starts
+at the top of the step. If the NEFF load fails with "no physical path", set
+`LTX2_SP_RING_P2P=0`. The `env_profiles.LTX2` profile sets these values. Each worker also writes
+them before the kernel import, so a server without the profile gets the same schedule. A value
+that you set yourself wins. The kernel reads these variables at import. The compile cache key
+does not include these variables. After you change one, use an empty
+`TORCH_NEURONX_NEFF_CACHE_DIR`.
 
 The STG blocks also use the fused self-attention kernels. When each GP replica runs one
 guidance branch, the STG branch skips the attention of these blocks and uses the V projection

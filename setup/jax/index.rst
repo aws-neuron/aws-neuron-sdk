@@ -7,7 +7,7 @@
    :framework: jax
    :instance-types: inf2, trn1, trn2, trn3
    :content-type: framework-setup-hub
-   :date-modified: 2026-09-30
+   :date-modified: 2026-12-17
 
 Install JAX for Neuron
 =======================
@@ -17,6 +17,10 @@ Install JAX with AWS Neuron support for training and inference on Inferentia and
 **Supported Instances**: Inf2, Trn1, Trn2, Trn3
 
 **JAX Version**: 0.10+ with Neuron PJRT plugin
+
+.. note::
+
+   Trn3 Gen2 instances (``trn3en.24xlarge``) have Trainium3 chips and an AWS Graviton (aarch64) host CPU. To set up Neuron on these instances, see :ref:`setup-aarch64-how-to`.
 
 .. admonition:: Beta Release
    :class: note
@@ -29,11 +33,14 @@ Choose Installation Method
 .. grid:: 1 1 3 3
    :gutter: 3
 
-   .. grid-item-card:: 🚀 AWS Deep Learning AMI
+   .. grid-item-card::
       :link: dlami
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🚀 AWS Deep Learning AMI**
+      :bdg-primary:`how-to`
+      ^^^
       **Recommended for most users**
       
       Pre-configured environment with all dependencies
@@ -46,11 +53,14 @@ Choose Installation Method
       
       ⏱️ **Setup time**: ~5 minutes
 
-   .. grid-item-card:: 🐳 Deep Learning Container
+   .. grid-item-card::
       :link: dlc
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🐳 Deep Learning Container**
+      :bdg-primary:`how-to`
+      ^^^
       **For containerized deployments**
       
       Pre-configured Docker images from AWS ECR
@@ -63,11 +73,14 @@ Choose Installation Method
       
       ⏱️ **Setup time**: ~10 minutes
 
-   .. grid-item-card:: 🔧 Manual Installation
+   .. grid-item-card::
       :link: manual
       :link-type: doc
       :class-card: sd-border-2
-      
+
+      **🔧 Manual Installation**
+      :bdg-primary:`how-to`
+      ^^^
       **For custom environments**
       
       Install on existing systems or custom setups

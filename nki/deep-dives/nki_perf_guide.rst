@@ -6,7 +6,7 @@ NKI Performance Optimizations
 In this document, we describe a recipe to find performance bottlenecks of NKI kernels and apply common software optimizations
 to address such bottlenecks. During this process, we will showcase how to leverage :doc:`Neuron Explorer </tools/neuron-explorer/index>`,
 a GUI-based performance profiler designed for NeuronDevices, to guide your performance optimization efforts. See
-:doc:`Profile a NKI Kernel </nki/guides/use-neuron-profile>` for how to capture a profile of a NKI kernel. Before proceeding
+:doc:`Profile a NKI Kernel </nki/guides/use-neuron-explorer>` for how to capture a profile of a NKI kernel. Before proceeding
 with this document, make sure to read through :doc:`NeuronDevice Architecture Guide </nki/guides/architecture/trainium_inferentia2_arch>`
 to familiarize yourself with Neuron hardware architecture.
 

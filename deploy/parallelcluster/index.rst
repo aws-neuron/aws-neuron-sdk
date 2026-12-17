@@ -13,11 +13,14 @@ AWS ParallelCluster provides HPC cluster management with Slurm for distributed t
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: Train on ParallelCluster
+   .. grid-item-card::
       :link: /deploy/parallelcluster/training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Train on ParallelCluster**
+      :bdg-primary:`how-to`
+      ^^^
       Set up VPC infrastructure, create a ParallelCluster with Trn1 nodes, and submit distributed training jobs with Slurm.
 
 .. toctree::

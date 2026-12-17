@@ -1,14 +1,14 @@
 .. meta::
     :description: Release notes for TorchTitan Neuron — large-model pre-training on AWS Trainium with TorchNeuron.
     :keywords: torchtitan neuron, torchtitan, training, pre-training, release notes, aws neuron sdk
-    :date-modified: 2026-11-15
+    :date-modified: 2026-12-17
 
 .. _torchtitan-neuron_rn:
 
 TorchTitan Neuron Release Notes
 ===============================
 
-**Latest version (in 2.34.0)**: 0.2.2+neuron.2 (Beta)
+**Latest version (in 2.34.1)**: ``0.2.2+neuron.2.1``
 
 TorchTitan Neuron is an extension of `pytorch/torchtitan
 <https://github.com/pytorch/torchtitan>`_ that adds AWS Trainium support with TorchNeuron. For an introduction and the
@@ -61,6 +61,23 @@ Known issues and limitations
 * **MoE tuning files**: A MoE tuning file is keyed by block size only, not the
   full shape, and may cause false hits of tuned configs.
 
+Supported PyTorch and Python versions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+TorchTitan Neuron 0.2.2+neuron.2 runs on ``torch-neuronx`` 2.14. For the full TorchNeuron
+support matrix, see :doc:`/release-notes/components/torchneuron`.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 35 30
+
+   * - ``torch-neuronx`` package family
+     - PyTorch version
+     - Python versions
+   * - ``2.14.3.1.*``
+     - 2.14.0
+     - 3.12, 3.13, and 3.14
+
 .. _torchtitan-neuron-2-33-0-rn:
 
 TorchTitan Neuron [0.2.2+neuron.1] (Neuron 2.33.0 Release)
@@ -78,10 +95,9 @@ pytorch/torchtitan with TorchNeuron.
 - **Hardware:** Trn2 and Trn3 instances.
 
 Supported PyTorch and Python versions
---------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-TorchTitan Neuron runs on ``torch-neuronx`` 2.14. For the full TorchNeuron
-support matrix, see :doc:`/release-notes/components/torchneuron`.
+TorchTitan Neuron 0.2.2+neuron.1 runs on ``torch-neuronx`` 2.14.
 
 .. list-table::
    :header-rows: 1
@@ -90,6 +106,6 @@ support matrix, see :doc:`/release-notes/components/torchneuron`.
    * - ``torch-neuronx`` package family
      - PyTorch version
      - Python versions
-   * - ``2.14.3.1.*``
+   * - ``2.14.3.0.*``
      - 2.14.0
      - 3.12, 3.13, and 3.14

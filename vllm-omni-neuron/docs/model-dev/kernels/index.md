@@ -4,7 +4,7 @@ myst:
     description: "Index of per-kernel design references for vLLM Omni Neuron — what each vendored NKI kernel does, why it is shaped the way it is, and what to reconsider when adapting the pattern to another model."
     keywords: "NKI, kernel, reference implementation, vendored, Trainium, attention, ring attention, adaptive layer norm, AdaLN, QKV projection, qkv_cte, MXFP8, FGCC, all-gather, reduce-scatter, sequence parallelism, Wan2.2, MiniMax-H3, diffusion, paged attention, KV cache, block table, FlashAttention-2, LingBot-World, AR diffusion"
     content_type: "index"
-    date-modified: "2026-11-10"
+    date-modified: "2026-12-01"
 ---
 
 # Kernel implementations
@@ -58,6 +58,17 @@ Fine-grained collective compute for sequence-parallel projections on Trainium2. 
 
 Wan2.2 vendors other kernels — the MLP variants and the distributed VAE
 components — that are not documented here yet.
+
+## Where the vendored kernels live
+
+Each model keeps its own copy under `vllm_omni_neuron/kernels/<model>/`: `wan2_2/`,
+`minimax_h3/`, `flux/`, `flux3_action/`, `lingbot_world/`, `hunyuan_video_1_5/` and `ltx2/`. A
+kernel that several models use is cloned into each folder that needs it. For example, the
+const-max ring and fused AdaLN kernels each exist five times. An edit to one model's copy cannot
+change another model's numerics. Each page links to the copy of the model that it describes,
+and to the Wan2.2 copy for a shared kernel. The
+[kernels README](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/README.md)
+gives the layout rules and how to re-vendor a copy.
 
 ## When a kernel belongs here
 

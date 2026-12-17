@@ -1,6 +1,6 @@
 .. meta::
-   :description: Public GitHub repositories for AWS Neuron open source components, including TorchNeuron, TorchTitan Neuron, vLLM Neuron, vLLM Omni Neuron, the NKI Library, NKI samples, and Neuron agentic development, with contribution guidelines.
-   :keywords: AWS Neuron, open source, GitHub, contribute, TorchNeuron, torch-neuronx, TorchTitan Neuron, torchtitan-neuron, vLLM Neuron, vLLM Omni Neuron, NKI Library, NKI samples, agentic development, Apache 2.0
+   :description: Public GitHub repositories for AWS Neuron open source components, including TorchNeuron, TorchTitan Neuron, TorchAO Neuron, vLLM Neuron, vLLM Omni Neuron, the NKI Library, NKI samples, and Neuron agentic development, with contribution guidelines.
+   :keywords: AWS Neuron, open source, GitHub, contribute, TorchNeuron, torch-neuronx, TorchTitan Neuron, torchtitan-neuron, TorchAO Neuron, torchao-neuron, vLLM Neuron, vLLM Omni Neuron, NKI Library, NKI samples, agentic development, Apache 2.0
    :content-type: reference
    :date-modified: 2026-10-19
 
@@ -15,7 +15,7 @@
 Neuron Open Source Repositories and Contribution
 ===================================================
 
-AWS Neuron provides open source code and samples for some of its components, libraries, and tools under the Apache 2.0 license. The current public repositories open to contribution at this time are listed below.
+AWS Neuron provides open source code and samples for some of its components, libraries, and tools. The public repositories below are open to contributions. See each repository for its license.
 
 Neuron Open Source GitHub Repositories
 ---------------------------------------
@@ -23,8 +23,9 @@ Neuron Open Source GitHub Repositories
 .. grid:: 1
    :gutter: 3
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
  
       **TorchNeuron PyTorch Extension Open Source**
       ^^^
@@ -34,6 +35,7 @@ Neuron Open Source GitHub Repositories
 
    .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
 
       **TorchTitan Neuron Open Source**
       ^^^
@@ -42,8 +44,20 @@ Neuron Open Source GitHub Repositories
       * Neuron GitHub source repository: https://github.com/aws-neuron/torchtitan-neuron
       * **Note**: Released under the PyTorch TorchTitan BSD 3-Clause license (`LICENSE <https://github.com/aws-neuron/torchtitan-neuron/blob/release_2.33.0/LICENSE>`__).
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
+
+      **TorchAO Neuron Open Source**
+      ^^^
+      Source code for TorchAO Neuron, the Neuron fork of TorchAO that adds Trainium support for MXFP8 quantization and matrix multiplication.
+
+      * Neuron GitHub source repository: https://github.com/aws-neuron/torchao-neuron
+      * **Note**: Released under the BSD 3-Clause license (`LICENSE <https://github.com/aws-neuron/torchao-neuron/blob/release_2.34.0/LICENSE>`__).
+
+   .. grid-item-card::
+      :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
 
       **Neuron Agentic Development Open Source**
       ^^^
@@ -51,8 +65,9 @@ Neuron Open Source GitHub Repositories
 
       * Neuron GitHub source repository: https://github.com/aws-neuron/neuron-agentic-development
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
  
       **Neuron Kernel Library Open Source**
       ^^^
@@ -60,8 +75,9 @@ Neuron Open Source GitHub Repositories
 
       * Neuron GitHub source repository: https://github.com/aws-neuron/nki-library
   
-   .. grid-item-card:: 
+   .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
  
       **vLLM for Neuron Open Source**
       ^^^
@@ -70,8 +86,9 @@ Neuron Open Source GitHub Repositories
       * Neuron GitHub source repository: https://github.com/vllm-project/vllm-neuron
       * **Note**: Released under vLLM project license (`LICENSE <https://github.com/vllm-project/vllm-neuron/blob/main/LICENSE>`__). 
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
  
       **vLLM Omni for Neuron Open Source**
       ^^^
@@ -79,8 +96,9 @@ Neuron Open Source GitHub Repositories
 
       * Neuron GitHub source repository: https://github.com/aws-neuron/vllm-omni-neuron
   
-   .. grid-item-card:: 
+   .. grid-item-card::
       :class-body: sphinx-design-class-title-small
+      :class-card: sd-border-2
  
       **NKI Samples**
       ^^^
@@ -91,11 +109,11 @@ Neuron Open Source GitHub Repositories
 How to Contribute to Neuron Open Source
 ----------------------------------------
 
-Contributions via pull requests are appreciated! Before sending us a pull request, please ensure that:
+Before opening a pull request:
 
-1. You are working against the latest source on the ``main`` branch.
-2. You check existing open and recently merged pull requests and GitHub Issues to make sure someone else hasn't addressed the problem already.
-3. You open a GitHub Issue for the repo to discuss any significant work.
+1. Follow the repository's contribution guidelines to choose a branch to work from.
+2. Check open and recently merged pull requests and existing GitHub issues to see whether someone has already addressed the problem.
+3. Open a GitHub issue in the repository to discuss any significant work.
 
 To send us a pull request:
 

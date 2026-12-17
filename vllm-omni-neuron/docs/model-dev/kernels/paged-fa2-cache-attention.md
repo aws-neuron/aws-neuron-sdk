@@ -4,7 +4,7 @@ myst:
     description: "Reference implementation of the paged FlashAttention-2 cache-attention kernel the LingBot-World-V2 DiT runs on Trainium 2 and Trainium 3 at LNC 1 and LNC 2: exact online-softmax attention of a CP query shard over a block-table-addressed, sink + window masked history in a paged KV pool and over the current chunk all-gathered over CP inside the kernel, with a block-granular in-kernel commit write into a d-major K pool; how it walks, masks and writes, how it splits over the two cores of an LNC 2 rank, what differs on Trainium 3, and what to change for another model."
     keywords: "NKI, FlashAttention-2, FA2, paged attention, KV cache, block table, paged KV pool, d-major K, block commit, sink attention, sliding window, two-range mask, kv_cache_update_idx, in-kernel all_gather, context parallelism, online softmax, LingBot-World, AR diffusion, autoregressive video, DiT, Trainium, trn2, trn3, LNC 1, LNC 2, logical NeuronCore"
     content_type: "kernel-reference"
-    date-modified: "2026-11-07"
+    date-modified: "2026-12-01"
 ---
 
 # Kernel reference: `fa2_paged_cache_attention_cp_gather` paged FA2 cache attention
@@ -29,13 +29,13 @@ model that attends to a paged cache.
 - **Platforms:** Trainium 2 and Trainium 3 (BF16), each at LNC 1 and LNC 2 (see
   [Trainium 3](#trainium-3))
 - **Source:**
-  [`fa2_paged.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/fa2/fa2_paged.py)
+  [`fa2_paged.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/lingbot_world/nkilib/experimental/fa2/fa2_paged.py)
   (the entry point, the paged streams, the mask row, the commit write),
-  [`lnc_split.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/fa2/lnc_split.py)
+  [`lnc_split.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/lingbot_world/nkilib/experimental/fa2/lnc_split.py)
   (the LNC 2 work split),
-  [`hardware.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/fa2/hardware.py)
+  [`hardware.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/lingbot_world/nkilib/experimental/fa2/hardware.py)
   (the per-generation engine plan),
-  [`flash_attention_fwd.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/nkilib/experimental/fa2/flash_attention_fwd.py)
+  [`flash_attention_fwd.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/kernels/lingbot_world/nkilib/experimental/fa2/flash_attention_fwd.py)
   (the FA2 software pipeline) and
   [`paged_attention.py`](https://github.com/aws-neuron/vllm-omni-neuron/blob/main/vllm_omni_neuron/diffusion/attention/paged_attention.py)
   (dispatch, launch and the torch reference). Tile views come from the installed NKI Library's

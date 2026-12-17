@@ -140,7 +140,7 @@ Getting started with Neuron DLC using Docker
    .. tab-item:: Inference
 
 
-      .. dropdown::  Launch Inf1 Instance
+      .. dropdown::  Launch an Instance
             :class-title: sphinx-design-class-title-small
             :class-body: sphinx-design-class-body-small
             :animate: fade-in
@@ -264,7 +264,6 @@ Getting started with Neuron DLC using Docker
             :class-body: sphinx-design-class-body-small
             :animate: fade-in
 
-            :ref:`tutorial-infer`
             :ref:`quickstart_vllm_dlc_deploy`
 
 

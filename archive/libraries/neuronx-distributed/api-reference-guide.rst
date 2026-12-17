@@ -9,7 +9,7 @@ API Reference Guide
     
     /archive/libraries/neuronx-distributed/api_guide
     /archive/libraries/neuronx-distributed/api-reference-guide-training
-    /inference-legacy/nxd-core/api-reference-guide-inference
-    /inference-legacy/nxd-core/model_builder_v2_api_reference
+    /archive/inference-legacy/nxd-core/api-reference-guide-inference
+    /archive/inference-legacy/nxd-core/model_builder_v2_api_reference
 
 .. include:: /archive/libraries/neuronx-distributed/api-reference-guide.txt

@@ -60,9 +60,9 @@ Neuron SDK 2.29.0 includes the following updates for NxD Inference library 0.9.1
 Improvements
 ^^^^^^^^^^^^
 
-* Qwen2 VL Model support improvements (Beta) - Implements vision data parallelism support and improves QPS throughput by 7% for image-heavy workloads. See :doc:`Tutorial: Qwen2 VL Inference </inference-legacy/nxd-inference/tutorials/qwen2-vl-tutorial>`.
-* Qwen3 VL Model support improvements (Beta) - Implements text-model sequence parallelism and on-device vision patch embedding, parallel merger, and padding/slicing, achieving 2.2x QPS throughput for image-heavy workloads. See :doc:`Tutorial: Qwen3 VL Inference </inference-legacy/nxd-inference/tutorials/qwen3-vl-tutorial>`.
-* Flux.1 Model support improvements (Beta) - Implements CFG parallelism for text-to-image use case, improving E2E latency by 19% and instance throughput by 23%. See :doc:`Tutorial: Flux.1 Inference Tutorial </inference-legacy/nxd-inference/tutorials/flux-inference-tutorial>`.
+* Qwen2 VL Model support improvements (Beta) - Implements vision data parallelism support and improves QPS throughput by 7% for image-heavy workloads. See :doc:`Tutorial: Qwen2 VL Inference </archive/inference-legacy/nxd-inference/tutorials/qwen2-vl-tutorial>`.
+* Qwen3 VL Model support improvements (Beta) - Implements text-model sequence parallelism and on-device vision patch embedding, parallel merger, and padding/slicing, achieving 2.2x QPS throughput for image-heavy workloads. See :doc:`Tutorial: Qwen3 VL Inference </archive/inference-legacy/nxd-inference/tutorials/qwen3-vl-tutorial>`.
+* Flux.1 Model support improvements (Beta) - Implements CFG parallelism for text-to-image use case, improving E2E latency by 19% and instance throughput by 23%. See :doc:`Tutorial: Flux.1 Inference Tutorial </archive/inference-legacy/nxd-inference/tutorials/flux-inference-tutorial>`.
 
 Breaking Changes
 ^^^^^^^^^^^^^^^^
@@ -97,16 +97,16 @@ Neuron SDK 2.28.0 includes the following updates for NxD Inference library 0.8.1
 
 Improvements
 ^^^^^^^^^^^^
-* Qwen2 VL Model Support (Beta) - NxD Inference supports Qwen2 VL vision language model which processes text and image inputs. Please refer to :doc:`Tutorial: Qwen2 VL Inference </inference-legacy/nxd-inference/tutorials/qwen2-vl-tutorial>`.
+* Qwen2 VL Model Support (Beta) - NxD Inference supports Qwen2 VL vision language model which processes text and image inputs. Please refer to :doc:`Tutorial: Qwen2 VL Inference </archive/inference-legacy/nxd-inference/tutorials/qwen2-vl-tutorial>`.
   
   Compatible models include:
     - `Qwen2-VL-7B-Instruct <https://huggingface.co/Qwen/Qwen2-VL-7B-Instruct>`__
-* Qwen3 VL Model Support (Beta) - NxD Inference supports Qwen3 VL vision language model which processes text and image inputs. Please refer to :doc:`Tutorial: Qwen3 VL Inference </inference-legacy/nxd-inference/tutorials/qwen3-vl-tutorial>`.
+* Qwen3 VL Model Support (Beta) - NxD Inference supports Qwen3 VL vision language model which processes text and image inputs. Please refer to :doc:`Tutorial: Qwen3 VL Inference </archive/inference-legacy/nxd-inference/tutorials/qwen3-vl-tutorial>`.
   
   Compatible models include:
     - `Qwen3-VL-8B-Thinking <https://huggingface.co/Qwen/Qwen3-VL-8B-Thinking>`__
 * Pixtral Model Support Improvements (Beta) - Adds new functionality support with batch size 32 and sequence length 10240 with vllm v1 on Trn2.
-* Flux.1 Model support improvements (Beta) - Implements CFG parallelism for text-to-image use case, improving E2E latency by 19% and instance throughput by 23%. See :doc:`Tutorial: Flux.1 Inference Tutorial </inference-legacy/nxd-inference/tutorials/flux-inference-tutorial>`.
+* Flux.1 Model support improvements (Beta) - Implements CFG parallelism for text-to-image use case, improving E2E latency by 19% and instance throughput by 23%. See :doc:`Tutorial: Flux.1 Inference Tutorial </archive/inference-legacy/nxd-inference/tutorials/flux-inference-tutorial>`.
 
 
 Known Issues
@@ -123,7 +123,7 @@ Neuron SDK 2.28.0 includes the following updates for the vLLM Plugin 0.4.1 for N
 
 Improvements
 ^^^^^^^^^^^^
-* Multi-LoRA Serving Enhancements - NxD Inference supports streaming LoRA adapters via vLLM's `load_adapter` serving API, allowing adapters to be loaded into CPU memory dynamically at runtime. This provides more flexibility as users no longer need to specify all adapter checkpoint paths before execution. Additionally, users can now run the base model alone when multi-LoRA serving is enabled. See the :doc:`Llama 3.1 8B Multi-LoRA tutorial </inference-legacy/nxd-inference/tutorials/trn2-llama3.1-8b-multi-lora-tutorial>` for more details.
+* Multi-LoRA Serving Enhancements - NxD Inference supports streaming LoRA adapters via vLLM's `load_adapter` serving API, allowing adapters to be loaded into CPU memory dynamically at runtime. This provides more flexibility as users no longer need to specify all adapter checkpoint paths before execution. Additionally, users can now run the base model alone when multi-LoRA serving is enabled. See the :doc:`Llama 3.1 8B Multi-LoRA tutorial </archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.1-8b-multi-lora-tutorial>` for more details.
 * Eagle3 Speculative Decoding - NxD Inference supports Eagle3 speculative decoding on Llama 3.1 8B.
 
   Supported Eagle3 draft models include:
@@ -232,7 +232,7 @@ Improvements
 
 **Features**
 
-* Automatic Prefix Caching support (APC) through vLLM. APC improves efficiency by reusing KV cache from previous queries if the new query shares a prefix. APC can significantly improve TTFT based on how often different queries share the same prefixes. Performance gains are greater when requests have longer shared prefixes and when there is a higher frequency of prefix sharing across requests. For example, with Llama3.3 70B on Trn2, you can observe a 3.2x TTFT improvement with the math.math dataset (90% cache hit), a 1.6x TTFT improvement with a Sonnet dataset with 2K prompt length (25% cache hit), or no TTFT improvement with the HumanEval dataset (0% cache hit). For more information, see :ref:`nxdi_prefix_caching` and :doc:`/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-apc-tutorial`.
+* Automatic Prefix Caching support (APC) through vLLM. APC improves efficiency by reusing KV cache from previous queries if the new query shares a prefix. APC can significantly improve TTFT based on how often different queries share the same prefixes. Performance gains are greater when requests have longer shared prefixes and when there is a higher frequency of prefix sharing across requests. For example, with Llama3.3 70B on Trn2, you can observe a 3.2x TTFT improvement with the math.math dataset (90% cache hit), a 1.6x TTFT improvement with a Sonnet dataset with 2K prompt length (25% cache hit), or no TTFT improvement with the HumanEval dataset (0% cache hit). For more information, see :ref:`nxdi_prefix_caching` and :doc:`/archive/inference-legacy/nxd-inference/tutorials/trn2-llama3.3-70b-apc-tutorial`.
 * Disaggregated Inference (DI) support through vLLM (Beta). Disaggregated Inference is also known as disaggregated serving, disaggregated prefill, or p/d disaggregation. DI separates the prefill and decode phase of inference onto different hardware resources. DI can improve inter token latency (ITL) by by eliminating prefill stall in continuous batching, where decode is paused to perform prefill for a new incoming request. With DI, you can also scale prefill and decode resources independently to further improve performance. For more information, see :ref:`nxdi-disaggregated-inference`.
 * Context parallelism in NeuronAttentionBase (Beta). Context parallelism distributes context processing across multiple NeuronCores. Context parallelism improves TTFT, particularly at higher sequence lengths where the number of KV heads is low. To use context parallelism, set ``cp_degree`` in NeuronConfig.
 * Mixed-precision parameters in modeling code. This feature enables you to configure each module's dtype independently. To use mixed-precision parameters, set ``cast_type="as-declared"`` in NeuronConfig. Note: The default behavior (``cast_type="config"``) is to cast all parameters to the ``torch_dtype`` in NeuronConfig.

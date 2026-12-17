@@ -12,8 +12,8 @@ This topic explores Neuron runtime core dumps in depth and discusses the technic
 What you should know before reading
 ------------------------------------
 
-* :doc:`AWS NeuronCore Architecture </about-neuron/arch/index>`
-* :doc:`Amazon EC2 AI Chips Architecture </about-neuron/arch/index>`
+* :doc:`AWS NeuronCore Architecture </platforms/arch/index>`
+* :doc:`Amazon EC2 AI Chips Architecture </platforms/arch/index>`
 
 Overview
 --------

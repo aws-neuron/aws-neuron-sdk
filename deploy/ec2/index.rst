@@ -14,33 +14,26 @@ Run training and inference workloads directly on Amazon EC2 instances with Neuro
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Train on EC2
+   .. grid-item-card::
       :link: /deploy/ec2/training
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Train on EC2**
+      :bdg-primary:`how-to`
+      ^^^
       Set up a Trn1 instance with a Deep Learning AMI and run your first training job using PyTorch.
 
-   .. grid-item-card:: Run inference on EC2 (Inf2, Trn1)
+   .. grid-item-card::
       :link: /deploy/ec2/inference-inf2
       :link-type: doc
-      :class-card: sd-border-1
+      :class-card: sd-border-2
 
+      **Run inference on EC2 (Inf2, Trn1)**
+      :bdg-primary:`how-to`
+      ^^^
       Compile and deploy models for inference on Inf2 and Trn1 instances.
 
-   .. grid-item-card:: Run inference with DLC on EC2
-      :link: /deploy/ec2/inference-dlc
-      :link-type: doc
-      :class-card: sd-border-1
-
-      Pull a Neuron Deep Learning Container and run inference on EC2 with Docker.
-
-   .. grid-item-card:: Run inference on EC2 (Inf1)
-      :link: /deploy/ec2/inference
-      :link-type: doc
-      :class-card: sd-border-1
-
-      Compile and deploy models for inference on Inf1 instances.
 
 .. toctree::
    :maxdepth: 1
@@ -48,5 +41,3 @@ Run training and inference workloads directly on Amazon EC2 instances with Neuro
 
    Train on EC2 </deploy/ec2/training>
    Inference (Inf2, Trn1) </deploy/ec2/inference-inf2>
-   Inference with DLC </deploy/ec2/inference-dlc>
-   Inference (Inf1) </deploy/ec2/inference>

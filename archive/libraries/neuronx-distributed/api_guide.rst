@@ -95,7 +95,7 @@ the vocab size is too large, we can shard the Embedding table across
 workers. Note: The embedding table would be sharded across all the
 tensor-parallel workers.
 
-.. _parameters-1:
+.. _nxd-api-guide-parameters-1:
 
 Parameters:
 
@@ -121,7 +121,7 @@ Linear layer is defined as ``Y = XA + b`` , here A is parallelized along
 second dimension as ``A = [A_1, A_2 .... A_p]`` . ``Note``: This layer
 is designed to operate on 3-dimensional inputs.
 
-.. _parameters-2:
+.. _nxd-api-guide-parameters-2:
 
 Parameters:
 
@@ -152,7 +152,7 @@ The linear layer is defined as ``Y = XA + b``. A is parallelized along
 its first dimension and X along its second. ``Note``: This layer is
 designed to operate on 3-dimensional inputs.
 
-.. _parameters-3:
+.. _nxd-api-guide-parameters-3:
 
 Parameters:
 
@@ -185,7 +185,7 @@ number of attention heads. Returns the original model modified with padding.
 Uses 1-axis padding strategy: pads the sharded dim of the ParallelLinear layers to the
 size it would have been for the padded number of heads.
 
-.. _parameters-4:
+.. _nxd-api-guide-parameters-4:
 
 Parameters:
 
@@ -256,7 +256,7 @@ account that the logits are sharded across multiple workers.
    def neuronx_distributed.parallel_layers.loss_functions.parallel_cross_entropy(
        parallel_logits, labels, label_smoothing=0.0)
 
-.. _parameters-6:
+.. _nxd-api-guide-parameters-6:
 
 Parameters:
 

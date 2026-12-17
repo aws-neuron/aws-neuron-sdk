@@ -94,7 +94,7 @@ No Neuron devices found
    .. code-block:: bash
       
       curl http://169.254.169.254/latest/meta-data/instance-type
-      # Should show inf2.*, trn1.*, trn2.*, trn3.*, or inf1.*
+      # Should show inf2.*, trn1.*, trn2.*, or trn3.*
 
 2. **Check Neuron driver**:
    

@@ -14,10 +14,6 @@ loaded models, and Neuron applications.
 
 .. note::
 
-  ``neuron-top`` fully supports the newly launched trn2 instances.
-
-.. note::
-
   If you are parsing ``neuron-top`` output in your automation environment, you can now replace it with ``neuron-monitor``
   (:ref:`neuron-monitor-ug`) which outputs data in a standardized, easier to parse JSON format.
 

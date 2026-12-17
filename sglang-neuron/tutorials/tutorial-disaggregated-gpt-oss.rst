@@ -1,7 +1,7 @@
 .. meta::
    :description: Tutorial for SGLang-Neuron. Serve GPT-OSS-120B on two Trainium3 nodes with prefill-decode disaggregation, NIXL over EFA, and the SGLang-Neuron balancer.
    :keywords: SGLang, SGLang-Neuron, GPT-OSS-120B, prefill-decode disaggregation, disaggregated serving, NIXL, EFA, balancer, AWS Neuron, Trainium3, Trn3, trn3.48xlarge
-   :date-modified: 2026-11-16
+   :date-modified: 2026-12-11
 
 .. _sglang-neuron-gpt-oss-disaggregated-tutorial:
 
@@ -41,7 +41,7 @@ GPT-OSS-120B is a mixture-of-experts (MoE) model with MXFP4 experts. In this lay
 Prerequisites
 -------------
 
-- Two trn3.48xlarge instances with Docker Engine and the Neuron driver of Neuron SDK 2.33.0 (``aws-neuronx-dkms`` 2.31.7.0 or later). In this tutorial, one instance is the *prefill node* and the other is the *decode node*.
+- Two trn3.48xlarge instances with Docker Engine and the Neuron driver from Neuron SDK 2.34.0 (``aws-neuronx-dkms`` 2.32.6.0 or later). In this tutorial, one instance is the *prefill node* and the other is the *decode node*.
 - EFA devices on both instances (``/dev/infiniband/uverbs*``).
 - One security group for both instances that allows all traffic between its members. EFA needs this rule. The KV transfer of each rank also listens on a TCP port that the system selects, so a firewall that opens only ports 30000 and 8998 stops the transfer. To create the security group, see `Prepare an EFA-enabled security group <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start-nixl.html#nixl-start-base-setup>`__.
 - The GPT-OSS-120B checkpoint in a host directory on both nodes, at ``<models dir>/gpt-oss-120b``.
@@ -62,7 +62,7 @@ Do these steps on **both** nodes.
 
    .. code-block:: bash
 
-      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+      IMAGE=public.ecr.aws/neuron/pytorch-inference-sglang-neuron:0.2.0-neuronx-py314-sdk2.34.1-ubuntu26.04
 
 2. Download the checkpoint to the host directory:
 
