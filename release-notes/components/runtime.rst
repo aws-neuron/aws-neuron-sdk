@@ -1,7 +1,7 @@
 .. meta::
     :description: Complete release notes for the Neuron Runtime component across all AWS Neuron SDK versions.
     :keywords: neuron runtime, neuron driver, neuron collectives, release notes, aws neuron sdk
-    :date-modified: 2026-11-30
+    :date-modified: 2026-12-17
 
 .. _runtime_rn:
 
@@ -244,6 +244,12 @@ Compatibility Support Table
 
 For the operating system, Linux kernel, and GLIBC versions tested with the Neuron Runtime library 2.35, see :ref:`neuron-runtime-compatibility`.
 
+.. note::
+
+   **Correction (12/17/2026):** At release, the compatibility page for Neuron 2.33.0 listed Linux kernel 6.17 for Trn2 and Trn3 on Ubuntu 24.04. The tested kernel was 6.8, the default (GA) kernel of the Ubuntu 24.04 cloud image. Inf2 and Trn1 were tested on the Ubuntu 24.04 HWE kernel. The two instance families list different kernels because their test environments are different, not because one family supports fewer kernels.
+
+   Kernel 6.17 is between the tested 6.8 and 7.0 kernels, and DKMS builds the Neuron Driver for the running kernel, so no problems are expected on 6.17. If the driver fails to build or load, contact AWS Support with the output of ``dkms status``, ``uname -r``, and ``dmesg | grep -i neuron``.
+
 Neuron Driver
 ~~~~~~~~~~~~~
 
@@ -288,6 +294,12 @@ Compatibility Support Table
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 For the operating system, Linux kernel, and GLIBC versions tested with the Neuron Driver 2.31, see :ref:`neuron-runtime-compatibility`.
+
+.. note::
+
+   **Correction (12/17/2026):** At release, the compatibility page for Neuron 2.33.0 listed Linux kernel 6.17 for Trn2 and Trn3 on Ubuntu 24.04. The tested kernel was 6.8, the default (GA) kernel of the Ubuntu 24.04 cloud image. Inf2 and Trn1 were tested on the Ubuntu 24.04 HWE kernel. The two instance families list different kernels because their test environments are different, not because one family supports fewer kernels.
+
+   Kernel 6.17 is between the tested 6.8 and 7.0 kernels, and DKMS builds the Neuron Driver for the running kernel, so no problems are expected on 6.17. If the driver fails to build or load, contact AWS Support with the output of ``dkms status``, ``uname -r``, and ``dmesg | grep -i neuron``.
 
 Neuron Collectives
 ~~~~~~~~~~~~~~~~~~

@@ -28,6 +28,8 @@ The Neuron Driver is a kernel module that DKMS compiles for the running kernel w
 
 Neuron Deep Learning AMIs (DLAMIs) and Deep Learning Containers (DLCs) support a smaller set of operating systems. For those lists, see :ref:`Neuron DLAMIs <neuron-dlami-overview>`.
 
+On Ubuntu 24.04, the tables list kernel 6.8 for Trn2 and Trn3 and kernel 7.0 for Inf2 and Trn1. The kernels are different because the test environments are different. Trn2 and Trn3 are tested on the standard Ubuntu 24.04 cloud image, which uses the default (GA) kernel, 6.8. Inf2 and Trn1 are tested with the Ubuntu 24.04 hardware enablement (HWE) kernel, which is now 7.0. The difference does not mean that one instance family supports fewer kernels. A kernel between the tested versions, such as 6.17, is expected to work, because DKMS builds the Neuron Driver for the running kernel.
+
 This page shows the configurations for the current release. For the configurations that were tested with an earlier release, see the Compatibility Support Table for that release in the :ref:`Neuron Runtime release notes <runtime_rn>`.
 
 .. note::
