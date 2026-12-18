@@ -257,6 +257,18 @@ ogp_site_url = os.environ.get(
     "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/",
 )
 ogp_site_name = "AWS Neuron Documentation"
+
+# Canonical URLs. Sphinx writes <link rel="canonical" href="{html_baseurl}{page}.html">
+# into every page when html_baseurl is set. Point every build (latest, release
+# versions, staging, PR previews) at the public "latest" copy of the same page, so
+# search engines rank latest instead of old versioned copies. On latest itself
+# this is a self-referencing canonical. Archived pages get no canonical tag (see
+# noindex_archive_pages): they are noindex, and noindex should not be combined
+# with a canonical that points at another URL. Unlike ogp_site_url, this is
+# deliberately NOT READTHEDOCS_CANONICAL_URL, which is the URL of the version
+# being built. Only builds made after this change carry the tag; published
+# versions keep their existing HTML.
+html_baseurl = "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/"
 # 1200x630 card generated from images/NeuronStandalone.png. Relative paths are
 # resolved against ogp_site_url.
 ogp_image = "_static/neuron-social-card.jpg"
@@ -517,12 +529,14 @@ ARCHIVE_ROBOTS = '<meta name="robots" content="noindex, nofollow" />\n'
 
 
 def noindex_archive_pages(app, pagename, templatename, context, doctree):
-    """Add noindex/nofollow to every page under archive/."""
+    """Add noindex/nofollow to every page under archive/, and drop its canonical link."""
     if not pagename.startswith("archive/"):
         return
     metatags = context.get("metatags", "")
     if 'name="robots"' not in metatags:
         context["metatags"] = metatags + ARCHIVE_ROBOTS
+    # noindex pages should not also declare a canonical URL (see html_baseurl).
+    context["pageurl"] = None
 
 
 # -- Sphinx setup ------------------------------------------------------------
