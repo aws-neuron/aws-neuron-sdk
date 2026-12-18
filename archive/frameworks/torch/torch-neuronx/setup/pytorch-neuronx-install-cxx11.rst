@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Build torch-xla from source with C++11 ABI support for PyTorch NeuronX
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, setup, torch-neuronx, CXX11, C++11 ABI, build from source
    :date-modified: 2026-03-30

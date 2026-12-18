@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-misc-index:
 
 NxD Inference Misc

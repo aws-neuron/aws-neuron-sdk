@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: Learn how to run your first offline vLLM batch inference job on AWS Neuron.
    :date_updated: 2025-12-02
 

@@ -1,8 +1,7 @@
 .. _neuron-plugin-tensorboard:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This page for the AWS Neuron SDK is currently archived and not maintained. It is provided for reference only.
    :date-modified: 12-02-2025
 

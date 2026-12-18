@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-trn2-llama3.1-405b-speculative-tutorial:
 
 Tutorial: Using Speculative Decoding and Quantization to improve Llama-3.1-405B inference performance on Trn2 instances

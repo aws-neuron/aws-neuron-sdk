@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived overview of the first-generation AWS Inferentia chip (Inf1, NeuronCore-v1), a retired Neuron platform.
    :keywords: Inferentia, Inf1, NeuronCore-v1, archived, retired
    :date-modified: 2026-11-16

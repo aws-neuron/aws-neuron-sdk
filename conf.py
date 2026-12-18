@@ -224,6 +224,13 @@ exclude_patterns = [
     # discover the pinned trees twice (which would collide on labels/anchors).
     'docs-src',
     'docs-src/**',
+    # Include fragments with no title. Sphinx also built each one as a page of
+    # its own, which GA4 reported as "<no title>". `.. include::` still reads
+    # excluded files, so the pages that include them are unaffected.
+    'setup/install-templates/inf2/note-setup-libnrt-warning.rst',
+    'setup/install-templates/trn1/dlami-notes.rst',
+    'archive/setup/install-templates/inf1/note-setup-libnrt-warning.rst',
+    'archive/setup/install-templates/inf1/neuron-pip-install.rst',
 ]
 # llms.txt lives at the repo root and must be copied into the HTML output so
 # Read the Docs serves it at /en/latest/llms.txt and, for the default version,
@@ -257,6 +264,18 @@ ogp_site_url = os.environ.get(
     "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/",
 )
 ogp_site_name = "AWS Neuron Documentation"
+
+# Canonical URLs. Sphinx writes <link rel="canonical" href="{html_baseurl}{page}.html">
+# into every page when html_baseurl is set. Point every build (latest, release
+# versions, staging, PR previews) at the public "latest" copy of the same page, so
+# search engines rank latest instead of old versioned copies. On latest itself
+# this is a self-referencing canonical. Archived pages get no canonical tag (see
+# noindex_archive_pages): they are noindex, and noindex should not be combined
+# with a canonical that points at another URL. Unlike ogp_site_url, this is
+# deliberately NOT READTHEDOCS_CANONICAL_URL, which is the URL of the version
+# being built. Only builds made after this change carry the tag; published
+# versions keep their existing HTML.
+html_baseurl = "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/"
 # 1200x630 card generated from images/NeuronStandalone.png. Relative paths are
 # resolved against ogp_site_url.
 ogp_image = "_static/neuron-social-card.jpg"
@@ -506,10 +525,40 @@ linkcheck_exclude_documents = [
 nitpicky = False
 
 
+# -- Archived pages: keep them out of search engine indexes ------------------
+# Every page under archive/ gets <meta name="robots" content="noindex, nofollow">.
+# Pages that already set `:robots:` in their `.. meta::` block are skipped, so no
+# page renders the tag twice. This also covers archived notebooks and any page
+# moved into archive/ later. Do not use robots.txt for this: a Disallow stops
+# crawlers from reading the page, so they never see the noindex tag.
+
+ARCHIVE_ROBOTS = '<meta name="robots" content="noindex, nofollow" />\n'
+
+
+# ABlog generates "Posts tagged ...", "Posts in ...", and similar collection
+# pages under <blog_path>/ (for example about-neuron/announcements/index/tag/eol).
+# They duplicate the posts, draw mostly crawler traffic, and get the same tag.
+# The announcement posts themselves stay indexed.
+NOINDEX_PREFIXES = ("archive/", "about-neuron/announcements/index/")
+
+
+def noindex_archive_pages(app, pagename, templatename, context, doctree):
+    """Add noindex/nofollow to archived pages and ABlog collection pages, and drop their canonical link."""
+    if not pagename.startswith(NOINDEX_PREFIXES):
+        return
+    metatags = context.get("metatags", "")
+    if 'name="robots"' not in metatags:
+        context["metatags"] = metatags + ARCHIVE_ROBOTS
+    # noindex pages should not also declare a canonical URL (see html_baseurl).
+    context["pageurl"] = None
+
+
 # -- Sphinx setup ------------------------------------------------------------
 
 
 def setup(app):
     # Stamp the nki-library git ref into kernel-source links at build time.
     app.connect("source-read", pin_nkilib_source_links)
+    # Add noindex/nofollow to archived pages (see noindex_archive_pages).
+    app.connect("html-page-context", noindex_archive_pages)
 

@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived architecture overview of the Amazon EC2 Inf1 instance, a retired Neuron platform.
    :keywords: Inf1, Inferentia, EC2 Inf1, archived, retired
    :date-modified: 2026-11-16

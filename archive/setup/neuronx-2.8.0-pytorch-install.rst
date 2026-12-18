@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, setup, torch-neuronx, Neuron 2.8.0, previous release
    :date-modified: 2026-08-04

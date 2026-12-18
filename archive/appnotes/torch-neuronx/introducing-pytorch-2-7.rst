@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _introduce-pytorch-2-7:
 
 Introducing PyTorch 2.7 Support

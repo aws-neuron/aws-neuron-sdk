@@ -1,13 +1,12 @@
 .. _tensorflow-neuron-install-prev-u20:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Install Previous Tensorflow Neuron Releases for Ubuntu (``tensorflow-neuron``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Install previous TensorFlow Neuron releases (tensorflow-neuron) on Ubuntu 20
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

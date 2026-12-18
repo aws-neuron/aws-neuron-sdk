@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _torch-neuronx-graph-partitioner-app-note:
 
 Graph Partitioner on torch_neuronx

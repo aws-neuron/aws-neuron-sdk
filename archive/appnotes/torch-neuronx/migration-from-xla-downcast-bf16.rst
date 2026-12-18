@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _migration_from_xla_downcast_bf16:
 
 Migration From ``XLA_USE_BF16``/``XLA_DOWNCAST_BF16``

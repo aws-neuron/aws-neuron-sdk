@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived index of Inf1 container inference tutorials.
    :keywords: Inf1, Inferentia, archived, retired
    :date-modified: 2026-12-08

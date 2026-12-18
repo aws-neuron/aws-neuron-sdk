@@ -3,6 +3,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Update PyTorch NeuronX to the latest release on Amazon Linux 2
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, setup, torch-neuronx, update, Amazon Linux 2, AL2
    :date-modified: 2026-03-30

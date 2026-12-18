@@ -18,6 +18,34 @@ build:
 sphinx:
   configuration: conf.py
 
+# Site search tuning (Read the Docs server-side search).
+# Searches for NKI API names such as dma_copy, nc_matmul, and tensor_copy were
+# returning the NKI migration guide, release notes, and the general index ahead
+# of the API reference page. Ranks run from -10 to 10; 0 is normal. Patterns
+# match built HTML paths, and the LAST matching pattern wins, so keep broad
+# patterns above narrow ones.
+# See https://docs.readthedocs.com/platform/stable/config-file/v2.html#search
+search:
+  ranking:
+    # Pages that mention many API names but are rarely the answer.
+    release-notes/*: -2
+    nki/migration/*: -3
+    # The NKI API reference: one page per API.
+    nki/api/*: 2
+    nki/api/generated/*: 4
+    # Runtime environment variables (NEURON_RT_*) and compiler flags
+    # (NEURON_CC_FLAGS) were returning tutorials and model cards first.
+    neuron-runtime/api/nrt-env-var-reference.html: 4
+    compiler/neuronx-cc/api-reference-guide/*: 3
+  ignore:
+    # Read the Docs defaults. Setting `ignore` replaces them, so keep them here.
+    - search.html
+    - search/index.html
+    - 404.html
+    - 404/index.html
+    # Sphinx's generated general index lists every API name but answers nothing.
+    - genindex.html
+
 #conda
 #conda:
 #  file: readthedocs-environment.yml

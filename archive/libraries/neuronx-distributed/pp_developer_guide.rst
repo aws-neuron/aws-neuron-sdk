@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _pp_developer_guide:
 
 Developer guide for Pipeline Parallelism 

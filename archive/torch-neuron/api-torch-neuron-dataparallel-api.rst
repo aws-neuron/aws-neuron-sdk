@@ -1,8 +1,6 @@
 .. _api_torch_neuron_dataparallel_api:
 
 .. meta::
-   :noindex:
-   :nofollow:
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
@@ -76,7 +74,7 @@ the performance of inference workloads on Inferentia.
 
 
 .. py:function:: torch.neuron.DataParallel.disable_dynamic_batching()
-    :noindex:
+    :robots: noindex, nofollow
 
     Disables automatic dynamic batching on the DataParallel module. See
     :ref:`Dynamic batching disabled <dataparallel_example_disable_dynamic_batching_api>`

@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _dlc-then-k8s-devflow:
 
 Deploy  Neuron Container on Kubernetes

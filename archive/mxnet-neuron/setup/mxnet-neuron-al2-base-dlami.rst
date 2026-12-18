@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _setup-mxnet-neuron-al2-base-dlami:
 
 .. card:: Select a Different Framework or Platform for Setup
@@ -6,8 +9,8 @@
     :class-body: sphinx-design-class-title-small
 
 
-MXNet Neuron ("mxnet-neuron") Setup on Amazon Linux 2
-=========================================================
+MXNet Neuron ("mxnet-neuron") Setup on Amazon Linux 2 with the base DLAMI
+=========================================================================
 .. contents:: Table of contents
 	:local:
 	:depth: 2

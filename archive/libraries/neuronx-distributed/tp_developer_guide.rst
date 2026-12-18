@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _tp_developer_guide:
 
 Developer guide for Tensor Parallelism 

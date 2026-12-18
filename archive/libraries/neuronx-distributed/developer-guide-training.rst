@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _neuronx_distributed_developer_guide_training:
 
 Training Developer Guides

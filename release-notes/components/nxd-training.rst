@@ -6,8 +6,8 @@
 
 .. _nxd-training-rn-redirect:
 
-This page has moved
-===================
+This page has moved: NxD Training release notes
+===============================================
 
 The NxD Training release notes have moved to :doc:`/release-notes/archive/nxd-training`.
 

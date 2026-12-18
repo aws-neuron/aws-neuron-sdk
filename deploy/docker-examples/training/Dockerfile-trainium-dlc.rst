@@ -1,7 +1,7 @@
 .. _trainium-dlc-dockerfile:
 
-Dockerfile for Application Container
-====================================
+Dockerfile for a training application container
+===============================================
 
 .. literalinclude:: Dockerfile-training-dlc
    :linenos:

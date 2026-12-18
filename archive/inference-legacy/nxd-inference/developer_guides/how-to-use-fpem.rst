@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: Learn how to use Pipeline Execution Mode to optimize performance for large models with multiple submodels using NxD Inference
    :date_updated: 2025-09-19
 

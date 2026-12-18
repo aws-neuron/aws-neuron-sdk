@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. include:: /archive/inference-legacy/nxd-inference/vllm/_includes/vllm-nxdi-note.rst
 
 .. datatemplate:yaml:: data/card_llama33_70b.yml

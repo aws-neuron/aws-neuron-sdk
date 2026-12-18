@@ -1,13 +1,12 @@
 .. _install-neuron-1.17.1-tensorflow:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Install TensorFlow Neuron
-=========================
+Install TensorFlow Neuron (Neuron 1.17.1)
+=========================================
 
 .. warning::
 

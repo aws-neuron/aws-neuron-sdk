@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _torch-neuron-appnotes:
 
 PyTorch Neuron Application Notes

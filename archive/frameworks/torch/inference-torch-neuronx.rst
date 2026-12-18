@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Inference with ``torch-neuronx`` (Inf2 & Trn1/Trn2) - AWS Neuron SDK documentation
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, inference, torch-neuronx
    :date-modified: 2026-03-13

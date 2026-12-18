@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-model-reference:
 
 NxD Inference - Production Ready Models

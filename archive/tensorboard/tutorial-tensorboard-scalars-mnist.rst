@@ -1,8 +1,7 @@
 .. _tb_track_training_minst:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived tutorial for tracking MNIST training progress in TensorBoard using PyTorch Neuron. End of support in Neuron 2.29. Use Neuron Explorer instead.
    :date-modified: 2026-05-11
 

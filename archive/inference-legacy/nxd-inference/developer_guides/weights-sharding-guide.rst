@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-weights-sharding-guide:
 
 NxD Inference Weights Sharding Guide

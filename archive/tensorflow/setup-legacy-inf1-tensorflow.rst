@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: Legacy TensorFlow installation guide for AWS Inferentia 1 (Inf1) instances
    :keywords: tensorflow, neuron, inf1, legacy, installation, tensorflow-neuron
    :framework: tensorflow

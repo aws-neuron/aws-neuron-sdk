@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _llama3_8b_tp_ptl_lora_finetune_tutorial:
 
 Fine-tuning Llama3 8B with tensor parallelism and LoRA using Neuron PyTorch-Lightning

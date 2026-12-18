@@ -1,14 +1,13 @@
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
 .. tensorflow-neuronx-u20-update:
 
-Update to latest TensorFlow NeuronX  (``tensorflow-neuronx``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Update to latest TensorFlow Neuron (tensorflow-neuronx) on Ubuntu 20
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

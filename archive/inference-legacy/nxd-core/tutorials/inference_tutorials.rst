@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxd_inference_tutorials:
 
 Inference Tutorials

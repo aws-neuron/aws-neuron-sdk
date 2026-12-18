@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived legacy installation guide for AWS Inferentia 1 (Inf1) instances
    :keywords: neuron, inf1, legacy, installation, inferentia
    :instance-types: inf1

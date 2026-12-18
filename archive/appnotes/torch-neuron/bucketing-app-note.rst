@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _bucketing_app_note:
 
 Running inference on variable input shapes with bucketing

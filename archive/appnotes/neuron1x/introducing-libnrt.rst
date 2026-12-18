@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _introduce-libnrt:
 
 Introducing Neuron Runtime 2.x (libnrt.so)  

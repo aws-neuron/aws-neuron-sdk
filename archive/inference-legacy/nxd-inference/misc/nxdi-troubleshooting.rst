@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-troubleshooting:
 
 Troubleshooting Guide for NxD Inference

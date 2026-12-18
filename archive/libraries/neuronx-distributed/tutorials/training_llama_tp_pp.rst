@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _llama3_tp_pp_tutorial:
 
 Training Llama-3.1-70B and Llama-3-70B with Tensor Parallelism and Pipeline Parallelism 

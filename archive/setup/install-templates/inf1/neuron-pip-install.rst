@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 
 It is recommended to use a virtual environment when installing Neuron
 pip packages. The following steps show how to setup the virtual

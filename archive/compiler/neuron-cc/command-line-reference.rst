@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Legacy CLI reference for neuron-cc, the retired Neuron compiler for Inf1 (NeuronCore-v1). For Trn2, Trn3, and Inf2, use the neuronx-cc CLI reference.
    :keywords: neuron-cc, Inf1, CLI reference, legacy, retired
    :date-modified: 2026-11-16

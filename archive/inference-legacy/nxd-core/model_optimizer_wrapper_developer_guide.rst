@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _model_optimizer_wrapper_developer_guide:
 
 Developer guide for model and optimizer wrapper 

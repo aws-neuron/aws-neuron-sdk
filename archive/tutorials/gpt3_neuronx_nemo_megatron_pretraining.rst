@@ -1,8 +1,7 @@
 .. _gpt3_neuronx_nemo_megatron_pretraining:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This tutorial for the AWS Neuron SDK is currently archived and not maintained. It is provided for reference only.
 
 Launch a GPT-3 pretraining job using neuronx-nemo-megatron

@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-trn2-llama3.1-405b-tutorial:
 
 Tutorial: Deploying Llama3.1 405B (Trn2)

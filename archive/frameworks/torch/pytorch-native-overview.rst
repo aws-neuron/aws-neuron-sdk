@@ -3,6 +3,7 @@
 .. _native-pytorch-trainium:
 
 .. meta::
+    :robots: noindex, nofollow
     :description: This page has moved. TorchNeuron native PyTorch documentation is now at /torch.
     :date-modified: 2026-07-09
     :keywords: AWS Neuron, PyTorch, TorchNeuron, redirect

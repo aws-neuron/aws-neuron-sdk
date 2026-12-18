@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. important ::
 
    For successful installation or update to next releases (Neuron 1.20.0 and newer):

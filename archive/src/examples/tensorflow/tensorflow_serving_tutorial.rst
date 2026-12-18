@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived TensorFlow Neuron Serving tutorial for Inf1 instances.
    :keywords: Inf1, Inferentia, archived, retired
    :date-modified: 2026-12-08

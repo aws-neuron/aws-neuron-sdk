@@ -6,8 +6,8 @@
 .. _deploy-third-party:
 .. _third-party-devflow-solutions:
 
-Third-party solutions
-======================
+Third-party deployment solutions
+================================
 
 AWS Neuron integrates with multiple third-party partner solutions that allow you to run deep learning workloads on Amazon EC2
 instances powered by AWS Trainium and AWS Inferentia chips. The following list gives an overview of third-party solutions

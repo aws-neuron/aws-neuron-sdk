@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived AWS Neuron SDK setup and installation guides.
    :keywords: AWS Neuron SDK, archived setup, legacy installation, previous releases
    :date-modified: 2026-08-04

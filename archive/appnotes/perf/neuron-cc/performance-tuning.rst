@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _appnote-performance-tuning:
 
 Performance Tuning

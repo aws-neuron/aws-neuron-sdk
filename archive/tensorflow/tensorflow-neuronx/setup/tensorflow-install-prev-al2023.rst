@@ -1,13 +1,12 @@
 .. _tensorflow-neuronx-install-prev-al2023:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Install Previous TensorFlow NeuronX Releases for Amazon Linux 2023 (``tensorflow-neuronx``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Install previous TensorFlow Neuron releases (tensorflow-neuronx) on Amazon Linux 2023
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

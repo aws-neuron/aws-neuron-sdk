@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived tutorial for porting a HuggingFace model to NxD Inference using the Neuron Agentic Development Autoport skill. NxD Inference support on Trn2 and Trn3 ended in Neuron 2.34.
    :keywords: autoport, tutorial, model porting, NxD Inference, Neuron Agentic Development, Trainium, archived
    :date-modified: 2026-10-21

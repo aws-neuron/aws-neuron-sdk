@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived guide. Port HuggingFace transformer models to NxD Inference for AWS Trainium using the Autoport skill. NxD Inference support on Trn2 and Trn3 ended in Neuron 2.34.
    :keywords: autoport, model porting, NxD Inference, NeuronX, Trainium, HuggingFace, transformer, compilation, validation, archived
    :date-modified: 2026-10-21

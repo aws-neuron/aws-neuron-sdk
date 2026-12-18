@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-disaggregated-inference-tutorial:
 
 Tutorial: Disaggregated Inference [BETA]

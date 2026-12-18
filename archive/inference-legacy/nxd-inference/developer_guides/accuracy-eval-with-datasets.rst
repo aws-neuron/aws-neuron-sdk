@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _accuracy-eval-with-datasets:
 
 Accuracy Evaluation of Models on Neuron Using Open Source Datasets

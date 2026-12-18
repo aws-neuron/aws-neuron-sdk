@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _activation_memory_reduction_developer_guide:
 
 Developer guide for Activation Memory reduction 

@@ -1,8 +1,7 @@
 .. _transformers_neuronx_archive_readme:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This topic is currently archived and not maintained. It is provided for reference only.
 
 

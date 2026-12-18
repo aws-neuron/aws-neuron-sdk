@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-onboarding-models:
 
 Onboarding models to run on NxD Inference

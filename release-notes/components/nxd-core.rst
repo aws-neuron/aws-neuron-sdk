@@ -6,8 +6,8 @@
 
 .. _nxd-core-rn-redirect:
 
-This page has moved
-===================
+This page has moved: NxD Core release notes
+===========================================
 
 The NxD Core release notes have moved to :doc:`/release-notes/archive/nxd-core`.
 

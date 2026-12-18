@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived tutorial that runs inference in a Neuron container on an Inf1 instance.
    :keywords: Inf1, Inferentia, archived, retired
    :date-modified: 2026-12-08

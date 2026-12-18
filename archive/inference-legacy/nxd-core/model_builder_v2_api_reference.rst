@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxd-core-model-builder-v2:
 
 ModelBuilderV2 API Reference

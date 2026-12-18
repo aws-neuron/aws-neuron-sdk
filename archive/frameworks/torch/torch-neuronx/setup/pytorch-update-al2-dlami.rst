@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 
 .. _pytorch-neuronx-al2-dlami-update:
 

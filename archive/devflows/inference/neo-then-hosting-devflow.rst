@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _neo-then-hosting-devflow:
 
 Compile with Sagemaker Neo and Deploy on Sagemaker Hosting (inf1)

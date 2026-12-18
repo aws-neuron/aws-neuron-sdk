@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _tp_inference_tutorial:
 
 Inference with Tensor Parallelism [Beta]

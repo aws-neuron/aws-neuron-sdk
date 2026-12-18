@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _tp_tutorials:
 
 Tutorials for NeuronX Distributed 

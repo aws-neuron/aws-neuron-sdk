@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Install PyTorch NeuronX on AWS Trainium and Inferentia instances
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, setup, torch-neuronx, install, DLAMI, pip
    :date-modified: 2026-03-30

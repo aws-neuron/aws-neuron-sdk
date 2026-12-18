@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived setup page for torch-neuron on Ubuntu 20 Inf1 instances.
    :keywords: Inf1, Inferentia, archived, retired
    :date-modified: 2026-12-08

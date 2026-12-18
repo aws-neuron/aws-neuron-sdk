@@ -2,8 +2,7 @@
 .. _tensorflow_quick_start_inference:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-07-21
 

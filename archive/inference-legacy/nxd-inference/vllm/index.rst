@@ -1,4 +1,5 @@
 .. meta:: 
+    :robots: noindex, nofollow
     :description: Run high-performance LLM inference with vLLM on AWS Neuron accelerators. Deploy models like Llama, Qwen, and more on Trainium and Inferentia instances.
     :date-modified: 11/25/2025
 

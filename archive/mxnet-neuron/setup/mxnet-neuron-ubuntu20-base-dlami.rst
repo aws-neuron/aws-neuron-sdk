@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _setup-mxnet-neuron-u20-base-dlami:
 
 .. card:: Select a Different Framework or Platform for Setup
@@ -6,8 +9,8 @@
     :class-body: sphinx-design-class-title-small
 
 
-MXNet Neuron ("mxnet-neuron") Setup on Ubuntu 20
-================================================
+MXNet Neuron ("mxnet-neuron") Setup on Ubuntu 20 with the base DLAMI
+====================================================================
 
 
 .. contents:: Table of contents

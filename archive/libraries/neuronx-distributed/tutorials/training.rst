@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _tp_training_tutorial:
 
 Training with Tensor Parallelism 

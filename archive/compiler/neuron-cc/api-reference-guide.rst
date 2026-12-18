@@ -1,8 +1,7 @@
 :orphan:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Legacy stub page for the retired neuron-cc compiler for Inf1. See the neuron-cc CLI reference.
    :date-modified: 2026-11-16
 

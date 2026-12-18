@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _torch-neuron-r-cnn-app-note:
 
 Running R-CNNs on Inf1

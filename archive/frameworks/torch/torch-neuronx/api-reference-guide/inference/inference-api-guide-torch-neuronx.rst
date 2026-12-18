@@ -1,5 +1,6 @@
 
 .. meta::
+   :robots: noindex, nofollow
    :description: API Reference Guide  (``torch-neuronx``) - AWS Neuron SDK documentation
    :keywords: API reference, AWS Neuron, Inferentia, PyTorch, Trainium, inference, torch-neuronx
    :date-modified: 2026-03-13

@@ -6,8 +6,8 @@
 
 .. _neuron-runtime-whats-new:
 
-What's New
-==========
+Neuron Runtime release notes
+============================
 
 .. toctree::
    :maxdepth: 1

@@ -1,4 +1,5 @@
 .. meta::
+    :robots: noindex, nofollow
     :description: Tutorial for deploying GPT-OSS 120B on Trainium3 instances using NeuronX Distributed (NxD) Inference with vLLM.
     :keywords: GPT-OSS 120B, Trainium3, NeuronX Distributed Inference, NxD Inference, vLLM, Large Language Models, LLM Deployment, Tensor Parallelism, Data Parallelism, Speculative Decoding, Neuron SDK
     :date-modified: 12/02/2025

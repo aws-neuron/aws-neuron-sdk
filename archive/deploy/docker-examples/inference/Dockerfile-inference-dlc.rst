@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived example Dockerfile for an Inf1 inference application container built with torch-neuron and neuron-cc.
    :keywords: Inf1, Inferentia, archived, retired, Dockerfile
    :date-modified: 2026-12-09

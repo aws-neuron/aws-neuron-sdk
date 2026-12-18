@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived deployment flow for Inf1 instances with the Neuron DLAMI, PyTorch Neuron, and MXNet Neuron.
    :keywords: Inf1, Inferentia, archived, retired
    :date-modified: 2026-12-08

@@ -2,13 +2,14 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: BERT TorchServe Tutorial - AWS Neuron SDK documentation
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, inference, torch-neuronx, tutorials
    :date-modified: 2026-03-13
 
 
-BERT TorchServe Tutorial
-========================
+BERT TorchServe tutorial (torch-neuronx)
+========================================
 
 .. contents:: Table of Contents
    :local:

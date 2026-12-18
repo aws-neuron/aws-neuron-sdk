@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: ML Framework support on AWS Neuron SDK - PyTorch and JAX integration for high-performance machine learning on AWS Inferentia and Trainium.
    :date-modified: 2026-03-12
    :keywords: AWS Neuron, machine learning

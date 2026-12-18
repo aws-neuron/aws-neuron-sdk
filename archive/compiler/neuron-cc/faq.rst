@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Legacy FAQ for neuron-cc, the retired Neuron compiler for Inf1 (NeuronCore-v1). For Trn2, Trn3, and Inf2, see the neuronx-cc FAQ.
    :keywords: neuron-cc, Inf1, FAQ, legacy, retired
    :date-modified: 2026-11-16

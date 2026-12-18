@@ -1,6 +1,7 @@
 .. -*- mode: rst -*-
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Learn how to get started with the {{ data.model.display_name }} model with Neuron, using recommended online and offline serving configurations.
 
 .. _nxdi-models-{{ data.model.name | lower | replace(".", "-") | replace("/", "-") }}:

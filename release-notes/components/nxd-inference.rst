@@ -6,8 +6,8 @@
 
 .. _nxd-inference-rn-redirect:
 
-This page has moved
-===================
+This page has moved: NxD Inference release notes
+================================================
 
 .. note::
    The NxD Inference release notes have moved to :doc:`/release-notes/archive/nxd-inference`.

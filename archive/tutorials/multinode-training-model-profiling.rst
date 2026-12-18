@@ -1,4 +1,5 @@
 .. meta::
+    :robots: noindex, nofollow
     :description: Learn how to use Neuron Explorer to analyze performance during multi-node training on AWS Trainium instances with SLURM job scheduling
     :date-modified: 12/02/2025
 

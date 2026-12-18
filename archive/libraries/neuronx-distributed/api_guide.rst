@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _api_guide:
 
 Distributed Strategies APIs

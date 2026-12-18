@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _parallel-exec-ncgs:
 
 Parallel Execution using NEURON_RT_NUM_CORES

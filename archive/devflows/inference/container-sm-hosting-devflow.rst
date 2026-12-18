@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _container-sm-hosting-devflow:
 
 Deploy on Sagemaker Hosting

@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 
 .. _lora_finetune_developer_guide:
 

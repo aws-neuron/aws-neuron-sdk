@@ -1,7 +1,10 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _neuronx_distributed_developer_guide:
 
-Developer Guide 
-==========================================
+NxD Core developer guide
+========================
 
 .. toctree::
     :maxdepth: 1

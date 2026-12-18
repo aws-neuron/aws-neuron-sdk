@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _introduce-pytorch-2-8:
 
 Introducing PyTorch 2.8 Support

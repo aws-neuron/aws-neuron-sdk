@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: PyTorch Neuron (``torch-neuronx``) Weight Replacement API for Inference - AWS Neuron SDK documentation
    :keywords: API reference, AWS Neuron, Inferentia, PyTorch, Trainium, inference, torch-neuronx
    :date-modified: 2026-03-13

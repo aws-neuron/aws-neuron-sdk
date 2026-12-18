@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-vllm-user-guide-v0:
 
 vLLM V0 User Guide for NxD Inference (Legacy)
