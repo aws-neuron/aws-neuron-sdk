@@ -506,10 +506,31 @@ linkcheck_exclude_documents = [
 nitpicky = False
 
 
+# -- Archived pages: keep them out of search engine indexes ------------------
+# Every page under archive/ gets <meta name="robots" content="noindex, nofollow">.
+# Pages that already set `:robots:` in their `.. meta::` block are skipped, so no
+# page renders the tag twice. This also covers archived notebooks and any page
+# moved into archive/ later. Do not use robots.txt for this: a Disallow stops
+# crawlers from reading the page, so they never see the noindex tag.
+
+ARCHIVE_ROBOTS = '<meta name="robots" content="noindex, nofollow" />\n'
+
+
+def noindex_archive_pages(app, pagename, templatename, context, doctree):
+    """Add noindex/nofollow to every page under archive/."""
+    if not pagename.startswith("archive/"):
+        return
+    metatags = context.get("metatags", "")
+    if 'name="robots"' not in metatags:
+        context["metatags"] = metatags + ARCHIVE_ROBOTS
+
+
 # -- Sphinx setup ------------------------------------------------------------
 
 
 def setup(app):
     # Stamp the nki-library git ref into kernel-source links at build time.
     app.connect("source-read", pin_nkilib_source_links)
+    # Add noindex/nofollow to archived pages (see noindex_archive_pages).
+    app.connect("html-page-context", noindex_archive_pages)
 
