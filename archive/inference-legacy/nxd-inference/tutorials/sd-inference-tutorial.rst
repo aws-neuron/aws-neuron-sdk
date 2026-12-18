@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-sd-inference-tutorial:
 
 Tutorial: Using Speculative Decoding (SD) to improve inference performance on Trn2 instances

@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _launch-inf1-dlami-aws-cli:
 
 AWS CLI commands to launch inf1 instances

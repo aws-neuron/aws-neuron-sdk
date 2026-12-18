@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _neuronx_distributed_inference_developer_guide:
 
 About NeuronX-Distributed (NxD) Inference

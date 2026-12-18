@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _neuronx-cc-training-mixed-precision:
 
 Mixed Precision and Performance-accuracy Tuning (``neuronx-cc``)

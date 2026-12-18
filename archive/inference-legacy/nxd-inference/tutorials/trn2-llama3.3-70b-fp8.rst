@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-vllm-llama-fp8-inference-tutorial:
 
 Tutorial: Deploy fp8 quantized Llama3.3-70B on Trn2 instances

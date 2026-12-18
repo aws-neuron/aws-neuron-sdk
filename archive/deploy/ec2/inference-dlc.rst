@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived guide to deploying a Neuron container on an EC2 Inf1 instance.
    :keywords: Inf1, Inferentia, archived, retired
    :date-modified: 2026-12-08

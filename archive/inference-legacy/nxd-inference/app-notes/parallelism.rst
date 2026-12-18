@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-parallelism-user-guide:
 .. _nxdi-tensor-parallelism:
 

@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: PyTorch NeuronX Lazy and Asynchronous Loading API - AWS Neuron SDK documentation
    :keywords: API reference, AWS Neuron, Inferentia, PyTorch, Trainium, inference, torch-neuronx
    :date-modified: 2026-03-13

@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: AWS NeuronX distributed libraries - High-performance distributed training and inference libraries for AWS Trainium and Inferentia, including NxD Core, NxD Inference, NxD Training, and third-party integrations.
 
 .. _libraries-neuron-sdk:

@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived overview of NeuronCore-v1, the NeuronCore of the retired Inf1 platform.
    :keywords: NeuronCore-v1, Inf1, Inferentia, archived, retired
    :date-modified: 2026-11-16

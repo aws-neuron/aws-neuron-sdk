@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _introduce-nxd-training:
 
 Introducing NxD Training

@@ -1,8 +1,7 @@
 .. _neuron-profile-ug:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived user guide for the Neuron Profiler (neuron-profile). End of support in Neuron 2.29. Use Neuron Explorer instead.
    :date-modified: 2026-05-11
 

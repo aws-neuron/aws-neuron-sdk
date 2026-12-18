@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-trn2-llama3.3-70b-tutorial:
 
 Tutorial: Using Speculative Decoding to improve Llama-3.3-70B inference performance on Trn2 instances

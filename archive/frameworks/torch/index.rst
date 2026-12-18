@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: PyTorch support on AWS Neuron SDK - TorchNeuron Native for eager execution and torch.compile on Trainium and Inferentia, with torch-neuronx XLA-based support for training and inference.
    :keywords: PyTorch, TorchNeuron, torch-neuronx, AWS Neuron, Trainium, Inferentia, deep learning, torch.compile, eager mode
    :date-modified: 01/22/2026

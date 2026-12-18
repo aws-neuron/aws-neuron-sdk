@@ -1,8 +1,7 @@
 .. _neuron-profiler-2-0-guide:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived user guide for Neuron Profiler 2.0 (Beta). End of support in Neuron 2.29. Use Neuron Explorer instead.
    :date-modified: 2026-05-11
 

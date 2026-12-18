@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _torch-neuronx-dataparallel-app-note:
 
 Data Parallel Inference on torch_neuronx

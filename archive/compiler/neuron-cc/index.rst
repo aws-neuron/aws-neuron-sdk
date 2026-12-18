@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived documentation for neuron-cc, the retired Neuron compiler for Inf1 (NeuronCore-v1). For Trn2, Trn3, and Inf2, use neuronx-cc.
    :keywords: neuron-cc, Inf1, NeuronCore-v1, archived, retired, Neuron compiler
    :date-modified: 2026-11-16

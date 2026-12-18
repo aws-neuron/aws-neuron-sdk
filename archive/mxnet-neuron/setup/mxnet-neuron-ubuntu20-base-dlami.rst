@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _setup-mxnet-neuron-u20-base-dlami:
 
 .. card:: Select a Different Framework or Platform for Setup

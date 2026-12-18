@@ -1,8 +1,7 @@
 .. _torch-neuronx-profiling-with-tb:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived tutorial for profiling PyTorch NeuronX (torch-neuronx) with TensorBoard. End of support in Neuron 2.29. Use Neuron Explorer instead.
    :date-modified: 2026-05-11
 

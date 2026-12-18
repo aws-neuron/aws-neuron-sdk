@@ -1,8 +1,7 @@
 :orphan:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Legacy stub page for the retired neuron-cc compiler for Inf1. The mixed-precision application note is archived.
    :date-modified: 2026-11-16
 

@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived legacy PyTorch installation guide for AWS Inferentia 1 (Inf1) instances
    :keywords: pytorch, neuron, inf1, legacy, installation, torch-neuron
    :framework: pytorch

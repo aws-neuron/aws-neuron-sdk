@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: Archived AWS Neuron SDK documentation
    :keywords: AWS Neuron SDK, archived tutorials, legacy documentation
    :date-modified: 2026-12-09

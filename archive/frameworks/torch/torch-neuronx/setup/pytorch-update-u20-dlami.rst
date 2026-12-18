@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 
 .. _pytorch-neuronx-ubuntu20-dlami-update:
 

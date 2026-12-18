@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived architecture and feature documentation for Inf1 (Inferentia, NeuronCore-v1), a retired Neuron platform, including NeuronCore Pipeline.
    :keywords: Inf1, Inferentia, NeuronCore-v1, NeuronCore Pipeline, archived, retired
    :date-modified: 2026-11-16

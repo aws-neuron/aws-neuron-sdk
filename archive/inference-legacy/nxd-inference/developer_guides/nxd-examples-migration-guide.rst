@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxd-examples-migration-guide:
 
 Migrating from NxD Core inference examples to NxD Inference

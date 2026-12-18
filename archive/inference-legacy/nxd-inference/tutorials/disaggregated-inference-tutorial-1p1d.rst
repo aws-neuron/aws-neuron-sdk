@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-disaggregated-inference-1p1d-tutorial:
 
 Tutorial: Static 1P1D Disaggregated Inference on Trn2 [BETA]

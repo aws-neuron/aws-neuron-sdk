@@ -1,4 +1,5 @@
 .. meta::
+  :robots: noindex, nofollow
   :description: Reference guide for running inference with NeuronX Distributed Inference (NxDI) on AWS Neuron for Trainium and Inferentia ML chips.
 
 .. _nxdi-models-index:

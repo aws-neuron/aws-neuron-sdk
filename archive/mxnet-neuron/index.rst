@@ -1,8 +1,7 @@
 .. _mxnet-neuron-main:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-04-30
 

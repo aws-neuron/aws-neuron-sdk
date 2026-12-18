@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _flexeg:
 
 Flexible Execution Group (FlexEG) in Neuron-MXNet

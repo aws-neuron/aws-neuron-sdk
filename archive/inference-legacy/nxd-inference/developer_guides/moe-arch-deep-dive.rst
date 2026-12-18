@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: Deep dive into MoE architecture support in NxD Inference
    :date_updated: 12/01/2025
 

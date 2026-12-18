@@ -1,4 +1,5 @@
 .. meta::
+    :robots: noindex, nofollow
     :description: History and evolution of PyTorch support on AWS Neuron across Inferentia and Trainium platforms
     :keywords: pytorch, torch-neuron, torch-neuronx, torchneuron, neuron, inferentia, trainium
     :date-modified: 02/26/2026

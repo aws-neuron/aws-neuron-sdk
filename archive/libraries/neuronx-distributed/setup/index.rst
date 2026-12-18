@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _neuronx_distributed_setup:
 
 NeuronX Distributed Setup

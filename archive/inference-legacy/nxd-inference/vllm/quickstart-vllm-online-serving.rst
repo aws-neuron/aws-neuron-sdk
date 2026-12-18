@@ -1,4 +1,5 @@
 .. meta::
+   :robots: noindex, nofollow
    :description: Launch the vLLM OpenAI-compatible server on AWS Neuron for interactive inference.
    :date_updated: 2025-01-15
 

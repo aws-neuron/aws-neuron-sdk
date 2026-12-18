@@ -1,8 +1,7 @@
 .. _tensorboard-neuron:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived Neuron plugin for TensorBoard user guides. End of support in Neuron 2.29. Use Neuron Explorer instead.
    :date-modified: 2026-05-11
 

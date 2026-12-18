@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Developer Guide for Profiling with PyTorch NeuronX - AWS Neuron SDK documentation
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, profiling, torch-neuronx
    :date-modified: 2026-03-13

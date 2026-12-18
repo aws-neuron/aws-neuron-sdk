@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _introduce-pytorch-2-9:
 
 Introducing PyTorch 2.9 Support

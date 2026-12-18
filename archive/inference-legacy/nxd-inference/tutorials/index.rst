@@ -1,4 +1,5 @@
 .. meta::
+    :robots: noindex, nofollow
     :description: Comprehensive tutorials for NeuronX Distributed (NxD) Inference on AWS Neuron hardware, covering various LLM deployments and optimizations.
     :date-modified: 12/02/2025
 

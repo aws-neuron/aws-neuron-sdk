@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived overview of NeuronCore Pipeline, an Inf1-only Neuron feature that is retired.
    :keywords: NeuronCore Pipeline, Inf1, neuron-cc, archived, retired
    :date-modified: 2026-11-16

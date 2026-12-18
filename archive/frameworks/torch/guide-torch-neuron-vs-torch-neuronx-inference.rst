@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Comparison of |torch-neuron| (|Inf1|) versus |torch-neuronx| (|Inf2| & |Trn1|) for Inference - AWS Neuron SDK documentation
    :keywords: AWS Neuron, Inferentia, PyTorch, Trainium, inference, torch-neuronx
    :date-modified: 2026-03-13

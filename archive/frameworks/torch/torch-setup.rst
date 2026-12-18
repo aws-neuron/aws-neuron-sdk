@@ -2,6 +2,7 @@
 
 
 .. meta::
+   :robots: noindex, nofollow
    :description: Pytorch Neuron Setup - AWS Neuron SDK documentation
    :keywords: AWS Neuron, PyTorch, setup
    :date-modified: 2026-03-13

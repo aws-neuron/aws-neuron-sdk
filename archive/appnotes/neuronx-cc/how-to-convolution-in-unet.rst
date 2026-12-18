@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived how-to for PyTorch/XLA on Trn1. Modify UNet training models to use a convolution kernel with the AWS Neuron SDK.
    :keywords: neuronx-cc, UNet, convolution kernel, NKI, PyTorch/XLA, Trn1, archived
    :date-modified: 2026-11-16

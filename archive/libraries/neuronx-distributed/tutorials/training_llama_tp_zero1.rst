@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _llama3_tp_zero1_tutorial:
 
 Training Llama3.1-8B and Llama3-8B with Tensor Parallelism and ZeRO-1 Optimizer

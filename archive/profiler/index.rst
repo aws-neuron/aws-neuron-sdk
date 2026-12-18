@@ -1,8 +1,7 @@
 .. _archived-neuron-profiler:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived AWS Neuron Profiler and Neuron Profiler 2.0 (Beta) user guides. These tools are end of support in Neuron 2.29. Use Neuron Explorer instead.
    :date-modified: 2026-05-11
 

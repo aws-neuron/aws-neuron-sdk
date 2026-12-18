@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-feature-guide:
 
 NxD Inference Features Configuration Guide

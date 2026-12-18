@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _performance-cli-params:
 
 Evaluating Performance of Models on Neuron Using LLMPerf

@@ -1,8 +1,7 @@
 .. _install-neuron-1.15.0-mxnet:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 

@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived example Dockerfile for an Inf1 application container that talks to a separate neuron-rtd container.
    :keywords: Inf1, Inferentia, archived, retired, Dockerfile
    :date-modified: 2026-12-09

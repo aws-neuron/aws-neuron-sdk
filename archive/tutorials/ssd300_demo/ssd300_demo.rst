@@ -1,8 +1,7 @@
 .. _tensorflow-ssd300:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: This tutorial for the AWS Neuron SDK is currently archived and not maintained. It is provided for reference only.
 
 Running SSD300 with AWS Neuron

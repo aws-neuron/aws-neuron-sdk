@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _llm-inference-benchmarking:
 
 LLM Inference benchmarking guide

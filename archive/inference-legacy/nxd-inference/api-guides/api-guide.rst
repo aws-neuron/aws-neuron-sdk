@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxd-inference-api-guide:
 
 NxD Inference API Reference

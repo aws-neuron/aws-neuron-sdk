@@ -2,8 +2,7 @@
 .. _neuron-appnotes:
 
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived AWS Neuron SDK application notes for support announcements, performance optimization, migration guides, and framework-specific implementations.
    :date-modified: 2026-07-21
 

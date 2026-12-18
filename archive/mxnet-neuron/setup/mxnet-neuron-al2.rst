@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _setup-mxnet-neuron-al2:
 
 .. include:: /setup/install-templates/al2-python.rst

@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _ptl_developer_guide:
 
 Developer guide for Neuron-PT-Lightning 

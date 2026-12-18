@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-vllm-user-guide-v1:
 .. _nxdi-vllm-user-guide:
 

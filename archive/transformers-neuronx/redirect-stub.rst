@@ -1,5 +1,8 @@
 :orphan:
 
+.. meta::
+   :robots: noindex, nofollow
+
 .. _transformers_neuronx_readme:
 
 Transformers NeuronX (``transformers-neuronx``)

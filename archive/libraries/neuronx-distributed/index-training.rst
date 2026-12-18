@@ -1,4 +1,5 @@
 .. meta::
+    :robots: noindex, nofollow
     :description: Home page for the NxD Core for Training (NxDT) library included with the Neuron SDK.
     :date-modified: 12/02/2025
 

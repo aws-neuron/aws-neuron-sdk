@@ -1,6 +1,5 @@
 .. meta::
-   :noindex:
-   :nofollow:
+   :robots: noindex, nofollow
    :description: Archived example Dockerfile for a torch-neuron container on Inf1.
    :keywords: Inf1, Inferentia, archived, retired, Dockerfile
    :date-modified: 2026-12-09

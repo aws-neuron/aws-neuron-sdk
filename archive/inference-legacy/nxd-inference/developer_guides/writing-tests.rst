@@ -1,3 +1,6 @@
+.. meta::
+   :robots: noindex, nofollow
+
 .. _nxdi-writing-tests:
 
 Testing modeling code with NxD Inference
