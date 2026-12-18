@@ -3,8 +3,8 @@
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Developer Guide
-===============
+MXNet Neuron developer guide
+============================
 
 .. warning::
 

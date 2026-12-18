@@ -6,8 +6,8 @@
 
 .. tensorflow-neuronx-u22-update:
 
-Update to latest TensorFlow Neuron  (``tensorflow-neuronx``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Update to latest TensorFlow Neuron (tensorflow-neuronx) on Ubuntu 22
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

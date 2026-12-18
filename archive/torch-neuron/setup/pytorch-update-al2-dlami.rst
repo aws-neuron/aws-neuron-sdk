@@ -5,8 +5,8 @@
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Update to latest PyTorch Neuron  (``torch-neuron``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Update to latest PyTorch Neuron (torch-neuron) on Amazon Linux 2 DLAMI
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

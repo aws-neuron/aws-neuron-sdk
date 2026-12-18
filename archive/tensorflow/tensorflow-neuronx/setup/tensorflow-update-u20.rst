@@ -6,8 +6,8 @@
 
 .. tensorflow-neuronx-u20-update:
 
-Update to latest TensorFlow NeuronX  (``tensorflow-neuronx``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Update to latest TensorFlow Neuron (tensorflow-neuronx) on Ubuntu 20
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

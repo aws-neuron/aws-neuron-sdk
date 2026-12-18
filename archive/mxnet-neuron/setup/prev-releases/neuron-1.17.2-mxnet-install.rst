@@ -5,8 +5,8 @@
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Install MXNet Neuron
-=====================
+Install MXNet Neuron (Neuron 1.17.2)
+====================================
 
 .. warning::
 

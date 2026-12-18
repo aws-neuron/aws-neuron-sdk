@@ -33,6 +33,10 @@ search:
     # The NKI API reference: one page per API.
     nki/api/*: 2
     nki/api/generated/*: 4
+    # Runtime environment variables (NEURON_RT_*) and compiler flags
+    # (NEURON_CC_FLAGS) were returning tutorials and model cards first.
+    neuron-runtime/api/nrt-env-var-reference.html: 4
+    compiler/neuronx-cc/api-reference-guide/*: 3
   ignore:
     # Read the Docs defaults. Setting `ignore` replaces them, so keep them here.
     - search.html

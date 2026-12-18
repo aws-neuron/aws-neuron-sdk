@@ -5,9 +5,9 @@
 
 .. _neuron-agentic-dev-guides:
 
-================
-Developer Guides
-================
+===========================================
+Neuron Agentic Development developer guides
+===========================================
 
 These guides explain how Neuron Agentic Development skills work internally. Read them
 to understand the architecture, decision logic, and validation strategies that the

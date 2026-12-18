@@ -6,8 +6,8 @@
 
 .. _nxdi-dev-ref-index:
 
-Developer Guides
-================
+NxD Inference developer guides (archived)
+=========================================
 
 Comprehensive guides for using NxD Inference (neuronx-distributed-inference) to deploy and optimize machine learning models on AWS Inferentia and AWS Trainium accelerators. These guides cover model onboarding, performance optimization, quantization techniques, integration with vLLM, and other advanced features to help you maximize the performance of your models on AWS Neuron hardware.
 

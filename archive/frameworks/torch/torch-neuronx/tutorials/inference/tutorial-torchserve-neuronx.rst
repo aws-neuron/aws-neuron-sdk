@@ -8,8 +8,8 @@
    :date-modified: 2026-03-13
 
 
-BERT TorchServe Tutorial
-========================
+BERT TorchServe tutorial (torch-neuronx)
+========================================
 
 .. contents:: Table of Contents
    :local:

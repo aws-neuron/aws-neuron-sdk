@@ -1,7 +1,7 @@
 .. _neuron-tools-tutorials:
 
-Tutorials
-============
+Neuron developer tools tutorials
+================================
 
 .. toctree::
     :hidden:

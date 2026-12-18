@@ -1,7 +1,7 @@
 .. _libmode-dockerfile:
 
-Dockerfile for Application Container
-====================================
+Dockerfile for an inference application container
+=================================================
 
 .. literalinclude:: Dockerfile-inference
    :linenos:

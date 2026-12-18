@@ -5,8 +5,8 @@
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-BERT TorchServe Tutorial
-========================
+BERT TorchServe tutorial (torch-neuron)
+=======================================
 
 .. warning::
 

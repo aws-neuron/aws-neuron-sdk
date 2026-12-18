@@ -6,8 +6,8 @@
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Update to latest TensorFlow Neuron  (``tensorflow-neuron``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Update to latest TensorFlow Neuron (tensorflow-neuron) on Ubuntu 22
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

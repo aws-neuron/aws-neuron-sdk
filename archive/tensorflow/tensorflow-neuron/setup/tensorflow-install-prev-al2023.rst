@@ -5,8 +5,8 @@
    :description: This content is archived and no longer maintained.
    :date-modified: 2026-03-11
 
-Install Previous Tensorflow Neuron Releases for Ubuntu (``tensorflow-neuron``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Install previous TensorFlow Neuron releases (tensorflow-neuron) on Amazon Linux 2023
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. warning::
 

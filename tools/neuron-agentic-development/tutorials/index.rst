@@ -5,9 +5,9 @@
 
 .. _neuron-agentic-dev-tutorials:
 
-=========
-Tutorials
-=========
+====================================
+Neuron Agentic Development tutorials
+====================================
 
 Step by step guides for using Neuron Agentic Development agents and skills on real tasks.
 

@@ -1,7 +1,7 @@
 .. _third-party-tool-solutions:
 
-Third-party solutions
-======================
+Third-party developer tool solutions
+====================================
 
 AWS Neuron integrates with multiple third-party partner solutions that allow you to run deep learning workloads on Amazon EC2 
 instances powered by AWS Trainium and AWS Inferentia chips. The following list gives an overview of third-party solutions 
