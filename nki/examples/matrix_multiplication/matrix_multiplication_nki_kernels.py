@@ -263,6 +263,8 @@ def nki_matmul_block_free_dimension_(lhsT, rhs):
   # the size has to be multiple of block size
   assert M % BLOCK_M == 0
   assert N % BLOCK_N == 0
+  assert K % TILE_K == 0, \
+    f"Expected K, {K}, to be a multiple of the partition dimension max, {TILE_K}"
 
   # Create a space for the result in HBM (not initialized)
   result = nl.ndarray((M, N), dtype=lhsT.dtype, buffer=nl.shared_hbm)
