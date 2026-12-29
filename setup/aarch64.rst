@@ -1,7 +1,7 @@
 .. meta::
    :description: Install the AWS Neuron SDK driver, runtime, tools, and a framework on a Trn3 Gen2 (trn3en.24xlarge) instance with an aarch64 host CPU.
    :keywords: AWS Neuron, setup, install, aarch64, arm64, Trn3 Gen2, trn3en.24xlarge, DLC
-   :date-modified: 2026-12-17
+   :date-modified: 2026-12-22
 
 .. _setup-aarch64-how-to:
 
@@ -57,7 +57,7 @@ Prerequisites
    * - Instance
      - A running ``trn3en.24xlarge`` instance. Use the Arm64 (``arm64``) version of the operating system AMI.
    * - Operating system
-     - Ubuntu 24.04, Ubuntu 26.04, or Amazon Linux 2023. TorchNeuron runs on Ubuntu only. See :ref:`aarch64-platform-spec-ref`.
+     - Ubuntu 24.04, Ubuntu 26.04, or Amazon Linux 2023. TorchNeuron runs on Ubuntu only. See :ref:`aarch64-platform-spec-ref`. To run TorchNeuron in an Ubuntu 22.04 container on an Amazon Linux 2023 host, see :ref:`setup-aarch64-ubuntu2204-container`.
    * - Python
      - Python 3.12, 3.13, or 3.14 for TorchNeuron. Python 3.11, 3.12, 3.13, or 3.14 for JAX NeuronX.
    * - Access
@@ -137,7 +137,7 @@ Instructions
    .. tab-item:: Amazon Linux 2023
       :sync: al2023
 
-      On Amazon Linux 2023, you can install JAX NeuronX. TorchNeuron is not available on Amazon Linux 2023.
+      On Amazon Linux 2023, you can install JAX NeuronX. You can't install TorchNeuron directly on Amazon Linux 2023. To run TorchNeuron in an Ubuntu 22.04 container on this host, see :ref:`setup-aarch64-ubuntu2204-container`.
 
       **1: Configure the Neuron package repository.**
 
@@ -184,6 +184,60 @@ Instructions
            --extra-index-url https://pip.repos.neuron.amazonaws.com
 
       For JAX verification steps, see :ref:`jax-install-aarch64`.
+
+.. _setup-aarch64-ubuntu2204-container:
+
+Install TorchNeuron in an Ubuntu 22.04 container
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+TorchNeuron is tested in Ubuntu 22.04 containers on Amazon Linux 2023 hosts. Ubuntu 22.04 is not tested as a host operating system on Trn3 Gen2. Neuron does not publish an Ubuntu 22.04 container image, so use your own Ubuntu 22.04 Arm64 image. In an Ubuntu 22.04 container, you can install TorchNeuron only.
+
+**1: Set up the host.** On the Amazon Linux 2023 host, complete steps 1 to 3 of the Amazon Linux 2023 instructions to install the Neuron driver, runtime, and tools. Install and start Docker. Run ``neuron-ls`` on the host to check that the Neuron driver can see the devices.
+
+**2: Start the container.** Give the container access to the Neuron devices, as in :ref:`setup-aarch64-dlc`. The following example starts an Ubuntu 22.04 container with access to all 4 Neuron devices on the instance. TorchNeuron on one instance needs no other ``docker run`` options.
+
+.. code-block:: bash
+
+   docker run -it --device=/dev/neuron0 --device=/dev/neuron1 --device=/dev/neuron2 --device=/dev/neuron3 ubuntu:22.04
+
+**3: Install the Neuron runtime and tools in the container.** Run the following commands as ``root`` in the container. Don't install ``aws-neuronx-dkms`` in the container. The driver runs on the host. The ``DEBIAN_FRONTEND`` setting stops the ``tzdata`` package from asking for a time zone in step 4.
+
+.. code-block:: bash
+
+   export DEBIAN_FRONTEND=noninteractive
+   apt-get update -y
+   apt-get install -y wget gnupg software-properties-common
+   . /etc/os-release
+   install -m 0755 -d /etc/apt/keyrings
+   wget -qO - https://apt.repos.neuron.amazonaws.com/GPG-PUB-KEY-AMAZON-AWS-NEURON.PUB | gpg --batch --yes --dearmor -o /etc/apt/keyrings/neuron.gpg
+   tee /etc/apt/sources.list.d/neuron.list > /dev/null <<EOF
+   deb [signed-by=/etc/apt/keyrings/neuron.gpg] https://apt.repos.neuron.amazonaws.com ${VERSION_CODENAME} main
+   EOF
+   apt-get update -y
+   apt-get install -y aws-neuronx-collectives aws-neuronx-runtime-lib
+   apt-get install -y aws-neuronx-tools
+   export PATH=/opt/aws/neuron/bin:$PATH
+
+**4: Install Python 3.12, g++ 12, and libarchive.** The default Python on Ubuntu 22.04 is 3.10, and the standard repositories have no ``python3.12-venv`` package. The Neuron compiler needs ``libarchive``. Without it, every compilation fails with the error ``libarchive.so.13: cannot open shared object file``. ``torch.compile`` on CPU tensors needs ``g++`` 12 and ``python3.12-dev``. The default ``g++`` 11 fails the Inductor C++ compile step, and without ``python3.12-dev`` that step fails with ``Python.h: No such file or directory``. See :ref:`aarch64-tshoot`.
+
+.. code-block:: bash
+
+   add-apt-repository -y ppa:deadsnakes/ppa
+   apt-get update -y
+   apt-get install -y python3.12-venv python3.12-dev g++-12 libarchive-dev
+   ln -sf g++-12 /usr/bin/g++
+   g++ --version
+
+**5: Install TorchNeuron.**
+
+.. code-block:: bash
+
+   python3.12 -m venv ~/aws_neuron_venv_pytorch_2_14
+   source ~/aws_neuron_venv_pytorch_2_14/bin/activate
+   python -m pip install --upgrade pip
+   python -m pip install "torch-neuronx==2.14.3.*" "neuronx-cc==2.*" nki \
+     --extra-index-url https://pip.repos.neuron.amazonaws.com \
+     --extra-index-url https://download.pytorch.org/whl/cpu
 
 Confirm your work
 ~~~~~~~~~~~~~~~~~

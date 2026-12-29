@@ -1,7 +1,7 @@
 .. meta::
    :description: Platform configuration specification for AWS Neuron on Trn3 Gen2 (trn3en.24xlarge) with an aarch64 host CPU, including server layout, supported operating systems, and software versions.
    :keywords: AWS Neuron, aarch64, Trn3 Gen2, trn3en.24xlarge, platform specification, supported OS, Python versions
-   :date-modified: 2026-12-17
+   :date-modified: 2026-12-22
 
 .. _aarch64-platform-spec-ref:
 
@@ -65,7 +65,7 @@ Operating systems and AMIs
      - GLIBC
      - DLAMI available
    * - Amazon Linux 2023
-     - 6.1 or 6.18
+     - 6.1, 6.12, or 6.18
      - 2.34
      - Yes: Base and JAX. See :ref:`neuron-dlami-arm64`
    * - Ubuntu 24.04
@@ -76,6 +76,10 @@ Operating systems and AMIs
      - 7.0
      - 2.43
      - Yes: all Arm64 DLAMIs except vLLM Omni Neuron. See :ref:`neuron-dlami-arm64`
+
+.. note::
+
+   Ubuntu 22.04 is not tested as a host operating system on Trn3 Gen2. TorchNeuron is tested in Ubuntu 22.04 containers on Amazon Linux 2023 hosts, and the ``torch-neuronx`` aarch64 wheels are built on Ubuntu 22.04. Neuron does not publish an Ubuntu 22.04 DLAMI or container image. To set up your own container, see :ref:`setup-aarch64-ubuntu2204-container`.
 
 Software versions
 -----------------
